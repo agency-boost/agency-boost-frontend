@@ -2,6 +2,7 @@ import type { NavIconName } from '@/components/ui/nav-icon';
 import type { MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 import type { shellMessages } from '@/i18n/messages/shell';
+import { isUnder, leadsByRole } from './nav-rules';
 import type { Me } from './session';
 
 /**
@@ -148,20 +149,8 @@ export interface FieldNav {
   readonly evenTabs?: boolean;
 }
 
-/**
- * **A leader by role** (ADR-0189 §1; OD-247's default): on a leader rung — an AB or an AAB by class, the rung's leader
- * tier (ADR-0156 §3) — or the office's Owner or an Admin, or anybody who already leads somebody. A count may add the
- * items, never remove them: a new AB with nobody yet is a leader, and an Agent with a direct report stays one.
- * Somebody in no office, or whose membership is pending or removed — not in the office yet — is not.
- */
-export function leadsByRole(membership: Me['membership'] | null | undefined): boolean {
-  if (!membership || membership.status !== 'active') return false;
-  return membership.hierarchyRole === 'ab' || membership.hierarchyRole === 'aab'
-    || membership.isKpmOwner || membership.isKpmAdmin
-    // Data may add the tools, never take them away (ADR-0189 §1): somebody on an Agent rung who already leads people
-    // keeps the leader items they had under ADR-0087.
-    || (membership.directCount ?? 0) > 0;
-}
+/** *A leader by role* and *a page beneath an address*: in `lib/nav-rules.ts`, so a screen asks them without the menus. */
+export { isUnder, leadsByRole } from './nav-rules';
 
 /**
  * **Who runs the office** (P19.17-T3; `PERMISSIONS.md`): its Owner or an Admin, active. They have every extra, *KPM
@@ -180,11 +169,6 @@ export function extrasOf(membership: Me['membership'] | null | undefined): Field
   if (runsTheOffice(membership)) return 'owner';
   if (membership?.status === 'active' && membership.isCoreLeader === true) return 'coreLeader';
   return null;
-}
-
-/** Whether `pathname` is `href` or a page beneath it. */
-export function isUnder(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`);
 }
 
 /** The Pengaturan hub (P19.17-T3 AC-4; part B: *the 11 sidebar items become one menu item "Pengaturan"*; Phase 19.21). */

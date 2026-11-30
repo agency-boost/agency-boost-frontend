@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { checkInToast } from '@/components/events/check-in-scan';
+import { checkInToast } from '@/components/events/check-in-toast';
 import { Modal } from '@/components/ui/modal';
 import { Button, ErrorBanner } from '@/components/ui/field';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';

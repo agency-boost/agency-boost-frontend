@@ -5,10 +5,9 @@ import { PlanIcon } from '@/components/plan/plan-icons';
 import { NavIcon } from '@/components/ui/nav-icon';
 import { useMessages } from '@/i18n/language-provider';
 import { homeMessages } from '@/i18n/messages/home';
-import { proposalMessages } from '@/i18n/messages/proposal';
 import { cn } from '@/lib/cn';
 import { ADD_USER_HREF } from '@/lib/home';
-import { newProposalHref } from '@/lib/proposals';
+import { newProposalHref } from '@/lib/hrefs';
 import { useCan, useSession } from '@/lib/session';
 
 /** One pill of the row: 44px, 14px / 700, its icon, the words on one line (the mockup's `.sb`, `.hpills`). */
@@ -35,7 +34,6 @@ const ORANGE = 'bg-primary text-primary-contrast hover:bg-primary-hover';
  */
 export function HomeButtons({ className }: { className?: string }) {
   const t = useMessages(homeMessages).buttons;
-  const proposal = useMessages(proposalMessages).home;
   const { me } = useSession();
   const readOnly = !!me?.isImpersonating && !!me.impersonationReadOnly;
   const mayPropose = useCan('proposal:create') && !readOnly;
@@ -46,7 +44,7 @@ export function HomeButtons({ className }: { className?: string }) {
       {mayPropose && (
         <Link href={newProposalHref()} data-home-proposal="" className={cn(PILL, ORANGE)}>
           <PlanIcon name="file" className="h-[1.125rem] w-[1.125rem] shrink-0" />
-          {proposal.make}
+          {t.proposal}
         </Link>
       )}
       {mayAdd && (

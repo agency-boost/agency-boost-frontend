@@ -35,3 +35,22 @@ export const oneOnOneHref = (membershipId: string) => `/calendar?with=${encodeUR
 
 /** `/coaching/me`'s *Activation* tab (D-coaching-me). */
 export const MY_COACHING_ACTIVATION_HREF = '/coaching/me/activation';
+
+/**
+ * Step 1 of a new proposal with nothing stored: `?leadId=` chooses that lead (*Buat proposal* on a lead's card and sheet,
+ * and Home's orange button). *Moved here 2026-11-30 (the bundle):* Home's button and every lead card took it from
+ * `lib/proposals.ts`, the proposal's whole client; `lib/proposals.ts` re-exports it.
+ */
+export function newProposalHref(leadId?: string): string {
+  return leadId ? `/proposal/new?leadId=${encodeURIComponent(leadId)}` : '/proposal/new';
+}
+
+/** The Financial Needs Analysis' step ① (*Klien*), where a lead is chosen. */
+export const FNA_CLIENT_HREF = '/fna/analisa';
+
+/**
+ * ② and ③ of one lead's Financial Needs Analysis. *Moved here 2026-11-30 (the bundle):* the lead card's pill took it from
+ * `lib/fna.ts`; `lib/fna.ts` re-exports it, with `FNA_CLIENT_HREF`.
+ */
+export const fnaLeadHref = (leadId: string, step: 'pertanyaan' | 'hasil' = 'pertanyaan') =>
+  `${FNA_CLIENT_HREF}/${encodeURIComponent(leadId)}${step === 'hasil' ? '?step=hasil' : ''}`;

@@ -20,7 +20,7 @@ import { drawsPastBlock, PastEventBlock } from './event-feedback';
 import { useEventsHost } from './events-screen';
 import { DeclineDialog } from './decline-dialog';
 import { EventCheckInBlock } from './event-check-in-block';
-import { checkInToast } from './check-in-scan';
+import { checkInToast } from './check-in-toast';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 

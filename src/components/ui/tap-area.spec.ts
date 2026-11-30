@@ -24,6 +24,17 @@ const DECLARED = /export const (TAP_AREA|TAP_AREA_TABLET|HIT_AFTER)\b/;
 /** A width variant under which the square exists: none, or one that holds on a phone or a tablet. */
 const APPLIES = new Set(['max-md', 'max-lg', 'max-xl']);
 const POSITION = new Set(['relative', 'absolute', 'fixed', 'sticky']);
+/**
+ * **A square that hangs from a wrapper of the control's own size**, by design (2026-11-30, CI's real-browser walk):
+ * `TippedGlyph`'s button sits in `<span class="relative inline-flex">`, exactly its size, so the square is centred on the
+ * glyph as on any control — and a `face` that clips its words (the activity table's short names, `overflow-hidden` /
+ * `line-clamp-2`) does not clip the square with them. A positioned button does: it becomes the square's containing block,
+ * and its own `overflow: hidden` cut the 44px area to the words' 22px (`unit-activities.browser.spec.ts`, `tapAreaKept`).
+ * Each file is held below to its wrapper, and its control to staying unpositioned.
+ */
+const WRAPPED: Record<string, RegExp> = {
+  'components/ui/tipped-glyph.tsx': /className=\{cn\('relative inline-flex', className\)\}/,
+};
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -116,8 +127,18 @@ describe('every invisible tap square hangs from its own control (the walk of 19.
   });
 
   it('positions every element that wears one', () => {
-    const loose = all.filter((u) => !positions(u.expression)).map((u) => `${u.file}:${u.line} ${u.name} in ${u.expression.replace(/\s+/g, ' ').slice(0, 160)}`);
+    const loose = all.filter((u) => !positions(u.expression) && !(u.file in WRAPPED))
+      .map((u) => `${u.file}:${u.line} ${u.name} in ${u.expression.replace(/\s+/g, ' ').slice(0, 160)}`);
     expect(loose).toEqual([]);
+  });
+
+  it('hangs a wrapped square from its positioned wrapper, the control inside it unpositioned (a face may clip its words)', () => {
+    for (const [file, wrapper] of Object.entries(WRAPPED)) {
+      expect({ file, wrapper: wrapper.test(readFileSync(join(ROOT, file), 'utf8')) }).toEqual({ file, wrapper: true });
+      const inside = all.filter((u) => u.file === file);
+      expect({ file, uses: inside.length > 0 }).toEqual({ file, uses: true });
+      expect({ file, positioned: inside.filter((u) => positions(u.expression)).map((u) => u.line) }).toEqual({ file, positioned: [] });
+    }
   });
 
   it('reads a position only where the square exists, and never the square’s own after:absolute', () => {

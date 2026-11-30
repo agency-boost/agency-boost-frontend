@@ -1,11 +1,11 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { PoinCard } from '@/components/gamification/poin-card';
 import { LeaderboardRows, Podium } from '@/components/gamification/podium';
 import { BintangKpm, NaikTierCard } from '@/components/gamification/recognitions';
-import { StreakSheet } from '@/components/gamification/streak-sheet';
 import { StreakStrip } from '@/components/gamification/streak-strip';
 import { NavIcon } from '@/components/ui/nav-icon';
 import { SectionHead } from '@/components/ui/section-title';
@@ -16,6 +16,10 @@ import {
   readLeaderboard, readMyPoints, readRecognitions, type Leaderboard, type MyPoints, type Recognitions,
 } from '@/lib/gamification';
 import { useCan } from '@/lib/session';
+import { useOpenedOnce } from '@/lib/use-opened-once';
+
+/** The Streak sheet, opened from the strip: fetched on the tap that opens it, mounted from then on (the bundle, 2026-11-30). */
+const StreakSheet = dynamic(() => import('@/components/gamification/streak-sheet').then((m) => m.StreakSheet), { ssr: false });
 
 /** *Leaderboard*'s own page, where the teaser's *Semua ›* goes (UI-240). */
 export const LEADERBOARD_HREF = '/leaderboard';
@@ -47,12 +51,13 @@ export function HomePoints({ className }: { className?: string }) {
   const may = useCan('gamification:read');
   const points = useRead<MyPoints>(readMyPoints, may);
   const [sheet, setSheet] = useState(false);
+  const sheetMounted = useOpenedOnce(sheet);
   if (!points) return null;
   return (
     <div data-home-points="" className={cn('grid gap-2 md:max-lg:grid-cols-2 md:max-lg:items-stretch', className)}>
       <PoinCard view={points} variant="home" />
       <StreakStrip streak={points.streak} variant="home" onOpen={() => setSheet(true)} className="md:max-lg:h-full" />
-      <StreakSheet open={sheet} onClose={() => setSheet(false)} />
+      {sheetMounted && <StreakSheet open={sheet} onClose={() => setSheet(false)} />}
     </div>
   );
 }

@@ -1,9 +1,23 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useContext, type ReactNode } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { RequireSession, TitledPageContext } from '@/components/require-session';
-import { TourGuideBar } from '@/components/tour/tour-parts';
+import { useTour } from '@/components/tour/tour-state';
+import { useOpenedOnce } from '@/lib/use-opened-once';
+
+/**
+ * **The tour's guide bar, fetched once a tour runs** (the bundle, 2026-11-30): every page draws `Page`, and the bar, its
+ * words, the tour's client and a toast — drawn only during a member's first five minutes — put every page ~2–3 kB
+ * heavier. Mounted from the first time the tour is running and ever after, as it was, so *Selesai*'s toast outlives it.
+ */
+const TourGuideBar = dynamic(() => import('@/components/tour/tour-parts').then((m) => m.TourGuideBar), { ssr: false });
+
+function TourGuide() {
+  const running = useTour()?.view?.state === 'running';
+  return useOpenedOnce(running) ? <TourGuideBar /> : null;
+}
 
 /**
  * A page inside a group layout.
@@ -70,7 +84,7 @@ export function Page({
         * tour is on — drawn by the page's own frame, so each step is the real page. Nothing anywhere else, and nothing
         * outside the field application (`TourProvider`).
         */}
-      {title !== undefined && !titledAbove && <TourGuideBar />}
+      {title !== undefined && !titledAbove && <TourGuide />}
       {/* What is inside is under a title now: a nested page's refusal is a section of this one. */}
       <TitledPageContext.Provider value={titledAbove || title !== undefined}>{children}</TitledPageContext.Provider>
     </>

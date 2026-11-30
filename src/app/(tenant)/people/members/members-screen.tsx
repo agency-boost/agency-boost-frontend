@@ -4,10 +4,8 @@ import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AddUserButton } from '@/components/admin/add-user-button';
-import { GroupDialog } from '@/components/groups/group-dialog';
 import { Page } from '@/components/page';
 import { MemberRowMenu } from '@/components/people/member-actions';
-import { MemberSheet } from '@/components/people/member-sheet';
 import { PeoplePicker, type PickerPerson } from '@/components/people/people-picker';
 import { GroupChip, HIT_AREA, PersonName, RecencyPill, StewardChip } from '@/components/people/people-parts';
 import { TransferRequests } from '@/components/transfer-requests';
@@ -45,6 +43,12 @@ import { useDebounced } from '@/lib/use-debounced';
 const TemporaryPasswordsDialog = dynamic(
   () => import('@/components/temporary-passwords-dialog').then((m) => m.TemporaryPasswordsDialog), { ssr: false },
 );
+/**
+ * A member's sheet (a row's tap, or `/people/members/[membershipId]`) and *Ubah grup*'s dialog: fetched when one first
+ * opens (the bundle, 2026-11-30) — the roster's first paint draws neither.
+ */
+const MemberSheet = dynamic(() => import('@/components/people/member-sheet').then((m) => m.MemberSheet), { ssr: false });
+const GroupDialog = dynamic(() => import('@/components/groups/group-dialog').then((m) => m.GroupDialog), { ssr: false });
 
 type Tab = 'members' | 'waiting' | 'history';
 const TABS: readonly Tab[] = ['members', 'waiting', 'history'];

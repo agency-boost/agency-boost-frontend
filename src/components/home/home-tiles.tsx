@@ -5,7 +5,6 @@ import type { ReactNode } from 'react';
 import { NavIcon, type NavIconName } from '@/components/ui/nav-icon';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { homeMessages } from '@/i18n/messages/home';
-import { unitDashboardMessages } from '@/i18n/messages/unit-dashboard';
 import { cn } from '@/lib/cn';
 import { formatMonthName, formatNumber } from '@/lib/format';
 import type { HomeSplit, HomeView } from '@/lib/home';
@@ -44,11 +43,10 @@ export type HomeTileKey =
  */
 export function HomeTiles({ view, className }: { view: HomeView; className?: string }) {
   const t = useMessages(homeMessages).tiles;
-  const unit = useMessages(unitDashboardMessages).v1;
   const figures = useFigureLanguage();
   const number = (n: number) => formatNumber(n, {}, figures);
   const { activity, schedule, leader, agentTile } = view;
-  const of = (split: HomeSplit) => unit.of({ of: split.of > 0 ? number(split.of) : '–' });
+  const of = (split: HomeSplit) => t.of({ of: split.of > 0 ? number(split.of) : '–' });
   // ADR-0267 §2: *Active Agent* is the upload's — `–` while the month is not uploaded; with nobody, *0 dari –* (MOB UI-166).
   const held = (leader?.activeAgent.held ?? false) || (leader?.activeAgent.of ?? 0) === 0;
 

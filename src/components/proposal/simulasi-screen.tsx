@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { StepPills } from '@/components/plan/step-pills';
@@ -20,7 +21,11 @@ import { useCan, useSession } from '@/lib/session';
 import { DataStep, draftAge, EMPTY_INSURED, inputOf, type InsuredDraft } from './data-step';
 import { LeadPicker } from './lead-picker';
 import { cardQuoteOf, ProductCard, type CardQuote } from './product-card';
-import { ComparePlansSheet, PremiumReportSheet, RincianSheet } from './product-sheets-flow';
+
+/** A product's three sheets, opened from its card: fetched on the tap (the bundle, 2026-11-30; `flow-screens.tsx`). */
+const RincianSheet = dynamic(() => import('./product-sheets-flow').then((m) => m.RincianSheet), { ssr: false });
+const PremiumReportSheet = dynamic(() => import('./product-sheets-flow').then((m) => m.PremiumReportSheet), { ssr: false });
+const ComparePlansSheet = dynamic(() => import('./product-sheets-flow').then((m) => m.ComparePlansSheet), { ssr: false });
 
 const MAIN_BUTTON = cn(FLOATING_BAR_BUTTON, 'min-h-[52px] flex-1 text-lg');
 

@@ -26,7 +26,6 @@ import { formatMonthLong, formatNumber, formatRupiahCompact } from '@/lib/format
 import { readOverviewPerformance, type OverviewPerformanceView } from '@/lib/kpm-overview';
 import { useCan } from '@/lib/session';
 import { enterKpm } from '@/lib/super-admin-kpm';
-import { savedTemplateSentence } from '@/lib/templates';
 import { usePhone } from '@/lib/use-phone';
 
 /** *Unduh akun & password (PDF)*'s confirmation, loaded the first time it opens (P19.30-T1 AC-6). */
@@ -331,7 +330,10 @@ function SaveAsTemplate({ kpm, t, open, onOpen, onClose, button }: {
           onClose={onClose}
           onSaved={(template, company) => {
             onClose();
-            show(savedTemplateSentence(template, company?.name ?? kpm.companyName, language));
+            // The sentence is the template editor's words (`lib/templates.ts`): loaded with the save, not with the page.
+            void import('@/lib/templates').then(({ savedTemplateSentence }) => {
+              show(savedTemplateSentence(template, company?.name ?? kpm.companyName, language));
+            });
           }}
         />
       )}

@@ -42,6 +42,8 @@ async function open(view: HomeView, { px = 375, me = AGUS_AB, id = true, routes 
   const stub = stubFetch({ '/home': { body: view }, ...routes });
   (id ? renderInIndonesian : renderWithSession)(<HomePage />, { me });
   await waitFor(() => expect(block('chart')).not.toBeNull());
+  // A leader's *Laporan aktivitas tim* is fetched when Home first draws (the bundle, 2026-11-30): wait for it as for the rest.
+  if (view.leader) await waitFor(() => expect(document.querySelector('[data-home-team]')).not.toBeNull());
   return stub;
 }
 

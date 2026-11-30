@@ -549,10 +549,8 @@ export type SentProposal = Proposal & { link: ProposalLink | null };
 /** *Riwayat*, the Sales tools strip's third tab (ADR-0221 §8). */
 export const PROPOSAL_HREF = '/proposal';
 
-/** Step 1 with nothing stored: `?leadId=` chooses that lead (*Buat proposal* on a lead's card and sheet). */
-export function newProposalHref(leadId?: string): string {
-  return leadId ? `/proposal/new?leadId=${encodeURIComponent(leadId)}` : '/proposal/new';
-}
+/** Step 1 with nothing stored: in `lib/hrefs.ts`, so Home and a lead card can link here without this module. */
+export { newProposalHref } from './hrefs';
 
 /**
  * **Where a stored proposal opens** (*since P19.38-T2, ADR-0297 §3:* ① *Klien* · ② *Data* · ③ *Produk*, then the result,

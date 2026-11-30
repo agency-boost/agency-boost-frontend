@@ -49,10 +49,15 @@ vi.mock('next/navigation', () => ({
  * and ✕ boxes take the stop motion's 8px corners, and a tile's small line wraps between words beside its number. Nothing
  * else moved: with those two put back, the earlier digests come out again.
  */
+/*
+ * *Re-recorded 2026-11-30 (CI's real-browser walk; UI-240's *"Laptop (sidebar, D-40 frame)"*, UI-192, ADR-0252 §1):*
+ * **1024 and 1280 only** — Home's 1040px cap from 1024px is undone (`lg:max-w-none`), so its two columns fill the frame
+ * as every page does. **375 is unchanged**: the class is `lg:` alone.
+ */
 const BEFORE_T5: Record<375 | 1024 | 1280, string> = {
   375: '5c22f09427a573e0d7ea8b3cdb2f81301cd123ba8cf38e2ec41ed65e21fe8a80',
-  1024: '7d0e7a237ba83c0106cf94a5f1cb6a1a0b0912cc6773855f920ed2160b7486c5',
-  1280: '7d0e7a237ba83c0106cf94a5f1cb6a1a0b0912cc6773855f920ed2160b7486c5',
+  1024: 'fda9f717a4723bd70cc02d3b40c3d054b1ccfe618d41e3cada6207da25f4ee84',
+  1280: 'fda9f717a4723bd70cc02d3b40c3d054b1ccfe618d41e3cada6207da25f4ee84',
 };
 
 // P19.36-T1 AC-1: the chart before the team report now (UI-240's order).
@@ -64,6 +69,8 @@ async function open(px: number, view: HomeView = LEADER, me = AGUS_AB) {
   stubFetch({ '/home': { body: view } });
   renderWithSession(<HomePage />, { me });
   await waitFor(() => expect(block('chart')).not.toBeNull());
+  // A leader's *Laporan aktivitas tim* is fetched when Home first draws (the bundle, 2026-11-30): wait for it as for the rest.
+  if (view.leader) await waitFor(() => expect(block('team')).not.toBeNull());
   return document.querySelector('[data-home]') as HTMLElement;
 }
 

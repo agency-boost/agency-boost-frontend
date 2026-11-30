@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useState } from 'react';
@@ -25,13 +26,33 @@ import { useCan, useSession } from '@/lib/session';
 import { cleanDetails, ClientDetails } from './client-details';
 import { DataStep, draftOf, inputOf, type InsuredDraft } from './data-step';
 import { LeadPicker } from './lead-picker';
-import { PdfStep } from './pdf-step';
 import { cardQuoteOfItem, ProductCard } from './product-card';
 import { ProductGrid } from './product-grid';
-import { ComparePlansSheet, PremiumReportSheet, RincianSheet } from './product-sheets-flow';
 import { SaveLine } from './proposal-frame';
 import { TypedProductCard } from './typed-product-card';
 import { useProposal } from './use-proposal';
+
+/**
+ * **What a step draws only after a tap, or on a step of its own, is fetched then** (the bundle, 2026-11-30): a product's
+ * three sheets — *Rincian*, *Laporkan premi*, *Bandingkan plan* — open from its card, and the PDF is the step after ③. Loaded
+ * with ①, they were about half of what put `/proposal/new` and `/proposal/[proposalId]` at 222 kB.
+ */
+const RincianSheet = dynamic(() => import('./product-sheets-flow').then((m) => m.RincianSheet), { ssr: false });
+const PremiumReportSheet = dynamic(() => import('./product-sheets-flow').then((m) => m.PremiumReportSheet), { ssr: false });
+const ComparePlansSheet = dynamic(() => import('./product-sheets-flow').then((m) => m.ComparePlansSheet), { ssr: false });
+const PdfStep = dynamic(() => import('./pdf-step').then((m) => m.PdfStep), { ssr: false, loading: () => <PdfWait /> });
+
+/** The PDF's pages while its step's code arrives: the A4 sheets that stand in for the file (`A4Placeholder`'s shape). */
+function PdfWait() {
+  const t = useMessages(proposalMessages).pdf;
+  return (
+    <Skeleton label={t.loading}>
+      <div className="flex flex-col gap-3">
+        {[0, 1].map((i) => <div key={i} className="aspect-[210/297] w-full rounded-md bg-card" />)}
+      </div>
+    </Skeleton>
+  );
+}
 
 /**
  * **Proposal in three steps** (P19.38-T2; ADR-0297 §3; UI-247 to UI-250 (26 Nov), R2): ① ***Klien*** · ② ***Data*** · ③

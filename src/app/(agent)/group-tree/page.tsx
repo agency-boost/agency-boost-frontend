@@ -12,7 +12,7 @@ import { groupTreeMessages } from '@/i18n/messages/group-tree';
 import { samplePreviewMessages } from '@/i18n/messages/sample-preview';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { readOrgTree, type OrgTree as OrgTreeData } from '@/lib/org';
-import { leadsByRole } from '@/lib/field-nav';
+import { leadsByRole } from '@/lib/nav-rules';
 import { sampleOrgTree } from '@/lib/sample-data';
 import { useSession } from '@/lib/session';
 

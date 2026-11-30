@@ -55,7 +55,9 @@ type Fit = { side: 'start' | 'end'; maxWidth: number };
  * **On a phone the tap lands on a 44 × 44px square centred on the glyph** (ADR-0167; UI-029: the ⓘ was
  * 28px), while the glyph keeps its 28px box. It sits in a line of words — beside a figure, a heading, a
  * name — and an icon button's grown box would push that line apart and move the figure; the wrapper is
- * positioned already, so the square hangs from it and nothing reflows. Below 768px only.
+ * positioned already, so the square hangs from it and nothing reflows. Below 768px only. **The button itself stays
+ * unpositioned** (*since 2026-11-30*): positioned, it holds its own square, and a `face` that clips its words — the
+ * activity table's short names — cut the 44px area to the words' height (`tap-area.spec.ts`, `WRAPPED`).
  */
 export function TippedGlyph({
   glyph,
@@ -130,7 +132,7 @@ export function TippedGlyph({
         variant="icon"
         aria-disabled={unavailable || undefined}
         aria-describedby={describes ? tipId : undefined}
-        className={cn('relative max-md:min-h-0 max-md:min-w-0', TAP_AREA, GLYPH_BOX_TABLET, TAP_AREA_TABLET, face, unavailable && INERT_GLYPH)}
+        className={cn('max-md:min-h-0 max-md:min-w-0', TAP_AREA, GLYPH_BOX_TABLET, TAP_AREA_TABLET, face, unavailable && INERT_GLYPH)}
         onFocus={show}
         onBlur={() => setShown(false)}
         onClick={show}

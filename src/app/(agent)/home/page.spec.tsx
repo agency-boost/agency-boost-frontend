@@ -27,6 +27,8 @@ const open = async (view: HomeView, how: 'en' | 'id' = 'en') => {
   const result = (how === 'id' ? renderInIndonesian : renderWithSession)(<HomePage />, { me: AGUS });
   await screen.findByRole('heading', { level: 1 });
   await waitFor(() => expect(document.querySelector('[data-home-tiles]')).not.toBeNull());
+  // A leader's *Laporan aktivitas tim* is fetched when Home first draws (the bundle, 2026-11-30): wait for it as for the rest.
+  if (view.leader) await waitFor(() => expect(document.querySelector('[data-home-team]')).not.toBeNull());
   return result;
 };
 

@@ -2,7 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
-import { checkInToast } from '@/components/events/check-in-scan';
+import { checkInToast } from '@/components/events/check-in-toast';
 import { LineIcon } from '@/components/ui/line-icon';
 import { TAP_AREA } from '@/components/ui/phone';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';

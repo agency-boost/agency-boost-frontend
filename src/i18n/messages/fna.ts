@@ -5,7 +5,7 @@ import { kept } from '@/i18n/kept';
  * **The Financial Needs Analysis** (P19.39; ADR-0298; `functional/financial-needs-analysis.md`): *Mau mulai dari mana?*,
  * ① *Klien*, ② *Pertanyaan* (one scrolling screen, OD-495), ③ *Hasil* — the header with the ladder, *Temuan*, *Sudah
  * baik*, *Alur uang · sekarang vs ideal*, *Strategi personal finance*, *Langkah berikutnya*, *Kalkulator alokasi* — the
- * sheets, *PDF · Bagikan · Simpan di lead*, the lead card's pill, and the Super Admin's patokan.
+ * sheets, *PDF · Bagikan · Simpan di lead*, and the Super Admin's patokan. The lead card's pill is `fna-pill.ts`'s.
  *
  * **The Indonesian is the 26 Nov package's, verbatim** (R8 with every *Update 27 Nov*; the stop motion
  * `2-fna-stopmotion-2026-11-26.html`). **"Financial Needs Analysis" is always written in full** (ADR-0290 §6) — kept.
@@ -306,8 +306,6 @@ const en = {
     loading: 'Working it out', failed: 'The analysis could not be worked out.', retry: 'Try again', leadMissing: 'This lead is not yours, or no longer exists.',
     back: 'Back to Financial Needs Analysis',
   },
-  pill: ({ date }: { date: string }) => `${kept('Financial Needs Analysis')} · ${date}`,
-  pillOpen: ({ who }: { who: string }) => `Open the Financial Needs Analysis of ${who}`,
   patokan: {
     title: 'Financial Needs Analysis rules of thumb',
     save: 'Save', saved: 'Rules of thumb saved', loading: 'Loading the rules of thumb', failed: 'The rules of thumb could not be read.',
@@ -615,8 +613,6 @@ const id: typeof en = {
     loading: 'Menghitung', failed: 'Analisa belum bisa dihitung.', retry: 'Coba lagi', leadMissing: 'Lead ini bukan milik Anda, atau sudah tidak ada.',
     back: 'Kembali ke Financial Needs Analysis',
   },
-  pill: ({ date }) => `${kept('Financial Needs Analysis')} · ${date}`,
-  pillOpen: ({ who }) => `Buka Financial Needs Analysis ${who}`,
   patokan: {
     title: 'Patokan Financial Needs Analysis',
     save: 'Simpan', saved: 'Patokan tersimpan', loading: 'Membaca patokan', failed: 'Patokan belum bisa dibaca.',

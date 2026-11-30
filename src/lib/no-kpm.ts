@@ -1,4 +1,4 @@
-import { isUnder } from './field-nav';
+import { isUnder } from './nav-rules';
 import type { Me } from './session';
 
 /**

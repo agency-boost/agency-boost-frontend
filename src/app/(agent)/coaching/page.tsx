@@ -16,7 +16,7 @@ import { samplePreviewMessages } from '@/i18n/messages/sample-preview';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { readRoster, type Roster } from '@/lib/coaching';
-import { leadsByRole } from '@/lib/field-nav';
+import { leadsByRole } from '@/lib/nav-rules';
 import { sampleRoster } from '@/lib/sample-data';
 import { useSession } from '@/lib/session';
 import { teamViewOptions, type TeamView } from '@/lib/team-views';

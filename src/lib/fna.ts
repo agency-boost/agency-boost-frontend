@@ -18,10 +18,9 @@ export const jtToMinor = (jt: number): number => Math.round(jt * JT_MINOR);
 export const minorToJt = (minor: number): number => minor / JT_MINOR;
 
 export const FNA_HREF = '/fna';
-export const FNA_CLIENT_HREF = '/fna/analisa';
 export const FNA_CALCULATOR_HREF = '/fna/kalkulator';
-export const fnaLeadHref = (leadId: string, step: 'pertanyaan' | 'hasil' = 'pertanyaan') =>
-  `${FNA_CLIENT_HREF}/${encodeURIComponent(leadId)}${step === 'hasil' ? '?step=hasil' : ''}`;
+/** ① and one lead's ② and ③: in `lib/hrefs.ts`, so the lead card's pill links here without this module. */
+export { FNA_CLIENT_HREF, fnaLeadHref } from './hrefs';
 
 export const GOAL_TYPES = ['education', 'house', 'vehicle', 'wedding', 'worship', 'holiday', 'business', 'other'] as const;
 export type GoalType = (typeof GOAL_TYPES)[number];

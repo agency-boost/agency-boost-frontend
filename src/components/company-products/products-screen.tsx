@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Cell, DataTable, Row } from '@/components/ui/data-table';
@@ -7,7 +8,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Button, ErrorBanner, Switch } from '@/components/ui/field';
 import { LineIcon } from '@/components/ui/line-icon';
 import { Segmented } from '@/components/ui/segmented';
-import { SkeletonTable } from '@/components/ui/skeleton';
+import { SkeletonCards, SkeletonTable } from '@/components/ui/skeleton';
 import { TonePill } from '@/components/ui/tone-pill';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { companyProductsMessages } from '@/i18n/messages/company-products';
@@ -17,8 +18,22 @@ import { setProductOffered } from '@/lib/company-products';
 import { formatCalendarDay } from '@/lib/format';
 import { readProductDataOverview, type ProductDataOverview, type ProductDataRow } from '@/lib/product-data';
 import { useMediaQuery } from '@/lib/use-media-query';
-import { AccessTab } from './access-tab';
-import { ReportsTab } from './reports-tab';
+
+/**
+ * *Laporan agen* and *Akses*, one tab at a time: fetched when the tab is first opened (the bundle, 2026-11-30), each tab's
+ * own skeleton standing in until its code arrives.
+ */
+const ReportsTab = dynamic(() => import('./reports-tab').then((m) => m.ReportsTab), { ssr: false, loading: () => <ReportsWait /> });
+const AccessTab = dynamic(() => import('./access-tab').then((m) => m.AccessTab), { ssr: false, loading: () => <AccessWait /> });
+
+function ReportsWait() {
+  const t = useMessages(companyProductsMessages).reports;
+  return <SkeletonTable caption={t.loading} columns={[t.columns.agent, t.columns.product, t.columns.app, t.columns.illustration, t.columns.photo]} />;
+}
+
+function AccessWait() {
+  return <SkeletonCards count={2} label={useMessages(companyProductsMessages).access.loading} />;
+}
 
 type Tab = 'products' | 'reports' | 'access';
 

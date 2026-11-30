@@ -6,7 +6,7 @@ import { CalendarTasksContext, openCount } from '@/components/calendar/calendar-
 import { useTaskTicks } from '@/components/calendar/task-ticks';
 import { Page } from '@/components/page';
 import { ErrorBanner } from '@/components/ui/field';
-import { Skeleton, SkeletonBar } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonBar, SkeletonCards } from '@/components/ui/skeleton';
 import { Toast, useToast } from '@/components/ui/toast';
 import { useMessages } from '@/i18n/language-provider';
 import { calendarMessages } from '@/i18n/messages/calendar';
@@ -23,15 +23,9 @@ import { HomeActions } from './home-actions';
 import { HomeButtons } from './home-buttons';
 import { HomeChart } from './home-chart';
 import { HomeQuoteCard } from './home-quote';
-import { EventNowCard } from './event-now-card';
-import { HomeTeam } from './home-team';
 import { HomeTiles } from './home-tiles';
 import { AgencyUpdateCard } from '@/components/agency-update/agency-update-card';
-import { SurveyWaitingCard } from '@/components/surveys/survey-waiting-card';
-import { PhoneAppCards } from '@/components/push/phone-app-cards';
-import { useTour } from '@/components/tour/tour-context';
-import { TourResume } from '@/components/tour/tour-parts';
-import { TourWelcome } from '@/components/tour/tour-welcome';
+import { useTour } from '@/components/tour/tour-state';
 import { HomeLeaderboard, HomePoints, HomeRecognitions } from './home-game';
 
 /** The Calendar's own detail and edit dialogs, loaded when a row asks for them: most visits open neither. */
@@ -39,6 +33,22 @@ const DetailDialog = dynamic(() => import('@/components/calendar/detail-dialog')
 const EntryDialog = dynamic(() => import('@/components/calendar/entry-dialog').then((m) => m.EntryDialog), { ssr: false });
 /** The lead a task row's › opens (P19.11-T1 AC-3), as the Calendar opens it: loaded when a lead is opened. */
 const LeadSheet = dynamic(() => import('@/components/lead-sheet').then((m) => m.LeadSheet), { ssr: false });
+/**
+ * 19.41's cards for the phone and the ask (`PhoneAppCards`): self-contained, drawing nothing until it has read the device
+ * and the server, so it is fetched with Home's first answer rather than with Home (the bundle, 2026-11-30).
+ */
+const PhoneAppCards = dynamic(() => import('@/components/push/phone-app-cards').then((m) => m.PhoneAppCards), { ssr: false });
+/**
+ * **What Home draws only for some readers, some days, is fetched with Home's first answer** (the bundle, 2026-11-30): the
+ * welcome tour's popup and strip (a new member's first days), *SURVEI MENUNGGU* (a survey open), the event-now card (a
+ * check-in open now) — each drawing nothing until it knows, as before — and a leader's *Laporan aktivitas tim*, with the
+ * team views' words, which no agent ever loads now.
+ */
+const TourResume = dynamic(() => import('@/components/tour/tour-parts').then((m) => m.TourResume), { ssr: false });
+const TourWelcome = dynamic(() => import('@/components/tour/tour-welcome').then((m) => m.TourWelcome), { ssr: false });
+const SurveyWaitingCard = dynamic(() => import('@/components/surveys/survey-waiting-card').then((m) => m.SurveyWaitingCard), { ssr: false });
+const EventNowCard = dynamic(() => import('./event-now-card').then((m) => m.EventNowCard), { ssr: false });
+const HomeTeam = dynamic(() => import('./home-team').then((m) => m.HomeTeam), { ssr: false, loading: () => <SkeletonCards count={1} /> });
 
 /**
  * **Home** (UI V1, 2026-10-30, Phase 18.11 T11; UI-100, UI-101; P19.8-T2, ADR-0228; `home-mobile-stopmotion`): the page
@@ -147,9 +157,11 @@ export function HomeScreen() {
         * *Changed 2026-11-30 (P19.36-T1 AC-1, AC-4; UI-240, UI-243, UI-244 (24 Nov), section R; ADR-0295 §1):* **one order,
         * 8px apart** — the phone's, and the tablet's with its bottom bar — and **from 1024px two columns**: the reader's day on
         * the left, the team and the KPM on the right. The 26 Nov cards (survey, Agency Update) stay under the quote, where
-        * their stop motion draws them (ADR-0290 §2; OD-547).
+        * their stop motion draws them (ADR-0290 §2; OD-547). *Since 2026-11-30 (CI's browser walk):* **the two columns fill
+        * the D-40 frame** (UI-240's *"Laptop (sidebar, D-40 frame)"*; UI-192, ADR-0252 §1) — a 1040px cap left them 216px
+        * short of the title row's avatar at 1920, where every other page ends on it.
         */}
-      <div data-home="" className="max-w-[1200px] lg:max-w-[1040px]">
+      <div data-home="" className="max-w-[1200px] lg:max-w-none">
         {error && <ErrorBanner {...error} />}
         {!view && !error && <HomeSkeleton label={t.loading} />}
         {view && (

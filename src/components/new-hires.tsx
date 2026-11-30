@@ -30,7 +30,7 @@ import { useFigureLanguage, useLanguage, useMessages } from '@/i18n/language-pro
 import { activationMessages } from '@/i18n/messages/activation';
 import { newHiresMessages } from '@/i18n/messages/new-hires';
 import { samplePreviewMessages } from '@/i18n/messages/sample-preview';
-import { leadsByRole } from '@/lib/field-nav';
+import { leadsByRole } from '@/lib/nav-rules';
 import { sampleNewHires } from '@/lib/sample-data';
 import {
   ACTIVATION_NOTE_MAX, aspectTitle, attributionOf, autoBadge, correctionOf, correctStartDate, earliestStart,

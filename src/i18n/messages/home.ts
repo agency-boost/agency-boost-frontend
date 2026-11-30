@@ -67,9 +67,16 @@ const en = {
     tasksSmall: ({ n }: { n: string }) => `· ${n} tasks`,
     /** Active Agent's month after its *dari 14*: *· Nov*. */
     monthSmall: ({ month }: { month: string }) => `· ${month}`,
+    /**
+     * *dari Rp 612,3 Jt*, *dari 14*: `of` the figure, written by the caller — the Unit Dashboard's words (`unit-dashboard.ts`'s
+     * `v1.of`), here since 2026-11-30 (the bundle) so that Home does not load that catalogue for them.
+     */
+    of: ({ of }: { of: string }) => `of ${of}`,
   },
-  /** The button row above the tiles (P19.8-T2 AC-3; MOB UI-164, OD-277). *Buat proposal* is the proposal catalogue's. */
+  /** The button row above the tiles (P19.8-T2 AC-3; MOB UI-164, OD-277). */
   buttons: {
+    /** *Buat proposal*, Home's quick action (ADR-0221 §8): `proposal.ts`'s `home.make` until 2026-11-30 (the bundle). */
+    proposal: 'Make a proposal',
     addUser: 'Add user',
   },
   actions: {
@@ -180,8 +187,10 @@ const id: MessagesOf<typeof en> = {
     ofTarget: 'dari target',
     tasksSmall: ({ n }) => `· ${n} tugas`,
     monthSmall: ({ month }) => `· ${month}`,
+    of: ({ of }) => `dari ${of}`,
   },
   buttons: {
+    proposal: 'Buat proposal',
     addUser: 'Tambah user',
   },
   actions: {

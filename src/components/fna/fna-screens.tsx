@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -22,12 +23,37 @@ import {
 import { readLead, type Lead } from '@/lib/leads';
 import { saveFile } from '@/lib/save-file';
 import { useCan, useSession } from '@/lib/session';
-import { FnaAllocationCalculator } from './fna-allocation';
-import { FnaQuestions } from './fna-questions';
-import { FnaResult } from './fna-result';
 import { useFnaCalculation } from './use-fna-calculation';
 
+/**
+ * **Each step's screen is fetched when it is drawn** (the bundle, 2026-11-30): ② *Pertanyaan*, ③ *Hasil* with its sheets
+ * and the *Kalkulator alokasi* are each drawn only after a read — the lead, the analysis, the calculation — and loaded
+ * with this module they put all four routes past 200 kB, `/fna`'s two cards and ①'s picker paying for every step. Until
+ * a screen's code arrives, the skeleton that stands in for its read stands in for it.
+ */
+const FnaQuestions = dynamic(() => import('./fna-questions').then((m) => m.FnaQuestions), { ssr: false, loading: () => <QuestionsWait /> });
+const FnaResult = dynamic(() => import('./fna-result').then((m) => m.FnaResult), { ssr: false, loading: () => <ResultWait /> });
+const FnaAllocationCalculator = dynamic(
+  () => import('./fna-allocation').then((m) => m.FnaAllocationCalculator), { ssr: false, loading: () => <ResultWait /> },
+);
+
 const MAIN_BUTTON = 'min-h-[52px] flex-1 rounded-pill text-lg';
+
+/** The questions' cards while the lead and its analysis are read. */
+function QuestionsWait() {
+  const t = useMessages(fnaMessages).states;
+  return (
+    <Skeleton label={t.loading}>
+      <div className="flex flex-col gap-3">{[0, 1, 2].map((i) => <div key={i} className="h-28 rounded-lg bg-card p-4"><SkeletonBar className="w-1/2" /></div>)}</div>
+    </Skeleton>
+  );
+}
+
+/** The result's — or the calculator's — card while it is worked out. */
+function ResultWait() {
+  const t = useMessages(fnaMessages).states;
+  return <Skeleton label={t.loading}><div className="h-64 rounded-lg bg-card p-4"><SkeletonBar className="w-1/2" /></div></Skeleton>;
+}
 
 /** A view-only session, or a reader without the grant: every control read-only; the server refuses each write too. */
 function useWrites(may: boolean): boolean {
@@ -133,13 +159,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   if (loadError) {
     return <div className="flex flex-col gap-3"><ErrorBanner {...loadError} /><Button variant="secondary" onClick={() => router.refresh()}>{t.states.retry}</Button></div>;
   }
-  if (!lead || !answers) {
-    return (
-      <Skeleton label={t.states.loading}>
-        <div className="flex flex-col gap-3">{[0, 1, 2].map((i) => <div key={i} className="h-28 rounded-lg bg-card p-4"><SkeletonBar className="w-1/2" /></div>)}</div>
-      </Skeleton>
-    );
-  }
+  if (!lead || !answers) return <QuestionsWait />;
 
   const fetchPdf = async () => {
     const blob = await fnaPdf(leadId, answers, plan);
@@ -219,7 +239,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
           </div>
         </>
       ) : (
-        <Skeleton label={t.states.loading}><div className="h-64 rounded-lg bg-card p-4"><SkeletonBar className="w-1/2" /></div></Skeleton>
+        <ResultWait />
       )}
       <Toast toast={toast} />
     </div>
@@ -235,7 +255,7 @@ export function FnaCalculatorAlone() {
   const [plan, setPlan] = useState<FnaPlan>(DEFAULT_PLAN);
   const { calc, error, retry } = useFnaCalculation(null, plan, true);
   if (error && !calc) return <div className="flex flex-col gap-3"><ErrorBanner {...error} /><Button variant="secondary" onClick={retry}>{t.states.retry}</Button></div>;
-  if (!calc) return <Skeleton label={t.states.loading}><div className="h-64 rounded-lg bg-card p-4"><SkeletonBar className="w-1/2" /></div></Skeleton>;
+  if (!calc) return <ResultWait />;
   return (
     <div data-fna-calculator-alone="">
       <FnaAllocationCalculator allocation={calc.allocation} input={plan.allocation} patokan={calc.patokan} readOnly={false} alone

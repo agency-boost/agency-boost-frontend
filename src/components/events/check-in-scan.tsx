@@ -6,12 +6,10 @@ import { LineIcon } from '@/components/ui/line-icon';
 import { TAP_AREA } from '@/components/ui/phone';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { checkInMessages } from '@/i18n/messages/check-in';
-import type { Language } from '@/i18n/language';
-import { messagesIn } from '@/i18n/catalogue';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
+import { checkInToast } from './check-in-toast';
 import { checkIn, codeFromScan, type CheckInResult } from '@/lib/event-check-in';
-import { formatOfficeTime, OFFICE_TIME_ZONE } from '@/lib/format';
 import { useScrollLock } from '@/lib/use-scroll-lock';
 
 /** The browser's own barcode reader, where it has one (Chrome on Android): no library, no new dependency (ADR-0293 §2). */
@@ -36,17 +34,8 @@ export function cameraFailure(error: unknown): 'denied' | 'missing' | 'unavailab
   return 'unavailable';
 }
 
-/**
- * **The toast a check-in ends with** (R9 §1: *"Check-in berhasil · 09.05 · +5 poin"*): the time in the office's zone,
- * and the points **only as the server gives them** — the ledger's `points` (+5), or `null` when nothing was earned, so
- * nothing says a number nobody has earned (OD-526).
- */
-export function checkInToast(result: Pick<CheckInResult, 'checkedInAt' | 'points' | 'already'>, figures: Language): string {
-  const t = messagesIn(checkInMessages, figures);
-  const time = formatOfficeTime(result.checkedInAt, OFFICE_TIME_ZONE, figures);
-  if (result.already) return t.already({ time });
-  return result.points ? `${t.success({ time })} · ${t.points({ n: result.points })}` : t.success({ time });
-}
+/** The toast a check-in ends with: in `check-in-toast.ts`, so Home's event card says it without this overlay. */
+export { checkInToast } from './check-in-toast';
 
 /**
  * ***Scan QR check-in*** (P19.34-T2 AC-1, AC-2; stop motion L, `qrScan`): the whole screen dark, *Scan QR check-in* and ✕,

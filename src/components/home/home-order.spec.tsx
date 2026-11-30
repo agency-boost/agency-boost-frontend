@@ -46,6 +46,8 @@ async function open(view: HomeView, { px = 375, me = AB, id = true }: { px?: num
   (id ? renderInIndonesian : renderWithSession)(<HomePage />, { me });
   await waitFor(() => expect(block('chart')).not.toBeNull());
   await waitFor(() => expect(block('recognitions')).not.toBeNull());
+  // A leader's *Laporan aktivitas tim* is fetched when Home first draws (the bundle, 2026-11-30): wait for it as for the rest.
+  if (view.leader) await waitFor(() => expect(document.querySelector('[data-home-team]')).not.toBeNull());
   return stub;
 }
 

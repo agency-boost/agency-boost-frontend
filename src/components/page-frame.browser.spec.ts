@@ -3,6 +3,7 @@ import { createElement, type ReactElement } from 'react';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { CHROME, pageFor, startBrowser } from '@test/chrome-page';
 import { SHELL_STUBS } from '@test/events-fixtures';
+import { BOARD, RECOGNITIONS, myPoints } from '@test/gamification-fixtures';
 import { atWidth, makeMe, renderWithSession, stubFetch } from '@test/harness';
 import { AGENT_VIEW, AGUS_AB, LEADER, RINA_AGENT } from '@test/home-fixtures';
 import AdminLayout from '@/app/(admin)/layout';
@@ -43,7 +44,9 @@ import { forgetInFlight } from '@/lib/in-flight';
  *   an Agent on Home, an Owner on the office's Overview and the Super Admin on theirs, the floating panel's place, **only
  *   the menu above *Pengaturan* scrolling**, with no scrollbar drawn, and *Pengaturan* (the Owner's) and the account card
  *   inside the window;
- * - **Home's columns** (UI-195): at 1024, 1280, 1440 and 1920px, for an AB and an Agent, both columns end on one line (±2px).
+ * - **Home's columns** (P19.36-T1 AC-4, section R; *changed 2026-11-30*: UI-195's *both end on one line* is superseded on
+ *   Home by ADR-0295): at 1024, 1280, 1440 and 1920px, for an AB and an Agent, the two columns side by side across the
+ *   frame, from one top line, 1.1 : 1 with 20px between, nothing wider than its column.
  */
 const route = vi.hoisted(() => ({ path: '/home' }));
 vi.mock('next/navigation', () => ({
@@ -128,6 +131,8 @@ const home = (px: number, me: Me = AGUS_AB, view = LEADER) => {
   stubFetch({ ...SHELL_STUBS, '/home': { body: view } });
   return capture(px, '/home', inAgent(createElement(HomePage)), me, () => {
     expect(document.querySelector('[data-home-chart]')).not.toBeNull();
+    // A leader's team block is fetched when drawn (`next/dynamic`): wait for it, or its column is measured short.
+    if (view.leader) expect(document.querySelector('[data-home-team]')).not.toBeNull();
   });
 };
 
@@ -346,20 +351,58 @@ describe.skipIf(!CHROME)('P19.13 the desktop page frame, measured in a real brow
     expect(Math.abs(steps - aside)).toBeLessThanOrEqual(120);
   }, 60_000);
 
-  describe('P19.13-T4 AC-2 Home’s two columns end on one line (UI-195)', () => {
+  /*
+   * *Changed 2026-11-30 (P19.36-T1 AC-4; ADR-0295's *Supersedes*: "P19.13-T4's laptop grid (UI-195) on Home"; section R's
+   * `.l2{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:start}`):* Home's columns no longer end
+   * on one line — each ends where its cards do. What is measured now: the two columns side by side across the D-40 frame
+   * (UI-240: *"Laptop (sidebar, D-40 frame): two columns"*), starting on one line, 1.1 : 1 with 20px between, and nothing
+   * in either wider than its column. The gamification blocks are drawn, so an Agent's right column is not empty.
+   */
+  describe('P19.36-T1 AC-4 Home’s two columns from 1024px (section R; ADR-0295 §1)', () => {
+    const GAME = {
+      '/gamification/me': { body: myPoints() },
+      '/gamification/leaderboard': { body: BOARD },
+      '/gamification/recognitions': { body: RECOGNITIONS },
+    };
+    const drawn = (px: number, me: Me, view: typeof LEADER) => {
+      stubFetch({ ...SHELL_STUBS, '/home': { body: view }, ...GAME });
+      const reader = makeMe({ ...me, permissions: [...me.permissions, 'gamification:read'] });
+      return capture(px, '/home', inAgent(createElement(HomePage)), reader, () => {
+        expect(document.querySelector('[data-home-chart]')).not.toBeNull();
+        expect(document.querySelector('[data-home-leaderboard]')).not.toBeNull();
+        if (view.leader) expect(document.querySelector('[data-home-team]')).not.toBeNull();
+      });
+    };
     const COLUMNS = `(() => {
-      const grid = document.querySelector('[data-home] > .grid');
-      const [left, right] = [...grid.children];
-      const lastBottom = (col) => Math.max(...[...col.children].map((el) => el.getBoundingClientRect().bottom));
-      return { left: lastBottom(left), right: lastBottom(right) };
+      const box = (el) => el.getBoundingClientRect();
+      const main = document.querySelector('main');
+      const style = getComputedStyle(main);
+      const col = (name) => document.querySelector('[data-home-column="' + name + '"]');
+      const read = (el) => ({ left: box(el).left, right: box(el).right, top: box(el).top, width: box(el).width });
+      // A card past its column's sides, or anything inside one pushing it sideways.
+      const out = (el) => [...el.children]
+        .filter((kid) => box(kid).width > 0 && (box(kid).left < box(el).left - 1 || box(kid).right > box(el).right + 1))
+        .map((kid) => kid.tagName + ' ' + String(kid.className).slice(0, 40))
+        .concat(el.scrollWidth > el.clientWidth + 1 ? ['scrollWidth ' + el.scrollWidth + ' > ' + el.clientWidth] : []);
+      return {
+        frame: { left: box(main).left + parseFloat(style.paddingLeft), right: box(main).right - parseFloat(style.paddingRight) },
+        me: read(col('me')), team: read(col('team')),
+        out: [...out(col('me')), ...out(col('team'))],
+      };
     })()`;
     it.each([
       ...[1024, 1280, 1440, 1920].map((px) => ['an AB', px, AGUS_AB, LEADER] as const),
       ...[1024, 1280, 1440, 1920].map((px) => ['an Agent', px, RINA_AGENT, AGENT_VIEW] as const),
-    ])('P19.13-T4 AC-2 %s at %ipx: both columns’ bottoms are equal (±2px)', async (_who, px, me, view) => {
-      await browser.show(await pageFor(await home(px, me, view)), px, 1400);
-      const { left, right } = await browser.tab.evaluate<{ left: number; right: number }>(COLUMNS);
-      expect(Math.abs(left - right)).toBeLessThanOrEqual(2);
+    ])('P19.36-T1 AC-4 %s at %ipx: the reader’s day and the team side by side across the frame, 1.1 : 1, 20px apart, from one top line', async (_who, px, me, view) => {
+      await browser.show(await pageFor(await drawn(px, me, view)), px, 1400);
+      type Col = { left: number; right: number; top: number; width: number };
+      const at = await browser.tab.evaluate<{ frame: { left: number; right: number }; me: Col; team: Col; out: string[] }>(COLUMNS);
+      expect(Math.abs(at.me.left - at.frame.left)).toBeLessThanOrEqual(1);
+      expect(Math.abs(at.team.right - at.frame.right)).toBeLessThanOrEqual(1);
+      expect(Math.abs(at.team.left - at.me.right - 20)).toBeLessThanOrEqual(1);
+      expect(Math.abs(at.me.width / at.team.width - 1.1)).toBeLessThanOrEqual(0.01);
+      expect(Math.abs(at.me.top - at.team.top)).toBeLessThanOrEqual(1);
+      expect(at.out).toEqual([]);
     }, 60_000);
   });
 });

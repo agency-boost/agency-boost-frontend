@@ -1,11 +1,11 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useState, type ReactNode } from 'react';
-import { ProductDetail } from '@/components/proposal-data/product-detail';
 import { Button, ButtonLink, ErrorBanner, Switch } from '@/components/ui/field';
 import { LineIcon } from '@/components/ui/line-icon';
-import { SkeletonCards } from '@/components/ui/skeleton';
+import { SkeletonCards, SkeletonText } from '@/components/ui/skeleton';
 import { Toast, useToast } from '@/components/ui/toast';
 import { TonePill } from '@/components/ui/tone-pill';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
@@ -14,9 +14,19 @@ import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { illustrationFileLink, setProductOffered } from '@/lib/company-products';
 import { formatCalendarDay } from '@/lib/format';
 import { readProductData, type ProductDataDetail } from '@/lib/product-data';
-import { BenefitsDialog } from './benefits-dialog';
-import { PackageTry } from './package-try';
-import { UploadTableDialog } from './upload-table-dialog';
+
+/**
+ * **What the page draws only after a tap is fetched on it** (the bundle, 2026-11-30): *Isian & uji coba* — the template's
+ * whole per-product setup, its four tabs, the proposal editor and the agent's card — and the two *Unggah* dialogs. Loaded
+ * with the three blocks, they put `/kpm/data-produk` and the Super Admin's product page near 240 kB.
+ */
+const ProductDetail = dynamic(() => import('@/components/proposal-data/product-detail').then((m) => m.ProductDetail), {
+  ssr: false,
+  loading: () => <SkeletonText lines={6} />,
+});
+const PackageTry = dynamic(() => import('./package-try').then((m) => m.PackageTry), { ssr: false, loading: () => <SkeletonText lines={4} /> });
+const UploadTableDialog = dynamic(() => import('./upload-table-dialog').then((m) => m.UploadTableDialog), { ssr: false });
+const BenefitsDialog = dynamic(() => import('./benefits-dialog').then((m) => m.BenefitsDialog), { ssr: false });
 
 /**
  * **One product's page** (P19.37-T1 AC-2, AC-3; ADR-0296 §1; R7; UI-257; the stop motion's C frames 2–7): the name and
