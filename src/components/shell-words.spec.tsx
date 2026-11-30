@@ -177,7 +177,14 @@ describe('P18.10-T1 AC-7 every heading and item of the three shells is a kept te
    * tile)* — translated, as the reminder mockup writes it in an Indonesian sheet (P19.5-T4, C-R2).
    */
   // P19.17-T3 (ADR-0269 §4): and *Settings* (ID *Pengaturan*), the one item the Pengaturan group became.
-  const TRANSLATED_ITEMS: ReadonlySet<string> = new Set([messagesIn(shellMessages, 'en').surveys, messagesIn(shellMessages, 'en').settings]);
+  const TRANSLATED_ITEMS: ReadonlySet<string> = new Set([
+    messagesIn(shellMessages, 'en').surveys, messagesIn(shellMessages, 'en').settings,
+    // P19.35-T3 AC-2 (UI-245): *Pencapaian*, translated as *Survei* is.
+    messagesIn(shellMessages, 'en').achievements,
+    // P19.38-T1 AC-1 (ADR-0297 §1): *Simulasi premi*, translated as *Survei* is; *Proposal*, the glossary's §B word, the
+    // same in both languages (`SAME_IN_INDONESIAN`).
+    messagesIn(shellMessages, 'en').simulasi, 'Proposal',
+  ]);
 
   /** The nav's own words: each group's heading, and each item's name before any pill or count. */
   function navWords(): string[] {
@@ -186,7 +193,7 @@ describe('P18.10-T1 AC-7 every heading and item of the three shells is a kept te
     const headings = within(nav).queryAllByRole('button')
       .map((b) => b.querySelector('span.truncate')?.textContent ?? b.textContent ?? '');
     // The item's words, beside its glyph or alone (a group's rows carry none since P19.13-T2, UI-196).
-    const items = [...nav.querySelectorAll('li > a')].map((a) => a.querySelector('span.truncate')?.textContent ?? '');
+    const items = [...nav.querySelectorAll('li > a')].map((a) => a.querySelector('[data-nav-label]')?.textContent ?? '');
     return [...headings, ...items].map((w) => w.trim()).filter((w) => w !== '');
   }
 
@@ -209,7 +216,7 @@ describe('P18.10-T1 AC-7 every heading and item of the three shells is a kept te
     renderWithSession(<Shell family="admin" title="x">x</Shell>, { me: { ...SUPER_ADMIN, permissions: ['kpm:list_all'] } });
     const catalogue = new Set(Object.values(messagesIn(shellMessages, 'en').admin) as string[]);
     const words = [...screen.getByRole('navigation', { name: 'Main' }).querySelectorAll('a')]
-      .map((a) => (a.querySelector('span.truncate')?.textContent ?? '').trim()).filter(Boolean);
+      .map((a) => (a.querySelector('[data-nav-label]')?.textContent ?? '').trim()).filter(Boolean);
     expect(words).toEqual(['Dashboard', 'KPM', 'Members', 'Companies', 'Approvals', 'Subscriptions', 'Platform']);
     for (const word of words) expect(catalogue).toContain(word);
   });

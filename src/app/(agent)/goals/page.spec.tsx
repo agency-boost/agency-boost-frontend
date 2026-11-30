@@ -550,9 +550,10 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
         expect(field.closest('label')!.querySelector('svg')).toBeNull();
       }
       expect(months.parentElement).toHaveTextContent('months');
-      // The months are the office's calendar: ⚡ *Automatic* under the name. The APE is the reader's own: *Edited by you*.
+      // The months are the office's calendar: ⚡ *Automatic* under the name. The APE is the reader's own, nothing uploaded:
+      // R3's *Your own number* (*Angka Anda*, P19.33-T1) — *Edited by you* is a figure typed over an upload.
       expect(months).toHaveAccessibleDescription('Automatic');
-      expect(produced).toHaveAccessibleDescription('Edited by you');
+      expect(produced).toHaveAccessibleDescription('Your own number');
       expect(screen.queryByText(/^auto$|^OTOMATIS$/i)).not.toBeInTheDocument();
     });
 
@@ -586,20 +587,21 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
       expect(produced.closest('label')).toHaveClass('w-full');
     });
 
-    it('P19.1-T4 AC-10, P19.8-T5 AC-4 the reader’s own estimate reads Edited by you here — ADR-0230 §4 replaces your estimate', async () => {
+    it('P19.33-T1 AC-1 the reader’s own figure, nothing uploaded, reads Your own number (Angka Anda, R3)', async () => {
       render({ '/goals': { body: goal({ apeAchievedMinor: 120_000_000_00 }) } });
       await resultCard();
-      expect(document.querySelector('[data-figure-line="edited"]')).toHaveTextContent('Edited by you');
+      expect(document.querySelector('[data-figure-line="estimate"]')).toHaveTextContent('Your own number');
+      expect(document.querySelector('[data-figure-line="edited"]')).toBeNull();
       expect(document.querySelector('[data-estimate-label]')).toBeNull();
       // Nothing uploaded, so no automatic figure to go back to (AC-4).
       expect(screen.queryByRole('button', { name: /^Use automatic/ })).not.toBeInTheDocument();
     });
 
-    it('P19.1-T4 AC-10, P19.8-T5 AC-4 nothing typed and nothing uploaded: no line under the APE — no figure is claimed', async () => {
+    it('P19.33-T1 AC-2 nothing typed and nothing uploaded: Rp 0, the reader’s own number (Angka Anda, R3)', async () => {
       render({ '/goals': { body: goal({ apeAchievedMinor: 0 }) } });
       await resultCard();
       expect(document.querySelector('[data-estimate-label]')).toBeNull();
-      expect(screen.getByRole('textbox', { name: 'APE already produced this year' })).not.toHaveAttribute('aria-describedby');
+      expect(screen.getByRole('textbox', { name: 'APE already produced this year' })).toHaveAccessibleDescription('Your own number');
     });
 
     it('UI-020 the months: null while the office’s, the typed figure once overridden, null again once cleared', async () => {
@@ -923,7 +925,7 @@ describe('Goal Settings — the APE already produced, once the office holds prod
     expect(produced).toHaveAttribute('inputmode', 'numeric');
     expect(produced.closest('label')).toHaveClass('h-12', 'rounded-pill', 'border-[1.5px]', 'bg-card');
     expect(produced.closest('label')!.querySelector('svg')).toBeNull();
-    expect(produced).toHaveAccessibleDescription('Automatic · as of Aug 2026');
+    expect(produced).toHaveAccessibleDescription('Uploaded · as of Aug 2026');
     expect(document.querySelector('[data-read-only]')).toBeNull();
     // Nothing typed over it: nothing to go back to.
     expect(screen.queryByRole('button', { name: /^Use automatic/ })).not.toBeInTheDocument();
@@ -1020,7 +1022,7 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
       // 16px, so a phone does not zoom when it is tapped (AC-5 of T6 walks it on an iPhone).
       expect(produced).toHaveClass('[font-size:16px]');
       expect(produced).toHaveValue('IDR 67M');
-      expect(produced).toHaveAccessibleDescription('Automatic · as of Oct 2026');
+      expect(produced).toHaveAccessibleDescription('Uploaded · as of Oct 2026');
       // The ⚡ is drawn beside the words, in the accent's ink (D-25).
       const line = produced.closest('[data-pill-line]')!.querySelector('[data-figure-line="auto"]')!;
       expect(line.querySelector('svg')).not.toBeNull();
@@ -1135,7 +1137,7 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
     const back = screen.getByRole('button', { name: 'Use automatic (IDR 67M)' });
     await userEvent.click(back);
     expect(field()).toHaveValue('IDR 67M');
-    expect(field()).toHaveAccessibleDescription('Automatic · as of Oct 2026');
+    expect(field()).toHaveAccessibleDescription('Uploaded · as of Oct 2026');
     expect(screen.queryByRole('button', { name: /^Use automatic/ })).not.toBeInTheDocument();
     // Back at the plan as saved: nothing to save.
     await waitFor(() => expect(status()).toHaveTextContent('Saved'));
@@ -1157,7 +1159,7 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
     await waitFor(() => expect(sent(calls, 'PUT')).toHaveLength(1));
     expect(sent(calls, 'PUT')[0]).toHaveProperty('apeAchievedMinor', null);
     // The server's answer: the office's figure again.
-    await waitFor(() => expect(field()).toHaveAccessibleDescription('Automatic · as of Oct 2026'));
+    await waitFor(() => expect(field()).toHaveAccessibleDescription('Uploaded · as of Oct 2026'));
   });
 
   it('P19.8-T5 AC-4 emptied, the field is the automatic figure again once left', async () => {
@@ -1171,7 +1173,7 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
     expect(field()).toHaveValue('');
     await userEvent.tab();
     expect(field()).toHaveValue('IDR 67M');
-    expect(field()).toHaveAccessibleDescription('Automatic · as of Oct 2026');
+    expect(field()).toHaveAccessibleDescription('Uploaded · as of Oct 2026');
   });
 
   /*
@@ -1191,7 +1193,7 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
       expect(screen.getByRole('textbox', { name: 'Sisa bulan tahun ini' })).toHaveAccessibleDescription('Otomatis');
       // Compact at rest since UX-7 (P19.11-T4): the figure the mockup drew in full read clipped on a phone.
       expect(produced).toHaveValue('Rp 67 Jt');
-      expect(produced).toHaveAccessibleDescription('Otomatis · per Okt 2026');
+      expect(produced).toHaveAccessibleDescription('Diunggah · per Okt 2026');
       // The tap, the keypad, the figure typed with its dots — in full while it is focused, beside its *Rp*.
       await userEvent.click(produced.closest('label')!);
       expect(produced).toHaveValue('67.000.000');
@@ -1210,7 +1212,7 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
       // *Pakai otomatis* — the findings' words, the short figure (ADR-0226 §2).
       await userEvent.click(screen.getByRole('button', { name: 'Pakai otomatis (Rp 67 Jt)' }));
       expect(produced).toHaveValue('Rp 67 Jt');
-      expect(produced).toHaveAccessibleDescription('Otomatis · per Okt 2026');
+      expect(produced).toHaveAccessibleDescription('Diunggah · per Okt 2026');
     });
   }
 });

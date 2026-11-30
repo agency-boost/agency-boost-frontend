@@ -258,7 +258,7 @@ describe('P19.18-T5 Coaching for the KPM Owner: the whole office (ADR-0271 §9)'
     expect(screen.getByRole('link', { name: 'My Coaching Notes' })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Loading everyone you coach…');
     expect(await screen.findByRole('alert')).toHaveTextContent('Down.');
-    expect(screen.getByRole('alert')).toHaveTextContent('INTERNAL_ERROR · req-9');
+    expect(screen.getByRole('alert')).toHaveAttribute('data-request-id', 'req-9');
   });
 
   it('P19-T4 AC-3 shows a leader with nobody to coach the roster as it will look: greyed, Example, one next step', async () => {

@@ -5,6 +5,9 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 import { api, toDisplayError, type ApiError } from '@/lib/api-client';
 import { inviteTokenOf, readInviteBanner, type InviteBanner } from '@/lib/invites';
+import { previewInvite, type InvitePreview } from '@/lib/join';
+import { DeadLinkCard } from '@/components/join/inviter-card';
+import { LineIcon } from '@/components/ui/line-icon';
 import { landingFor } from '@/lib/landing';
 import { useSession } from '@/lib/session';
 import { signInPathFrom } from '@/lib/return-path';
@@ -69,16 +72,19 @@ export default function RegisterPage() {
 }
 
 /**
- * **On a leader's invite** (`?invite=…`): the banner *"You're joining {leader}'s team · {KPM}"*, the insurer, the
- * agent code and the join date filled in from the invite and read-only — the server takes the invite's whatever
- * arrives — and the name filled in and the person's to correct. *Register KPM* and *Find Your Leader* never come:
- * the account joins the leader's unit as it is made. A link that opens nothing says why, in the server's words.
+ * **Registering from a leader's link or invite** (P19.32-T1 AC-2; ADR-0291 §1; UI-219 (24 Nov), R1; the stop motion's
+ * section A, frames 4–5): **exactly the ordinary form** — the same ten fields — under a green strip *✓ Tim <LEADER> ·
+ * <KPM>*, with *Perusahaan asuransi* **locked** to the KPM's insurer. The account joins that leader's team **as it is made**
+ * (ADR-0236 §1, ADR-0170 §3), so the person never opens the link again. *Register KPM* and *Find Your Leader* never come.
  *
- * **On a leader's link** (`?code=…`, P19.10-T2 AC-2; ADR-0236 §1): the code, said in a banner, and sent with the form —
- * the account joins the code's leader's unit as it is made, with nobody to approve it. The form is the ordinary one:
- * who holds a code is read signed in, never by a visitor, so no leader or office is named here, and the server takes
- * the code's office's insurer whatever is chosen. A code that opens nothing is refused in the server's words, with the
- * way to make an account without one. An invite's token wins over a code: it names its own leader.
+ * - **A leader's link** (`?code=…`): who holds it is read signed out since ADR-0291 §1 (`GET /join/invite`), so the strip
+ *   names the leader; the server takes the code's office's insurer whatever arrives.
+ * - **A leader's invite to one person** (`?invite=…`): the insurer and the agent code come from the invite, read-only;
+ *   the name is filled in and the person's to correct. The join date is the invite's, kept by the server and no longer a
+ *   field — the form is the ordinary one.
+ *
+ * A link that opens nothing reads *Tautan tidak berlaku · Minta tautan baru ke leader Anda.*, never a code (UI-220). An
+ * invite's token wins over a code: it names its own leader.
  */
 function Register() {
   const params = useSearchParams();
@@ -95,6 +101,10 @@ function Register() {
   const rules = all.password;
   const [invite, setInvite] = useState<InviteBanner | null>(null);
   const [inviteError, setInviteError] = useState<ApiError | null>(null);
+  /** A leader's link, read signed out (ADR-0291 §1): whose team, the KPM, the insurer the form is locked to. */
+  const [link, setLink] = useState<InvitePreview | null>(null);
+  /** The link or the invite opens nothing — `404` or `410`: *Tautan tidak berlaku*. */
+  const [dead, setDead] = useState(false);
   const [form, setForm] = useState({
     fullName: '', email: '', password: '', confirmPassword: '', companyId: '', agentCode: '',
     dateOfBirth: '', companyJoinMonth: '', workStatus: '' as WorkStatus | '', gender: '' as Gender | '',
@@ -114,12 +124,34 @@ function Register() {
         // Filled in from the invite: the insurer and the code are held to it, the name is theirs to correct.
         setForm((f) => ({ ...f, fullName: f.fullName || banner.fullName, companyId: banner.companyId, agentCode: banner.agentCode }));
       })
-      .catch((err) => { if (live) setInviteError(toDisplayError(err)); });
+      .catch((err) => {
+        if (!live) return;
+        const shown = toDisplayError(err);
+        if (isDeadLink(shown)) setDead(true);
+        else setInviteError(shown);
+      });
     return () => { live = false; };
   }, [token]);
 
-  // *Create an account without a code* stays on this page: the refusal about the code goes with the code.
-  useEffect(() => { setError(null); }, [leaderCode]);
+  useEffect(() => {
+    setError(null);
+    if (!leaderCode) return;
+    let live = true;
+    previewInvite(leaderCode)
+      .then((read) => {
+        if (!live) return;
+        setLink(read);
+        // Locked to the KPM's insurer: the server takes it whatever arrives, and the form shows it.
+        setForm((f) => ({ ...f, companyId: read.companyId }));
+      })
+      .catch((err) => {
+        if (!live) return;
+        const shown = toDisplayError(err);
+        if (isDeadLink(shown)) setDead(true);
+        else setError(shown);
+      });
+    return () => { live = false; };
+  }, [leaderCode]);
 
   useEffect(() => {
     let live = true;
@@ -191,7 +223,10 @@ function Register() {
       }
       setDone(true);
     } catch (err) {
-      setError(toDisplayError(err));
+      const shown = toDisplayError(err);
+      // A link that stopped working between reading it and sending the form: said as a dead link, never a code.
+      if ((leaderCode || token) && isDeadLink(shown)) setDead(true);
+      else setError(shown);
     } finally {
       // Still busy while the page leaves, so the form is never offered twice.
       if (!leaving) setBusy(false);
@@ -205,7 +240,7 @@ function Register() {
       ? signInPathFrom({ pathname: '/join', search: `?code=${encodeURIComponent(leaderCode)}` })
       : '/login';
 
-  if (token && !invite) {
+  if (dead || (token && !invite)) {
     return (
       <main className={AUTH_PAGE}>
         {/* P19.6-T1 AC-13 (ADR-0218 §9): the link's KPM, `?kpm=` or the invitation's. */}
@@ -214,14 +249,14 @@ function Register() {
           <h1 className="mb-6 font-display text-3xl font-bold text-navy">{t.title}</h1>
         </PublicTitle>
         <Card>
-          {inviteError ? (
-            <div className="flex flex-col gap-3">
-              <ErrorBanner {...inviteError} />
-              <div className="flex flex-wrap gap-2">
-                <ButtonLink href="/login" variant="secondary">{t.signIn}</ButtonLink>
-                <ButtonLink href="/register" variant="secondary">{t.invite.withoutInvite}</ButtonLink>
-              </div>
-            </div>
+          {dead ? (
+            // UI-220 (24 Nov): the plain words, and the two ways on — signing in, or an account made without the link.
+            <DeadLinkCard>
+              <ButtonLink href="/login" variant="secondary" className="w-full">{t.signIn}</ButtonLink>
+              <ButtonLink href="/register" variant="secondary" className="w-full">{t.invite.withoutInvite}</ButtonLink>
+            </DeadLinkCard>
+          ) : inviteError ? (
+            <ErrorBanner {...inviteError} />
           ) : (
             <Skeleton label={t.invite.checking}><SkeletonText lines={4} /></Skeleton>
           )}
@@ -250,19 +285,15 @@ function Register() {
         </p>
       )}
 
-      {invite && (
-        <Card className="mb-4 border-l-4 border-l-primary" density="compact">
-          <p className="font-display text-lg font-bold text-navy">{t.invite.banner({ leader: invite.leaderName, kpm: invite.kpm.code })}</p>
-          <p className="mt-1 text-md text-muted">{t.invite.bannerLine({ branch: invite.kpm.branchName, company: invite.companyName })}</p>
-        </Card>
+      {/* UI-219 (24 Nov), Appendix A: *✓ Tim <LEADER> · <KPM>* — the team the account joins as it is made. */}
+      {(invite || link) && (
+        <TeamStrip
+          word={t.invite.team}
+          leader={invite ? invite.leaderName : link!.leaderName}
+          kpm={invite ? invite.kpm.branchName : link!.kpmName}
+        />
       )}
-
-      {leaderCode && (
-        <Card className="mb-4 border-l-4 border-l-primary" density="compact">
-          <p className="font-display text-lg font-bold text-navy">{t.code.banner({ code: leaderCode.toUpperCase() })}</p>
-          <p className="mt-1 text-md text-muted">{t.code.bannerLine}</p>
-        </Card>
-      )}
+      {leaderCode && !link && !error && <Skeleton label={t.invite.checking}><SkeletonText lines={1} /></Skeleton>}
 
       <Card>
         {invite?.existingAccount ? (
@@ -289,10 +320,6 @@ function Register() {
         ) : (
           <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
             {error && !refusedField && <ErrorBanner {...error} />}
-            {/* A code that opens nothing (410): the way on without it, the ordinary sign-up. */}
-            {leaderCode && error?.code === 'ORG_INVITE_EXPIRED' && (
-              <ButtonLink href="/register" variant="secondary" className="self-start">{t.code.withoutCode}</ButtonLink>
-            )}
 
             <Field label={t.fullName} htmlFor="fullName">
               <TextInput
@@ -332,8 +359,9 @@ function Register() {
               htmlFor="companyId"
               hint={t.insurerHint}
             >
-              {invite ? (
-                <TextInput id="companyId" name="companyId" value={invite.companyName} readOnly className="bg-base text-muted" />
+              {invite || link ? (
+                // Locked to the inviting KPM's insurer (R1): shown, never chosen.
+                <TextInput id="companyId" name="companyId" value={invite ? invite.companyName : link!.companyName} readOnly className="bg-base text-muted" />
               ) : (
               <Select
                 id="companyId"
@@ -373,12 +401,6 @@ function Register() {
                 className={invite ? 'bg-base text-muted' : undefined}
               />
             </Field>
-
-            {invite && (
-              <Field label={t.invite.joinDate} htmlFor="joinDate">
-                <DateField id="joinDate" value={invite.joinDate} onChange={() => undefined} readOnly className="w-full" />
-              </Field>
-            )}
 
             <Field
               label={joinedLabel}
@@ -472,5 +494,25 @@ function Register() {
         )}
       </Card>
     </main>
+  );
+}
+
+/** A refusal that means *the link opens nothing* — `404` or `410` — rather than *not now*. */
+function isDeadLink(err: ApiError): boolean {
+  return err.code === 'NOT_FOUND' || err.code === 'ORG_INVITE_EXPIRED';
+}
+
+/**
+ * **The green strip** (UI-219 (24 Nov), Appendix A; the stop motion's `note n-grn`): a line check, *Tim*, the leader's
+ * NAME in capitals, and the KPM — the one thing the form says differently from the ordinary sign-up.
+ */
+function TeamStrip({ word, leader, kpm }: { word: string; leader: string; kpm: string }) {
+  return (
+    <p className="mb-4 flex items-center gap-1.5 rounded-md bg-pill-green px-3 py-2.5 text-md text-pill-green-ink" data-team-strip="">
+      <LineIcon name="check" className="h-4 w-4 shrink-0" />
+      <span className="min-w-0">
+        {word} <strong className="font-bold uppercase">{leader}</strong> · {kpm}
+      </span>
+    </p>
   );
 }

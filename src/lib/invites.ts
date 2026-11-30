@@ -120,6 +120,13 @@ export interface InviteBanner {
   existingAccount: boolean;
   expiresAt: string;
   /**
+   * **Who invites** (P19.32-T1 AC-1; ADR-0291 §1): the inviter's class and rung code — the orange AB / AAB label — and
+   * photo (`null`: initials). Optional so a fixture that is about something else need not.
+   */
+  leaderRole?: 'ab' | 'aab' | 'agent' | null;
+  leaderLevelCode?: string | null;
+  leaderPhotoUrl?: string | null;
+  /**
    * **The KPM's marks for the invitation's pages** (P19.6-T1 AC-13; ADR-0218 §9): its name, version, palette and logo
    * size, with its id for the files; `null` for AgencyBoost's. Optional so a fixture that is about something else need not.
    */

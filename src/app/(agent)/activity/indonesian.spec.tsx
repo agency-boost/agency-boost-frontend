@@ -25,6 +25,7 @@ const replace = vi.hoisted(() => vi.fn());
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace }),
   usePathname: () => nav.pathname,
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 const ACTIVITY_ENGLISH = englishOnly(activityMessages);

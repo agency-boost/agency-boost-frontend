@@ -176,19 +176,19 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
   };
 
   /** One editable cell: its value, *+ Isi* when empty, a pencil — or, while changed, its input and ✓. */
-  const cell = (field: SheetField, opts: { pencil?: boolean; title?: string } = {}) => {
+  const cell = (field: SheetField, opts: { pencil?: boolean; title?: string; wide?: boolean } = {}) => {
     const label = t.fields[field as keyof typeof t.fields];
     const value = valueOf(field);
     const mayEdit = editable && (opts.pencil ?? true);
     if (editing?.field === field) {
       return (
-        <EditCell key={field} label={label} field={field} draft={editing.draft} busy={busy} today={today}
+        <EditCell key={field} label={label} field={field} draft={editing.draft} busy={busy} today={today} wide={opts.wide}
           onDraft={(draft) => setEditing({ field, draft })} onSave={() => void save()} onCancel={() => setEditing(null)}
           error={fieldError} saveLabel={t.save({ field: label })} cancelLabel={t.cancel} words={t} />
       );
     }
     return (
-      <Cell key={field} label={label} title={opts.title}
+      <Cell key={field} label={label} title={opts.title} wide={opts.wide}
         action={mayEdit && value !== null ? { label: t.edit({ field: label }), onClick: () => startEdit(field, value) } : undefined}>
         {value !== null ? shown(field, value) : mayEdit ? (
           <button type="button" className={cn('font-bold text-primary-ink hover:underline', HIT_AREA)} onClick={() => startEdit(field)}>
@@ -263,7 +263,10 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
               {cell('dateOfBirth')}
               {cell('gender')}
               {cell('phone')}
-              {cell('email', { pencil: member.invitation !== 'signed_in', title: member.invitation === 'signed_in' ? t.emailSignedIn : undefined })}
+              {/* P19.33-T5 (UI-236): the email on its own row, the card's whole width, wrapping rather than running out. */}
+              {cell('email', {
+                pencil: member.invitation !== 'signed_in', title: member.invitation === 'signed_in' ? t.emailSignedIn : undefined, wide: true,
+              })}
             </div>
 
             {editable && missing.length > 0 && (
@@ -325,17 +328,19 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
 
 /** A field's box: its label, its value, and a pencil at its top right. */
 function Cell({
-  label, children, action, title,
+  label, children, action, title, wide = false,
 }: {
   label: string;
   children: ReactNode;
   action?: { label: string; onClick: () => void };
   title?: string;
+  /** P19.33-T5 (UI-236): a row of its own across the grid, the value wrapping — a long email. */
+  wide?: boolean;
 }) {
   return (
-    <div className="relative min-w-0 rounded-md bg-base px-3 py-2" title={title}>
+    <div className={cn('relative min-w-0 rounded-md bg-base px-3 py-2', wide && 'col-span-full')} title={title} data-cell-wide={wide || undefined}>
       <div className="pr-6 text-xs text-muted">{label}</div>
-      <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-md font-bold text-navy">{children}</div>
+      <div className={cn('mt-0.5 flex min-w-0 items-center gap-1.5 text-md font-bold text-navy', wide && 'block break-all pr-6')}>{children}</div>
       {action && (
         <button type="button" onClick={action.onClick} aria-label={action.label}
           className={cn('absolute right-1 top-1 flex h-8 w-8 items-center justify-center rounded-pill text-muted hover:bg-hover-row hover:text-navy', HIT_AFTER)}>
@@ -350,8 +355,9 @@ type Words = ReturnType<typeof useMessages<typeof memberSheetMessages.en>>;
 
 /** A field being changed: its own input — a date, a month, a choice, a number, an address — and ✓. */
 function EditCell({
-  label, field, draft, busy, today, onDraft, onSave, onCancel, error, saveLabel, cancelLabel, words,
+  label, field, draft, busy, today, onDraft, onSave, onCancel, error, saveLabel, cancelLabel, words, wide = false,
 }: {
+  wide?: boolean;
   label: string;
   field: SheetField;
   draft: string;
@@ -392,7 +398,7 @@ function EditCell({
     />
   );
   return (
-    <div className="col-span-2 min-w-0 rounded-md border-2 border-secondary bg-card px-3 py-1.5 sm:col-span-1">
+    <div className={cn('col-span-2 min-w-0 rounded-md border-2 border-secondary bg-card px-3 py-1.5', wide ? 'col-span-full' : 'sm:col-span-1')}>
       <label htmlFor={inputId} className="text-xs text-muted">{label}</label>
       <div className="flex items-center gap-1.5">
         {input}

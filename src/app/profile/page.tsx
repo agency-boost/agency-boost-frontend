@@ -39,6 +39,7 @@ import { listSessions } from '@/lib/sessions';
 import { useCan, useSession, type Me } from '@/lib/session';
 import { ChoiceSegments, dayShape, MonthShapeField } from '@/components/personal-fields';
 import { useSignOut } from '@/lib/use-sign-out';
+import { ProfilePhoneRows } from '@/components/push/profile-rows';
 
 /** The photo sheet, loaded the first time it opens (common.md: a sheet costs nothing until then). */
 const PhotoSheet = dynamic(() => import('@/components/profile/photo-sheet').then((m) => m.PhotoSheet), { ssr: false });
@@ -155,6 +156,8 @@ function ProfileBody({ say }: { say: Say }) {
         </>
       )}
       <Settings me={me} say={say} />
+      {/* P19.41 (ADR-0300; R11, R12): *Instal aplikasi di HP* and *Notifikasi*, a card under *Pengaturan*. */}
+      {me.membership && <ProfilePhoneRows />}
       <SectionHead>{t.security}</SectionHead>
       <Security />
     </>

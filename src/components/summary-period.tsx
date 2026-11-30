@@ -26,11 +26,18 @@ import {
  * Replaced rather than pushed, as the catalog's filters are: Back leaves the page rather than stepping through
  * every month looked at.
  */
-export function useSummaryPeriod(address: SummaryPeriodQuery) {
+export function useSummaryPeriod(
+  address: SummaryPeriodQuery,
+  /**
+   * **The view with no period in the address** (P19.33-T2; UI-224): the Personal Summary opens on *Tahunan* — `/summary`
+   * passes `year` — and *Bulanan* is one tap away. A coachee's tab keeps *Bulanan*.
+   */
+  opensOn: SummaryView = 'month',
+) {
   const router = useRouter();
   const pathname = usePathname();
   const [asked, setAsked] = useState<SummaryPeriodQuery>(address);
-  const [view, setView] = useState<SummaryView>(address.year ? 'year' : 'month');
+  const [view, setView] = useState<SummaryView>(address.year ? 'year' : address.month ? 'month' : opensOn);
 
   // The address moving under the page — Back, a link — moves the page with it.
   useEffect(() => {

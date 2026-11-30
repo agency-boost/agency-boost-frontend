@@ -1,5 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { api } from './api-client';
+import { useSession, type Me } from './session';
 import type { SurveyPending } from './surveys';
 
 /*
@@ -33,8 +34,20 @@ export function resetPending(value: SurveyPending | null = null): void {
   notify();
 }
 
+/**
+ * **Whether the reader may ask at all** (the walk of Phases 19.32–19.41, finding 9): a member of a KPM who holds
+ * `survey:respond` — every active tenant role does. Somebody in no KPM (a newcomer still looking for one) is refused
+ * `403 TENANT_NO_MEMBERSHIP`, and a membership without the grant (a person still waiting for a leader, a KPM's staff
+ * admin) `403 PERM_DENIED` — on every page, as the shell asked on each. They are not asked; they have nothing to answer.
+ */
+export function mayReadPending(me: Me | null | undefined): boolean {
+  return Boolean(me?.membership) && (me?.permissions.includes('survey:respond') ?? false);
+}
+
 /** The shell's pending surveys; `null` until read, or for a reader with none to read. */
 export function useSurveyPending(enabled = true): SurveyPending | null {
+  const { me } = useSession();
+  const asks = enabled && mayReadPending(me);
   const value = useSyncExternalStore(
     (listener) => {
       listeners.add(listener);
@@ -44,9 +57,9 @@ export function useSurveyPending(enabled = true): SurveyPending | null {
     () => null,
   );
   useEffect(() => {
-    if (enabled && pending === null && loading === null) void refreshPending();
-  }, [enabled]);
-  return enabled ? value : null;
+    if (asks && pending === null && loading === null) void refreshPending();
+  }, [asks]);
+  return asks ? value : null;
 }
 
 /** C-R2: the dot on *Lainnya* and on the *Survei* tile — a run open and not sent. */

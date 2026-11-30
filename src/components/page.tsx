@@ -3,6 +3,7 @@
 import { useContext, type ReactNode } from 'react';
 import { PageHeader } from '@/components/page-header';
 import { RequireSession, TitledPageContext } from '@/components/require-session';
+import { TourGuideBar } from '@/components/tour/tour-parts';
 
 /**
  * A page inside a group layout.
@@ -25,6 +26,7 @@ export function Page({
   actions,
   control,
   bell,
+  back,
   permission,
   children,
 }: {
@@ -43,6 +45,8 @@ export function Page({
   control?: ReactNode;
   /** Home's bell on its title row, below 1024px (UI-004; `PageHeader`). */
   bell?: boolean;
+  /** ‹ before the title on a phone, to the list this page is one item of (`PageHeader`). */
+  back?: { href: string; label: string };
   permission?: string;
   children: ReactNode;
 }) {
@@ -58,8 +62,15 @@ export function Page({
           actions={actions}
           control={control}
           bell={bell}
+          back={back}
         />
       )}
+      {/*
+        * P19.36-T2 AC-1 (R10; UI-237 (24 Nov)): the welcome tour's thin navy guide bar, under the title row of the page the
+        * tour is on — drawn by the page's own frame, so each step is the real page. Nothing anywhere else, and nothing
+        * outside the field application (`TourProvider`).
+        */}
+      {title !== undefined && !titledAbove && <TourGuideBar />}
       {/* What is inside is under a title now: a nested page's refusal is a section of this one. */}
       <TitledPageContext.Provider value={titledAbove || title !== undefined}>{children}</TitledPageContext.Provider>
     </>

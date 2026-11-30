@@ -80,6 +80,11 @@ export interface ActivationItemProgress {
   waiting: boolean;
   /** The record its source line links to (P18.8-T4 AC-2), for a done data-backed item; else `null`. */
   record: ActivationItemRecord | null;
+  /**
+   * **Added by the office after the hire started** (P19.33-T3; UI-226, ADR-0292 §4): when — the *Baru* tag. `null` for an
+   * item the checklist began with; optional for a fixture from before it.
+   */
+  addedAt?: string | null;
 }
 
 /** One of a member's closings (P18.8-T4 AC-3): what *Which case?* offers. */

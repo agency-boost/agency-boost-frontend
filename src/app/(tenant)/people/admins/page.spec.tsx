@@ -52,7 +52,7 @@ describe('P19.20-T4 KPM admins', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('P19.20-T4 AC-1 three tiles say who can do what: n Admins, n core leaders · set in All members — the owners in KPM Owner · n', async () => {
-    stubFetch({ '/members/admins': { body: [maya] }, '/people/stewards': { body: stewards } });
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [maya] }, '/people/stewards': { body: stewards } });
     renderInLayout(TenantLayout, <AdminsPage />, { me: me(true) });
 
     expect((await screen.findAllByText('Wilson Tanoto')).length).toBeGreaterThan(0);
@@ -62,7 +62,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('P19.20-T4 AC-2 an admin row: the label, the NAME, “code · admin since … · granted by …”, and Cabut', async () => {
-    stubFetch({ '/members/admins': { body: [maya] }, '/people/stewards': { body: stewards } });
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [maya] }, '/people/stewards': { body: stewards } });
     renderInLayout(TenantLayout, <AdminsPage />, { me: me(true) });
 
     const list = await screen.findByRole('list', { name: 'The KPM’s admins' });
@@ -74,6 +74,7 @@ describe('P19.20-T4 KPM admins', () => {
 
   it('P19.20-T4 AC-2 Cabut asks once, says they stay a member, and revokes', async () => {
     const { calls } = stubFetch({
+      '/staff-invitations': { body: [] },
       'DELETE /members/mem-maya/admin': { body: [] },
       '/members/admins': { body: [maya] },
       '/people/stewards': { body: stewards },
@@ -90,7 +91,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('P19.20-T4 AC-2 Tambah admin: the people picker — search, labels, never the reader or an admin — then Jadikan admin', async () => {
-    const { calls } = stubFetch({
+    const { calls } = stubFetch({ '/staff-invitations': { body: [] },
       'POST /members/mem-agus/admin': { body: [maya] },
       '/members/admins': { body: [maya] },
       '/people/stewards': { body: stewards },
@@ -114,7 +115,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('P19.20-T4 AC-3 an Admin reads it: no Tambah admin, no Cabut', async () => {
-    stubFetch({ '/members/admins': { body: [{ ...maya, canRevoke: false }] }, '/people/stewards': { body: stewards } });
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [{ ...maya, canRevoke: false }] }, '/people/stewards': { body: stewards } });
     renderInLayout(TenantLayout, <AdminsPage />, { me: me(false) });
 
     await screen.findByRole('list', { name: 'The KPM’s admins' });
@@ -124,7 +125,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('P19.20-T4 AC-2 nobody but the Owner yet', async () => {
-    stubFetch({ '/members/admins': { body: [] }, '/people/stewards': { body: { ...stewards, admins: 0 } } });
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [] }, '/people/stewards': { body: { ...stewards, admins: 0 } } });
     renderInLayout(TenantLayout, <AdminsPage />, { me: me(true) });
 
     expect(await screen.findByText('No admin yet: only the KPM Owner looks after this KPM.')).toBeInTheDocument();
@@ -132,7 +133,7 @@ describe('P19.20-T4 KPM admins', () => {
 
   it('on a phone, nobody but the Owner yet reads No admin yet alone (mockup screen 6)', async () => {
     atWidth(375);
-    stubFetch({ '/members/admins': { body: [] }, '/people/stewards': { body: { ...stewards, admins: 0 } } });
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [] }, '/people/stewards': { body: { ...stewards, admins: 0 } } });
     renderInLayout(TenantLayout, <AdminsPage />, { me: me(true) });
 
     expect(await screen.findByText('No admin yet')).toBeInTheDocument();
@@ -140,7 +141,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('names each owner once: in KPM Owner · n, never again at the KPM Owner tile’s foot (the walk of 2026-11-22)', async () => {
-    stubFetch({ '/members/admins': { body: [maya] }, '/people/stewards': { body: { ...stewards, owners: [wilsonOwner, sintaOwner] } } });
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [maya] }, '/people/stewards': { body: { ...stewards, owners: [wilsonOwner, sintaOwner] } } });
     renderInLayout(TenantLayout, <AdminsPage />, { me: me(true) });
     const owners = await screen.findByRole('region', { name: 'KPM Owner · 2' });
     expect(within(owners).getByText('Wilson Tanoto')).toBeInTheDocument();
@@ -150,7 +151,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('P19.27-T4 AC-1 KPM Owner · n: every owner, and the Owner removes another after one question — never themselves', async () => {
-    const { calls } = stubFetch({
+    const { calls } = stubFetch({ '/staff-invitations': { body: [] },
       '/members/admins': { body: [maya] },
       '/people/stewards': { body: { ...stewards, owners: [wilsonOwner, sintaOwner] } },
       'DELETE /members/mem-sari/owner': { body: { owners: [wilsonOwner], canManage: true } },
@@ -176,7 +177,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('P19.27-T4 AC-1 the last owner cannot be removed: the item is there, greyed, saying to add another first', async () => {
-    stubFetch({ '/members/admins': { body: [maya] }, '/people/stewards': { body: { ...stewards, owners: [{ ...wilsonOwner, userId: 'u-other' }] } } });
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [maya] }, '/people/stewards': { body: { ...stewards, owners: [{ ...wilsonOwner, userId: 'u-other' }] } } });
     renderInLayout(TenantLayout, <AdminsPage />, { me: me(true) });
 
     const card = await screen.findByRole('region', { name: 'KPM Owner · 1' });
@@ -187,7 +188,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('P19.27-T4 AC-1 an Admin reads the owners without the controls', async () => {
-    stubFetch({ '/members/admins': { body: [{ ...maya, canRevoke: false }] }, '/people/stewards': { body: { ...stewards, owners: [wilsonOwner, sintaOwner], canManageOwners: false } } });
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [{ ...maya, canRevoke: false }] }, '/people/stewards': { body: { ...stewards, owners: [wilsonOwner, sintaOwner], canManageOwners: false } } });
     renderInLayout(TenantLayout, <AdminsPage />, { me: me(false) });
 
     const card = await screen.findByRole('region', { name: 'KPM Owner · 2' });
@@ -197,7 +198,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('P19.27-T4 AC-1 Add owner: the KPM’s members, the owners left out; Make owner, then the toast', async () => {
-    const { calls } = stubFetch({
+    const { calls } = stubFetch({ '/staff-invitations': { body: [] },
       '/members/admins': { body: [maya] },
       '/people/stewards': { body: stewards },
       '/members/tree': { body: tree },
@@ -221,7 +222,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('P19.27-T4 AC-2 on a phone the three descriptions are behind ⓘ, and the core-leader note is not drawn', async () => {
-    stubFetch({ '/members/admins': { body: [maya] }, '/people/stewards': { body: stewards } });
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [maya] }, '/people/stewards': { body: stewards } });
     renderInLayout(TenantLayout, <AdminsPage />, { me: me(true) });
 
     await screen.findByRole('region', { name: 'KPM Owner · 1' });
@@ -232,7 +233,7 @@ describe('P19.20-T4 KPM admins', () => {
   });
 
   it('P19.20-T4 AC-1 in Indonesian, word for word', async () => {
-    stubFetch({ '/members/admins': { body: [maya] }, '/people/stewards': { body: stewards } });
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [maya] }, '/people/stewards': { body: stewards } });
     renderInIndonesian(<AdminsPage />, { me: me(true) });
 
     expect(await screen.findByText('Semua di KPM ini, termasuk tambah / cabut admin', { selector: 'p' })).toBeInTheDocument();
@@ -241,5 +242,115 @@ describe('P19.20-T4 KPM admins', () => {
     expect(screen.getByText('4 orang · atur di All members')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tambah admin' })).toBeInTheDocument();
     expect(screen.getByText(/admin sejak Mar 2026 · diberikan oleh WILSON TANOTO/)).toBeInTheDocument();
+  });
+});
+
+/**
+ * **Admins who are not agents** (P19.32-T3; ADR-0291 §4; UI-221 (24 Nov); the stop motion's section C): *Tambah admin*'s
+ * two tabs, *Undang via email*, the *Menunggu* row with *Kirim ulang* / *Batalkan*, and the *Staf* row.
+ */
+describe('P19.32-T3 KPM admins who are not agents (UI-221)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const rina = {
+    membershipId: 'mem-rina', fullName: 'Rina Kartika', initials: 'RK', agentCode: '', role: 'agent',
+    grantedAt: '2026-11-22T02:00:00.000Z', grantedByName: 'Wilson Tanoto', canRevoke: true, photoUrl: null,
+    staff: true, email: 'rina.admin@gmail.com',
+  };
+  const waiting = {
+    invitationId: 'inv-dewi', fullName: 'Dewi Lestari', email: 'dewi.admin@gmail.com', status: 'pending',
+    invitedAt: '2026-11-28T03:00:00.000Z', expiresAt: '2026-12-12T03:00:00.000Z',
+  };
+
+  it('AC-1 Tambah admin opens on Pilih anggota beside Undang via email; Nama + Email → Kirim undangan, then the toast and the Menunggu row', async () => {
+    const { calls } = stubFetch({
+      'POST /staff-invitations': { body: [{ ...waiting, invitationId: 'inv-rina', fullName: 'Rina Kartika', email: 'rina.admin@gmail.com' }] },
+      '/staff-invitations': { body: [] },
+      '/members/admins': { body: [maya] },
+      '/people/stewards': { body: stewards },
+      '/members/tree': { body: tree },
+    });
+    renderInLayout(TenantLayout, <AdminsPage />, { me: me(true) });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Add admin' }));
+    const picker = await screen.findByRole('dialog', { name: 'Add admin' });
+    expect(within(picker).getByRole('button', { name: 'Choose a member' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(within(picker).getByRole('button', { name: 'Invite by email' }));
+
+    const form = await screen.findByRole('dialog', { name: 'Add admin' });
+    expect(within(form).getByRole('button', { name: 'Invite by email' })).toHaveAttribute('aria-pressed', 'true');
+    // Two fields — no agent code, no insurer.
+    expect(within(form).getAllByRole('textbox')).toHaveLength(2);
+    const send = within(form).getByRole('button', { name: 'Send invitation' });
+    expect(send).toBeDisabled();
+    await userEvent.type(within(form).getByLabelText('Name'), 'Rina Kartika');
+    await userEvent.type(within(form).getByLabelText('Email'), 'Rina.Admin@gmail.com');
+    await userEvent.click(send);
+
+    const post = calls.find((c) => c.url.endsWith('/staff-invitations') && c.init.method === 'POST')!;
+    expect(JSON.parse(post.init.body as string)).toEqual({ fullName: 'Rina Kartika', email: 'Rina.Admin@gmail.com' });
+    expect(await screen.findByText('Admin invitation sent to rina.admin@gmail.com')).toBeInTheDocument();
+    const row = document.querySelector('[data-invitation="inv-rina"]') as HTMLElement;
+    expect(row).toHaveTextContent('Rina Kartika');
+    expect(row).toHaveTextContent('rina.admin@gmail.com');
+    expect(row).toHaveTextContent('Waiting');
+  });
+
+  it('AC-3 a staff admin’s row: the Staf pill, no AB / AAB label, the email for a line', async () => {
+    stubFetch({ '/staff-invitations': { body: [] }, '/members/admins': { body: [maya, rina] }, '/people/stewards': { body: { ...stewards, admins: 2 } } });
+    renderInLayout(TenantLayout, <AdminsPage />, { me: me(true) });
+
+    const row = (await screen.findByText('Rina Kartika')).closest('li')!;
+    expect(row).toHaveAttribute('data-staff');
+    expect(within(row).getByText('Staff')).toBeInTheDocument();
+    expect(row).toHaveTextContent('rina.admin@gmail.com · admin since Nov 2026');
+    expect(row).not.toHaveTextContent(/^AB/);
+  });
+
+  it('AC-3 Menunggu: ⋯ holds Kirim ulang and Batalkan; Batalkan asks once, then the invitation goes', async () => {
+    const { calls } = stubFetch({
+      'POST /staff-invitations/inv-dewi/resend': { body: [waiting] },
+      'DELETE /staff-invitations/inv-dewi': { body: [] },
+      '/staff-invitations': { body: [waiting] },
+      '/members/admins': { body: [maya] },
+      '/people/stewards': { body: stewards },
+    });
+    renderInLayout(TenantLayout, <AdminsPage />, { me: me(true) });
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Invitation for Dewi Lestari' }));
+    expect(screen.getAllByRole('menuitem').map((i) => i.textContent)).toEqual(['Send again', 'Cancel invitation']);
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Send again' }));
+    await vi.waitFor(() => expect(calls.some((c) => c.url.endsWith('/staff-invitations/inv-dewi/resend'))).toBe(true));
+    expect(await screen.findByText('Admin invitation sent to dewi.admin@gmail.com')).toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Invitation for Dewi Lestari' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Cancel invitation' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog).toHaveTextContent('Cancel the admin invitation for DEWI LESTARI?');
+    expect(dialog).toHaveTextContent('Its link stops working.');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Cancel invitation' }));
+    await vi.waitFor(() => expect(calls.some((c) => c.url.endsWith('/staff-invitations/inv-dewi') && c.init.method === 'DELETE')).toBe(true));
+  });
+
+  it('AC-3 an Admin reads Menunggu without its actions', async () => {
+    stubFetch({ '/staff-invitations': { body: [waiting] }, '/members/admins': { body: [{ ...maya, canRevoke: false }] }, '/people/stewards': { body: stewards } });
+    renderInLayout(TenantLayout, <AdminsPage />, { me: me(false) });
+    expect(await screen.findByText('Dewi Lestari')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Invitation for Dewi Lestari' })).not.toBeInTheDocument();
+  });
+
+  it('AC-1, AC-3 in Indonesian: Undang via email, Pilih anggota, Kirim undangan, Staf, Menunggu', async () => {
+    stubFetch({ '/staff-invitations': { body: [waiting] }, '/members/admins': { body: [rina] }, '/people/stewards': { body: stewards }, '/members/tree': { body: tree } });
+    renderInIndonesian(<TenantLayout><AdminsPage /></TenantLayout>, { me: me(true) });
+    expect(await screen.findByText('Staf')).toBeInTheDocument();
+    expect(screen.getByText('Menunggu')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Tambah admin' }));
+    const picker = await screen.findByRole('dialog', { name: 'Tambah admin' });
+    await userEvent.click(within(picker).getByRole('button', { name: 'Undang via email' }));
+    const form = await screen.findByRole('dialog', { name: 'Tambah admin' });
+    expect(within(form).getByLabelText('Nama')).toBeInTheDocument();
+    expect(within(form).getByLabelText('Email')).toHaveAttribute('placeholder', 'nama@email.com');
+    expect(within(form).getByRole('button', { name: 'Kirim undangan' })).toBeDisabled();
+    expect(within(form).getByRole('button', { name: 'Pilih anggota' })).toBeInTheDocument();
   });
 });

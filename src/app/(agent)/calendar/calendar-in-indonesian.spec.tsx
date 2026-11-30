@@ -137,7 +137,7 @@ describe('P18.10-T4 the calendar in Indonesian', () => {
     noEnglishLeft();
   });
 
-  it('P18.10-T4 AC-1 an invitee’s detail: Terima and Tolak, the organiser’s chip, and the entry’s name says it waits', async () => {
+  it('P19.34-T1 AC-1 an invitee’s detail: Tolak and Hadir (UI-231), the organiser’s chip, and the entry’s name says it waits', async () => {
     const invited = entry({
       entryId: 'e-invite', title: 'Coaching review', readerIs: 'invitee', myAnswer: 'pending',
       organiser: { membershipId: 'mem-hendra', name: 'Hendra Kusnadi' },
@@ -147,7 +147,9 @@ describe('P18.10-T4 the calendar in Indonesian', () => {
     const name = 'Rapat internal: Coaching review, 09.00–09.30, menunggu jawaban Anda';
     await userEvent.click(within(await grid()).getByRole('button', { name }));
     const box = await screen.findByRole('dialog', { name: 'Coaching review' });
-    expect(within(box).getByRole('button', { name: 'Terima' })).toBeInTheDocument();
+    expect(within(box).getByRole('button', { name: 'Hadir' })).toBeInTheDocument();
+    // The reader's own chip says their answer, in the stop motion's words.
+    expect(within(box).getByText('Agus Santoso').closest('li')).toHaveTextContent('Belum menjawab');
     expect(within(box).getByRole('button', { name: 'Tolak' })).toBeInTheDocument();
     expect(within(box).getByRole('button', { name: 'Penyelenggara' })).toBeInTheDocument();
     noEnglishLeft();

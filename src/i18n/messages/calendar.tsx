@@ -28,9 +28,10 @@ import { kept } from '@/i18n/kept';
  */
 
 /** What the reader owes an entry, said after its name: an answer, or nothing (it was placed on them). */
-type Owes = 'waiting' | 'placed' | null;
+type Owes = 'waiting' | 'placed' | 'declined' | null;
 
-const OWES_EN = { waiting: ', waiting for your answer', placed: ', placed on your calendar' };
+/** P19.34-T1: *declined* — an entry or an event the reader answered *Tolak* stays on their calendar, faded and struck. */
+const OWES_EN = { waiting: ', waiting for your answer', placed: ', placed on your calendar', declined: ', declined' };
 
 const en = {
   /** The page's title (`:276`): the nav item (§A.1). */
@@ -108,15 +109,18 @@ const en = {
   invitees: 'Invitees',
   noOneElse: 'No one else invited',
   organiser: 'Organiser',
-  accepted: 'Accepted',
+  /** P19.34-T1 (UI-231): each answer as the organiser reads it — *Hadir · Tolak · Belum menjawab*. */
+  accepted: 'Attending',
   declined: 'Declined',
-  noAnswer: 'No answer yet',
+  noAnswer: 'Not answered yet',
   /** After the name, so a placed member's chip reads *{name}, time placed by the organiser*. */
   placedChip: ', time placed by the organiser',
-  accept: 'Accept',
+  /** P19.34-T1 (UI-231): the invitee's two answers, then *Ubah jawaban* to change the one given. */
+  accept: 'Attending',
   decline: 'Decline',
+  changeAnswer: 'Change answer',
   answeredAccepted: 'Invitation accepted.',
-  answeredDeclined: 'Invitation declined. It is no longer on your calendar.',
+  answeredDeclined: 'Invitation declined.',
   close: 'Close',
   edit: 'Edit',
   delete: 'Delete',
@@ -237,7 +241,7 @@ const en = {
   eventChip: kept('Event'),
 };
 
-const OWES_ID = { waiting: ', menunggu jawaban Anda', placed: ', diblok di kalender Anda' };
+const OWES_ID = { waiting: ', menunggu jawaban Anda', placed: ', diblok di kalender Anda', declined: ', ditolak' };
 
 const id: MessagesOf<typeof en> = {
   title: kept('Calendar'),
@@ -295,14 +299,15 @@ const id: MessagesOf<typeof en> = {
   invitees: 'Yang diundang',
   noOneElse: 'Tidak ada orang lain yang diundang',
   organiser: 'Penyelenggara',
-  accepted: 'Diterima',
-  declined: 'Ditolak',
-  noAnswer: 'Belum ada jawaban',
+  accepted: 'Hadir',
+  declined: 'Tolak',
+  noAnswer: 'Belum menjawab',
   placedChip: ', waktu diblok oleh penyelenggara',
-  accept: 'Terima',
+  accept: 'Hadir',
   decline: 'Tolak',
+  changeAnswer: 'Ubah jawaban',
   answeredAccepted: 'Undangan diterima.',
-  answeredDeclined: 'Undangan ditolak. Undangan ini tidak lagi ada di kalender Anda.',
+  answeredDeclined: 'Undangan ditolak.',
   close: 'Tutup',
   edit: 'Ubah',
   delete: 'Hapus',

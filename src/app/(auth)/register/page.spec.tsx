@@ -343,7 +343,10 @@ describe('register', () => {
     );
   });
 
-  describe('on a leader’s invite (P18.8-T3 AC-4, ADR-0170 §3)', () => {
+  /** The green strip's words as the page draws them (UI-219 (24 Nov)): *Team <LEADER> · <KPM>*. */
+  const strip = () => document.querySelector('[data-team-strip]');
+
+  describe('on a leader’s invite (P18.8-T3 AC-4, ADR-0170 §3; drawn as P19.32-T1 AC-2 has it)', () => {
     const TOKEN = 'kpm-1.secret';
     const BANNER = {
       leaderName: 'Agus Prasetyo', kpm: { code: '0417', branchName: 'BSD City Branch' }, companyId: 'co-2', companyName: 'Prudential',
@@ -351,11 +354,11 @@ describe('register', () => {
     };
     afterEach(() => { query.current = ''; });
 
-    it('P18.8-T3 AC-4 shows the banner, the name filled in, and the insurer, the agent code and the join date read-only', async () => {
+    it('P19.32-T1 AC-2 the green strip, exactly the ordinary fields — the name filled in, the insurer and the code locked, no join date', async () => {
       query.current = `invite=${TOKEN}`;
       const { calls } = stubFetch({ '/companies': { body: INSURERS }, '/invites/': { body: BANNER } });
       renderWithSession(<RegisterPage />, { me: null });
-      expect(await screen.findByText("You're joining Agus Prasetyo's team · KPM 0417")).toBeInTheDocument();
+      await vi.waitFor(() => expect(strip()).toHaveTextContent('Team Agus Prasetyo · BSD City Branch'));
       expect(calls.some((c) => c.url.endsWith(`/invites/${encodeURIComponent(TOKEN)}`))).toBe(true);
       expect(screen.getByLabelText('Full name')).toHaveValue('Yusuf Hidayat');
       expect(screen.getByLabelText('Full name')).not.toHaveAttribute('readonly');
@@ -363,24 +366,11 @@ describe('register', () => {
       expect(screen.getByLabelText('Agent code')).toHaveAttribute('readonly');
       expect(screen.getByLabelText('Insurer')).toHaveValue('Prudential');
       expect(screen.getByLabelText('Insurer')).toHaveAttribute('readonly');
-      expect(screen.getByLabelText('Join date')).toHaveValue('2026-10-27');
-      expect(screen.getByLabelText('Join date')).toHaveAttribute('readonly');
-      // Already holding an account goes to sign in, and back to the invite after.
+      // The ordinary form's fields and no other (R1): the join date is the invite's, kept by the server.
+      expect(screen.queryByLabelText('Join date')).not.toBeInTheDocument();
+      expect(screen.queryByText(/added separately|just your login/)).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Already have an account? Sign in' }))
         .toHaveAttribute('href', `/login?next=${encodeURIComponent(`/join?invite=${encodeURIComponent(TOKEN)}`)}`);
-    });
-
-    it('P18.8-T3 AC-4 says nothing of the office being added separately: accepting the invite places them in it', async () => {
-      // Found walking a production build at 768px (2026-10-27): the line stood beside the banner and contradicted it.
-      query.current = `invite=${TOKEN}`;
-      stubFetch({ '/companies': { body: INSURERS }, '/invites/': { body: BANNER } });
-      renderWithSession(<RegisterPage />, { me: null });
-      await screen.findByText("You're joining Agus Prasetyo's team · KPM 0417");
-      expect(screen.queryByText(/added separately|just your login/)).not.toBeInTheDocument();
-      // The title keeps the line's gap at every size, so the banner does not start against it.
-      const title = screen.getByRole('heading', { level: 1, name: 'Create your account' });
-      expect(title).toHaveClass('mb-6');
-      expect(title).not.toHaveClass('max-md:mb-6');
     });
 
     it('P18.8-T3 AC-4 registers with the invite’s token, insurer and code; P19.12-T2 AC-3 and lands in the team, signed in', async () => {
@@ -391,7 +381,7 @@ describe('register', () => {
       });
       const adopt = vi.fn(async () => JOINED);
       renderWithSession(<RegisterPage />, { me: null, adopt });
-      await screen.findByText("You're joining Agus Prasetyo's team · KPM 0417");
+      await vi.waitFor(() => expect(strip()).not.toBeNull());
       await userEvent.type(screen.getByLabelText('Email'), 'yusuf@new.test');
       await userEvent.type(screen.getByLabelText('Password'), 'a long enough password');
       await userEvent.type(screen.getByLabelText('Confirm password'), 'a long enough password');
@@ -401,7 +391,6 @@ describe('register', () => {
       expect(JSON.parse(register.init.body as string)).toMatchObject({
         fullName: 'Yusuf Hidayat', companyId: 'co-2', agentCode: '80777', inviteToken: TOKEN, email: 'yusuf@new.test',
       });
-      // In the leader's unit as it is made (ADR-0170 §3), and signed in: Home, where signing in lands a member.
       await vi.waitFor(() => expect(push).toHaveBeenCalledWith('/home'));
       expect(adopt).toHaveBeenCalledWith('tok-new');
     });
@@ -413,29 +402,28 @@ describe('register', () => {
         '/auth/register': { status: 201, body: { status: 'verification_sent' } },
       });
       renderWithSession(<RegisterPage />, { me: null });
-      await screen.findByText("You're joining Agus Prasetyo's team · KPM 0417");
+      await vi.waitFor(() => expect(strip()).not.toBeNull());
       await userEvent.type(screen.getByLabelText('Email'), 'rina@kpm0417.test');
       await userEvent.type(screen.getByLabelText('Password'), 'a long enough password');
       await userEvent.type(screen.getByLabelText('Confirm password'), 'a long enough password');
       await personal();
       await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
       await screen.findByText(/may already have an account/);
-      // Nothing says they are in the team: an address that existed joins nobody.
-      expect(screen.queryByText(/Agus Prasetyo's team\./)).toBeNull();
       expect(screen.getByRole('link', { name: 'Sign in' }))
         .toHaveAttribute('href', `/login?next=${encodeURIComponent(`/join?invite=${encodeURIComponent(TOKEN)}`)}`);
     });
 
-    it('P18.8-T3 AC-4 a link that opens nothing says so plainly, and offers signing in or registering without it', async () => {
+    it('P19.32-T1 AC-3 a link that opens nothing reads Tautan tidak berlaku — never a code — with the two ways on', async () => {
       query.current = `invite=${TOKEN}`;
       stubFetch({
         '/companies': { body: INSURERS },
-        '/invites/': { status: 404, body: { error: { code: 'NOT_FOUND', message: 'This invite has expired. Ask whoever sent it to send it again.', requestId: 'r' } } },
+        '/invites/': { status: 404, body: { error: { code: 'NOT_FOUND', message: 'This invite has expired.', requestId: 'r' } } },
       });
       renderWithSession(<RegisterPage />, { me: null });
-      expect(await screen.findByText('This invite has expired. Ask whoever sent it to send it again.')).toBeInTheDocument();
+      expect(await screen.findByText('This link is no longer valid')).toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Create an account without an invite' })).toHaveAttribute('href', '/register');
       expect(screen.queryByRole('button', { name: 'Create account' })).not.toBeInTheDocument();
+      expect(document.body).not.toHaveTextContent('NOT_FOUND');
     });
 
     it('P18.8-T3 AC-4 an invite for an account that exists sends them to sign in and accept', async () => {
@@ -448,33 +436,43 @@ describe('register', () => {
     });
   });
 
-  describe('on a leader’s link (P19.10-T2 AC-2, ADR-0236 §1)', () => {
+  describe('on a leader’s link (P19.10-T2 AC-2, ADR-0236 §1; P19.32-T1 AC-2, ADR-0291 §1)', () => {
     afterEach(() => { query.current = ''; });
+    const PREVIEW = {
+      code: 'JOR417', kpmLabel: 'Prudential — KPM 00001 · KaiZen Family', leaderName: 'Stefan Kurniawan', leaderRole: 'ab',
+      leaderLevelCode: 'AB', leaderPhotoUrl: null, kpmCode: '00001', kpmName: 'KaiZen Family', companyId: 'co-2',
+      companyName: 'Prudential',
+    };
 
-    it('P19.10-T2 AC-2 says the code and that nobody has to approve it, and nothing of the office being added separately', async () => {
+    it('P19.32-T1 AC-2 the strip ✓ Tim STEFAN KURNIAWAN · KaiZen Family, read signed out; the insurer locked to the KPM’s; no code named', async () => {
       query.current = 'code=jor417';
-      const { calls } = stubFetch({ '/companies': { body: INSURERS } });
+      const { calls } = stubFetch({ '/companies': { body: INSURERS }, '/join/invite': { body: PREVIEW } });
       renderWithSession(<RegisterPage />, { me: null });
-      expect(await screen.findByText("You're joining with invite code JOR417")).toBeInTheDocument();
-      expect(screen.getByText(/in the team of the leader who shared this code\. Nobody has to approve it\./)).toBeInTheDocument();
+      await vi.waitFor(() => expect(strip()).toHaveTextContent('Team Stefan Kurniawan · KaiZen Family'));
+      expect(calls.find((c) => c.url.includes('/join/invite'))!.url).toContain('code=jor417');
+      expect(screen.getByLabelText('Insurer')).toHaveValue('Prudential');
+      expect(screen.getByLabelText('Insurer')).toHaveAttribute('readonly');
       expect(screen.queryByText(/added separately|just your login/)).not.toBeInTheDocument();
-      expect(screen.getByRole('heading', { level: 1, name: 'Create your account' })).toHaveClass('mb-6');
-      // No leader or office is read for a visitor: who holds a code is read signed in.
-      expect(calls.some((c) => c.url.includes('/join/invite'))).toBe(false);
-      // Already holding an account signs in and comes back to the code's page.
+      expect(screen.queryByText(/invite code/i)).not.toBeInTheDocument();
       expect(screen.getByRole('link', { name: 'Already have an account? Sign in' }))
         .toHaveAttribute('href', `/login?next=${encodeURIComponent('/join?code=jor417')}`);
     });
 
-    it('P19.10-T2 AC-2 registers with the code; P19.12-T2 AC-3 and lands in the leader’s team, signed in', async () => {
+    it('P19.10-T2 AC-2 registers with the code and the KPM’s insurer; P19.12-T2 AC-3 and lands in the leader’s team, signed in', async () => {
       query.current = 'code=JOR417';
       const { calls } = stubFetch({
-        '/companies': { body: INSURERS },
+        '/companies': { body: INSURERS }, '/join/invite': { body: PREVIEW },
         '/auth/register': { status: 201, body: SIGNED_IN },
       });
       const adopt = vi.fn(async () => JOINED);
       renderWithSession(<RegisterPage />, { me: null, adopt });
-      await fill();
+      await vi.waitFor(() => expect(strip()).not.toBeNull());
+      await userEvent.type(screen.getByLabelText('Full name'), 'Rina Wijaya');
+      await userEvent.type(screen.getByLabelText('Email'), 'rina@kpm0417.test');
+      await userEvent.type(screen.getByLabelText('Password'), 'a long enough password');
+      await userEvent.type(screen.getByLabelText('Confirm password'), 'a long enough password');
+      await userEvent.type(screen.getByLabelText('Agent code'), '88213');
+      await personal();
       await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
       const register = calls.find((c) => c.url.includes('/auth/register'))!;
       expect(JSON.parse(register.init.body as string)).toMatchObject({
@@ -484,25 +482,21 @@ describe('register', () => {
       expect(adopt).toHaveBeenCalledWith('tok-new');
     });
 
-    it('P19.10-T2 AC-2 a code that opens nothing is refused in the server’s words, with the way on without it', async () => {
+    it('P19.32-T1 AC-3 a link that opens nothing reads Tautan tidak berlaku, never its code, with the way on without it', async () => {
       query.current = 'code=NOPE99';
       stubFetch({
         '/companies': { body: INSURERS },
-        '/auth/register': {
-          status: 410,
-          body: { error: { code: 'ORG_INVITE_EXPIRED', message: 'That invite is not valid.', requestId: 'r' } },
-        },
+        '/join/invite': { status: 410, body: { error: { code: 'ORG_INVITE_EXPIRED', message: 'That invite is not valid.', requestId: 'r' } } },
       });
       renderWithSession(<RegisterPage />, { me: null });
-      await fill();
-      await userEvent.click(screen.getByRole('button', { name: 'Create account' }));
-      expect(await screen.findByText('That invite is not valid.')).toBeInTheDocument();
-      expect(screen.getByRole('link', { name: 'Create an account without a code' })).toHaveAttribute('href', '/register');
+      expect(await screen.findByText('This link is no longer valid')).toBeInTheDocument();
+      expect(screen.getByRole('link', { name: 'Create an account without an invite' })).toHaveAttribute('href', '/register');
+      expect(document.body).not.toHaveTextContent('ORG_INVITE_EXPIRED');
     });
 
     it('P19.10-T2 AC-2 an invite’s token wins over a code: it names its own leader', async () => {
       query.current = 'invite=kpm-1.secret&code=JOR417';
-      stubFetch({
+      const { calls } = stubFetch({
         '/companies': { body: INSURERS },
         '/invites/': { body: {
           leaderName: 'Agus Prasetyo', kpm: { code: '0417', branchName: 'BSD City Branch' }, companyId: 'co-2', companyName: 'Prudential',
@@ -510,8 +504,8 @@ describe('register', () => {
         } },
       });
       renderWithSession(<RegisterPage />, { me: null });
-      expect(await screen.findByText("You're joining Agus Prasetyo's team · KPM 0417")).toBeInTheDocument();
-      expect(screen.queryByText(/invite code JOR417/)).not.toBeInTheDocument();
+      await vi.waitFor(() => expect(strip()).toHaveTextContent('Team Agus Prasetyo · BSD City Branch'));
+      expect(calls.some((c) => c.url.includes('/join/invite'))).toBe(false);
     });
   });
 });

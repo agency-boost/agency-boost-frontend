@@ -22,7 +22,8 @@ const open = async (view: HomeView, how: 'en' | 'id' = 'en', me = WILSON_OWNER) 
   return stub;
 };
 
-const tile = (label: RegExp) => screen.getByText(label).closest('a')!;
+/** A tile by its key (P19.36-T1 AC-2: the 84px tile names its figure in one line, *2 dari 30 · Okt*). */
+const tileOf = (key: string) => document.querySelector<HTMLElement>(`[data-home-tile="${key}"]`)!;
 const team = () => document.querySelector('[data-home-team]') as HTMLElement;
 /** The unit lines, in the order drawn. */
 const unitLines = () => [...team().querySelectorAll('[data-team-unit] > h3')].map((h) => h.textContent);
@@ -35,22 +36,26 @@ const rowOf = (name: string) => [...team().querySelectorAll<HTMLElement>('[data-
  * The server sends `leader.office` to the Owner and an Admin; the screen draws what it says.
  */
 describe('P19.18-T4 Home for the KPM Owner', () => {
+  /*
+   * *Rewritten 2026-11-30 (P19.36-T1 AC-2; UI-240 (24 Nov)):* the 84px tile — *Active Agent* with *2 dari 30 · Okt* under
+   * it — where the Unit Dashboard's tile carried *Active Agent Oktober*, a ring and chips. No split chips, as before.
+   */
   it('P19.18-T4 AC-1 Active Agent and Coaching 7 hari read x dari N over the whole office, with no split chips', async () => {
     await open(OWNER_VIEW);
-    const active = tile(/^Active Agent October$/);
+    const active = tileOf('activeAgent');
     expect(active).toHaveAttribute('href', '/unit/dashboard');
-    expect(active).toHaveTextContent('2of 30');
+    expect(active).toHaveTextContent('Active Agent2of 30 · Oct');
     expect(active.querySelectorAll('li')).toHaveLength(0);
-    const coached = tile(/^Coaching 7 days$/);
+    const coached = tileOf('coached');
     expect(coached).toHaveAttribute('href', '/coaching');
-    expect(coached).toHaveTextContent('5of 30');
+    expect(coached).toHaveTextContent('Coaching 7 days5of 30');
     expect(coached.querySelectorAll('li')).toHaveLength(0);
   });
 
   it('P19.18-T4 AC-1 in Indonesian: Active Agent 2 dari 30, Coaching 7 hari 5 dari 30', async () => {
     await open(OWNER_VIEW, 'id');
-    expect(tile(/^Active Agent Oktober$/)).toHaveTextContent('2dari 30');
-    expect(tile(/^Coaching 7 hari$/)).toHaveTextContent('5dari 30');
+    expect(tileOf('activeAgent')).toHaveTextContent('2dari 30 · Okt');
+    expect(tileOf('coached')).toHaveTextContent('Coaching 7 hari5dari 30');
   });
 
   it('P19.18-T4 AC-1 a month not uploaded reads – on Active Agent, never 0, with no ring and no chips — for every leader', async () => {
@@ -58,17 +63,17 @@ describe('P19.18-T4 Home for the KPM Owner', () => {
       ...view, leader: { ...view.leader!, activeAgent: { ...view.leader!.activeAgent, count: 0, held: false } },
     });
     await open(notHeld(OWNER_VIEW));
-    const owner = tile(/^Active Agent October$/);
+    const owner = tileOf('activeAgent');
     expect(owner).toHaveTextContent('–of 30');
     expect(within(owner).queryByRole('img')).toBeNull();
     vi.unstubAllGlobals();
     document.body.innerHTML = '';
     await open(notHeld(LEADER), 'en', AGUS);
-    const leader = tile(/^Active Agent October$/);
+    const leader = tileOf('activeAgent');
     expect(leader).toHaveTextContent('–of 12');
     expect(leader.querySelectorAll('li')).toHaveLength(0);
     // Coaching 7 hari is the app's own record, not the upload: it stays.
-    expect(tile(/^Coaching 7 days$/)).toHaveTextContent('2of 12');
+    expect(tileOf('coached')).toHaveTextContent('2of 12');
   });
 
   it('P19.18-T4 AC-2 Laporan aktivitas tim lists everyone grouped by AB unit, each unit line orange-tinted, five people then Semua ›', async () => {

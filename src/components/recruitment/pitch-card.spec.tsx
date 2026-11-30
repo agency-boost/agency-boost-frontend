@@ -105,8 +105,8 @@ describe('P18.9-T5 AC-1 — the amber badge’s contrast (WCAG 2.1 AA 1.4.3)', (
 
 /** The two optional documents' cards (UI-042; ADR-0177 §2; P18.9-T5 AC-2). */
 describe('PitchCard, an optional document', () => {
-  it.each<PitchAudience>(['office', 'agent'])('P18.9-T5 AC-2 empty, to the %s’s reader: tagged Optional, “Not uploaded yet”, no badge — never Missing', (audience) => {
-    render(<PitchCard slot={optional()} audience={audience} />);
+  it('P18.9-T5 AC-2 empty, to the office’s reader: tagged Optional, “Not uploaded yet”, no badge — never Missing', () => {
+    render(<PitchCard slot={optional()} audience="office" />);
     const card = screen.getByRole('article', { name: 'Company Profile' });
     expect(within(card).getByText('Optional')).toBeInTheDocument();
     expect(within(card).getByText('Not uploaded yet')).toBeInTheDocument();
@@ -119,8 +119,16 @@ describe('PitchCard, an optional document', () => {
     expect(within(card).queryByRole('button')).not.toBeInTheDocument();
   });
 
-  it('P18.9-T5 AC-2 the tag is the quiet chip beside the title, and the card is still named by its title alone', () => {
-    render(<PitchCard slot={optional({ state: 'uploaded', file: FILE, version: 1 })} audience="agent" />);
+  it('P19.33-T5 AC-3 UI-234 to an agent all six are equal: no Optional tag, an empty one Missing as the four are', () => {
+    render(<PitchCard slot={optional()} audience="agent" />);
+    const card = screen.getByRole('article', { name: 'Company Profile' });
+    expect(within(card).queryByText('Optional')).not.toBeInTheDocument();
+    expect(badge()).toHaveTextContent('Missing');
+    expect(card.className).toContain('border-alert');
+  });
+
+  it('P18.9-T5 AC-2 the office’s tag is the quiet chip beside the title, and the card is still named by its title alone', () => {
+    render(<PitchCard slot={optional({ state: 'uploaded', file: FILE, version: 1 })} audience="office" />);
     const card = screen.getByRole('article', { name: 'Company Profile' });
     const tag = within(card).getByText('Optional');
     expect(tag).toHaveAttribute('data-tone', 'navy');

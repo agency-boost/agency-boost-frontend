@@ -29,10 +29,11 @@ afterEach(() => {
  */
 
 const PHONES = [375, 360] as const;
-const BLOCKS = ['quote', 'buttons', 'tiles', 'actions', 'team', 'chart'] as const;
+// *Changed 2026-11-30 (P19.36-T1 AC-1; UI-240 (24 Nov)):* the chart before the team report.
+const BLOCKS = ['quote', 'buttons', 'tiles', 'actions', 'chart', 'team'] as const;
 const block = (name: string) => document.querySelector<HTMLElement>(`[data-home-${name}]`);
 const tiles = () => [...block('tiles')!.querySelectorAll<HTMLElement>(':scope > a')];
-const labelOf = (tile: HTMLElement) => tile.querySelector('[data-stat-label]')!.textContent;
+const labelOf = (tile: HTMLElement) => tile.querySelector('[data-tile-label]')!.textContent;
 
 async function open(view: HomeView, { px = 375, me = AGUS_AB, id = true, routes = {} }: {
   px?: number; me?: Me; id?: boolean; routes?: Parameters<typeof stubFetch>[0];
@@ -46,38 +47,39 @@ async function open(view: HomeView, { px = 375, me = AGUS_AB, id = true, routes 
 
 const RULES = { rules: { 'color-contrast': { enabled: false }, region: { enabled: false } } };
 
-describe('P19.8-T2 AC-1 MOB UI-164 one order at every size', () => {
-  it.each(PHONES)('P19.8-T2 AC-1 MOB UI-164 at %ipx: quote → Buat proposal | Tambah user → six tiles → Aksi hari ini → Laporan aktivitas tim → Aktivitas 7 hari, one column', async (px) => {
+/*
+ * *Rewritten 2026-11-30 (P19.36-T1 AC-1, AC-4; UI-240 (24 Nov), section R; ADR-0295 §1):* the new order — the chart
+ * before the team report, 8px apart — one column up to 1023px, and from 1024px the reader's day on the left and the team
+ * on the right. The Poin card, the leaderboard and *Bintang KPM* are `home-order.spec.tsx`'s.
+ */
+describe('P19.8-T2 AC-1 MOB UI-164 one order at every size — as P19.36-T1 AC-1 orders it', () => {
+  it.each(PHONES)('P19.36-T1 AC-1 at %ipx: quote → Buat proposal | Tambah user → six tiles → Aksi hari ini → Aktivitas 7 hari → Laporan aktivitas tim, one column', async (px) => {
     await open(LEADER, { px });
     const drawn = BLOCKS.map(block);
     expect(drawn.every((el) => el !== null)).toBe(true);
     for (let i = 1; i < drawn.length; i += 1) {
       expect(drawn[i - 1]!.compareDocumentPosition(drawn[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
-    expect(wears(document.querySelector('[data-home]')!.firstElementChild!, px).split(' ')).toContain('grid-cols-1');
-    // The tiles two by two, 8px apart (2 × 167.5px at 375), and 8px under the button row.
-    const worn = wears(block('tiles')!, px).split(' ');
-    expect(worn).toEqual(expect.arrayContaining(['grid-cols-2', 'gap-2', '-mt-1.5']));
+    expect(wears(document.querySelector('[data-home]')!.firstElementChild!, px).split(' ')).toEqual(expect.arrayContaining(['flex', 'flex-col', 'gap-2']));
+    // The tiles two by two, 8px apart.
+    expect(wears(block('tiles')!, px).split(' ')).toEqual(expect.arrayContaining(['grid-cols-2', 'gap-2']));
     expect(tiles()).toHaveLength(6);
   });
 
-  it.each([768, 1024, 1280])('P19.8-T2 AC-1 at %ipx the same blocks in the same order, in the columns the size had', async (px) => {
+  it.each([768, 1024, 1280])('P19.36-T1 AC-4 at %ipx the same blocks in the same order, in the columns the size has', async (px) => {
     await open(LEADER, { px });
     const drawn = BLOCKS.map(block);
     for (let i = 1; i < drawn.length; i += 1) {
       expect(drawn[i - 1]!.compareDocumentPosition(drawn[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
     const grid = wears(document.querySelector('[data-home]')!.firstElementChild!, px).split(' ');
-    // From 1024px the frame's dashboard grid, 2/3 + 1/3, its columns stretched (P19.13-T4 AC-2; UI-195), where it was 3fr / 2fr.
-    expect(grid).toContain(px < 1024 ? 'grid-cols-2' : 'grid-cols-[minmax(0,2fr)_minmax(0,1fr)]');
-    if (px >= 1024) expect(grid).toEqual(expect.arrayContaining(['items-stretch', 'gap-cards']));
     if (px >= 1024) {
-      // The left column holds the quote, the buttons, the tiles and Aksi hari ini; the right the team and the chart.
-      const [left, right] = [...document.querySelector('[data-home]')!.firstElementChild!.children];
-      for (const name of ['quote', 'buttons', 'tiles', 'actions']) expect(left.contains(block(name))).toBe(true);
-      for (const name of ['team', 'chart']) expect(right.contains(block(name))).toBe(true);
+      expect(grid).toEqual(expect.arrayContaining(['grid', 'grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]']));
+      const [left, right] = [document.querySelector('[data-home-column="me"]')!, document.querySelector('[data-home-column="team"]')!];
+      for (const name of ['quote', 'buttons', 'tiles', 'actions', 'chart']) expect(left.contains(block(name))).toBe(true);
+      expect(right.contains(block('team'))).toBe(true);
     } else {
-      for (const name of ['quote', 'buttons', 'tiles', 'actions']) expect(wears(block(name)!, px).split(' ')).toContain('col-span-2');
+      expect(grid).toEqual(expect.arrayContaining(['flex', 'flex-col']));
     }
   });
 });
@@ -96,7 +98,8 @@ describe('P19.8-T2 AC-2 MOB UI-163 no Tim saya', () => {
 describe('P19.8-T2 AC-3 MOB UI-164 OD-277 the button row', () => {
   const buttons = () => block('buttons');
 
-  it.each(PHONES)('P19.8-T2 AC-3 MOB UI-164 at %ipx an AB sees two white 44px pills, 8px apart, 14px / 700 in navy with their icons', async (px) => {
+  // *Changed 2026-11-30 (P19.36-T1 AC-1; UI-240 (24 Nov): "Buat proposal (orange) + Tambah user (white)").*
+  it.each(PHONES)('P19.8-T2 AC-3 P19.36-T1 AC-1 at %ipx an AB sees two 44px pills, 8px apart, 14px / 700 with their icons — Buat proposal orange, Tambah user white', async (px) => {
     await open(LEADER, { px });
     expect(wears(buttons()!, px).split(' ')).toEqual(expect.arrayContaining(['grid', 'grid-cols-2', 'gap-2']));
     const make = screen.getByRole('link', { name: 'Buat proposal' });
@@ -104,9 +107,11 @@ describe('P19.8-T2 AC-3 MOB UI-164 OD-277 the button row', () => {
     expect(make).toHaveAttribute('href', '/proposal/new');
     expect(add).toHaveAttribute('href', '/user-management/add');
     for (const pill of [make, add]) {
-      expect(pill.className.split(' ')).toEqual(expect.arrayContaining(['min-h-11', 'rounded-pill', 'bg-card', 'text-md', 'font-bold', 'text-navy', 'whitespace-nowrap']));
+      expect(pill.className.split(' ')).toEqual(expect.arrayContaining(['min-h-11', 'rounded-pill', 'text-md', 'font-bold', 'whitespace-nowrap']));
       expect(pill.querySelector('svg')).not.toBeNull();
     }
+    expect(make.className.split(' ')).toEqual(expect.arrayContaining(['bg-primary', 'text-primary-contrast']));
+    expect(add.className.split(' ')).toEqual(expect.arrayContaining(['bg-card', 'text-navy']));
     // Above the tiles now (ADR-0228 §3), where Buat proposal was one 48px pill under them.
     expect(buttons()!.compareDocumentPosition(block('tiles')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
@@ -140,29 +145,34 @@ describe('P19.8-T2 AC-3 MOB UI-164 OD-277 the button row', () => {
   });
 });
 
-describe('P19.8-T2 AC-4 MOB UI-166 MOB UI-170 OD-283 OD-284 the tiles, by role', () => {
-  it.each(PHONES)('P19.8-T2 AC-4 at %ipx a leader’s six tiles, in the owner’s order, each opening its page', async (px) => {
+/*
+ * *Rewritten 2026-11-30 (P19.36-T1 AC-2; UI-240 (24 Nov); ADR-0295 §3):* the brief's 84px tiles — the icon chip and the
+ * title, the figure under them — where they were the Unit Dashboard's `StatTile`; an agent's four, a leader's six.
+ * MOB UI-167's month chip (AC-5) is the tile's line now, *dari 12 · Okt*, at every size.
+ */
+describe('P19.8-T2 AC-4 MOB UI-166 MOB UI-170 OD-283 the tiles, by role — as P19.36-T1 AC-2 draws them', () => {
+  it.each(PHONES)('P19.36-T1 AC-2 at %ipx a leader’s six tiles, in the brief’s order, each opening its page', async (px) => {
     await open(LEADER, { px });
     expect(tiles().map((tile) => [labelOf(tile), tile.getAttribute('href')])).toEqual([
       ['Aktivitas saya', '/activity/log'],
       ['Jadwal hari ini', '/calendar?view=agenda&date=2026-10-30'],
-      ['Active AgentOktActive Agent Oktober', '/unit/dashboard'],
+      ['Active Agent', '/unit/dashboard'],
       ['Coaching 7 hari', '/coaching'],
       ['Leads', '/leads'],
       ['New hires', '/new-hires'],
     ]);
-    // OD-283: the reader's own open leads; the Group's new hires before a first sale.
+    // OD-283: the reader's own open leads; this year's new hires.
     expect(tiles()[4]).toHaveTextContent('Leads16');
     expect(tiles()[5]).toHaveTextContent('New hires3');
+    expect(tiles()[2]).toHaveTextContent('4dari 12 · Okt');
   });
 
-  it.each(PHONES)('P19.8-T2 AC-4 MOB UI-166 at %ipx an AAB with nobody: all six, 0 dari – on the leader tiles with no ring and no chips, nothing else in a tile', async (px) => {
+  it.each(PHONES)('P19.36-T1 AC-2 MOB UI-166 at %ipx an AAB with nobody: all six, 0 dari – on the leader tiles, no ring, nothing else in a tile', async (px) => {
     await open(NEW_LEADER, { px, me: DEWI_AAB });
     expect(tiles()).toHaveLength(6);
     for (const tile of tiles().slice(2, 4)) {
-      expect(tile).toHaveTextContent(/0dari –$/);
+      expect(tile).toHaveTextContent(/0dari –/);
       expect(within(tile).queryByRole('img')).toBeNull();
-      expect(tile.querySelector('li')).toBeNull();
     }
     expect(tiles()[4]).toHaveTextContent(/^Leads0$/);
     expect(tiles()[5]).toHaveTextContent(/^New hires0$/);
@@ -170,61 +180,35 @@ describe('P19.8-T2 AC-4 MOB UI-166 MOB UI-170 OD-283 OD-284 the tiles, by role',
     for (const tile of tiles()) expect(tile.textContent).not.toMatch(/Belum ada|→/);
   });
 
-  it('P19.8-T2 AC-4 OD-284 an Agent: Aktivitas saya | Jadwal hari ini, then Leads across the row — no leader tile', async () => {
+  it('P19.36-T1 AC-2 an Agent: Aktivitas saya | Jadwal hari ini | Leads | Goal tahun ini — no leader tile, no New hires (OD-284 gives way)', async () => {
     await open(AGENT_VIEW, { me: RINA_AGENT });
-    expect(tiles().map(labelOf)).toEqual(['Aktivitas saya', 'Jadwal hari ini', 'Leads']);
+    expect(tiles().map(labelOf)).toEqual(['Aktivitas saya', 'Jadwal hari ini', 'Leads', 'Goal tahun ini']);
     expect(tiles()[2]).toHaveTextContent('Leads5');
-    expect(wears(tiles()[2], 375).split(' ')).toContain('col-span-2');
-  });
-
-  it('P19.8-T2 AC-4 OD-284 an Agent whose menu has New Hires: Leads beside New hires', async () => {
+    vi.unstubAllGlobals();
+    document.body.innerHTML = '';
     await open(AGENT_VIEW, { me: { ...RINA_AGENT, newHires: true } });
-    expect(tiles().map(labelOf)).toEqual(['Aktivitas saya', 'Jadwal hari ini', 'Leads', 'New hires']);
-    expect(wears(tiles()[2], 375).split(' ')).not.toContain('col-span-2');
+    expect(tiles().map(labelOf)).toEqual(['Aktivitas saya', 'Jadwal hari ini', 'Leads', 'Goal tahun ini']);
   });
 
-  it.each(PHONES)('P19.8-T2 AC-4 MOB UI-164 at %ipx + Log across the tile, 44px, when today is 0, and nothing else; n hari ini and Kemarin n otherwise', async (px) => {
+  it.each(PHONES)('P19.36-T1 AC-2 at %ipx ＋ Log across the tile, 30px, when today is 0; n hari ini otherwise', async (px) => {
     await open(LEADER, { px });
     const log = tiles()[0].querySelector('[data-log-pill]')!;
-    expect(wears(log, px).split(' ')).toEqual(expect.arrayContaining(['flex', 'h-11', 'w-full']));
-    expect(tiles()[0]).not.toHaveTextContent('Kemarin');
+    expect(wears(log, px).split(' ')).toEqual(expect.arrayContaining(['flex', 'h-[30px]']));
     vi.unstubAllGlobals();
     document.body.innerHTML = '';
     await open({ ...LEADER, activity: { ...LEADER.activity, today: 2, yesterday: 5 } }, { px });
-    expect(tiles()[0]).toHaveTextContent('Aktivitas saya2hari iniKemarin 5');
+    expect(tiles()[0]).toHaveTextContent('Aktivitas saya2hari ini');
     expect(tiles()[0].querySelector('[data-log-pill]')).toBeNull();
   });
 });
 
-describe('P19.8-T2 AC-5 MOB UI-167 Active Agent and its month', () => {
-  it.each(PHONES)('P19.8-T2 AC-5 MOB UI-167 at %ipx: Active Agent on one line with a 12px grey chip of the month', async (px) => {
-    await open(LEADER, { px });
-    const short = tiles()[2].querySelector('[data-active-agent-short]')!;
-    expect(wears(short, px).split(' ')).toEqual(expect.arrayContaining(['inline-flex', 'whitespace-nowrap']));
-    const chip = short.querySelector('[data-month-chip]')!;
-    expect(chip).toHaveTextContent(/^Okt$/);
-    expect(chip.className.split(' ')).toEqual(expect.arrayContaining(['text-sm', 'rounded-pill', 'bg-hover-row', 'text-muted']));
-    // A screen reader hears the month in full; the short line is not read twice.
-    expect(wears(tiles()[2].querySelector('[data-active-agent-long]')!, px).split(' ')).toContain('sr-only');
-    expect(short).toHaveAttribute('aria-hidden', 'true');
-    expect(tiles()[2]).toHaveAccessibleName(/Active Agent Oktober/);
-  });
-
-  it.each([768, 1280])('P19.8-T2 AC-5 at %ipx a tablet and a laptop keep Active Agent November', async (px) => {
-    await open(LEADER, { px });
-    expect(wears(tiles()[2].querySelector('[data-active-agent-short]')!, px).split(' ')).toContain('hidden');
-    expect(wears(tiles()[2].querySelector('[data-active-agent-long]')!, px).split(' ')).not.toContain('sr-only');
-  });
-});
-
 describe('P19.8-T2 AC-6 MOB UI-168 type sizes on a phone', () => {
-  it.each(PHONES)('P19.8-T2 AC-6 MOB UI-168 at %ipx: tile labels 13px, the team report’s names 13px / 700, chips and meta 12px', async (px) => {
+  it.each(PHONES)('P19.8-T2 AC-6 P19.36-T1 AC-2 at %ipx: tile titles 13px grey, the figure 24px / 800, the team report’s names 13px / 700', async (px) => {
     await open(LEADER, { px });
-    for (const label of document.querySelectorAll('[data-stat-label]')) expect(wears(label, px).split(' ')).toContain('text-base');
-    for (const chip of block('tiles')!.querySelectorAll('li')) expect(chip.className.split(' ')).toContain('text-sm');
+    for (const label of document.querySelectorAll('[data-tile-label]')) expect(wears(label, px).split(' ')).toEqual(expect.arrayContaining(['text-sm', 'text-muted']));
+    for (const figure of document.querySelectorAll('[data-tile-figure]')) expect(figure.className.split(' ')).toEqual(expect.arrayContaining(['text-[1.5rem]', 'font-extrabold']));
     const name = block('team')!.querySelector('[data-person-row] .uppercase')!;
     expect(wears(name, px).split(' ')).toEqual(expect.arrayContaining(['text-base', 'font-bold']));
-    // *Aksi hari ini*'s rows are the Calendar's own since P19.11-T1 AC-3, at the Calendar's sizes (its own specs).
   });
 });
 
@@ -543,7 +527,9 @@ describe('P19.8-T2 AC-12 the mockup’s frames at 375 and 360', () => {
     expect(href(/^Leads/)).toBe('/leads');
     expect(href(/^New hires/)).toBe('/new-hires');
     expect(href('Semua untuk hari ini di Kalender')).toBe('/calendar?view=agenda&date=2026-10-30');
-    expect(within(block('chart')!).getByRole('link')).toHaveAttribute('href', '/activity/log');
+    // P19.36-T1 AC-3: the chart's header to the dashboard, each day to its own Log Activity.
+    expect(href(/^18 aktivitas, buka Activity Dashboard/)).toBe('/activity/dashboard');
+    expect(block('chart')!.querySelector('[data-chart-day="2026-10-26"]')).toHaveAttribute('href', '/activity/log?date=2026-10-26');
     await user.click(screen.getByRole('button', { name: 'Group' }));
     // *Semua ›* opens the rest in place since P19.9-T2 AC-1: a button, not a link.
     expect(screen.queryByRole('link', { name: /^Semua 7/ })).toBeNull();
@@ -551,19 +537,20 @@ describe('P19.8-T2 AC-12 the mockup’s frames at 375 and 360', () => {
     expect((await axe(document.body, RULES)).violations).toEqual([]);
   });
 
-  it.each(PHONES)('P19.8-T2 AC-12 at %ipx With activities: 2 hari ini and Kemarin 5, orange counts beside the ✕, the chart’s total', async (px) => {
+  it.each(PHONES)('P19.8-T2 AC-12 at %ipx With activities: 2 hari ini, orange counts beside the ✕, the chart’s total', async (px) => {
     await open({ ...LEADER, activity: { ...LEADER.activity, today: 2, yesterday: 5 } }, { px });
-    expect(tiles()[0]).toHaveTextContent('2hari iniKemarin 5');
+    expect(tiles()[0]).toHaveTextContent('2hari ini');
     expect(block('team')!.querySelectorAll('[data-logged="true"]').length).toBeGreaterThan(0);
     expect(block('team')!.querySelectorAll('[data-logged="false"]').length).toBeGreaterThan(0);
-    expect(block('chart')).toHaveTextContent('18 aktivitas');
+    expect(block('chart')!.querySelector('[data-chart-total]')).toHaveTextContent('18 aktivitas');
   });
 
-  it.each(PHONES)('P19.8-T2 AC-12 at %ipx the empty AAB: the six tiles at 0, Tambah agent pertama →, the sleeping Boost, axe clean', async (px) => {
+  // *Changed 2026-11-30 (P19.36-T1 AC-3; OD-546):* a week of nothing is seven ✕, each a way into its day.
+  it.each(PHONES)('P19.8-T2 AC-12 at %ipx the empty AAB: the six tiles at 0, Tambah agent pertama →, seven ✕ in the chart, axe clean', async (px) => {
     await open(NEW_LEADER, { px, me: DEWI_AAB });
     expect(tiles()).toHaveLength(6);
     expect(block('team')).toHaveTextContent('Tambah agent pertama →');
-    expect(block('chart')!.querySelector('[data-boost]')).not.toBeNull();
+    expect(block('chart')!.querySelectorAll('[data-chart-nothing]')).toHaveLength(7);
     expect(document.body).not.toHaveTextContent('Belum ada data');
     expect((await axe(document.body, RULES)).violations).toEqual([]);
   });

@@ -45,6 +45,31 @@ const en = {
   empty: 'No admin yet: only the KPM Owner looks after this KPM.',
   loading: 'Loading the KPM admins…',
   caption: 'The KPM’s admins',
+  /**
+   * **Admins who are not agents** (P19.32-T3; ADR-0291 §4; UI-221 (24 Nov), R2; the stop motion's section C — its words
+   * the source): *Tambah admin*'s two tabs, *Undang via email*'s two fields, the *Staf* and *Menunggu* pills, and a waiting
+   * invitation's *Kirim ulang* / *Batalkan*.
+   */
+  staff: {
+    tabs: 'How to add an admin',
+    byEmail: 'Invite by email',
+    pickMember: 'Choose a member',
+    name: 'Name',
+    email: 'Email',
+    emailPlaceholder: 'name@email.com',
+    send: 'Send invitation',
+    sending: 'Sending…',
+    sent: ({ email }: { email: string }) => `Admin invitation sent to ${email}`,
+    pill: 'Staff',
+    waiting: 'Waiting',
+    expired: 'link expired',
+    actions: ({ name }: { name: string }) => `Invitation for ${name}`,
+    resend: 'Send again',
+    cancel: 'Cancel invitation',
+    cancelQuestion: ({ name }: { name: string }) => `Cancel the admin invitation for ${name}?`,
+    cancelLine: 'Its link stops working.',
+    revokeLine: ({ first }: { first: string }) => `${first} is staff, not a member: their access to this KPM ends.`,
+  },
 };
 
 const id: MessagesOf<typeof en> = {
@@ -75,6 +100,26 @@ const id: MessagesOf<typeof en> = {
   empty: `Belum ada admin: hanya ${kept('KPM Owner')} yang mengelola ${kept('KPM')} ini.`,
   loading: 'Memuat admin KPM…',
   caption: `Admin ${kept('KPM')}`,
+  staff: {
+    tabs: 'Cara menambah admin',
+    byEmail: 'Undang via email',
+    pickMember: 'Pilih anggota',
+    name: 'Nama',
+    email: 'Email',
+    emailPlaceholder: 'nama@email.com',
+    send: 'Kirim undangan',
+    sending: 'Mengirim…',
+    sent: ({ email }) => `Undangan admin terkirim ke ${email}`,
+    pill: 'Staf',
+    waiting: 'Menunggu',
+    expired: 'tautan kedaluwarsa',
+    actions: ({ name }) => `Undangan untuk ${name}`,
+    resend: 'Kirim ulang',
+    cancel: 'Batalkan',
+    cancelQuestion: ({ name }) => `Batalkan undangan admin untuk ${name}?`,
+    cancelLine: 'Tautannya tidak berlaku lagi.',
+    revokeLine: ({ first }) => `${first} staf, bukan anggota: aksesnya ke ${kept('KPM')} ini berakhir.`,
+  },
 };
 
 export const adminsMessages = defineMessages({ en, id });

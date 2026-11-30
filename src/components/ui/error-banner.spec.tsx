@@ -3,8 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ErrorBanner } from './field';
 
 /**
- * **`ErrorBanner`, every screen's one way to say a failure** (P18.9-T4 AC-10, ADR-0176 §10; UI-032): a server's answer
- * with its code and request id; a failure the browser detected as its sentence alone, its code to the console.
+ * **`ErrorBanner`, every screen's one way to say a failure** (P18.9-T4 AC-10, ADR-0176 §10; UI-032): its sentence alone,
+ * a server's as much as one the browser detected — since P19.32-T1 AC-3 (ADR-0291 §2; UI-220) — its code to the console.
  */
 describe('P18.9-T4 AC-10 ErrorBanner', () => {
   afterEach(() => vi.restoreAllMocks());
@@ -23,16 +23,26 @@ describe('P18.9-T4 AC-10 ErrorBanner', () => {
     },
   );
 
-  it('P18.9-T4 AC-10 keeps a server’s code and request id under its sentence, and logs nothing', () => {
+  it('P19.32-T1 AC-3 draws a server’s failure as its sentence alone too: its code and request id to the console and the data attributes', () => {
+    // UI-220 (24 Nov): *"no error code string is rendered anywhere in the UI (log them only)"*.
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     render(<ErrorBanner code="PERM_OWNER_ONLY" message="Only this office’s Owner can do that." requestId="r-1" />);
-    expect(screen.getByRole('alert')).toHaveTextContent('Only this office’s Owner can do that.PERM_OWNER_ONLY · r-1');
-    expect(screen.getByText('PERM_OWNER_ONLY · r-1')).toHaveClass('text-2xs', 'text-muted');
-    expect(warn).not.toHaveBeenCalled();
+    const alert = screen.getByRole('alert');
+    expect(alert).toHaveTextContent(/^Only this office’s Owner can do that\.$/);
+    expect(alert).not.toHaveTextContent('PERM_OWNER_ONLY');
+    expect(alert).toHaveAttribute('data-error-code', 'PERM_OWNER_ONLY');
+    expect(alert).toHaveAttribute('data-request-id', 'r-1');
+    expect(warn).toHaveBeenCalledWith('[PERM_OWNER_ONLY · r-1] Only this office’s Owner can do that.');
   });
 
-  it('P18.9-T4 AC-10 keeps a server’s code where it carries no request id, as before', () => {
-    render(<ErrorBanner code="INTERNAL_ERROR" message="Something went wrong. Please try again." requestId="unknown" />);
-    expect(screen.getByRole('alert')).toHaveTextContent('Something went wrong. Please try again.INTERNAL_ERROR');
+  it('P19.32-T1 AC-3 never draws AUTH_TOKEN_INVALID, ORG_INVITE_EXPIRED or any code where no request id came', () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    for (const code of ['AUTH_TOKEN_INVALID', 'ORG_INVITE_EXPIRED', 'INTERNAL_ERROR']) {
+      const { unmount } = render(<ErrorBanner code={code} message="Something went wrong. Please try again." requestId="unknown" />);
+      const alert = screen.getByRole('alert');
+      expect(alert).toHaveTextContent(/^Something went wrong\. Please try again\.$/);
+      expect(alert).not.toHaveAttribute('data-request-id');
+      unmount();
+    }
   });
 });

@@ -10,10 +10,11 @@ import { calendarMessages } from '@/i18n/messages/calendar';
 import { itemsOnDay, MONTH_LINES, tasksPerDay } from '@/lib/calendar-layout';
 import {
   isBusy, owesOf, titleOf, type CalendarEntry, type CalendarItem, type CalendarJoinedItem, type CalendarRead,
+  answerLookOf,
 } from '@/lib/calendar';
 import { formatMonthSpan, formatNumber, formatWeekdayDay, weekdayHeadings } from '@/lib/format';
 import { cn } from '@/lib/cn';
-import { MONTH_BORDER, PaneHeadBar, type PaneHead } from './calendar-parts';
+import { answerNote, lookClass, MONTH_BORDER, PaneHeadBar, type PaneHead } from './calendar-parts';
 import { ALL_DONE_TONE, dayShort, doneTasks, openTasks, useCalendarTasks } from './calendar-tasks';
 
 /** A cell's line: an entry, a busy block, or an event joined (UI-104). */
@@ -192,8 +193,12 @@ export function MonthGrid({
                       <Link
                         href={`/events/${encodeURIComponent(item.eventId)}`}
                         data-event=""
-                        aria-label={t.joinedName({ title: titleOf(item, words), type: item.type.label, time: formatMonthSpan(item.start ?? '', item.end ?? '', language) })}
-                        className="pointer-events-auto block w-full truncate rounded-sm border-l-[2.5px] border-lavender bg-lavender/[0.14] px-[5px] py-0.5 text-left text-2xs font-semibold leading-tight text-navy"
+                        aria-label={`${t.joinedName({ title: titleOf(item, words), type: item.type.label, time: formatMonthSpan(item.start ?? '', item.end ?? '', language) })}${answerNote(item, t)}`}
+                        className={cn(
+                          'pointer-events-auto block w-full truncate rounded-sm border-l-[2.5px] border-lavender bg-lavender/[0.14] px-[5px] py-0.5 text-left text-2xs font-semibold leading-tight text-navy',
+                          // P19.34-T1 (UI-231): not answered hatched, *Tolak* faded and struck.
+                          lookClass(answerLookOf(item)),
+                        )}
                       >
                         <span className="font-bold">{titleOf(item, words)}</span>
                         <span className="ml-1 text-navy-soft">{formatMonthSpan(item.start ?? '', item.end ?? '', language)}</span>
@@ -207,6 +212,7 @@ export function MonthGrid({
                         className={cn(
                           'pointer-events-auto block w-full truncate rounded-sm border-l-[2.5px] bg-secondary-hover/10 px-[5px] py-0.5 text-left text-2xs font-semibold leading-tight text-navy',
                           MONTH_BORDER[item.type],
+                          lookClass(answerLookOf(item)),
                         )}
                       >
                         <span className="font-bold">{titleOf(item, words)}</span>

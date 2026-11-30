@@ -86,11 +86,15 @@ describe('P18.10-T4 Settings › Campaigns in Indonesian', () => {
     render();
     await userEvent.click(await screen.findByRole('button', { name: 'Lainnya untuk Year-End Star Club Drive' }));
     await userEvent.click(screen.getByRole('menuitem', { name: 'Ubah' }));
-    for (const label of ['Judul', 'Kode', 'Jenis', 'Mulai', 'Selesai', 'Emoji poster', 'Warna poster', 'Kalimat kartu', 'Deskripsi', 'Hadiah']) {
+    // P19.33-T4 (UI-227): no *Kode*, *Emoji poster* or *Warna poster*; *Bulan mulai / Bulan selesai*; *Gambar*.
+    for (const label of ['Judul', 'Jenis', 'Bulan mulai', 'Bulan selesai', 'Kalimat kartu', 'Deskripsi', 'Hadiah']) {
       expect(screen.getByLabelText(label)).toBeInTheDocument();
     }
+    for (const gone of ['Kode', 'Emoji poster', 'Warna poster']) expect(screen.queryByLabelText(gone)).not.toBeInTheDocument();
+    expect(screen.getByText('Gambar')).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Semua' })).toBeInTheDocument();
     expect(within(screen.getByLabelText('Jenis')).getAllByRole('option').map((o) => o.textContent)).toEqual(['Musiman', 'Struktural']);
-    expect(screen.getByRole('group', { name: 'Yang harus dicapai' })).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Yang harus dicapai · opsional, bisa lebih dari 1' })).toBeInTheDocument();
     expect(screen.getByLabelText('Syarat 1')).toHaveValue('APE_ACHIEVED');
     expect(within(screen.getByLabelText('Syarat 1 Perbandingan')).getAllByRole('option').map((o) => o.textContent))
       .toEqual(['minimal', 'lebih dari', 'maksimal', 'kurang dari', 'tepat']);

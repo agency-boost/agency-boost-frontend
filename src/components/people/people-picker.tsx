@@ -30,7 +30,7 @@ export interface PickerPerson {
  * out on the server (ADR-0267 §1). Centred, its height capped with the list scrolling (DESIGN-RULES, *Dialogs*).
  */
 export function PeoplePicker({
-  title, people, actionLabel, busyLabel, note, busy = false, error, onPick, onClose,
+  title, people, actionLabel, busyLabel, note, busy = false, error, onPick, onClose, header,
 }: {
   title: string;
   people: readonly PickerPerson[];
@@ -41,6 +41,8 @@ export function PeoplePicker({
   error?: ApiError | null;
   onPick: (membershipId: string) => void;
   onClose: () => void;
+  /** Drawn first in the body: *Tambah admin*'s *Undang via email · Pilih anggota* (P19.32-T3 AC-1; UI-221 (24 Nov)). */
+  header?: React.ReactNode;
 }) {
   const t = useMessages(memberSheetMessages);
   const [query, setQuery] = useState('');
@@ -65,6 +67,7 @@ export function PeoplePicker({
         </div>
       )}
     >
+      {header}
       {error && <div className="mb-2"><ErrorBanner {...error} /></div>}
       <label className="mb-2 flex h-11 items-center gap-2 rounded-pill border border-hairline px-3.5 text-muted focus-within:outline focus-within:outline-2 focus-within:outline-focus-ring">
         <LineIcon name="search" className="h-4 w-4" />

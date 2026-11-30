@@ -46,6 +46,8 @@ const en = {
   /** The pill on a nav item with nothing behind it yet: the office console's word, and the other two's (§B.3). */
   upcoming: 'Upcoming',
   soon: 'Soon',
+  /** P19.35-T3 AC-2 (UI-245 (24 Nov)): the small orange tag on *Pencapaian* and *Leaderboard* for their first weeks. */
+  fresh: 'New',
   /** A control's name with its count, *Notifications, 3 unread*; the name alone at none (for approval, §B.10). */
   withUnread: ({ name, unread }: { name: string; unread: number }) => (unread > 0 ? `${name}, ${unread} unread` : name),
   /** The account menu (§A.2's sentence title; §B.1, §B.2). */
@@ -99,6 +101,10 @@ const en = {
   more: 'More',
   /** P19.5-T4 (C-R2): the *Saya* tile, every field role's, and the words a dot adds to a name while a survey waits. */
   surveys: 'Surveys',
+  /** P19.35-T3 AC-2 (UI-245 (24 Nov)): *Lainnya › Saya › Pencapaian*. */
+  achievements: 'Achievements',
+  /** P19.38-T1 (UI-260 (26 Nov), R1): *Aktivitas*' quick premium quote, without a lead. */
+  simulasi: 'Premium simulation',
   /**
    * ***Pengaturan***, one item (P19.17-T3 AC-4; ADR-0269 §4; the brief's part B: *the 11 sidebar items become one menu
    * item "Pengaturan"*): the sidebar's pinned item, and its *Lainnya* tile, *Pengaturan KPM* (`lainnya-owner-mobile`).
@@ -125,6 +131,7 @@ const id: MessagesOf<typeof en> = {
   doneSuffix: ' — selesai',
   upcoming: 'Segera hadir',
   soon: 'Segera hadir',
+  fresh: 'Baru',
   withUnread: ({ name, unread }) => (unread > 0 ? `${name}, ${unread} belum dibaca` : name),
   yourAccount: 'Akun Anda',
   signOut: 'Keluar',
@@ -154,6 +161,8 @@ const id: MessagesOf<typeof en> = {
 
   more: 'Lainnya',
   surveys: 'Survei',
+  achievements: 'Pencapaian',
+  simulasi: 'Simulasi premi',
   settings: 'Pengaturan',
   settingsTile: 'Pengaturan KPM',
   ownerTag: kept('Owner'),

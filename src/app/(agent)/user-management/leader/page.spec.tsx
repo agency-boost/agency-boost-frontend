@@ -27,9 +27,11 @@ const REGISTERED = {
   kpmId: 'kpm-1', kpmLabel: 'Prudential — KPM 0417 · BSD City Branch', status: 'pending',
 };
 const LEADERS = [
-  { membershipId: 'mem-ab', fullName: 'Wilson Tanoto', role: 'ab', unitSize: 4, isCurrentLeader: false, requestSent: false },
-  { membershipId: 'mem-aab', fullName: 'Dewi Lestari', role: 'aab', unitSize: 0, isCurrentLeader: false, requestSent: false },
+  { membershipId: 'mem-ab', fullName: 'Wilson Tanoto', role: 'ab', orgLevelCode: 'AB', isCurrentLeader: false, requestSent: false },
+  { membershipId: 'mem-aab', fullName: 'Dewi Lestari', role: 'aab', orgLevelCode: 'AAB', isCurrentLeader: false, requestSent: false },
 ];
+/** A letter typed into *Cari leader Anda* — nothing is asked before one (ADR-0291 §3). */
+const typeLetter = async (q = 'w') => userEvent.type(await screen.findByLabelText('Search by name'), q);
 
 describe('find your leader (P3-T3)', () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -46,94 +48,58 @@ describe('find your leader (P3-T3)', () => {
     );
   });
 
-  it('lists every AB and AAB once registered', async () => {
-    stubFetch({ '/join/me': { body: REGISTERED }, '/join/leaders': { body: LEADERS } });
+  it('P19.32-T2 AC-1 Cari leader Anda: nothing listed and nothing asked until a letter is typed', async () => {
+    const { calls } = stubFetch({ '/join/me': { body: REGISTERED }, '/join/leaders': { body: LEADERS } });
     renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
 
+    expect(await screen.findByRole('heading', { level: 2, name: 'Search for your leader' })).toBeInTheDocument();
+    expect(screen.getByText("They'll need to approve.")).toBeInTheDocument();
+    expect(calls.some((c) => c.url.includes('/join/leaders'))).toBe(false);
+    expect(screen.queryByText('Wilson Tanoto')).not.toBeInTheDocument();
+  });
+
+  it('P19.32-T2 AC-1 a letter: the leaders the server answers, the label and the NAME — never a count of their unit — each with Ask', async () => {
+    const { calls } = stubFetch({ '/join/me': { body: REGISTERED }, '/join/leaders': { body: LEADERS } });
+    renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
+
+    await typeLetter('d');
+    await vi.waitFor(() => expect(calls[calls.length - 1].url).toContain('q=d'));
     expect(await screen.findByText('Wilson Tanoto')).toBeInTheDocument();
     expect(screen.getByText('Dewi Lestari')).toBeInTheDocument();
-    expect(screen.getByText('4 in their unit')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Ask' })).toHaveLength(2);
+    expect(screen.queryByText(/in their unit|No unit yet/)).not.toBeInTheDocument();
   });
 
-  /*
-   * P18.7-T7 AC-1 (ADR-0167 §7; the client's *Grey text* table, rows 1–3): the client's words at every size, and its
-   * *Remove* below 768px only — the sentence keeps its words from 768px, where the client has not reviewed it yet.
-   */
-  it('P18.7-T7 AC-1 heads the search Find a leader, says They’ll need to approve.', async () => {
-    stubFetch({ '/join/me': { body: REGISTERED }, '/join/leaders': { body: LEADERS } });
-    renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
-
-    expect(await screen.findByRole('heading', { level: 2, name: 'Find a leader' })).toBeInTheDocument();
-    expect(screen.queryByText(/Find a leader in/)).not.toBeInTheDocument();
-    expect(screen.getByText("They'll need to approve.")).toBeInTheDocument();
-    expect(screen.queryByText(/Sending a request notifies them/)).not.toBeInTheDocument();
-  });
-
-  it('says a leader with no unit can still take you on', async () => {
-    // "0 people in unit" reads as a number they failed to reach. A new AAB has to be
-    // askable or they could never get a first report.
-    stubFetch({ '/join/me': { body: REGISTERED }, '/join/leaders': { body: LEADERS } });
-    renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
-
-    expect(await screen.findByText('No unit yet — they can still take you on')).toBeInTheDocument();
-  });
-
-  it('sends the request and marks the row it went to', async () => {
+  it('P19.32-T2 AC-1 Minta: the request goes, Request sent ✓, and the search gives way to Menunggu persetujuan <LEADER> with Cancel', async () => {
     const { calls } = stubFetch({
-      '/join/leader-request': { body: { ...REGISTERED, pendingRequestTo: 'mem-ab' } },
-      '/join/leaders': [
-        { body: LEADERS },
-        { body: [{ ...LEADERS[0], requestSent: true }, LEADERS[1]] },
-      ],
       '/join/me': { body: REGISTERED },
+      '/join/leaders': { body: LEADERS },
+      '/join/leader-request': { body: { ...REGISTERED, pendingRequestTo: 'mem-ab', pendingRequestToName: 'Wilson Tanoto' } },
     });
     renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
 
-    await userEvent.click((await screen.findAllByRole('button', { name: 'Send request' }))[0]);
-
-    const post = calls.find((c) => c.init.method === 'POST')!;
+    await typeLetter();
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Ask' }))[0]);
+    const post = calls.find((c) => c.url.includes('/join/leader-request') && c.init.method === 'POST')!;
     expect(JSON.parse(post.init.body as string)).toEqual({ leaderMembershipId: 'mem-ab' });
-    expect(await screen.findByText('Request sent')).toBeInTheDocument();
+    expect(await screen.findByText('Request sent ✓')).toBeInTheDocument();
+    const waiting = await screen.findByTestId('waiting-for-leader');
+    expect(waiting).toHaveTextContent('Waiting for approval from Wilson Tanoto.');
+    expect(within(waiting).getByRole('button', { name: 'Cancel' })).toBeInTheDocument();
+    expect(screen.queryByLabelText('Search by name')).not.toBeInTheDocument();
   });
 
-  it('P18.7-T1 AC-6: says Request sent ✓ in the shell’s toast once the request is in', async () => {
-    stubFetch({
-      '/join/leader-request': { body: { ...REGISTERED, pendingRequestTo: 'mem-ab' } },
-      '/join/leaders': [
-        { body: LEADERS },
-        { body: [{ ...LEADERS[0], requestSent: true }, LEADERS[1]] },
-      ],
-      '/join/me': { body: REGISTERED },
-    });
-    renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
-    await userEvent.click((await screen.findAllByRole('button', { name: 'Send request' }))[0]);
-
-    const toast = await screen.findByText('Request sent ✓');
-    expect(toast.closest('[role="status"]')).toHaveAttribute('aria-live', 'polite');
-    // The row keeps its own pill: the toast is added, nothing is taken away.
-    expect(await screen.findByText('Request sent')).toBeInTheDocument();
-  });
-
-  it('explains that asking somebody else replaces the request', async () => {
-    stubFetch({
-      '/join/me': { body: { ...REGISTERED, pendingRequestTo: 'mem-ab' } },
-      '/join/leaders': { body: [{ ...LEADERS[0], requestSent: true }, LEADERS[1]] },
-    });
-    renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
-
-    expect(await screen.findByText(/replaces it rather than adding a second/)).toBeInTheDocument();
-  });
-
-  it('withdraws an outstanding request', async () => {
+  it('withdraws an outstanding request: Cancel, and the search is back', async () => {
     const { calls } = stubFetch({
+      '/join/me': { body: { ...REGISTERED, pendingRequestTo: 'mem-ab', pendingRequestToName: 'Wilson Tanoto' } },
+      '/join/leaders': { body: LEADERS },
       '/join/leader-request': { body: REGISTERED },
-      '/join/leaders': { body: [{ ...LEADERS[0], requestSent: true }, LEADERS[1]] },
-      '/join/me': { body: { ...REGISTERED, pendingRequestTo: 'mem-ab' } },
     });
     renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Withdraw' }));
-    expect(calls.some((c) => c.init.method === 'DELETE')).toBe(true);
+    await userEvent.click(within(await screen.findByTestId('waiting-for-leader')).getByRole('button', { name: 'Cancel' }));
+    expect(calls.some((c) => c.url.includes('/join/leader-request') && c.init.method === 'DELETE')).toBe(true);
+    expect(await screen.findByLabelText('Search by name')).toBeInTheDocument();
   });
 
   it('P18.8-T3 AC-6 a reader with a leader sees who it is and one line in place of the search, which is never asked', async () => {
@@ -152,40 +118,16 @@ describe('find your leader (P3-T3)', () => {
     expect(within(card).getByRole('button', { name: 'Changing leader goes through your office admin.' })).toBeInTheDocument();
     expect(card.className).not.toMatch(/border-l-/);
     expect(screen.queryByLabelText('Search by name')).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Send request' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Ask' })).not.toBeInTheDocument();
     expect(calls.some((c) => c.url.includes('/join/leaders'))).toBe(false);
   });
 
-  it('UI-086 offers no invite to somebody already in an office with a leader — it would lead to a refusal', async () => {
-    stubFetch({
-      '/join/me': { body: { ...REGISTERED, status: 'active', leaderMembershipId: 'mem-ab', leaderName: 'Wilson Tanoto' } },
-    });
-    renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
-
-    await screen.findByTestId('reporting-to');
-    expect(screen.queryByText("Have a leader's code, link or QR?")).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: 'Use an invite instead' })).not.toBeInTheDocument();
-  });
-
-  it('P19.10-T2 AC-3 offers the invite again to somebody in an office with no leader — a code from it places them', async () => {
-    // T16 took it away because /join refused any member; since ADR-0236 §2 it places a member still waiting.
-    stubFetch({ '/join/me': { body: REGISTERED }, '/join/leaders': { body: LEADERS } });
-    renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
-    await screen.findByRole('heading', { level: 2, name: 'Find a leader' });
-    expect(screen.getByText("Have a leader's code, link or QR?")).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Use an invite instead' })).toHaveAttribute('href', '/join');
-  });
-
-  it('UI-086 offers the invite to somebody with no office yet, its line behind ⓘ from 768px', async () => {
+  it('P19.32-T1 AC-1 offers no code card to anybody — invites are link-only', async () => {
     stubFetch({ '/join/me': { body: NO_OFFICE } });
     renderInLayout(AgentLayout, <FindLeaderPage />, { me: makeMe({ membership: null }) });
-    expect(await screen.findByRole('link', { name: 'Use an invite instead' })).toHaveAttribute('href', '/join');
-    // Appendix A (UI-086): the invite's sentence behind ⓘ from 768px, and not on a phone at all.
-    const tip = screen.getByRole('button', {
-      name: 'Any of the three does the same thing: it joins you and tags you to them in one step, with no approval. Opening their link or scanning their QR takes you to the same place.',
-    });
-    expect(tip.closest('.max-md\\:hidden')).not.toBeNull();
-    expect(screen.queryAllByText(/^Any of the three does the same thing/).filter((el) => el.tagName === 'P')).toEqual([]);
+    await screen.findByText('Register an office first');
+    expect(screen.queryByText(/code, link or QR/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Use an invite instead' })).not.toBeInTheDocument();
   });
 
   it('P18.8-T3 AC-6 a reader with no leader still searches, and the list is the server’s — never the reader’s own unit', async () => {
@@ -200,19 +142,17 @@ describe('find your leader (P3-T3)', () => {
     const { calls } = stubFetch({ '/join/me': { body: REGISTERED }, '/join/leaders': { body: LEADERS } });
     renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
 
-    await userEvent.type(await screen.findByLabelText('Search by name'), 'dewi');
+    await typeLetter('dewi');
     await vi.waitFor(() => expect(calls[calls.length - 1].url).toContain('q=dewi'));
   });
 
-  it('tells an office with no leaders apart from a search that matched none', async () => {
+  it('says a search that matched none, and nothing before a letter is typed', async () => {
     stubFetch({ '/join/me': { body: REGISTERED }, '/join/leaders': { body: [] } });
     renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
 
-    expect(
-      await screen.findByText('This office has no ABs or AABs yet.'),
-    ).toBeInTheDocument();
-
-    await userEvent.type(screen.getByLabelText('Search by name'), 'zzz');
+    await screen.findByLabelText('Search by name');
+    expect(screen.queryByText('No leaders match that search.')).not.toBeInTheDocument();
+    await typeLetter('zzz');
     expect(await screen.findByText('No leaders match that search.')).toBeInTheDocument();
   });
 
@@ -227,7 +167,8 @@ describe('find your leader (P3-T3)', () => {
     });
     renderInLayout(AgentLayout, <FindLeaderPage />, { me: JOINER });
 
-    await userEvent.click((await screen.findAllByRole('button', { name: 'Send request' }))[0]);
+    await typeLetter();
+    await userEvent.click((await screen.findAllByRole('button', { name: 'Ask' }))[0]);
     expect(await screen.findByRole('alert')).toHaveTextContent('not available in this office');
     // P18.7-T1 AC-6: a refusal toasts nothing.
     expect(screen.queryByText('Request sent ✓')).not.toBeInTheDocument();

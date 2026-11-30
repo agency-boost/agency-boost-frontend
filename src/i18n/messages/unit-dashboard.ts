@@ -92,6 +92,8 @@ const en = {
     /** The ⌄ column's heading, blank on screen (OD-139). */
     details: 'Details',
     notUploaded: 'Not uploaded yet',
+    /** P19.33-T1 (R3, UI-225): the grey tag after *Rp 0 / 120 Jt* on a row whose production is not uploaded. */
+    notUploadedTag: 'not uploaded yet',
     noGoal: 'No goal set',
     /** A month whose target was made before it began (ADR-0047). */
     targetMade: 'Year’s target made',
@@ -193,8 +195,11 @@ const en = {
   },
   /** A total's marks (D-figures; ADR-0172 §2): `who` the names, joined, or `null` to count them. */
   marks: {
+    // P19.33-T1 (R3, ADR-0292 §2): counted with their own numbers, and their goals in the target — never left out.
     missing: ({ who, n }: { who: string | null; n: number }) =>
-      `Not uploaded yet for ${who ?? `${n} ${n === 1 ? 'person' : 'people'}`}, so not counted in this total.`,
+      `Not uploaded yet for ${who ?? `${n} ${n === 1 ? 'person' : 'people'}`}: counted with their own numbers.`,
+    /** P19.33-T1 (R3): what a total's target is — the members' yearly goals summed, uploaded or not. */
+    targetIsGoals: ({ n }: { n: number }) => `Target = the yearly goals of ${n} ${n === 1 ? 'person' : 'people'}.`,
     newHires: ({ who, n }: { who: string | null; n: number }) => (who === null
       ? `No first sale yet for ${n} ${n === 1 ? 'new hire' : 'new hires'}, so not counted in this total.`
       : `No first sale yet for ${who}, ${n === 1 ? 'a new hire' : 'new hires'}, so not counted in this total.`),
@@ -414,6 +419,7 @@ const id: MessagesOf<typeof en> = {
     tryAgain: 'Coba lagi',
     details: 'Detail',
     notUploaded: 'Belum diunggah',
+    notUploadedTag: 'belum diunggah',
     noGoal: `${kept('Goal')} belum diatur`,
     targetMade: `${kept('Target')} tahun ini tercapai`,
     targetMadeNote: `${kept('Target')} tahun ini sudah tercapai sebelum bulan ini dimulai — bulan ini tidak perlu apa-apa lagi.`,
@@ -482,7 +488,8 @@ const id: MessagesOf<typeof en> = {
       + `${by ? `, oleh ${by}${day ? ` pada ${day}` : ''}` : ''}`,
   },
   marks: {
-    missing: ({ who, n }) => `Belum diunggah untuk ${who ?? `${n} orang`}, jadi tidak dihitung dalam total ini.`,
+    missing: ({ who, n }) => `Belum diunggah untuk ${who ?? `${n} orang`}: dihitung dengan angka mereka sendiri.`,
+    targetIsGoals: ({ n }) => `${kept('Target')} = ${kept('goal')} tahunan ${n} orang.`,
     newHires: ({ who, n }) => (who === null
       ? `Belum ada penjualan pertama untuk ${n} ${kept('new hire')}, jadi tidak dihitung dalam total ini.`
       : `Belum ada penjualan pertama untuk ${who}, ${kept('new hire')}, jadi tidak dihitung dalam total ini.`),

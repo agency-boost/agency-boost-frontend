@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActionMenu, type ActionMenuItem } from '@/components/ui/action-menu';
 import { Dialog } from '@/components/ui/dialog';
 import { Button, ErrorBanner } from '@/components/ui/field';
@@ -17,8 +17,12 @@ import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { formatCalendarDay } from '@/lib/format';
 import {
-  deleteProposal, duplicateProposal, listProposals, newProposalHref, proposalHref, proposalPdf, proposalRowHref, type ProposalRow,
+  deleteProposal, duplicateProposal, listProposals, newProposalHref, proposalHref, proposalPdf, proposalRowHref, readProposal,
+  type ProposalBox, type ProposalRow,
 } from '@/lib/proposals';
+import { proposalFlowMessages } from '@/i18n/messages/proposal-flow';
+import { Avatar } from '@/components/ui/avatar';
+import { useSendProposal } from './send-proposal';
 import { saveFile } from '@/lib/save-file';
 import { useCan, useSession } from '@/lib/session';
 import { useDebounced } from '@/lib/use-debounced';
@@ -28,7 +32,13 @@ import { ProposalStatusPill } from './proposal-frame';
 const PAGE_SIZE = 20;
 
 /**
- * ***Proposal → Riwayat*** (`/proposal`; AC-1, AC-10; ADR-0221 §5, §8): the reader's own proposals, the last changed
+ * ***Proposal saya*** (`/proposal`; *since P19.38-T3 AC-1, ADR-0297 §8; UI-254 (26 Nov), R4*): tabs ***Draf n ·
+ * Terkirim n***, each row *NAME · product · date*, newest first, and ***+ Proposal baru*** pinned. A draft opens at the step
+ * it was left on; a sent one at its PDF, with *Kirim ulang*; a *Terkirim* row has the green WhatsApp button to send it
+ * again (the short link's way, `send-proposal.tsx`). Kept from *Riwayat* (earlier requests): the search, *Duplikat*,
+ * *Hapus* and *Unduh lagi* under ⋮.
+ *
+ * *Before P19.38, ***Proposal → Riwayat*** (`/proposal`; AC-1, AC-10; ADR-0221 §5, §8): the reader's own proposals, the last changed
  * first, each with its client, its date, its products with their plan and its status — *Draf* grey, *Selesai* green —
  * and a search box over the client's name and the products'.
  *
@@ -42,6 +52,9 @@ const PAGE_SIZE = 20;
  */
 export function ProposalHistory() {
   const t = useMessages(proposalMessages);
+  const f = useMessages(proposalFlowMessages).mine;
+  const [box, setBox] = useState<ProposalBox>('draft');
+  const [counts, setCounts] = useState<{ draft: number; sent: number } | null>(null);
   const language = useFigureLanguage();
   const router = useRouter();
   const { show } = useToast();
@@ -62,10 +75,19 @@ export function ProposalHistory() {
 
   useEffect(() => { setQuery((q) => (q.search === search ? q : { search, page: 1 })); }, [search]);
 
+  // *Draf n · Terkirim n* (R4): each tab's count, read again after any change.
+  useEffect(() => {
+    let live = true;
+    void Promise.all([listProposals({ box: 'draft', pageSize: 1 }), listProposals({ box: 'sent', pageSize: 1 })])
+      .then(([draft, sent]) => { if (live) setCounts({ draft: draft.total, sent: sent.total }); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [generation]);
+
   useEffect(() => {
     let live = true;
     setError(null);
-    listProposals({ search: query.search || undefined, page: query.page, pageSize: PAGE_SIZE })
+    listProposals({ box, search: query.search || undefined, page: query.page, pageSize: PAGE_SIZE })
       .then((answer) => {
         if (!live) return;
         setRows((held) => (query.page === 1 ? answer.rows : [...(held ?? []), ...answer.rows]));
@@ -73,7 +95,28 @@ export function ProposalHistory() {
       })
       .catch((err) => { if (live) setError(toDisplayError(err)); });
     return () => { live = false; };
-  }, [query, generation]);
+  }, [query, generation, box]);
+
+  /** A *Terkirim* row's WhatsApp button: the proposal read, then sent again the short link's way (no file in the tap). */
+  const held = useRef<number | null>(null);
+  const sender = useSendProposal(async (run) => {
+    if (held.current === null) return null;
+    try {
+      return await run(held.current);
+    } catch (err) {
+      setError(toDisplayError(err));
+      return null;
+    }
+  });
+  const [resending, setResending] = useState<string | null>(null);
+  const resend = async (row: ProposalRow) => {
+    setResending(row.id);
+    const proposal = await readProposal(row.id).catch(() => null);
+    held.current = proposal?.version ?? null;
+    if (proposal) await sender.send(proposal, null);
+    setResending(null);
+    setGeneration((g) => g + 1);
+  };
 
   const again = () => { setQuery((q) => ({ ...q, page: 1 })); setGeneration((g) => g + 1); };
 
@@ -81,7 +124,7 @@ export function ProposalHistory() {
     try {
       const copy = await duplicateProposal(row.id);
       show(copy.droppedProductIds.length > 0 ? t.history.dropped({ n: copy.droppedProductIds.length }) : t.history.duplicated);
-      router.push(proposalHref(copy.id, 2));
+      router.push(proposalHref(copy.id, 'produk'));
     } catch (err) {
       setError(toDisplayError(err));
     }
@@ -110,7 +153,7 @@ export function ProposalHistory() {
     }
   };
 
-  const empty = rows !== null && rows.length === 0 && !query.search;
+  const empty = counts !== null && counts.draft + counts.sent === 0 && rows !== null && rows.length === 0 && !query.search;
   return (
     <div data-proposal-history="" className={cn(!empty && canCreate && FLOATING_BAR_ROOM)}>
       {error && <div className="mb-3"><ErrorBanner {...error} /></div>}
@@ -145,7 +188,22 @@ export function ProposalHistory() {
 
       {rows !== null && !empty && (
         <>
-          <h2 className="sr-only">{t.history.heading}</h2>
+          <h2 className="sr-only">{f.title}</h2>
+          <div role="tablist" aria-label={f.tabs} className="mb-3 grid grid-cols-2 gap-1 rounded-pill bg-card p-1">
+            {(['draft', 'sent'] as const).map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                role="tab"
+                aria-selected={box === tab}
+                data-proposal-box={tab}
+                onClick={() => { if (box !== tab) { setBox(tab); setRows(null); setQuery((q) => ({ ...q, page: 1 })); } }}
+                className={cn('min-h-12 rounded-pill text-md font-bold', box === tab ? 'bg-secondary text-secondary-contrast' : 'text-muted')}
+              >
+                {tab === 'draft' ? f.draft({ n: counts?.draft ?? 0 }) : f.sent({ n: counts?.sent ?? 0 })}
+              </button>
+            ))}
+          </div>
           <div className="relative mb-3">
             <LineIcon name="search" className="pointer-events-none absolute left-4 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-signal-grey" />
             <input
@@ -159,7 +217,9 @@ export function ProposalHistory() {
             />
           </div>
           {rows.length === 0 && (
-            <p className="px-1 py-6 text-center text-md text-muted">{t.history.noMatch({ term: query.search })}</p>
+            <p className="px-1 py-6 text-center text-md text-muted">
+              {query.search ? t.history.noMatch({ term: query.search }) : box === 'draft' ? f.noDrafts : f.noSent}
+            </p>
           )}
           {rows.length > 0 && (
             <ul aria-label={t.history.heading} className="flex flex-col gap-2">
@@ -170,23 +230,38 @@ export function ProposalHistory() {
                   ...(canCreate && !row.leadDeleted ? [{ label: t.history.duplicate, onSelect: () => { void duplicate(row); } }] : []),
                   ...(canDelete ? [{ label: t.history.delete, tone: 'alert' as const, glyph: '🗑', onSelect: () => setDeleting(row) }] : []),
                 ];
+                const product = row.products.length > 0 ? row.products.map((p) => p.name).join(', ') : f.noProduct;
+                const sent = row.status === 'done' && !!row.sentAt;
                 return (
-                  <li key={row.id} data-proposal-row={row.id} className="relative flex items-center gap-2 rounded-lg bg-card py-2 pl-4 pr-2">
+                  <li key={row.id} data-proposal-row={row.id} className="relative flex min-h-[72px] items-center gap-2.5 rounded-lg bg-card py-2 pl-3 pr-2">
+                    <Avatar name={row.client.name} seed={row.leadId} size={36} />
                     <Link
                       href={proposalRowHref(row)}
+                      aria-label={f.open({ who: row.client.name })}
                       className="min-w-0 flex-1 py-1 after:absolute after:inset-0 after:content-['']"
                     >
                       <span className="flex items-center gap-2">
-                        <span className="truncate text-md font-bold text-ink">{row.client.name}</span>
-                        <ProposalStatusPill status={row.status} />
+                        <span className="truncate text-md font-bold uppercase text-ink">{row.client.name}</span>
+                        {!sent && <ProposalStatusPill status={row.status} sentAt={row.sentAt ?? null} />}
                       </span>
-                      <span className="mt-0.5 block truncate text-sm text-muted">
-                        {row.products.length > 0
-                          ? row.products.map((p) => (p.plan ? `${p.name} · ${p.plan}` : p.name)).join(', ')
-                          : t.history.productsNone}
+                      <span className="mt-0.5 block truncate text-md text-muted">
+                        {f.row({ product, date: formatCalendarDay(row.date, language) })}
                       </span>
-                      <span className="mt-0.5 block text-sm text-muted">{formatCalendarDay(row.date, language)}</span>
                     </Link>
+                    {sent && canCreate && !row.leadDeleted && (
+                      <button
+                        type="button"
+                        data-proposal-resend={row.id}
+                        aria-label={f.resend({ who: row.client.name })}
+                        disabled={resending !== null}
+                        onClick={() => { void resend(row); }}
+                        className="relative z-[1] flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
+                      >
+                        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-whatsapp text-white">
+                          <LineIcon name="whatsapp" className="h-[18px] w-[18px]" />
+                        </span>
+                      </button>
+                    )}
                     <div className="relative z-[1]">
                       <ActionMenu label={t.history.actions({ client: row.client.name })} items={items} triggerClassName="h-12 w-12" />
                     </div>
@@ -204,9 +279,9 @@ export function ProposalHistory() {
           )}
           {canCreate && (
             <FloatingBar wide="pill" pillClassName="justify-end">
-              <Link href={newProposalHref()} className={cn(FLOATING_BAR_BUTTON, 'flex min-h-12 flex-1 items-center justify-center gap-1.5')}>
-                <LineIcon name="plus" className="h-4 w-4" />
-                {t.history.newProposal}
+              <Link href={newProposalHref()} className={cn(FLOATING_BAR_BUTTON, 'flex min-h-[52px] flex-1 items-center justify-center gap-1.5 text-lg')}>
+                <LineIcon name="plus" className="h-5 w-5" />
+                {f.newProposal}
               </Link>
             </FloatingBar>
           )}
@@ -222,6 +297,7 @@ export function ProposalHistory() {
         onConfirm={() => { if (deleting) void remove(deleting); }}
         onCancel={() => setDeleting(null)}
       />
+      {sender.phoneSheet}
     </div>
   );
 }

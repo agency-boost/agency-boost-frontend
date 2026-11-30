@@ -21,6 +21,8 @@ export interface ProductDataGrantRow {
   email: string;
   kpmId: string | null;
   kpmLabel: string | null;
+  /** *Akses*' role (P19.37-T1 AC-4): an owner of their KPM, else a KPM Admin; `null` when neither now. */
+  role?: 'owner' | 'admin' | null;
   /** Whether it grants anything today: they are an active KPM Owner or KPM Admin (ADR-0260 §2). */
   holds: boolean;
   /** The insurers ticked, A to Z. */

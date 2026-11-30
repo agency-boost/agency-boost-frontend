@@ -52,17 +52,17 @@ const en = {
     ownerLine: ({ office }: { office: string }) => `You are the KPM Owner · ${office}`,
     noneTitle: 'No office registered yet',
     noneLine: 'Find the office your branch belongs to. You will need this before you can find a leader.',
-    searchTitle: 'Search for your office',
+    /** P19.32-T2 (UI-232 (24 Nov)): a search, never a list — suggestions from the first letter, five at most. */
+    searchTitle: 'Search for your KPM',
     searchLine: 'Select the one your branch belongs to. Registering does not make you a member yet — a leader still has to '
       + 'take you on.',
     search: 'Search',
-    searchExample: 'Office code or branch name',
-    /** An office in the directory: its company and its code, as stored. */
-    office: ({ company, code }: { company: string; code: string }) => `${company} — ${kept('KPM')} ${code}`,
+    searchExample: `${kept('KPM')} name or code`,
+    /** A suggestion's line under its name (UI-232): its code and its insurer, as stored — never a count, never an owner. */
+    officeLine: ({ company, code }: { company: string; code: string }) => `${kept('KPM')} ${code} · ${company}`,
     select: 'Select',
     registering: 'Registering…',
     noMatch: 'No offices match that search.',
-    noneAvailable: 'No offices are available to join.',
     /** Asking for an office that does not exist (ADR-0011): where it stands, and the form. */
     askedTitle: 'You asked for an office',
     askedLine: ({ company }: { company: string }) =>
@@ -94,32 +94,25 @@ const en = {
     registerFirstLine: 'Finding a leader means searching inside one office, so we need to know which. It is one step, and '
       + 'you can change nothing else until it is done.',
     goToRegister: 'Go to Register KPM',
-    haveCode: "Have a leader's code, link or QR?",
-    haveCodeLine: 'Any of the three does the same thing: it joins you and tags you to them in one step, with no approval. '
-      + 'Opening their link or scanning their QR takes you to the same place.',
-    useInvite: 'Use an invite instead',
     reportingTo: 'Currently reporting to',
     /** In the search's place for a reader who already has a leader (ADR-0170 §6), the client's words. */
     changingLeader: 'Changing leader goes through your office admin.',
-    findALeader: 'Find a leader',
+    /** P19.32-T2 (UI-232 (24 Nov)): inside the chosen KPM only, from the first letter, five at most. */
+    findALeader: 'Search for your leader',
     needApprove: "They'll need to approve.",
     searchByName: 'Search by name',
     nameExample: 'Name',
-    noUnit: 'No unit yet — they can still take you on',
-    inUnit: ({ n }: { n: number }) => `${n} in their unit`,
     yourLeader: 'Your leader',
     requestSent: 'Request sent',
-    withdraw: 'Withdraw',
-    withdrawing: 'Withdrawing…',
-    sendRequest: 'Send request',
+    /** *Menunggu persetujuan <LEADER>* (UI-232): the words before the leader's NAME. */
+    waitingFor: 'Waiting for approval from',
+    withdraw: 'Cancel',
+    withdrawing: 'Cancelling…',
+    sendRequest: 'Ask',
     sending: 'Sending…',
     noMatch: 'No leaders match that search.',
-    /** `ab` and `aab` the company's rungs' short names. */
-    noLeaders: ({ ab, aab }: { ab: string; aab: string }) => `This office has no ${ab}s or ${aab}s yet.`,
     /** P19.20-T6 AC-1: the KPM Owner, at the top, has no leader to find. */
     topOfKpm: 'You are at the top of the KPM — you have no leader',
-    oneAtATime: 'One request at a time. Asking somebody else replaces it rather than adding a second — two open requests '
-      + 'could both be approved.',
   },
 
   /** *Add New Agents* (`Overall.html:3574-3596`; the grey text's rows 4–6). */
@@ -129,9 +122,7 @@ const en = {
     inviteLine: 'Share this so new agents join your team.',
     inviteLink: 'Invite link',
     copyLink: 'Copy link',
-    leaderCode: 'Leader code',
-    copyCode: 'Copy code',
-    loadingCode: 'Loading your leader code…',
+    loadingCode: 'Loading your invite link…',
     findTitle: 'Find someone already here',
     findLine: 'Agents without a leader. Tap Add to join your unit.',
     searchByName: 'Search by name',
@@ -223,12 +214,11 @@ const id: MessagesOf<typeof en> = {
     searchLine: `Pilih ${kept('KPM')} tempat cabang Anda berada. Mendaftar belum menjadikan Anda anggota — ${kept('leader')} `
       + 'masih harus menerima Anda.',
     search: 'Cari',
-    searchExample: `Kode ${kept('KPM')} atau nama cabang`,
-    office: ({ company, code }) => `${company} — ${kept('KPM')} ${code}`,
+    searchExample: `Nama atau kode ${kept('KPM')}`,
+    officeLine: ({ company, code }) => `${kept('KPM')} ${code} · ${company}`,
     select: 'Pilih',
     registering: 'Mendaftarkan…',
     noMatch: `Tidak ada ${kept('KPM')} yang cocok dengan pencarian itu.`,
-    noneAvailable: `Tidak ada ${kept('KPM')} yang tersedia untuk diikuti.`,
     askedTitle: `Anda mengajukan ${kept('KPM')}`,
     askedLine: ({ company }) =>
       `${company} · menunggu ${kept('AgencyBoost')}. Anda akan diberi tahu apa pun hasilnya, dan jika disetujui, ${kept('KPM')} `
@@ -258,29 +248,21 @@ const id: MessagesOf<typeof en> = {
     registerFirstLine: `Mencari ${kept('leader')} berarti mencari di dalam satu ${kept('KPM')}, jadi kami perlu tahu yang `
       + 'mana. Hanya satu langkah, dan Anda belum dapat mengubah apa pun sebelum langkah ini selesai.',
     goToRegister: `Buka ${kept('Register KPM')}`,
-    haveCode: `Punya kode, tautan, atau QR dari ${kept('leader')}?`,
-    haveCodeLine: `Ketiganya sama saja: Anda langsung bergabung dan di-tag ke ${kept('leader')} itu dalam satu langkah, `
-      + 'tanpa persetujuan. Membuka tautannya atau memindai QR-nya membawa Anda ke tempat yang sama.',
-    useInvite: 'Gunakan undangan saja',
     reportingTo: 'Saat ini melapor ke',
     changingLeader: `Penggantian ${kept('leader')} dilakukan melalui ${kept('Admin')} ${kept('KPM')} Anda.`,
-    findALeader: `Cari ${kept('leader')}`,
+    findALeader: `Cari ${kept('leader')} Anda`,
     needApprove: 'Dia perlu menyetujuinya.',
     searchByName: 'Cari berdasarkan nama',
     nameExample: 'Nama',
-    noUnit: `Belum punya ${kept('unit')} — dia tetap dapat menerima Anda`,
-    inUnit: ({ n }) => `${n} di ${kept('unit')}-nya`,
     yourLeader: `${kept('Leader')} Anda`,
     requestSent: 'Permintaan terkirim',
-    withdraw: 'Tarik kembali',
-    withdrawing: 'Menarik kembali…',
-    sendRequest: 'Kirim permintaan',
+    waitingFor: 'Menunggu persetujuan',
+    withdraw: 'Batalkan',
+    withdrawing: 'Membatalkan…',
+    sendRequest: 'Minta',
     sending: 'Mengirim…',
     noMatch: `Tidak ada ${kept('leader')} yang cocok dengan pencarian itu.`,
-    noLeaders: ({ ab, aab }) => `${kept('KPM')} ini belum punya ${ab} atau ${aab}.`,
     topOfKpm: `Anda di puncak ${kept('KPM')} — tidak punya ${kept('leader')}`,
-    oneAtATime: 'Satu permintaan dalam satu waktu. Meminta kepada orang lain akan menggantikannya, bukan menambah yang kedua '
-      + '— dua permintaan terbuka bisa sama-sama disetujui.',
   },
 
   add: {
@@ -289,9 +271,7 @@ const id: MessagesOf<typeof en> = {
     inviteLine: 'Bagikan ini agar agen baru bergabung ke tim Anda.',
     inviteLink: 'Tautan undangan',
     copyLink: 'Salin tautan',
-    leaderCode: `Kode ${kept('leader')}`,
-    copyCode: 'Salin kode',
-    loadingCode: `Memuat kode ${kept('leader')} Anda…`,
+    loadingCode: 'Memuat tautan undangan Anda…',
     findTitle: 'Cari orang yang sudah ada di sini',
     findLine: `Agen tanpa ${kept('leader')}. Ketuk Tambahkan untuk memasukkannya ke ${kept('unit')} Anda.`,
     searchByName: 'Cari berdasarkan nama',

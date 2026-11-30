@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import AgentLayout from '@/app/(agent)/layout';
-import { atWidth, digestAt, renderInLayout, stubFetch, wears, type StubReply } from '@test/harness';
+import { atWidth, renderInLayout, stubFetch, wears, type StubReply } from '@test/harness';
 import {
   BOOTCAMP, eventList, guestEvent, KICKOFF, PRODUCT_REFRESH, PRULINK, RINA_ME, SHELL_STUBS, TOWN_HALL,
 } from '@test/events-fixtures';
@@ -19,15 +19,13 @@ vi.mock('next/navigation', () => ({
 /**
  * **`/events` on a tablet and a laptop** (P19.1-T5 AC-4, AC-5; UI-123, the `campaign-event-tablet-desktop` mockup's
  * screens 3 and 4). *"Card content as UI-108"*: the phone's two groups and compact cards, two to a row
- * (`minmax(340px, 1fr)`), the title and the place wrapping but never cut, *KPM | Semua agent* in plain grey; an empty
+ * (`minmax(340px, 1fr)`), the title and the place one line each, cut with *…* since P19.33-T5 (UI-233), *KPM | Semua agent* in plain grey; an empty
  * group hidden — never the *IKUT* section's *"Anda belum ikut event yang akan datang."* — and a status a tinted pill
  * with no dot. A phone draws what it drew, to the byte.
  */
 
 type Routes = Record<string, StubReply | StubReply[]>;
 
-/** The list's markup on a phone, on the build before P19.1-T5, from `eventList()`, 2026-11-05 (`digestAt`). */
-const BEFORE_T5_PHONE = 'e2dde00390a6584e7e732c78d033de08519a38e0de80c22c7f00d9c562b819d8';
 
 async function open(px: number, routes: Routes = {}) {
   atWidth(px);
@@ -69,23 +67,29 @@ describe('P19.1-T5 AC-4 /events on a tablet and a laptop (UI-123)', () => {
     expect(line.nextElementSibling).toBe(screen.getByRole('heading', { level: 3, name: 'Kickoff 2026' }));
   });
 
-  it.each([768, 1280])('P19.1-T5 AC-4 at %ipx: the title and the place wrap to a second line and are never cut', async (px) => {
+  it.each([768, 1280])('P19.33-T5 AC-2 UI-233 at %ipx: one fixed height; the title, the time and the place one line each, the place cut with …', async (px) => {
     const long = guestEvent({
       id: 'ev-long', title: 'Quarterly product refresh and compliance briefing for every agent',
       location: 'Kantor KPM, Ruang serbaguna lantai 3, Gedung Prudential Tower, Jakarta Selatan',
       startsAt: '2026-10-30T02:00:00.000Z', endsAt: '2026-10-30T04:00:00.000Z', startsOn: '2026-10-30',
     });
     await open(px, { 'GET /events': { body: eventList([long, KICKOFF]) } });
+    // Both cards the same height, whatever their words: the long one is not taller (it was, UI-233's *Now*).
+    const heights = [card(long.title), card(KICKOFF.title)].map((c) => wears(c, px).split(' ').find((cls) => cls.startsWith('h-[')));
+    expect(heights[0]).toBeDefined();
+    expect(heights[0]).toBe(heights[1]);
     const c = card(long.title);
     const title = within(c).getByRole('heading', { level: 3 });
     const place = within(c).getByText(long.location);
     for (const el of [title, place]) {
       const worn = wears(el, px).split(' ');
-      expect(worn).toContain('break-words');
-      expect(worn).not.toContain('truncate');
-      expect(worn.some((cls) => cls.startsWith('line-clamp'))).toBe(false);
+      expect(worn).toContain('truncate');
+      expect(worn).not.toContain('break-words');
+      // The whole text stays readable: in the element, and in its tooltip.
       expect(el).toHaveTextContent(el === title ? long.title : long.location);
+      expect(el).toHaveAttribute('title', el === title ? long.title : long.location);
     }
+    expect(wears(c.querySelector('[data-event-time]') as HTMLElement, px).split(' ')).toContain('whitespace-nowrap');
   });
 
   it.each([768, 1280])('P19.1-T5 AC-4 at %ipx: Semua | Akan datang | Sudah lewat, one segmented control — 44px, 40px', async (px) => {
@@ -130,11 +134,17 @@ describe('P19.1-T5 AC-5 /events: an empty group hidden, a status a pill without 
   });
 });
 
-describe('P19.1-T5 a phone is unchanged (UI-123’s scope: Tablet + Desktop)', () => {
-  it.each([375, 360])('P19.1-T5 AC-4 at %ipx the list is drawn as before, to the byte', async (px) => {
+/**
+ * *Changed 2026-11-29 (P19.33-T5 AC-2; UI-233, all sizes):* the phone's card is one fixed height too — the digest of P19.1-T5
+ * (*drawn as before, to the byte*) is retired with it. Still no audience line on a phone (UI-123's scope).
+ */
+describe('P19.33-T5 a phone: one fixed height, no audience line (UI-233)', () => {
+  it.each([375, 360])('P19.33-T5 AC-2 at %ipx every card is the phone’s fixed height, the status pill top right', async (px) => {
     await open(px);
     const root = screen.getByRole('group', { name: 'Show events' }).parentElement!;
-    expect(digestAt(root, px)).toBe(BEFORE_T5_PHONE);
     expect(root.querySelector('[data-audience]')).toBeNull();
+    const cards = [...root.querySelectorAll<HTMLElement>('[data-event]')];
+    expect(cards.length).toBeGreaterThan(1);
+    for (const c of cards) expect(c.getAttribute('data-event-height')).toBe('phone');
   });
 });

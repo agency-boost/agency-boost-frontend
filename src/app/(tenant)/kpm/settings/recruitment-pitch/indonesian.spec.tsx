@@ -74,9 +74,10 @@ describe('P18.10-T4 the recruitment pitch in Indonesian', () => {
     expect(document.body.textContent).not.toMatch(SIX_WORDS);
   });
 
+  // The office's page draws the banner; the agents' no longer does (P19.33-T5, UI-234).
   it('AC-2 says the banner complete in Indonesian, the kept name English', async () => {
     stubFetch({ 'GET /recruitment/pitch-materials': { body: COMPLETE } });
-    renderInIndonesian(<PitchMaterials audience="agent" />);
+    renderInIndonesian(<PitchMaterials audience="office" />);
     expect(await screen.findByText('Recruitment Pitch sudah lengkap')).toBeInTheDocument();
     expect(screen.getByText(
       'Semua 4 dokumen sudah diunggah dan dikonfirmasi penuh — siap ditunjukkan atau dikirim ke kandidat.',

@@ -2,16 +2,16 @@
 
 import { Suspense, use } from 'react';
 import { Page } from '@/components/page';
-import { ProposalScreen } from '@/components/proposal/proposal-screens';
+import { ProposalFlowScreen } from '@/components/proposal/flow-screens';
 import { useMessages } from '@/i18n/language-provider';
 import { proposalMessages } from '@/i18n/messages/proposal';
 import { stepOf } from '@/lib/proposals';
 import { useQuery } from '@/lib/use-query';
 
 /**
- * **`/proposal/[proposalId]` — the three steps of a stored proposal** (P19.7-T2 AC-2; ADR-0221 §3): `?step=1|2|3`, step 2
- * when it says nothing else. Another member's, another office's or a deleted proposal is the API's `404
- * PROPOSAL_NOT_FOUND`, for every role, shown as the step's error.
+ * **`/proposal/[proposalId]` — a stored proposal** (P19.38-T2; ADR-0297 §3): `?step=klien`, `data`, `produk` (the
+ * default) or `pdf`; P19.14's `1`, `2` and `3` still open. Another member's, another office's or a deleted proposal is the
+ * API's `404 PROPOSAL_NOT_FOUND`, for every role, shown as the step's error.
  */
 export default function ProposalStepsPage({ params }: { params: Promise<{ proposalId: string }> }) {
   const { proposalId } = use(params);
@@ -28,7 +28,7 @@ function ProposalAt({ id }: { id: string }) {
   const step = stepOf(typeof query.step === 'string' ? query.step : null);
   return (
     <Page title={t.title} permission="proposal:read">
-      <ProposalScreen key={id} id={id} step={step} />
+      <ProposalFlowScreen key={id} id={id} step={step} />
     </Page>
   );
 }

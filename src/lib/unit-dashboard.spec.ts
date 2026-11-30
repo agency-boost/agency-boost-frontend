@@ -5,7 +5,7 @@ import {
 } from '@test/unit-dashboard-fixtures';
 import {
   candidates, countWords, dialogGroups, everyRow, gapWords, goalBar, goalWords, inputsOf, lockedWords, missingWords,
-  namesMissing, namesNewHires, newHireWords, onPaceWords, OWN_COPY, periodFrom, prefill, productionChanges, productionToast,
+  namesMissing, namesNewHires, notUploaded, targetWords, newHireWords, onPaceWords, OWN_COPY, periodFrom, prefill, productionChanges, productionToast,
   PROTOTYPE_COPY, provenanceWords, readUnitDashboard, readerName, recruitLine, regroup, rowName, salesLine, STATUS_TOOLTIP,
   totalNote, totalRecruitLine, touchesWords, UNIT_PERIODS, unitPeriods, updateUnitProduction,
   goalMet, marksOf, matchesFilter, readUnitActivities, rowHref, sectionCount, splitMoney, statusShown, statusTally, tabFrom,
@@ -201,9 +201,20 @@ describe('the words a row is drawn in', () => {
 
   it('P15-T2 AC-4 names who a total leaves out, by name where the rows say, else by count', () => {
     expect(missingWords(0, [])).toBeNull();
-    expect(missingWords(1, ['Yanti Puspita'])).toBe('Not uploaded yet for Yanti Puspita, so not counted in this total.');
-    expect(missingWords(2, ['Yanti Puspita'])).toBe('Not uploaded yet for 2 people, so not counted in this total.');
-    expect(missingWords(1, [])).toBe('Not uploaded yet for 1 person, so not counted in this total.');
+    expect(missingWords(1, ['Yanti Puspita'])).toBe('Not uploaded yet for Yanti Puspita: counted with their own numbers.');
+    expect(missingWords(2, ['Yanti Puspita'])).toBe('Not uploaded yet for 2 people: counted with their own numbers.');
+    expect(missingWords(1, [])).toBe('Not uploaded yet for 1 person: counted with their own numbers.');
+  });
+
+  it('P19.33-T1 AC-2 a row is not uploaded by its achieved number; a total’s target is every goal (R3)', () => {
+    const own = { ...BUDI, goal: { ...BUDI.goal, achievedApe: { minor: 0, source: 'own' as const, uploaded: false, edited: false } } };
+    const up = { ...BUDI, goal: { ...BUDI.goal, achievedApe: { minor: 1, source: 'uploaded' as const, uploaded: true, edited: false } } };
+    expect(notUploaded(own)).toBe(true);
+    expect(notUploaded(up)).toBe(false);
+    expect(targetWords([{ ...own, goal: { ...own.goal, targetMinor: 120 } }, { ...up, goal: { ...up.goal, targetMinor: 0 } }]))
+      .toBe('Target = the yearly goals of 1 person.');
+    expect(targetWords([{ ...own, goal: { ...own.goal, targetMinor: 120 } }], 'id')).toBe('Target = goal tahunan 1 orang.');
+    expect(targetWords([{ ...own, goal: { ...own.goal, targetMinor: null } }])).toBeNull();
   });
 
   it('P18.8-T5 AC-4 names the new hires a total leaves out, by name where the rows say, else by count', () => {
@@ -382,8 +393,8 @@ describe('P18.10-T4 the Unit Dashboard’s words in Indonesian', () => {
     const own = { provenance: 'self_reported' as const, month: null, correctedBy: null, correctedAt: null };
     expect(provenanceWords(own, 'month', true, 'id')).toBe('Angka Anda sendiri, diisi di Goal Settings');
     expect(provenanceWords(own, 'month', false, 'id')).toBe('Angkanya sendiri, diisi di Goal Settings');
-    expect(missingWords(1, ['Yanti Puspita'], 'id')).toBe('Belum diunggah untuk Yanti Puspita, jadi tidak dihitung dalam total ini.');
-    expect(missingWords(2, ['Yanti Puspita'], 'id')).toBe('Belum diunggah untuk 2 orang, jadi tidak dihitung dalam total ini.');
+    expect(missingWords(1, ['Yanti Puspita'], 'id')).toBe('Belum diunggah untuk Yanti Puspita: dihitung dengan angka mereka sendiri.');
+    expect(missingWords(2, ['Yanti Puspita'], 'id')).toBe('Belum diunggah untuk 2 orang: dihitung dengan angka mereka sendiri.');
     expect(newHireWords(2, ['Yanti Puspita', 'Tono Saputra'], 'id'))
       .toBe('Belum ada penjualan pertama untuk Yanti Puspita, Tono Saputra, new hire, jadi tidak dihitung dalam total ini.');
     expect(newHireWords(2, [], 'id')).toBe('Belum ada penjualan pertama untuk 2 new hire, jadi tidak dihitung dalam total ini.');

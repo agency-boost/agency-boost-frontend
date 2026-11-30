@@ -94,7 +94,9 @@ describe('P19-T6 a template section’s stale saves', () => {
     const banner = await screen.findByText(/Someone else saved this section after you opened it/, undefined, SAVED);
     const alert = banner.closest('[role="alert"]') as HTMLElement;
     expect(alert).toHaveTextContent('so your change was not saved. Reload to see what is stored now.');
-    expect(alert).toHaveTextContent('VERSION_CONFLICT · r-409');
+    expect(alert).toHaveAttribute('data-error-code', 'VERSION_CONFLICT');
+    expect(alert).toHaveAttribute('data-request-id', 'r-409');
+    expect(alert).not.toHaveTextContent('VERSION_CONFLICT');
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeInTheDocument();
     // The reader's words stay on screen until they choose to reload.

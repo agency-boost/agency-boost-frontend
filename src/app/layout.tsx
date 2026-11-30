@@ -69,6 +69,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           */}
         {/* eslint-disable-next-line @next/next/no-sync-scripts */}
         <script src="/branding-boot.js" />
+        {/*
+          * **The browser's install offer, kept for *Instal*** (P19.41-T1; ADR-0300 §1; R11): `beforeinstallprompt` often fires
+          * before the app has drawn anything, so a same-origin file catches it from here. `async`: it blocks nothing.
+          */}
+        <script src="/install-prompt.js" async />
       </head>
       <body>
         <LanguageProvider>

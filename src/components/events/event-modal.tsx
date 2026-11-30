@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
+import { PlanIcon } from '@/components/plan/plan-icons';
 import { Button, ErrorBanner } from '@/components/ui/field';
 import { TAP_AREA } from '@/components/ui/phone';
 import { Skeleton, SkeletonBar, SkeletonText } from '@/components/ui/skeleton';
@@ -9,20 +10,24 @@ import { eventsMessages } from '@/i18n/messages/events';
 import { ApiRequestError, toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import {
-  audienceLine, cancelledToast, cancelRsvp, canJoin, dayOf, goingToast, isGoing, pastBlockOf,
+  audienceLine, cancelledToast, cancelRsvp, canJoin, dayOf, goingToast, isGoing, isOnline, pastBlockOf,
   readEvent, refusalOf, rsvpEvent, timeOf, type EventsMeta, type GuestEvent,
 } from '@/lib/events';
+import type { CheckInResult } from '@/lib/event-check-in';
 import { useScrollLock } from '@/lib/use-scroll-lock';
 import { EventLocation, EventPosterFrame, EventStatePill, EventTagLabel } from './event-card';
 import { drawsPastBlock, PastEventBlock } from './event-feedback';
 import { useEventsHost } from './events-screen';
 import { DeclineDialog } from './decline-dialog';
+import { EventCheckInBlock } from './event-check-in-block';
+import { checkInToast } from './check-in-scan';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
  * **One event, over the list** (`/events/[eventId]`; `:8594-8652`, overlay `:4707-4709`; P18.2-T5 AC-5): the
- * poster, the tag and the audience, the title, *📅 {date} · {time}* and *📍 {place}*, the description, and
+ * poster, the tag and the audience, the title, *{date} · {time}* and *{place}* (each behind its line icon, where the
+ * prototype drew 📅 and 📍), the description, and
  * then what the reader can do — *Join event*, or *You're going* and *Cancel RSVP*, while the event has not
  * wrapped up; and once it has, the feedback form, the didn't-join block or the thanks (T6).
  *
@@ -48,6 +53,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), texta
 export function EventModal({ id }: { id: string }) {
   const t = useMessages(eventsMessages);
   const language = useLanguage();
+  const figures = useFigureLanguage();
   const { meta, metaError, reload, close, toast, replace } = useEventsHost();
   const [event, setEvent] = useState<GuestEvent | null>(null);
   const [missing, setMissing] = useState(false);
@@ -218,6 +224,11 @@ export function EventModal({ id }: { id: string }) {
               onCancel={() => setDeclining(true)}
               onAnswer={answered}
               onStale={() => setAttempt((n) => n + 1)}
+              // P19.34-T2: a check-in reads the event again — its card on the list too — and says so (R9 §1's toast).
+              onCheckedIn={(result) => {
+                setAttempt((n) => n + 1);
+                toast(checkInToast(result, figures));
+              }}
             />
           )}
         </div>
@@ -237,7 +248,7 @@ export function EventModal({ id }: { id: string }) {
   );
 }
 
-function EventDetail({ event, meta, form, onClose, titleId, busy, writeError, onJoin, onCancel, onAnswer, onStale }: {
+function EventDetail({ event, meta, form, onClose, titleId, busy, writeError, onJoin, onCancel, onAnswer, onStale, onCheckedIn }: {
   event: GuestEvent;
   meta: EventsMeta;
   /** The feedback form shows: the poster at the card's size. */
@@ -250,6 +261,7 @@ function EventDetail({ event, meta, form, onClose, titleId, busy, writeError, on
   onCancel: () => void;
   onAnswer: (next: GuestEvent, message: string) => void;
   onStale: () => void;
+  onCheckedIn: (result: CheckInResult) => void;
 }) {
   const t = useMessages(eventsMessages);
   const language = useLanguage();
@@ -273,8 +285,15 @@ function EventDetail({ event, meta, form, onClose, titleId, busy, writeError, on
         <h2 id={titleId} className="mb-1.5 break-words text-2xl font-extrabold text-navy">{event.title}</h2>
         <div className="mb-3.5 flex flex-col gap-[3px] text-md text-muted">
           {/* One date and time, written as every screen writes one: *24 Okt 2026, 18.00* (ADR-0167 §1). */}
-          <span><span aria-hidden="true">📅 </span><strong className="text-navy">{dayOf(event, figures)}</strong>, {timeOf(event, figures)}</span>
-          <span><span aria-hidden="true">📍 </span><EventLocation event={event} /></span>
+          {/* The line icons the list's cards draw, where the prototype had 📅 and 📍 (the brief: no emoji in the UI). */}
+          <span className="flex items-start gap-1.5">
+            <PlanIcon name="ti-calendar" className="mt-[3px] h-3.5 w-3.5" />
+            <span><strong className="text-navy">{dayOf(event, figures)}</strong>, {timeOf(event, figures)}</span>
+          </span>
+          <span className="flex items-start gap-1.5">
+            <PlanIcon name={isOnline(event) ? 'video' : 'pin'} className="mt-[3px] h-3.5 w-3.5" />
+            <span className="min-w-0 break-words"><EventLocation event={event} /></span>
+          </span>
         </div>
         {event.description && (
           <p className="mb-5 whitespace-pre-line break-words text-md leading-relaxed text-navy">{event.description}</p>
@@ -300,6 +319,9 @@ function EventDetail({ event, meta, form, onClose, titleId, busy, writeError, on
           </div>
         )}
         {writeError && <div className="mb-4"><ErrorBanner {...writeError} /></div>}
+
+        {/* P19.34-T2 AC-3: the QR for the Owner and an Admin, the scan for everybody the event is for (R9). */}
+        <EventCheckInBlock event={event} can={meta.can} onCheckedIn={onCheckedIn} />
 
         {event.ended && drawsPastBlock(event, meta) && (
           <>

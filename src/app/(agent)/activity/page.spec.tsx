@@ -8,6 +8,7 @@ const push = vi.fn();
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ replace, push }),
   usePathname: () => '/activity',
+  useSearchParams: () => new URLSearchParams(),
 }));
 
 /**

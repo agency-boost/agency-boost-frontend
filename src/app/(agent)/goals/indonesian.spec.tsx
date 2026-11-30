@@ -206,7 +206,7 @@ describe('P18.10-T4 Goal Settings in Indonesian', () => {
     show({ body: goal({ achieved: { minor: 120_000_000_00, provenance: 'imported', month: '2026-08' } }) });
     const produced = await screen.findByRole('textbox', { name: 'APE yang sudah dicapai tahun ini' });
     expect(produced).toHaveValue('Rp 120 Jt');
-    expect(produced).toHaveAccessibleDescription('Otomatis · per Agu 2026');
+    expect(produced).toHaveAccessibleDescription('Diunggah · per Agu 2026');
     noEnglishLeft();
     vi.unstubAllGlobals();
     document.body.innerHTML = '';

@@ -537,7 +537,10 @@ function GoalSection({
     <TippedGlyph glyph="ⓘ" name={termQuestion('APE', language)} tip={apeTip} align="fit" className="-my-1.5 ml-0.5 align-middle" />
   );
 
-  /** *Rp 120 Jt · perkiraan Anda* (UI-157 item 4): lighter than the office's figure, and said to be theirs. */
+  /** *Tahunan*'s `ACHIEVED_APE` (P19.33-T1; R3): Goal Setting's number and label; `undefined` on *Bulanan*. */
+  const yearApe = month ? undefined : summary.yearly.achievedApe;
+
+  /** *Rp 120 Jt · Angka Anda* (UI-157 item 4; R3's label since P19.33-T1): lighter than the office's figure, and theirs. */
   const estimated = (minor: number, from: FigureSource | null) => (
     <span data-estimate="">
       <span className="font-semibold text-navy/75">{money(minor)}</span>
@@ -671,16 +674,20 @@ function GoalSection({
         percent={pct}
         achieved={realised ? monthAchieved
           : production === 'estimate' && numbers.actualMinor !== null ? estimated(numbers.actualMinor, source)
-            : none || numbers.actualMinor === null ? (
-              <span className="text-2xl font-bold">{t.goal.notUploaded}</span>
-            ) : (
-              <>
-                {money(numbers.actualMinor)}
-                {source && (
-                  <ProducedMarker words={producedFrom(source, month ? 'month' : 'year', voice.coachee?.pronoun, figures, language)} />
-                )}
-              </>
-            )}
+            // P19.33-T1 (R3, UI-225): *Tahunan* with nothing uploaded is the reader's own number — Rp 0 · *Angka Anda*.
+            : yearApe?.source === 'own' ? estimated(yearApe.minor, source)
+              : none || numbers.actualMinor === null ? (
+                <span className="text-2xl font-bold">{t.goal.notUploaded}</span>
+              ) : (
+                <>
+                  {money(numbers.actualMinor)}
+                  {source && (
+                    <ProducedMarker words={producedFrom(source, month ? 'month' : 'year', voice.coachee?.pronoun, figures, language)} />
+                  )}
+                  {/* R3's label for the office's figure, in the estimate's light weight. */}
+                  {yearApe?.source === 'uploaded' && <span className="text-base font-semibold"> · {t.goal.uploaded}</span>}
+                </>
+              )}
         target={madeAlready
           ? <span className="block text-base">{when.current ? t.goal.madeAlready({ who: voice }) : t.goal.madeBefore({ who: voice, named: when.named })}</span>
           : numbers.targetMinor !== null ? t.goal.ofTarget({ sum: money(numbers.targetMinor) }) : undefined}

@@ -33,6 +33,10 @@ import {
  * laptop too**, two to a row. There it carries **`audience`, a plain grey line above the title** — *KPM · Semua agent*,
  * not the small capitals the prototype's card drew — and the time line then names no audience a second time. The title
  * and the place wrap; neither is cut. A phone passes no `audience`, and draws what it drew.
+ *
+ * *Changed 2026-11-29 (P19.33-T5 AC-2; UI-233 of 24 November, mockup K):* **one fixed height** at every size — the title,
+ * the time and the place one line each, the place cut with *…* (its whole text in the tooltip) — and **the status pill
+ * always at the top right**, the chevron under it. The 5 November *neither is cut* is superseded.
  */
 export function PhoneEventCard({ event, timezone, can, busy, error, onOpen, onAnswer, audience }: {
   event: GuestEvent;
@@ -56,62 +60,78 @@ export function PhoneEventCard({ event, timezone, can, busy, error, onOpen, onAn
   const answers = !past && can.rsvp;
 
   return (
-    <div className="relative rounded-lg bg-card px-3 py-2.5" data-event={event.id}>
-      <button
-        type="button"
-        aria-labelledby={titleId}
-        onClick={() => onOpen(event.id)}
-        data-open-event={event.id}
-        className="absolute inset-0 rounded-lg focus-visible:[outline-offset:-2px]"
-      />
-      <div className="flex items-center gap-2.5">
-        <span aria-hidden="true" className="flex h-[3.25rem] w-12 shrink-0 flex-col items-center justify-center rounded-[12px] bg-hover-row leading-tight">
-          <b className="text-xl text-navy">{day}</b>
-          <span className="text-sm font-bold uppercase text-primary-ink">{month}</span>
-        </span>
-        <div className="min-w-0 flex-1">
-          {audience !== undefined && <p data-audience="" className="m-0 mb-0.5 text-sm font-semibold text-muted">{audience}</p>}
-          <h3 id={titleId} className="m-0 break-words text-lg font-bold leading-snug text-ink">{event.title}</h3>
-          <p className="m-0 mt-0.5 flex flex-wrap items-center gap-1 text-sm text-muted">
-            <PlanIcon name="clock" className="h-3.5 w-3.5" />
-            <span className="whitespace-nowrap">{timeSpanOf(event, timezone, figures)}</span>
-            {scope && audience === undefined && <span>· {t.scopes[scope]}</span>}
-          </p>
-          <p className="m-0 mt-0.5 flex items-center gap-1 text-sm text-muted">
-            <PlanIcon name={isOnline(event) ? 'video' : 'pin'} className="h-3.5 w-3.5" />
-            <span className="min-w-0 break-words">{event.location}</span>
-          </p>
-          {pill && pill !== 'didntJoin' && (
-            <TonePill tone={pill === 'feedbackSent' ? 'green' : 'amber'} className="mt-1.5">{t.pills[pill]}</TonePill>
+    <div data-event-slot={event.id}>
+      {/*
+        * P19.33-T5 (UI-233, 24 Nov): **every card one fixed height** — the title, the time and the place one line each, the
+        * place cut with *…*, never wrapping a card taller than its neighbour — and **the status pill always top right**.
+        * The answers keep their stack at the right of an upcoming card. A tablet's and a laptop's card holds the audience
+        * line too, one line taller.
+        */}
+      <div
+        className={cn(
+          'relative overflow-hidden rounded-lg bg-card px-3 py-2.5',
+          audience === undefined ? 'h-[5.75rem]' : 'h-[7rem]',
+        )}
+        data-event={event.id}
+        data-event-height={audience === undefined ? 'phone' : 'wide'}
+      >
+        <button
+          type="button"
+          aria-labelledby={titleId}
+          onClick={() => onOpen(event.id)}
+          data-open-event={event.id}
+          className="absolute inset-0 rounded-lg focus-visible:[outline-offset:-2px]"
+        />
+        <div className="flex h-full items-center gap-2.5">
+          <span aria-hidden="true" className="flex h-[3.25rem] w-12 shrink-0 flex-col items-center justify-center rounded-[12px] bg-hover-row leading-tight">
+            <b className="text-xl text-navy">{day}</b>
+            <span className="text-sm font-bold uppercase text-primary-ink">{month}</span>
+          </span>
+          <div className="min-w-0 flex-1">
+            {audience !== undefined && <p data-audience="" className="m-0 mb-0.5 truncate text-sm font-semibold text-muted">{audience}</p>}
+            <h3 id={titleId} title={event.title} className="m-0 truncate text-lg font-bold leading-snug text-ink">{event.title}</h3>
+            <p data-event-time="" className="m-0 mt-0.5 flex min-w-0 items-center gap-1 whitespace-nowrap text-sm text-muted">
+              <PlanIcon name="clock" className="h-3.5 w-3.5 shrink-0" />
+              <span className="shrink-0">{timeSpanOf(event, timezone, figures)}</span>
+              {scope && audience === undefined && <span className="min-w-0 truncate">· {t.scopes[scope]}</span>}
+            </p>
+            <p data-event-place="" className="m-0 mt-0.5 flex min-w-0 items-center gap-1 text-sm text-muted">
+              <PlanIcon name={isOnline(event) ? 'video' : 'pin'} className="h-3.5 w-3.5 shrink-0" />
+              <span title={event.location} className="min-w-0 truncate">{event.location}</span>
+            </p>
+          </div>
+          {pill && (
+            <span data-event-status="" className="flex shrink-0 flex-col items-end justify-between self-stretch">
+              <TonePill tone={pill === 'didntJoin' ? 'grey' : pill === 'feedbackSent' ? 'green' : 'amber'}>{t.pills[pill]}</TonePill>
+              {pill !== 'didntJoin' && <PlanIcon name="chevronRight" className="h-[1.125rem] w-[1.125rem] text-line" />}
+            </span>
+          )}
+          {answers && (
+            <div role="group" aria-label={t.answerName({ title: event.title })} className="relative z-[1] flex shrink-0 flex-col gap-1">
+              <Answer
+                on={answer === 'going'}
+                tone="going"
+                busy={busy}
+                reach="top"
+                onClick={() => onAnswer(event, 'going')}
+              >
+                {answer === 'going' && <PlanIcon name="check" className="h-3.5 w-3.5" />}
+                {t.join}
+              </Answer>
+              <Answer
+                on={answer === 'notGoing'}
+                tone="notGoing"
+                busy={busy || !can.cancelRsvp}
+                reach="bottom"
+                onClick={() => onAnswer(event, 'notGoing')}
+              >
+                {t.notGoing}
+              </Answer>
+            </div>
           )}
         </div>
-        {pill === 'didntJoin' && <TonePill tone="grey">{t.pills.didntJoin}</TonePill>}
-        {past && pill !== 'didntJoin' && <PlanIcon name="chevronRight" className="h-[1.125rem] w-[1.125rem] text-line" />}
-        {answers && (
-          <div role="group" aria-label={t.answerName({ title: event.title })} className="relative z-[1] flex shrink-0 flex-col gap-1">
-            <Answer
-              on={answer === 'going'}
-              tone="going"
-              busy={busy}
-              reach="top"
-              onClick={() => onAnswer(event, 'going')}
-            >
-              {answer === 'going' && <PlanIcon name="check" className="h-3.5 w-3.5" />}
-              {t.join}
-            </Answer>
-            <Answer
-              on={answer === 'notGoing'}
-              tone="notGoing"
-              busy={busy || !can.cancelRsvp}
-              reach="bottom"
-              onClick={() => onAnswer(event, 'notGoing')}
-            >
-              {t.notGoing}
-            </Answer>
-          </div>
-        )}
       </div>
-      {error && <div className="relative z-[1] mt-2"><ErrorBanner {...error} /></div>}
+      {error && <div className="mt-2"><ErrorBanner {...error} /></div>}
     </div>
   );
 }

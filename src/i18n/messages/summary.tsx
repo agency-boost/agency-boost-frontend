@@ -104,6 +104,8 @@ const en = {
   goal: {
     title: 'Goal vs. actual (APE)',
     notUploaded: 'Not uploaded yet',
+    /** P19.33-T1 (R3, UI-225): the label beside the office's uploaded figure on *Tahunan*. */
+    uploaded: 'Uploaded',
     /**
      * **UI-157** (the 6 November handover, improvement 5; ADR-0195; rule R2): who fills the APE produced and what to do
      * meanwhile. The Indonesian is the handover's own; `source` is the line that moved here, into the card's ⓘ, from
@@ -368,6 +370,7 @@ const id: MessagesOf<typeof en> = {
   goal: {
     title: `${kept('Target')} vs. realisasi (${kept('APE')})`,
     notUploaded: 'Belum diunggah',
+    uploaded: 'Diunggah',
     // UI-157, verbatim (the 6 November handover, improvement 5).
     source: `${kept('APE')} berasal dari unggahan produksi.`,
     whoUploads: `Produksi diunggah oleh admin ${kept('KPM')} Anda, biasanya setiap bulan. Belum muncul? Hubungi admin ${kept('KPM')}.`,

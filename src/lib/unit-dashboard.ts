@@ -1,3 +1,4 @@
+import type { AchievedApe } from './achieved-ape';
 import { messagesIn } from '@/i18n/catalogue';
 import { DEFAULT_LANGUAGE, SOURCE_LANGUAGE, type Language } from '@/i18n/language';
 import { unitDashboardMessages } from '@/i18n/messages/unit-dashboard';
@@ -159,6 +160,11 @@ export interface GoalCell {
   caseSizeMinor: number;
   targetMet: boolean;
   source: GoalSource | null;
+  /**
+   * **`ACHIEVED_APE` for the period** (P19.33-T1; R3, ADR-0292 §1): the member's own number, which `actualMinor` is —
+   * *Rp 0 / 120 Jt* with the grey *belum diunggah* tag while `uploaded` is false. Optional for older fixtures.
+   */
+  achievedApe?: AchievedApe;
 }
 
 /** A count logged against its target; `target` is `null` when there is no APE target to derive it from. */
@@ -788,11 +794,25 @@ export function everyRow(view: Pick<UnitDashboardView, 'yourUnit' | 'units'> & {
 }
 
 /**
- * The names of the rows a total covers that hold no actual, for its mark — **not a new hire before a first sale**, whom
- * the total leaves out for that reason and names in `newHireWords` instead (ADR-0172 §2).
+ * **Whose production is not uploaded**, by the row's `ACHIEVED_APE` (P19.33-T1; R3, ADR-0292 §2) — a row with no actual
+ * on a reply from before it. Counted with their own numbers since R3, never left out. **Not a new hire before a first
+ * sale**, whom the total leaves out for that reason and names in `newHireWords` instead (ADR-0172 §2).
  */
+export const notUploaded = (row: Pick<UnitRow, 'goal'>): boolean =>
+  (row.goal.achievedApe ? !row.goal.achievedApe.uploaded : row.goal.actualMinor === null);
+
+/** The names of the rows a total covers that are not uploaded (`notUploaded`), for its mark. */
 export const namesMissing = (rows: readonly UnitRow[], language: Language = SOURCE_LANGUAGE) =>
-  rows.filter((r) => r.goal.actualMinor === null && !r.newHireBeforeFirstSale).map((r) => rowName(r, language));
+  rows.filter((r) => notUploaded(r) && !r.newHireBeforeFirstSale).map((r) => rowName(r, language));
+
+/**
+ * ***Target = goal tahunan n orang*** (P19.33-T1; R3, UI-225): a total's target is the yearly goals of the people it
+ * counts — every one with a goal, uploaded or not, a new hire before a first sale aside (ADR-0172 §2). `null` with none.
+ */
+export function targetWords(rows: readonly UnitRow[], language: Language = SOURCE_LANGUAGE): string | null {
+  const n = rows.filter((r) => !r.newHireBeforeFirstSale && r.goal.targetMinor !== null && r.goal.targetMinor > 0).length;
+  return n > 0 ? wordsIn(language).marks.targetIsGoals({ n }) : null;
+}
 
 /** The names of the new hires before a first sale a total covers, whom it leaves out (P18.8-T5 AC-4). */
 export const namesNewHires = (rows: readonly UnitRow[], language: Language = SOURCE_LANGUAGE) =>

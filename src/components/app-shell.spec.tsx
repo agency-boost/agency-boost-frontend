@@ -60,7 +60,8 @@ describe('AppShell', () => {
 
   it('keeps an upcoming item visible but not navigable, so the roadmap is not a surprise', async () => {
     renderShell();
-    // Every group starts open (P19.17-T3 AC-5): `Reporting`'s item is there without a click.
+    // Only the current page's group starts open (P19.35-T3 AC-2): `Reporting`'s item is one click away.
+    await userEvent.click(screen.getByRole('button', { name: /Reporting/ }));
     const upcoming = screen.getByText('Advanced analytics').closest('a');
     expect(upcoming).toHaveAttribute('aria-disabled', 'true');
     expect(upcoming).not.toHaveAttribute('href');
@@ -117,32 +118,32 @@ describe('AppShell', () => {
     });
   });
 
-  describe('P19.17-T3 AC-5 every group starts open; a group’s name folds it, remembered for the session', () => {
+  describe('P19.35-T3 AC-2 every group folded but the current page’s; a group’s name opens or folds it until the page changes', () => {
     /*
-     * P19.13-T2 (ADR-0252 §4) opened the current page's group alone, because the office menu did not fit its column. The
-     * approved sidebar of 19 November draws every group open, and the part above *Pengaturan* scrolls instead (part E;
-     * ADR-0269 §5). The name still folds a group, and a folded group stays folded for the tab's session.
+     * UI-245 (24 Nov): *"groups stay collapsed except the current page's group"* (ADR-0294 §7, superseding ADR-0269 §5's
+     * every group open, which had superseded ADR-0252 §4's current group alone). The name still opens and folds a group;
+     * nothing is remembered past the page.
      */
     const header = (name: RegExp) => screen.getByRole('button', { name });
 
-    it('P19.17-T3 AC-5 starts with every group open', () => {
+    it('P19.35-T3 AC-2 opens the current page’s group, and folds every other', () => {
       renderShell();
 
       expect(screen.getByRole('link', { name: 'Activity management' })).toBeInTheDocument();
-      expect(screen.getByText('Advanced analytics')).toBeInTheDocument();
+      expect(screen.queryByText('Advanced analytics')).toBeNull();
       expect(header(/Personal tools/)).toHaveAttribute('aria-expanded', 'true');
-      expect(header(/Reporting/)).toHaveAttribute('aria-expanded', 'true');
+      expect(header(/Reporting/)).toHaveAttribute('aria-expanded', 'false');
     });
 
-    it('P19.17-T3 AC-5 draws the same on the server, so the first client render has nothing to reconcile', () => {
+    it('P19.35-T3 AC-2 draws the same on the server, so the first client render has nothing to reconcile', () => {
       const html = renderToString(
         <AppShell field={fieldChrome()} sections={SECTIONS} user={USER}>
           <p>content</p>
         </AppShell>,
       );
 
-      expect(html.match(/aria-expanded="true" aria-controls="nav-group-/g)).toHaveLength(2);
-      expect(html.match(/aria-expanded="false" aria-controls="nav-group-/g)).toBeNull();
+      expect(html.match(/aria-expanded="true" aria-controls="nav-group-/g)).toHaveLength(1);
+      expect(html.match(/aria-expanded="false" aria-controls="nav-group-/g)).toHaveLength(1);
     });
 
     it('P19.17-T3 AC-5 a group’s name is grey capitals with a chevron and no icon; its rows carry their own icons', () => {
@@ -168,8 +169,9 @@ describe('AppShell', () => {
       expect(name.querySelector('[data-owner-tag]')).toHaveClass('text-primary-on-secondary');
     });
 
-    it('keeps each toggle wired to its own list (AC-2)', () => {
+    it('keeps each toggle wired to its own list (AC-2)', async () => {
       renderShell();
+      await userEvent.click(header(/Reporting/));
 
       for (const name of [/Personal tools/, /Reporting/]) {
         const list = document.getElementById(header(name).getAttribute('aria-controls')!);
@@ -177,19 +179,19 @@ describe('AppShell', () => {
       }
     });
 
-    it('P19.17-T3 AC-5 folding one group folds nothing else', async () => {
+    it('P19.35-T3 AC-2 opening one group by hand folds nothing else, and a name folds its group again', async () => {
       renderShell();
 
-      await userEvent.click(header(/Personal tools/));
-      expect(screen.queryByRole('link', { name: 'Activity management' })).toBeNull();
-      expect(header(/Reporting/)).toHaveAttribute('aria-expanded', 'true');
-    });
-
-    it('P19.17-T3 AC-5 unfolds the group the page moves into', async () => {
-      const { rerender } = renderShell();
+      await userEvent.click(header(/Reporting/));
+      expect(screen.getByText('Advanced analytics')).toBeInTheDocument();
+      expect(header(/Personal tools/)).toHaveAttribute('aria-expanded', 'true');
       await userEvent.click(header(/Reporting/));
       expect(header(/Reporting/)).toHaveAttribute('aria-expanded', 'false');
+    });
 
+    it('P19.35-T3 AC-2 the page moving into another group opens that group alone', async () => {
+      const { rerender } = renderShell();
+      route.path = '/analytics';
       // The reader follows a link into Reporting: the layout re-renders with it active.
       const inReporting: readonly NavSection[] = [
         { ...SECTIONS[0], items: SECTIONS[0].items.map((i) => ({ ...i, active: false })) },
@@ -200,30 +202,18 @@ describe('AppShell', () => {
           <p>content</p>
         </AppShell>,
       );
+      route.path = '/admin';
 
       expect(header(/Reporting/)).toHaveAttribute('aria-expanded', 'true');
-      expect(header(/Personal tools/)).toHaveAttribute('aria-expanded', 'true');
+      expect(header(/Personal tools/)).toHaveAttribute('aria-expanded', 'false');
     });
 
-    it('P19.17-T3 AC-5 remembers a group the reader folded for the session — across pages and a reload — and forgets it unfolded', async () => {
+    it('P19.35-T3 AC-2 remembers nothing: the groups are the page’s, not the tab’s', async () => {
       window.sessionStorage.clear();
-      const { unmount } = renderShell();
+      renderShell();
       await userEvent.click(header(/Reporting/));
-      expect(JSON.parse(window.sessionStorage.getItem('ab.sidebar.closed') ?? '[]')).toEqual(['Reporting']);
-      // The rail stays the one preference kept across sessions; the groups are the tab's.
+      expect(Object.keys(window.sessionStorage)).toEqual([]);
       expect(Object.keys(window.localStorage)).toEqual([]);
-      unmount();
-
-      render(
-        <AppShell field={fieldChrome()} sections={SECTIONS} user={USER}>
-          <p>content</p>
-        </AppShell>,
-      );
-      expect(header(/Reporting/)).toHaveAttribute('aria-expanded', 'false');
-      await userEvent.click(header(/Reporting/));
-      expect(JSON.parse(window.sessionStorage.getItem('ab.sidebar.closed') ?? '[]')).toEqual([]);
-      expect(header(/Reporting/)).toHaveAttribute('aria-expanded', 'true');
-      window.sessionStorage.clear();
     });
 
     it('closes a group that was open, so the nav can be put away entirely', async () => {
@@ -247,12 +237,9 @@ describe('AppShell', () => {
     });
 
     it('flattens a group with no rail icon in the rail, so nothing is behind a heading that is not there', async () => {
-      window.sessionStorage.clear();
       renderShell();
-      await userEvent.click(screen.getByRole('button', { name: /Reporting/ }));
       expect(screen.getByRole('button', { name: /Reporting/ })).toHaveAttribute('aria-expanded', 'false');
       await userEvent.click(screen.getByRole('button', { name: 'Collapse the sidebar' }));
-      window.sessionStorage.clear();
 
       // `Reporting` was folded at full width; collapsed, its item is reachable.
       expect(screen.getByRole('link', { name: 'Activity management' })).toBeInTheDocument();
@@ -333,11 +320,13 @@ describe('AppShell', () => {
       expect(nav.compareDocumentPosition(document.querySelector('[data-account-card]')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it('P19.17-T3 AC-5 the current page is a white pill with navy words and a navy icon', () => {
+    it('P19.17-T3 AC-5 the current page is a white pill with navy words and a navy icon', async () => {
       renderOwner();
       const home = screen.getByRole('link', { name: 'Home' });
       expect(home).toHaveClass('bg-card', 'text-secondary-ink', 'font-bold');
       expect(home.querySelector('svg')!.parentElement).toHaveClass('text-secondary-ink');
+      // *Saya* is folded until opened (P19.35-T3 AC-2): the current page is in no group here.
+      await userEvent.click(screen.getByRole('button', { name: 'Saya' }));
       expect(screen.getByRole('link', { name: 'Leads' }).querySelector('svg')!.parentElement).toHaveClass('text-secondary-muted');
     });
 

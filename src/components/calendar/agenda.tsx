@@ -9,10 +9,11 @@ import { itemsOnDay, tripDay } from '@/lib/calendar-layout';
 import {
   entryName, isBusy, isHiddenTask, titleOf, type CalendarEntry, type CalendarItem, type CalendarJoinedItem,
   type CalendarRead, type CalendarTask,
+  answerLookOf,
 } from '@/lib/calendar';
 import { formatTimeSpan, formatWeekdayDay } from '@/lib/format';
 import { cn } from '@/lib/cn';
-import { Avatar, ENTRY_TONE } from './calendar-parts';
+import { answerNote, Avatar, ENTRY_TONE, lookClass } from './calendar-parts';
 import { EVENT_TONE, PersonTaskGroup, SourceIcon, TaskChecklist, type TaskPerson } from './calendar-tasks';
 
 /** Somebody compared beside the reader, and their read of the same days (`null` while it is on its way). */
@@ -181,8 +182,9 @@ export function AgendaItem({ line, date, onOpen }: { line: AgendaLine; date: str
       <Link
         href={`/events/${encodeURIComponent(event.eventId)}`}
         data-event=""
-        aria-label={t.joinedName({ title, type: event.type.label, time: span })}
-        className={cn(shape, 'hover:brightness-[0.96]', EVENT_TONE)}
+        aria-label={`${t.joinedName({ title, type: event.type.label, time: span })}${answerNote(event, t)}`}
+        // P19.34-T1 (UI-231): not answered hatched, *Tolak* faded and struck; no badge.
+        className={cn(shape, 'hover:brightness-[0.96]', EVENT_TONE, lookClass(answerLookOf(event)))}
       >
         {when}
         <span className="min-w-0 flex-1">
@@ -200,7 +202,7 @@ export function AgendaItem({ line, date, onOpen }: { line: AgendaLine; date: str
       data-entry=""
       aria-label={entryName(entry, span, words)}
       onClick={() => onOpen(entry)}
-      className={cn(shape, 'hover:brightness-[0.96]', ENTRY_TONE[entry.type])}
+      className={cn(shape, 'hover:brightness-[0.96]', ENTRY_TONE[entry.type], lookClass(answerLookOf(entry)))}
     >
       {when}
       <span className="min-w-0 flex-1">

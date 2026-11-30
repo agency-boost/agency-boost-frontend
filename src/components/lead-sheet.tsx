@@ -11,7 +11,6 @@ import { ErrorBanner, TextInput } from '@/components/ui/field';
 import { LineIcon } from '@/components/ui/line-icon';
 import { PhoneField } from '@/components/ui/phone-field';
 import { Avatar } from '@/components/ui/avatar';
-import { TonePill } from '@/components/ui/tone-pill';
 import { ResponsiveSheet } from '@/components/ui/responsive-sheet';
 import { SaveStateLabel, useSaveState } from '@/components/ui/save-state';
 import { useToast } from '@/components/ui/toast';
@@ -27,6 +26,7 @@ import {
   type LeadHistoryEntry, type LeadOutcome, type LeadType,
 } from '@/lib/leads';
 import { listProposals, newProposalHref, proposalHref, proposalRowHref, type ProposalRow } from '@/lib/proposals';
+import { ProposalStatusPill } from '@/components/proposal/proposal-frame';
 import { proposalMessages } from '@/i18n/messages/proposal';
 import { LeadPills } from '@/components/lead-card';
 import { PotensiSwitch } from '@/components/potensi-switch';
@@ -609,7 +609,8 @@ function LeadEditor({
                         {total ? ` · ${total}` : ''}
                       </span>
                     </span>
-                    <TonePill tone={row.status === 'done' ? 'green' : 'grey'}>{t.sheet.proposalStatus[row.status]}</TonePill>
+                    {/* P19.38 (R4; OD-563): *Draf* or *Terkirim*, as *Proposal saya* says it. */}
+                    <ProposalStatusPill status={row.status} sentAt={row.sentAt ?? null} />
                   </Link>
                 </li>
               );

@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Button, ErrorBanner } from '@/components/ui/field';
 import { LineIcon } from '@/components/ui/line-icon';
 import { Segmented } from '@/components/ui/segmented';
@@ -14,7 +14,7 @@ import { RateTableTab } from './rate-table-tab';
 import { RulesTab } from './rules-tab';
 import { TryTab } from './try-tab';
 
-type DetailTab = 'isian' | 'table' | 'illustration' | 'try';
+export type DetailTab = 'isian' | 'table' | 'illustration' | 'try';
 
 /**
  * **One product of the *Proposal* tab** (P19.15-T1; the P1b spec's §3): four tabs — ***Isian*** (the fields and rules),
@@ -22,8 +22,15 @@ type DetailTab = 'isian' | 'table' | 'illustration' | 'try';
  * ***Ilustrasi*** (T2's, `IllustrationTab`) and ***Uji coba*** (the agent's card, tried). Read once, and again after
  * every save, so each tab shows what the server holds.
  */
-export function ProductDetail({ companyId, productId, name, canManage, onBack }: {
+export function ProductDetail({ companyId, productId, name, canManage, onBack, tabs: shownTabs, tryPanel }: {
   companyId: string; productId: string; name: string; canManage: boolean; onBack: () => void;
+  /**
+   * The tabs shown — all four by default. The product page (P19.37; ADR-0296 §1) leaves out *Ilustrasi*, whose reading
+   * with Claude is on hold (ADR-0262 §4), as *Ilustrasi & manfaat* is a block of its own there.
+   */
+  tabs?: readonly DetailTab[];
+  /** *Uji coba* for a table in the package format (ADR-0296 §5), in place of the template's card. */
+  tryPanel?: ReactNode;
 }) {
   const t = useMessages(productDataMessages).detail;
   const [detail, setDetail] = useState<ProductDataDetail | null>(null);
@@ -59,7 +66,7 @@ export function ProductDetail({ companyId, productId, name, canManage, onBack }:
           tabs={[
             { id: 'isian', label: t.isian }, { id: 'table', label: t.table },
             { id: 'illustration', label: t.illustration }, { id: 'try', label: t.try },
-          ]}
+          ].filter((tab) => !shownTabs || shownTabs.includes(tab.id as DetailTab))}
           active={tab}
           onSelect={(next) => setTab(next as DetailTab)}
         >
@@ -68,7 +75,7 @@ export function ProductDetail({ companyId, productId, name, canManage, onBack }:
               {active === 'isian' && <RulesTab companyId={companyId} detail={detail} canManage={manage} onSaved={setDetail} />}
               {active === 'table' && <RateTableTab companyId={companyId} detail={detail} canManage={manage} onChanged={load} />}
               {active === 'illustration' && <IllustrationTab companyId={companyId} productId={productId} canManage={manage} />}
-              {active === 'try' && <TryTab companyId={companyId} detail={detail} />}
+              {active === 'try' && (tryPanel ?? <TryTab companyId={companyId} detail={detail} />)}
             </div>
           )}
         </Segmented>

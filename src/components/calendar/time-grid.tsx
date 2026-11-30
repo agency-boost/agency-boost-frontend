@@ -7,6 +7,7 @@ import { useFigureLanguage, useLanguage, useMessages } from '@/i18n/language-pro
 import { calendarMessages } from '@/i18n/messages/calendar';
 import {
   entryName, hhmm, isBusy, titleOf, type CalendarEntry, type CalendarItem, type CalendarJoinedItem,
+  answerLookOf,
 } from '@/lib/calendar';
 import {
   allDayHeight, BAR_GAP_PX, BAR_PX, DAY_PX, HOUR_PX, isWeekend, layoutDay, OPEN_AT_HOUR, openingHour, showsTime,
@@ -15,7 +16,7 @@ import {
 import type { Slot } from '@/lib/calendar-form';
 import { formatDayHeader, formatHour, formatTimeSpan, formatWeekdayDay } from '@/lib/format';
 import { cn } from '@/lib/cn';
-import { ENTRY_TONE } from './calendar-parts';
+import { answerNote, ENTRY_TONE, lookClass } from './calendar-parts';
 import { CountPill, EVENT_TONE, type TaskPerson } from './calendar-tasks';
 
 /** Anything on a day column: an entry, a busy block, or an event joined (UI-104 point 1). */
@@ -589,8 +590,9 @@ export function EntryBlock({
         href={`/events/${encodeURIComponent(item.eventId)}`}
         data-event=""
         style={style}
-        aria-label={t.joinedName({ title, type: item.type.label, time })}
-        className={cn(shape, 'z-[1] hover:brightness-[0.96]', EVENT_TONE)}
+        aria-label={`${t.joinedName({ title, type: item.type.label, time })}${answerNote(item, t)}`}
+        // P19.34-T1 (UI-231): not answered hatched, *Tolak* faded and struck; no badge.
+        className={cn(shape, 'z-[1] hover:brightness-[0.96]', EVENT_TONE, lookClass(answerLookOf(item)))}
       >
         <span title={`${title}, ${time}`} className={titleLine}>{title}</span>
         {withTime && <span className={timeLine}>{time}</span>}
@@ -607,7 +609,7 @@ export function EntryBlock({
       style={style}
       aria-label={entryName(item, time, words)}
       onClick={() => onOpen(item)}
-      className={cn(shape, 'z-[1] hover:brightness-[0.96]', ENTRY_TONE[item.type])}
+      className={cn(shape, 'z-[1] hover:brightness-[0.96]', ENTRY_TONE[item.type], lookClass(answerLookOf(item)))}
     >
       <span title={`${titleOf(item, words)}, ${time}`} className={titleLine}>
         {/* A trip with times is a block like any other, with the plane line icon (UI-104 point 8). */}

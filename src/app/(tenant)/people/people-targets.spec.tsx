@@ -151,6 +151,8 @@ describe('P19.20 no target under 44px on /people/* at 375 and 768 (UI-142)', () 
   it.each([375, 768])('P19.20-T4 at %ipx KPM admins: Tambah admin and Cabut', async (px) => {
     atWidth(px);
     stubFetch({
+      // P19.32-T3 (ADR-0291 §4): the page reads the staff admins' invitations too.
+      '/staff-invitations': { body: [] },
       '/members/admins': { body: [{ membershipId: 'mem-maya', fullName: 'Maya Halim', initials: 'MH', agentCode: '80004', role: 'ab', grantedAt: null, grantedByName: null, canRevoke: true, photoUrl: null }] },
       '/people/stewards': { body: { owner: null, owners: [], canManageOwners: false, admins: 1, coreLeaders: 0 } },
     });

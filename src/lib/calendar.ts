@@ -220,9 +220,39 @@ export interface CalendarJoinedEvent {
   endsOn: string | null;
   startsAt: string;
   endsAt: string;
+  /**
+   * The reader's answer to the event's invitation (P19.34-T1): *Hadir* `accepted` solid, *Tolak* `declined` faded and
+   * struck, none `pending` hatched. On one's own calendar only; absent on a compared pane (its joined events).
+   */
+  myAnswer?: Answer;
+  /** The reader has checked in (P19.34-T2). On one's own calendar only. */
+  checkedIn?: boolean;
 }
 
 export type CalendarJoinedItem = CalendarJoinedEvent | CalendarBusy;
+
+/**
+ * **How an entry or an event is drawn for the reader's answer** (P19.34-T1; the 24 Nov brief UI-231; stop motion J): not
+ * answered — **hatched**; *Hadir* — solid, as any entry; *Tolak* — **faded and struck through**. Only on the reader's own
+ * calendar, for what they were invited to or placed on: the organiser's own and an ancestor's reading are solid. No
+ * badge on the grid.
+ */
+export type AnswerLook = 'pending' | 'declined' | null;
+
+export function answerLookOf(item: { readerIs?: ReaderIs; myAnswer?: Answer | null }): AnswerLook {
+  if (item.readerIs !== undefined && item.readerIs !== 'invitee' && item.readerIs !== 'placed') return null;
+  if (item.myAnswer === 'pending') return 'pending';
+  if (item.myAnswer === 'declined') return 'declined';
+  return null;
+}
+
+/** The classes of a look, laid over a block's own colour: the hatching a token's stripe, the struck one faded. */
+export const ANSWER_LOOK_CLASS: Record<Exclude<AnswerLook, null>, string> = {
+  // Stripes of the card's own white over the block's type colour, edged dashed: the stop motion's `.c-pend`.
+  pending: 'bg-[image:repeating-linear-gradient(135deg,transparent_0_7px,var(--color-card)_7px_14px)] outline-dashed outline-1 -outline-offset-1 outline-secondary-ink/50',
+  // Faded and struck: the stop motion's `.c-dec`.
+  declined: 'opacity-55 line-through',
+};
 
 export const isHiddenTask = (task: CalendarTaskItem): task is CalendarHiddenTask => 'busy' in task && task.busy === true;
 
@@ -645,17 +675,23 @@ export function peopleOn(...entries: ReadonlyArray<Pick<CalendarEntry, 'invitees
   return [...ids];
 }
 
-/** What the reader owes an entry: a pending invitation waits on them; a placed block was put on their calendar. */
-export function owesOf(entry: CalendarEntry): 'waiting' | 'placed' | null {
-  if (entry.readerIs === 'invitee' && entry.myAnswer === 'pending') return 'waiting';
-  if (entry.readerIs === 'placed') return 'placed';
+/**
+ * What the reader owes an entry: an answer not given waits on them — an invitation, and since P19.34-T1 a block placed on
+ * them too (ADR-0293 §1); one they answered *Tolak* is said to be declined, as it is drawn struck. A placed block with no
+ * answer at all (a reply from before the change) was put on their calendar.
+ */
+export function owesOf(entry: CalendarEntry): 'waiting' | 'placed' | 'declined' | null {
+  const own = entry.readerIs === 'invitee' || entry.readerIs === 'placed';
+  if (own && entry.myAnswer === 'pending') return 'waiting';
+  if (own && entry.myAnswer === 'declined') return 'declined';
+  if (entry.readerIs === 'placed' && !entry.myAnswer) return 'placed';
   return null;
 }
 
 /** What the reader owes, said after an entry's name, in English: the catalogue's own sentence is `entryName`. */
 export function entryNameSuffix(entry: CalendarEntry): string {
   const owes = owesOf(entry);
-  return owes ? OWN_COPY[owes] : '';
+  return owes ? EN.owes[owes] : '';
 }
 
 /**

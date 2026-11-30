@@ -161,7 +161,7 @@ describe('usePdfUpload', () => {
     await userEvent.upload(input(), pdf());
 
     expect(await screen.findByText('Storage says this is not a PDF.')).toBeInTheDocument();
-    expect(screen.getByText(/ASSET_TYPE_NOT_ALLOWED · r-1/)).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveAttribute('data-error-code', 'ASSET_TYPE_NOT_ALLOWED');
     expect(onAttached).not.toHaveBeenCalled();
   });
 

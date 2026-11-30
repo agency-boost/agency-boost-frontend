@@ -26,11 +26,15 @@ const AgentSearch = dynamic(() => import('@/components/agent-search').then((m) =
 import { Avatar, BADGE_TONE, CHIP, DETAIL_LABEL } from './calendar-parts';
 import { DeleteQuestion } from './delete-question';
 
-/** An invitee's answer, as the organiser's chip shows it (ADR-0097, form 2): its glyph, and its name's message. */
-const ANSWER_GLYPH: Record<Answer, { glyph: string; name: 'accepted' | 'declined' | 'noAnswer' }> = {
-  accepted: { glyph: '✓', name: 'accepted' },
-  declined: { glyph: '✕', name: 'declined' },
-  pending: { glyph: '?', name: 'noAnswer' },
+/**
+ * **An answer, as a chip shows it** (P19.34-T1; the 24 Nov brief UI-231: *"The organiser sees each answer inside the
+ * popup (Hadir / Belum menjawab / Tolak)"*; stop motion J): the word in a small pill — green *Hadir*, grey *Belum
+ * menjawab*, red *Tolak* — where ADR-0097 drew a glyph with a tooltip.
+ */
+const ANSWER_PILL: Record<Answer, { name: 'accepted' | 'declined' | 'noAnswer'; tone: string }> = {
+  accepted: { name: 'accepted', tone: 'bg-pill-green text-pill-green-ink' },
+  declined: { name: 'declined', tone: 'bg-pill-red text-pill-red-ink' },
+  pending: { name: 'noAnswer', tone: 'bg-pill-grey text-pill-grey-ink' },
 };
 
 /**
@@ -93,6 +97,8 @@ export function DetailDialog({
   const [banner, setBanner] = useState<ApiError | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  /** *Ubah jawaban* pressed: *Tolak* and *Hadir* again (P19.34-T1). */
+  const [changing, setChanging] = useState(false);
 
   const title = titleOf(entry, words);
   // A trip with times over several days (UI-104 point 8): each end its date and time.
@@ -134,6 +140,7 @@ export function DetailDialog({
     try {
       const answered = await answerEntry(entry.entryId, to);
       setEntry(answered);
+      setChanging(false);
       onAnswered(answered);
     } catch (err) {
       setBanner(toDisplayError(err));
@@ -143,10 +150,13 @@ export function DetailDialog({
   }
 
   const organiser = entry.readerIs === 'organiser';
-  const invitee = entry.readerIs === 'invitee';
+  // P19.34-T1 (ADR-0293 §1): the member a block was placed on answers as an invitee does.
+  const invitee = entry.readerIs === 'invitee' || entry.readerIs === 'placed';
   const canDelete = organiser && may.delete;
   const canEdit = organiser && may.edit;
   const canAnswer = invitee && may.answer;
+  // Not answered yet, or *Ubah jawaban* pressed: the two answers (UI-231); answered: *Ubah jawaban*.
+  const answering = canAnswer && (changing || !entry.myAnswer || entry.myAnswer === 'pending');
 
   return (
     <>
@@ -186,31 +196,31 @@ export function DetailDialog({
         {notice && <p role="status" className="mt-3 text-md font-semibold text-navy">{notice}</p>}
         {banner && <div className="mt-3"><ErrorBanner {...banner} /></div>}
 
-        <div data-detail-actions="" className={cn('mt-5 flex gap-2', canDelete || canAnswer ? 'justify-between' : 'justify-end')}>
-          {canDelete && (
-            <Button variant="danger" disabled={busy} onClick={() => setAsking(true)}>{t.delete}</Button>
-          )}
-          {canAnswer && (
-            <AnswerButton variant="danger" pressed={entry.myAnswer === 'declined'} disabled={busy} onClick={() => answer('declined')}>
+        {answering ? (
+          // P19.34-T1 (UI-231; stop motion J): *Tolak* | *Hadir*, side by side, 44px — the answer the reader gives.
+          <div data-detail-actions="" className="mt-5 flex gap-2">
+            <AnswerButton variant="secondary" pressed={entry.myAnswer === 'declined'} disabled={busy} onClick={() => answer('declined')}>
               {t.decline}
             </AnswerButton>
-          )}
-          {canAnswer ? (
-            // An invitee's answers where they were (ADR-0228 §5): *Tutup*, then *Terima* the one orange action.
-            <div className="flex gap-2">
-              <Button variant="secondary" onClick={onClose}>{t.close}</Button>
-              <AnswerButton variant="primary" pressed={entry.myAnswer === 'accepted'} disabled={busy} onClick={() => answer('accepted')}>
-                {t.accept}
-              </AnswerButton>
-            </div>
-          ) : (
-            // MOB UI-169 (P19.8-T3 AC-7): white *Ubah*, then orange *Tutup* — *Tutup* alone when there is nothing to write.
+            <AnswerButton variant="primary" pressed={entry.myAnswer === 'accepted'} disabled={busy} onClick={() => answer('accepted')}>
+              {t.accept}
+            </AnswerButton>
+          </div>
+        ) : (
+          <div data-detail-actions="" className={cn('mt-5 flex gap-2', canDelete || canAnswer ? 'justify-between' : 'justify-end')}>
+            {canDelete && (
+              <Button variant="danger" disabled={busy} onClick={() => setAsking(true)}>{t.delete}</Button>
+            )}
+            {canAnswer && (
+              <Button variant="secondary" disabled={busy} onClick={() => setChanging(true)}>{t.changeAnswer}</Button>
+            )}
+            {/* MOB UI-169 (P19.8-T3 AC-7): white *Ubah*, then orange *Tutup* — *Tutup* alone when there is nothing to write. */}
             <div className="flex gap-2">
               {canEdit && <Button variant="secondary" disabled={busy} onClick={() => onEdit(entry)}>{t.edit}</Button>}
               <Button onClick={onClose}>{t.close}</Button>
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </Modal>
       <DeleteQuestion open={asking} entry={entry} onConfirm={() => void remove()} onCancel={() => setAsking(false)} />
     </>
@@ -318,7 +328,7 @@ function CoachButtons({ entry }: { entry: CalendarEntry }) {
   );
 }
 
-/** *Accept* or *Decline*, pressed when it is the reader's answer — a ✓ beside it, and `aria-pressed`. */
+/** *Hadir* or *Tolak*, pressed when it is the reader's answer — a ✓ beside it, and `aria-pressed`; half the row each. */
 function AnswerButton({
   variant,
   pressed,
@@ -326,14 +336,14 @@ function AnswerButton({
   onClick,
   children,
 }: {
-  variant: 'primary' | 'danger';
+  variant: 'primary' | 'secondary';
   pressed: boolean;
   disabled: boolean;
   onClick: () => void;
   children: string;
 }) {
   return (
-    <Button variant={variant} aria-pressed={pressed} disabled={disabled} onClick={onClick} className="gap-1.5">
+    <Button variant={variant} aria-pressed={pressed} disabled={disabled} onClick={onClick} className="h-11 flex-1 gap-1.5">
       {pressed && <span aria-hidden="true">✓</span>}
       {children}
     </Button>
@@ -382,7 +392,11 @@ function PersonChip({ person, entry }: { person: CalendarInvitee; entry: Calenda
   );
   // ADR-0099: the chip of a coachee on a 1:1 entry opens their *Coaching Session* tab.
   const link = entry.type === 'coaching' && person.readerCoaches;
-  const answer = entry.readerIs === 'organiser' && !person.placed && person.answer ? ANSWER_GLYPH[person.answer] : null;
+  // P19.34-T1 (UI-231): the organiser reads each answer, the placed member's too; anybody else their own.
+  const own = useSession().me?.membership?.membershipId === person.membershipId;
+  const given = entry.readerIs === 'organiser' ? person.answer ?? (person.placed ? 'pending' : undefined)
+    : own ? entry.myAnswer ?? undefined : undefined;
+  const answer = given ? ANSWER_PILL[given] : null;
   return (
     <li className={cn(CHIP, link && 'p-0 pr-0')}>
       {link ? (
@@ -393,7 +407,9 @@ function PersonChip({ person, entry }: { person: CalendarInvitee; entry: Calenda
           {face}
         </Link>
       ) : face}
-      {answer && <TippedGlyph glyph={answer.glyph} name={t[answer.name]} tip={t[answer.name]} align="fit" className="-my-1 -mr-1.5" />}
+      {answer && (
+        <span data-answer={given} className={cn('ml-0.5 rounded-pill px-2 py-px text-2xs font-bold', answer.tone)}>{t[answer.name]}</span>
+      )}
     </li>
   );
 }

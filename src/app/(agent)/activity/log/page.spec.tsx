@@ -7,9 +7,11 @@ import { PHONE_QUERY } from '@/lib/use-phone';
 import { makeMe, renderInLayout, stubFetch, wears } from '@test/harness';
 import LogActivityPage from './page';
 
+const address = vi.hoisted(() => ({ search: '' }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/activity/log',
+  useSearchParams: () => new URLSearchParams(address.search),
 }));
 
 const AGENT = makeMe({
@@ -175,6 +177,24 @@ describe('Log activity (P6-T2)', () => {
     expect(screen.queryByText(/has not set up its activity types/)).not.toBeInTheDocument();
   });
 
+  it('P19.34-T3 AC-1 writes · from Calendar after a row the server counted from Calendar, grey, the row its own height; the count stays editable', async () => {
+    const counted = day({
+      entries: [
+        { activityTypeId: 't1', activityTypeCode: 'LEADS_GEN_ACTIVITY', label: 'Melakukan aktivitas leads generation', count: 0 },
+        { activityTypeId: 't2', activityTypeCode: 'LEADS_CONTACTED', label: 'Set Appointment', count: 2 },
+        { activityTypeId: 't3', activityTypeCode: 'SELL_SUBMISSION', label: 'Submission polis', count: 1, fromCalendar: true },
+      ],
+    });
+    stubFetch({ ...base, '/activity/log': { body: counted } });
+    renderInLayout(AgentLayout, <LogActivityPage />, { me: AGENT });
+    await screen.findByRole('heading', { name: 'Selling' });
+    const notes = document.querySelectorAll('[data-from-calendar]');
+    expect([...notes].map((n) => n.textContent)).toEqual([' · from Calendar']);
+    expect(notes[0].closest('li')).toHaveClass('min-h-11');
+    expect(notes[0].closest('li')).toHaveTextContent('Submission polis · from Calendar');
+    expect(screen.getByRole('button', { name: 'Decrease Submission polis' })).toBeEnabled();
+  });
+
   it('takes the day from the server, never from the browser’s clock', async () => {
     // The prototype derives every date key with `toISOString()`, which for a Jakarta agent
     // before 07:00 is yesterday. The date input shows what the office says today is.
@@ -183,6 +203,35 @@ describe('Log activity (P6-T2)', () => {
 
     await screen.findByRole('heading', { name: 'Leads' });
     expect(dayField()).toHaveValue('2026-03-11');
+  });
+
+  /*
+   * P19.36-T1 AC-3 (UI-240 (24 Nov)): Home's *Aktivitas 7 hari terakhir* — every day's column opens Log Activity on that
+   * date, *"ready to fill"*. Today is read first, so the › stays held on today.
+   */
+  it('P19.36-T1 AC-3 ?date= opens Log Activity on that day, today read first; a later day opens today', async () => {
+    address.search = 'date=2026-03-07';
+    try {
+      const { calls } = stubFetch({
+        ...base,
+        '/activity/log?date=2026-03-07': { body: day({ localDate: '2026-03-07', totalCount: 0, version: 0, entries: [] }) },
+        '/activity/log': { body: day({ localDate: '2026-03-11' }) },
+      });
+      renderInLayout(AgentLayout, <LogActivityPage />, { me: AGENT });
+      await waitFor(() => expect(dayField()).toHaveValue('2026-03-07'));
+      const reads = calls.map((c) => c.url).filter((u) => u.includes('/activity/log'));
+      expect(reads[0]).not.toContain('date=');
+      expect(reads.some((u) => u.includes('date=2026-03-07'))).toBe(true);
+      // The › is held on today: from the 7th it steps on.
+      expect(screen.getByRole('button', { name: 'Next day' })).toBeEnabled();
+
+      address.search = 'date=2026-04-30';
+      stubFetch({ ...base, '/activity/log': { body: day({ localDate: '2026-03-11' }) } });
+      renderInLayout(AgentLayout, <LogActivityPage />, { me: AGENT });
+      await waitFor(() => expect(screen.getAllByLabelText('Choose the day').at(-1)).toHaveValue('2026-03-11'));
+    } finally {
+      address.search = '';
+    }
   });
 
   it('sends the whole day, keyed by code', async () => {

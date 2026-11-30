@@ -188,7 +188,7 @@ describe('login', () => {
     });
   });
 
-  it('shows the server message and the request id, and marks both fields invalid', async () => {
+  it('shows the server message — its request id on the alert, never drawn (UI-220) — and marks both fields invalid', async () => {
     // Which of the two was wrong is deliberately not said — the API returns one error
     // for a bad address and a bad password alike, and the screen must not undo that.
     const signIn = vi.fn(async () => {
@@ -206,7 +206,8 @@ describe('login', () => {
 
     const alert = await screen.findByRole('alert');
     expect(alert).toHaveTextContent('Email or password is incorrect.');
-    expect(alert).toHaveTextContent('req-9');
+    expect(alert).toHaveAttribute('data-request-id', 'req-9');
+    expect(alert).not.toHaveTextContent('req-9');
     expect(alert.textContent).not.toMatch(/no account|not found|unknown user/i);
     expect(screen.getByLabelText('Email')).toHaveAttribute('aria-invalid', 'true');
     expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true');
@@ -256,11 +257,12 @@ describe('login', () => {
       expect(warn).toHaveBeenCalledWith(expect.stringMatching(/^\[CONFIG\] /));
     });
 
-    it('P18.9-T4 AC-10 keeps a server’s code and request id under its sentence, which support asks for', async () => {
+    it('P19.32-T1 AC-3 keeps a server’s code and request id off the page, on the alert for support', async () => {
       const alert = await signInFailing(new ApiRequestError(401, {
         code: 'AUTH_INVALID_CREDENTIALS', message: 'Email or password is incorrect.', requestId: 'req-9',
       }));
-      expect(alert).toHaveTextContent('Email or password is incorrect.AUTH_INVALID_CREDENTIALS · req-9');
+      expect(alert).toHaveTextContent(/^Email or password is incorrect\.$/);
+      expect(alert).toHaveAttribute('data-error-code', 'AUTH_INVALID_CREDENTIALS');
     });
   });
 

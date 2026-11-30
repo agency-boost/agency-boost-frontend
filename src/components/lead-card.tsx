@@ -8,9 +8,11 @@ import { LineIcon } from '@/components/ui/line-icon';
 import { Avatar } from '@/components/ui/avatar';
 import { TonePill, type PillTone } from '@/components/ui/tone-pill';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
+import { fnaMessages } from '@/i18n/messages/fna';
 import { leadsMessages } from '@/i18n/messages/leads';
 import { cn } from '@/lib/cn';
 import { dayInZone, formatShortDay, OFFICE_TIME_ZONE } from '@/lib/format';
+import { fnaLeadHref } from '@/lib/fna';
 import { nextActionState, type Lead } from '@/lib/leads';
 import { newProposalHref } from '@/lib/proposals';
 import { useCan, useSession } from '@/lib/session';
@@ -82,11 +84,13 @@ export function LeadCard({
   };
 }) {
   const t = useMessages(leadsMessages);
-  const figures = useFigureLanguage();
   const { config } = useTenantConfig();
   const { me } = useSession();
   const canReadProposals = useCan('proposal:read');
   const canCreateProposal = useCan('proposal:create');
+  const fnaWords = useMessages(fnaMessages);
+  const canReadFna = useCan('fna:read');
+  const figures = useFigureLanguage();
   const ladder = given ?? config?.leadPipelines.find((p) => p.pipeline === lead.type)?.statuses ?? [];
   const mine = lead.ownerMembershipId === me?.membership?.membershipId;
   // The pill (ADR-0257 §1): the latest proposal with a product, a draft included; nothing on somebody else's lead.
@@ -94,13 +98,6 @@ export function LeadCard({
   const pill = products.length > 0 ? (products.length > 1 ? `${products[0]} +${products.length - 1}` : products[0]) : null;
   // *Buat proposal* (ADR-0257 §2): on every Sales lead of the reader's own, where they may make one.
   const offerProposal = canCreateProposal && mine && lead.type === 'sales';
-  const state = nextActionState(lead, today);
-  const late = state === 'overdue';
-  const day = lead.nextActionDate
-    ? state === 'today' ? t.list.nextActionToday
-      : formatShortDay(lead.nextActionDate, { year: lead.nextActionDate.slice(0, 4) !== today.slice(0, 4) }, figures)
-    : null;
-
   const CARD = 'relative flex items-center gap-2.5 rounded-row bg-card px-3 py-2.5 hover:bg-hover-row';
 
   return (
@@ -137,26 +134,21 @@ export function LeadCard({
           // *Milik Rina Wijaya* on a lead that is not the reader's (P19.9-T1 AC-4): a leader's card under *Tim*.
           owner={nameOwner && !mine && lead.owner?.name ? t.list.ownedBy({ name: lead.owner.name }) : null}
           proposal={pill}
+          // P19.39 (ADR-0298 §6; R8): *Financial Needs Analysis · <date>* on the owner's own lead; tapping it reopens the result.
+          extra={canReadFna && mine && lead.fna ? (
+            <Link
+              href={fnaLeadHref(lead.id, 'hasil')}
+              data-lead-fna=""
+              aria-label={fnaWords.pillOpen({ who: lead.name })}
+              className="relative z-[1] inline-flex min-h-6 min-w-0 max-w-full items-center gap-1 rounded-pill bg-hover-row px-2 py-px text-xs font-semibold text-navy hover:underline"
+            >
+              <LineIcon name="ti-compass" className="h-3 w-3 shrink-0" />
+              <span className="min-w-0 truncate">{fnaWords.pill({ date: formatShortDay(dayInZone(OFFICE_TIME_ZONE, new Date(lead.fna.savedAt)), {}, figures) })}</span>
+            </Link>
+          ) : null}
           className="mt-1"
         />
-        <p
-          data-next-action={state}
-          className={cn('mt-1 flex min-w-0 items-center gap-1.5 text-base', late || state === 'missing' ? 'text-signal-red' : 'text-pill-grey-ink')}
-        >
-          <LineIcon name={day ? 'calendar' : 'calendarPlus'} className="h-4 w-4 shrink-0" />
-          {day ? (
-            <>
-              <strong className={cn('shrink-0 font-semibold', !late && 'text-ink')}>{day}</strong>
-              {late && <span className="sr-only">, {t.list.overdue}</span>}
-              {lead.nextActionNote && <span className="min-w-0 truncate">{lead.nextActionNote}</span>}
-            </>
-          ) : (
-            <>
-              <strong className="shrink-0 font-semibold">{lead.nextActionNote ? t.list.fillDate : t.list.fillAction}</strong>
-              {lead.nextActionNote && <span className="min-w-0 truncate text-pill-grey-ink">{lead.nextActionNote}</span>}
-            </>
-          )}
-        </p>
+        <LeadNextAction lead={lead} today={today} />
       </div>
       {offerProposal && (
         <Link
@@ -177,6 +169,42 @@ export function LeadCard({
 }
 
 /**
+ * **The card's next-action line** (UI-105): the date — *Hari ini*, red when late — and the note, or *Isi tindakan* /
+ * *Isi tanggal* in red when there is none. *Since P19.38 (ADR-0297 §3; R2 ①: "lead cards in the same design as /leads")*
+ * its own export, so the proposal's lead picker draws the very line this card does.
+ */
+export function LeadNextAction({ lead, today }: { lead: Pick<Lead, 'flags' | 'nextActionDate' | 'nextActionNote'>; today: string }) {
+  const t = useMessages(leadsMessages);
+  const figures = useFigureLanguage();
+  const state = nextActionState(lead, today);
+  const late = state === 'overdue';
+  const day = lead.nextActionDate
+    ? state === 'today' ? t.list.nextActionToday
+      : formatShortDay(lead.nextActionDate, { year: lead.nextActionDate.slice(0, 4) !== today.slice(0, 4) }, figures)
+    : null;
+  return (
+    <p
+      data-next-action={state}
+      className={cn('mt-1 flex min-w-0 items-center gap-1.5 text-base', late || state === 'missing' ? 'text-signal-red' : 'text-pill-grey-ink')}
+    >
+      <LineIcon name={day ? 'calendar' : 'calendarPlus'} className="h-4 w-4 shrink-0" />
+      {day ? (
+        <>
+          <strong className={cn('shrink-0 font-semibold', !late && 'text-ink')}>{day}</strong>
+          {late && <span className="sr-only">, {t.list.overdue}</span>}
+          {lead.nextActionNote && <span className="min-w-0 truncate">{lead.nextActionNote}</span>}
+        </>
+      ) : (
+        <>
+          <strong className="shrink-0 font-semibold">{lead.nextActionNote ? t.list.fillDate : t.list.fillAction}</strong>
+          {lead.nextActionNote && <span className="min-w-0 truncate text-pill-grey-ink">{lead.nextActionNote}</span>}
+        </>
+      )}
+    </p>
+  );
+}
+
+/**
  * **A lead's type and stage, as two pills** (UI-105): *Sales* or *Recruit* in the type's tint — *No type yet* in grey —
  * and the stage in its ladder's tone (`stageTone`), a stage the office retired by its code. The card's line, and the
  * pane's head under the NAME (UI-116). **On the card, whose lead it is** when it is not the reader's (P19.9-T1 AC-4;
@@ -186,13 +214,15 @@ export function LeadCard({
  * reader, and only where both are drawn. It travels with the stage: the two are one unit of the line, so a stage that
  * wraps takes its *›* to the next line rather than leaving it at the end of this one.
  */
-export function LeadPills({ lead, ladder, owner = null, proposal = null, className }: {
+export function LeadPills({ lead, ladder, owner = null, proposal = null, extra = null, className }: {
   lead: Pick<Lead, 'type' | 'statusCode'>;
   ladder: readonly LeadStatusRow[];
   /** *Milik {nama}* (P19.9-T1 AC-4), the card's, on a lead that is not the reader's; `null` draws nothing. */
   owner?: string | null;
   /** The card's proposal pill, *"PRUWell Medical +1"* (P19.14-T4 AC-1; ADR-0257 §1); `null` draws nothing. */
   proposal?: string | null;
+  /** A further pill after the proposal's — the card's *Financial Needs Analysis · <date>* (P19.39; ADR-0298 §6). */
+  extra?: ReactNode;
   className?: string;
 }) {
   const t = useMessages(leadsMessages);
@@ -224,6 +254,7 @@ export function LeadPills({ lead, ladder, owner = null, proposal = null, classNa
           <span className="min-w-0 truncate">{proposal}</span>
         </span>
       )}
+      {extra}
       {owner && <span data-lead-owner="" className="min-w-0 max-w-full truncate text-xs font-semibold leading-5 text-muted">{owner}</span>}
     </div>
   );

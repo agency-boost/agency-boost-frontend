@@ -63,6 +63,14 @@ export interface GuestEventMe {
   declineReason?: string | null;
   claimed: boolean;
   feedback: GuestFeedback | null;
+  /** When the reader was checked in (P19.34-T2): by the QR or by a steward; `null` while not. Optional for old fixtures. */
+  checkedInAt?: string | null;
+}
+
+/** When the event takes check-ins (P19.34-T2 AC-3; ADR-0293 §2): from 15 minutes before the start to the end. */
+export interface GuestEventCheckIn {
+  opensAt: string;
+  open: boolean;
 }
 
 /** One event as the list and the modal read it. */
@@ -86,6 +94,8 @@ export interface GuestEvent {
   /** From `endsAt`: RSVP closes, the claim and the feedback open. */
   ended: boolean;
   me: GuestEventMe;
+  /** P19.34-T2: the server's; optional only so the fixtures written before it still type. */
+  checkIn?: GuestEventCheckIn;
 }
 
 /** `NPS.*`, served: the scale's ends and the buckets' edges. Never re-declared here (invariant §7). */
@@ -108,6 +118,10 @@ export interface GuestEventCan {
   cancelRsvp: boolean;
   claim: boolean;
   feedback: boolean;
+  /** P19.34-T2: *Scan QR check-in*, *Tampilkan QR check-in* (Owner, Admin), *Daftar hadir*. Optional for old fixtures. */
+  checkIn?: boolean;
+  showCheckIn?: boolean;
+  attendanceList?: boolean;
 }
 
 export interface GuestEventList {

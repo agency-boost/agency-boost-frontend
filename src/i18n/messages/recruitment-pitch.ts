@@ -81,6 +81,8 @@ const en = {
    * — what it counts is the required documents with a file — and the line when none is missing. No state pills there.
    */
   requiredGroup: 'Required',
+  /** P19.33-T5 (UI-234): the phone's one list of all six, named for a screen reader. */
+  allMaterials: 'Pitch materials',
   optionalGroup: 'Optional',
   view: 'View',
   uploadedRing: ({ done, total }: { done: number; total: number }) => `${done} of ${total} required documents uploaded`,
@@ -168,6 +170,7 @@ const id: MessagesOf<typeof en> = {
   attached: ({ name, cleared }) => `“${name}” terlampir.${cleared ? ' Centangnya dihapus.' : ''}`,
 
   requiredGroup: 'Wajib',
+  allMaterials: 'Materi pitch',
   optionalGroup: 'Opsional',
   view: 'Lihat',
   uploadedRing: ({ done, total }) => `${done} dari ${total} dokumen wajib sudah diunggah`,

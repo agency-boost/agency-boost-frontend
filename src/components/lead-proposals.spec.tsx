@@ -87,10 +87,13 @@ const ROW: ProposalRow = {
     { currency: 'USD', payFrequency: 'annual', amountMinor: 12_500, items: 1 },
   ],
   leadId: 'l1', leadDeleted: false, updatedAt: '2026-11-05T03:00:00.000Z',
+  // P19.38 (R4; OD-563): a finished proposal sent — *Terkirim*.
+  sentAt: '2026-11-05T03:00:00.000Z', resumeStep: 'pdf',
 };
 /** A draft of the same lead, changed since: the sheet lists it too (P19.14-T4 AC-3). */
 const DRAFT_ROW: ProposalRow = {
   ...ROW, id: 'p2', status: 'draft', date: '2026-11-07', products: [{ name: 'PRUCritical Benefit 88', plan: null }], totals: [],
+  sentAt: null, resumeStep: 'product',
 };
 
 const BASE = {
@@ -251,13 +254,13 @@ describe('P19.7-T2 AC-12 proposals on the Leads page', () => {
       const asked = calls.find((c) => /\/proposals\?leadId=l1/.test(c.url))!;
       expect(new URL(asked.url).searchParams.get('status')).toBeNull();
       const rows = await within(section).findAllByRole('link').then((links) => links.filter((a) => a.hasAttribute('data-proposal-row')));
-      // A draft opens at its products; a finished one at its PDF.
-      expect(rows.map((a) => a.getAttribute('href'))).toEqual(['/proposal/p2?step=2', '/proposal/p1?step=pdf']);
+      // A draft opens at the step it was left on (P19.38, R4); a finished one at its PDF.
+      expect(rows.map((a) => a.getAttribute('href'))).toEqual(['/proposal/p2?step=produk', '/proposal/p1?step=pdf']);
       expect(rows[1]).toHaveTextContent('PRUWell Medical · Gold, PRUCinta');
       expect(rows[1]).toHaveTextContent('5 Nov');
       // Each currency and Cara bayar on its own, never added (ADR-0255 §7).
       expect(rows[1]).toHaveTextContent(/IDR 1,250,000 monthly · USD 125\.00 annually/);
-      expect(within(rows[1]).getByText('Done')).toHaveAttribute('data-tone', 'green');
+      expect(within(rows[1]).getByText('Sent')).toHaveAttribute('data-tone', 'green');
       expect(within(rows[0]).getByText('Draft')).toHaveAttribute('data-tone', 'grey');
       // Above Riwayat.
       const history = sheet.getByRole('heading', { name: 'History' }).closest('section')!;
@@ -328,7 +331,7 @@ describe('P19.7-T2 AC-12 proposals on the Leads page', () => {
     await userEvent.click(card);
     const sheet = within(await screen.findByRole('dialog', { name: 'Ibu Rosa Damayanti' }));
     await sheet.findByRole('heading', { name: 'Proposal' });
-    expect(await sheet.findByText('Selesai')).toBeInTheDocument();
+    expect(await sheet.findByText('Terkirim')).toBeInTheDocument();
     expect(sheet.getByText('Draf')).toBeInTheDocument();
     expect(sheet.getByText(/bulanan/)).toBeInTheDocument();
     expect(sheet.getByRole('link', { name: 'Buat proposal' })).toBeInTheDocument();

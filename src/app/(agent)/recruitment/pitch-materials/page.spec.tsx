@@ -97,14 +97,13 @@ describe('Recruitment › Pitch Materials (P17-T6)', () => {
     ['the Owner in the field view', OWNER], ['the Admin in the field view', ADMIN],
     ['a read-only support session', SUPPORT_READ_ONLY],
   ])('read by %s (AC-1, AC-3)', (_who, me) => {
-    it('P18.9-T5 AC-1, AC-2, AC-3 draws the banner over the four and all six cards — the amber badge, the optional two tagged — with nothing to change', async () => {
+    it('P19.33-T5 AC-3 UI-234 draws all six cards equal — no banner, no Optional — the amber badge, with nothing to change', async () => {
       render({ body: PARTLY }, me);
       await screen.findByRole('article', { name: 'Agency Profile' });
 
-      expect(screen.getByRole('img', { name: '1 of 4 documents complete' })).toHaveTextContent('1/4');
-      expect(screen.getByText(
-        '2 missing, 1 needs checking.',
-      )).toBeInTheDocument();
+      // P19.33-T5 (UI-234): no *n/4 · belum lengkap* banner on the agents' tab.
+      expect(screen.queryByRole('img', { name: /documents complete/ })).not.toBeInTheDocument();
+      expect(screen.queryByText('2 missing, 1 needs checking.')).not.toBeInTheDocument();
       expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(SIX_TITLES);
       // A partly confirmed document says so to agents too (UI-029), where the prototype's agent view read Uploaded.
       expect(within(card('Opportunity Overview')).getByText('Uploaded · needs confirmation')).toBeInTheDocument();
@@ -112,12 +111,10 @@ describe('Recruitment › Pitch Materials (P17-T6)', () => {
       expect(within(card('Proof & Credibility')).getByText('Uploaded')).toBeInTheDocument();
       expect(within(card('FAQ')).getByText('Missing')).toBeInTheDocument();
       expect(within(card('How to Join')).getByText('Missing')).toBeInTheDocument();
-      // The two optional documents: tagged, the empty one never Missing.
-      for (const title of ['Company Profile', 'Agency Profile']) expect(within(card(title)).getByText('Optional')).toBeInTheDocument();
+      // P19.33-T5 (UI-234): all six equal — no Optional tag, an empty one Missing as the four are.
+      expect(screen.queryByText('Optional')).not.toBeInTheDocument();
       expect(within(card('Company Profile')).getByText('Uploaded')).toBeInTheDocument();
-      expect(within(card('Agency Profile')).getByText('Not uploaded yet')).toBeInTheDocument();
-      expect(within(card('Agency Profile')).queryByText('Missing')).not.toBeInTheDocument();
-      expect(screen.getAllByText('Optional')).toHaveLength(2);
+      expect(within(card('Agency Profile')).getByText('Missing')).toBeInTheDocument();
 
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
       expect(screen.queryByText('Confirm this PDF actually includes')).not.toBeInTheDocument();
@@ -167,32 +164,27 @@ describe('Recruitment › Pitch Materials (P17-T6)', () => {
     expect(document.body.textContent).not.toMatch(/\boffice\b|\bKPM\b|reports to|tagged to|untagged|unassigned/i);
   });
 
-  it('says so when every document is ready', async () => {
+  it('with every document ready, all six open — no banner to the agents (P19.33-T5, UI-234)', async () => {
     render({ body: ALL });
-    expect(await screen.findByText('Recruitment Pitch is complete')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '4 of 4 documents complete' })).toHaveTextContent('4/4');
-    expect(screen.getAllByRole('button', { name: /^View PDF/ })).toHaveLength(6);
+    expect(await screen.findAllByRole('button', { name: /^View PDF/ })).toHaveLength(6);
+    expect(screen.queryByText('Recruitment Pitch is complete')).not.toBeInTheDocument();
   });
 
-  it('P18.9-T5 AC-3 the four done reads complete, 4/4, with neither optional document', async () => {
+  it('P19.33-T5 AC-3 UI-234 the four done and the two empty: the two read Missing as any empty one does', async () => {
     render({ body: FOUR_DONE });
-    expect(await screen.findByText('Recruitment Pitch is complete')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: '4 of 4 documents complete' })).toHaveTextContent('4/4');
-    expect(within(card('Company Profile')).getByText('Not uploaded yet')).toBeInTheDocument();
-    expect(within(card('Agency Profile')).getByText('Not uploaded yet')).toBeInTheDocument();
-    expect(screen.queryByText('Missing')).not.toBeInTheDocument();
+    await screen.findByRole('article', { name: 'Company Profile' });
+    expect(within(card('Company Profile')).getByText('Missing')).toBeInTheDocument();
+    expect(within(card('Agency Profile')).getByText('Missing')).toBeInTheDocument();
   });
 
   it('P18.9-T5 AC-2 draws an office with nothing uploaded — four Missing, the two optional Not uploaded yet — and never asks for a link (AC-4)', async () => {
     const stub = render({ body: NONE });
     await screen.findByRole('article', { name: 'FAQ' });
-    expect(screen.getAllByText('Missing')).toHaveLength(4);
+    // P19.33-T5 (UI-234): all six Missing alike; no banner.
+    expect(screen.getAllByText('Missing')).toHaveLength(6);
     expect(screen.getAllByText('Not uploaded yet')).toHaveLength(6);
-    for (const title of ['Company Profile', 'Agency Profile']) expect(within(card(title)).queryByText('Missing')).not.toBeInTheDocument();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByText(
-      '4 missing.',
-    )).toBeInTheDocument();
+    expect(screen.queryByText('4 missing.')).not.toBeInTheDocument();
     expect(urlCalls(stub)).toEqual([]);
   });
 
@@ -322,7 +314,7 @@ describe('Recruitment › Pitch Materials (P17-T6)', () => {
 describe('UI-107 Pitch Materials on a phone', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('UI-107 the ring and its line, the two groups, a row per document — no pills, no size', async () => {
+  it('UI-107 P19.33-T5 AC-3 one list of all six, equal — no ring, no line, no groups; no pills, no size (UI-234)', async () => {
     atWidth(375);
     render();
     const layout = await waitFor(() => {
@@ -330,18 +322,16 @@ describe('UI-107 Pitch Materials on a phone', () => {
       expect(found).not.toBeNull();
       return found as HTMLElement;
     });
-    // Two of the four required have a file — the partly confirmed one counts as uploaded here.
-    expect(within(layout).getByRole('img', { name: '2 of 4 required documents uploaded' })).toHaveTextContent('2/4');
-    expect(layout).toHaveTextContent('Recruitment Pitch is incomplete2 missing');
-    const required = within(layout).getByRole('region', { name: 'Required' });
-    expect(within(required).getAllByRole('listitem').map((li) => li.querySelector('p')!.textContent))
-      .toEqual(['Opportunity Overview', 'Proof & Credibility', 'FAQ', 'How to Join']);
-    const first = within(required).getAllByRole('listitem')[0];
+    // P19.33-T5 (UI-234, mockup M): no ring and no *belum lengkap* line; one list, the six in the office's order.
+    expect(within(layout).queryByRole('img')).not.toBeInTheDocument();
+    expect(layout).not.toHaveTextContent('Recruitment Pitch is incomplete');
+    expect(within(layout).queryByRole('region')).not.toBeInTheDocument();
+    const list = within(layout).getByRole('list', { name: 'Pitch materials' });
+    expect(within(list).getAllByRole('listitem').map((li) => li.querySelector('p')!.textContent)).toEqual(SIX_TITLES);
+    const first = within(list).getAllByRole('listitem')[0];
     expect(first).toHaveTextContent('Opportunity_Overview_v3.pdf · 12 Sep 2026');
     expect(within(first).getByRole('button', { name: 'View PDF, Opportunity Overview — opens in a new tab' })).toHaveTextContent('View');
-    expect(within(required).getAllByRole('listitem')[2]).toHaveTextContent('FAQNot uploaded yet');
-    const optional = within(layout).getByRole('region', { name: 'Optional' });
-    expect(within(optional).getAllByRole('listitem')).toHaveLength(2);
+    expect(within(list).getAllByRole('listitem')[2]).toHaveTextContent('FAQNot uploaded yet');
     // No state pill, no size (the owner: there is no *Uploaded* or *Needs confirmation* to an agent).
     expect(layout.querySelector('[data-badge]')).toBeNull();
     expect(layout).not.toHaveTextContent(/needs confirmation|MB|KB/);

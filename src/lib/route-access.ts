@@ -1,4 +1,4 @@
-import { landingFor } from './landing';
+import { landingFor, sendsStaffAdminAway } from './landing';
 import type { Me } from './session';
 import { insideKpm } from './super-admin-kpm';
 
@@ -54,6 +54,8 @@ const PAGES: Readonly<Record<RouteFamily, readonly string[]>> = {
     // P19.23-T4 (ADR-0278): *Produk & proposal*, a product, its details, *Terbitkan ke KPM*, a template's campaigns.
     '/admin/companies/[companyId]/products', '/admin/companies/[companyId]/products/[productId]',
     '/admin/companies/[companyId]/products/details', '/admin/companies/[companyId]/publish',
+    // P19.37 (ADR-0296 §1): a product's page took the product's address; today's catalogue form moved under it.
+    '/admin/companies/[companyId]/products/[productId]/catalogue',
     '/admin/companies/[companyId]/settings/campaigns',
     '/admin/companies/[companyId]/templates/[templateId]', '/admin/companies/[companyId]/templates/[templateId]/[section]',
     '/admin/impersonate/[userId]', '/admin/impersonation/[sessionId]',
@@ -89,12 +91,24 @@ const PAGES: Readonly<Record<RouteFamily, readonly string[]>> = {
     '/coaching/[membershipId]/leader-notes', '/coaching/[membershipId]/leads', '/coaching/[membershipId]/session',
     '/coaching/[membershipId]/summary', '/coaching/[membershipId]/survey', '/coaching/[membershipId]/training',
     // `/group-tree/[membershipId]` since P19.3-T3: a leader's Group Tree, read-only, from KPM Analytics' leader sheet.
-    '/events', '/events/[eventId]', '/goals', '/group-tree', '/group-tree/[membershipId]', '/home', '/leads', '/new-hires',
+    '/events', '/events/[eventId]',
+    // P19.34-T2 (ADR-0293): *Scan QR*'s check-in, under the events' layout and its gate.
+    '/events/check-in',
+    // P19.40-T1, T3 (ADR-0299): *Agency Update* — the list, a new post, one post, its edit — and *Tanya Boost*.
+    '/agency-update', '/agency-update/new', '/agency-update/[updateId]', '/agency-update/[updateId]/edit', '/tanya',
+    // P19.38-T1 (ADR-0297 §1): *Financial Needs Analysis*' tile; P19.39 (ADR-0298): the analysis itself — *Mau mulai dari
+    // mana?*, ① *Klien*, ② and ③ for one lead, and the *Kalkulator alokasi* alone.
+    '/fna', '/fna/analisa', '/fna/analisa/[leadId]', '/fna/kalkulator',
+    // P19.35-T2, T3 (ADR-0294 §7): *Pencapaian* and *Leaderboard*, every member's.
+    '/achievements', '/leaderboard',
+    '/goals', '/group-tree', '/group-tree/[membershipId]', '/home', '/leads', '/new-hires',
     '/new-hires/[membershipId]',
     '/product-catalog', '/product-catalog/[productCode]',
     // P19.7-T2 (ADR-0221 §3, §8): *Riwayat*, step 1 with nothing stored, and a stored proposal's three steps.
     '/proposal', '/proposal/[proposalId]', '/proposal/new',
     '/recruitment', '/recruitment/attack-plan',
+    // P19.38-T3 AC-3 (ADR-0297 §9): Simulasi premi, a premium without a lead.
+    '/simulasi',
     // P19.5-T4 (ADR-0216 §5, §6): the *Survei* tile's page and the form, every field role's.
     '/recruitment/pitch-materials', '/summary', '/surveys', '/surveys/[runId]', '/training', '/training/[categoryCode]',
     '/training/[categoryCode]/[moduleCode]', '/unit/dashboard', '/unit/dashboard/[membershipId]',
@@ -103,6 +117,8 @@ const PAGES: Readonly<Record<RouteFamily, readonly string[]>> = {
   auth: [
     // `/link-account/[token]` was removed 2026-11-20 with the linked login (P19.17-T3, ADR-0269).
     '/forgot-password', '/login', '/register', '/reset-password/[token]',
+    // P19.32-T3 AC-2 (ADR-0291 §4): a staff admin's link — *Buat akun admin*, four fields, signed in once made.
+    '/staff-invite/[token]',
     '/verify-email-change/[token]', '/verify-email/[token]',
   ],
   shared: [
@@ -112,8 +128,12 @@ const PAGES: Readonly<Record<RouteFamily, readonly string[]>> = {
     '/', '/choose-a-password', '/join', '/kpm/advanced-analytics', '/kpm/advanced-analytics/[section]',
     '/kpm/advanced-analytics/nps', '/kpm/advanced-analytics/qual', '/leader-meetings',
     '/leader-meetings/[meetingId]', '/leader-meetings/shared/[token]', '/notifications', '/profile',
+    // P19.41-T2 (ADR-0300 §3): *Profil › Notifikasi* — the device's status, the switches by kind, quiet hours.
+    '/profile/notifications',
     // P19.23-T2 AC-3 (OD-420): a KPM Owner's claim link, opened signed out or signed in, sign-in coming back to it.
     '/owner-invite/[token]',
+    // P19.38-T3 AC-2 (ADR-0297 §7): a proposal's short link, the client's — signed out, no account.
+    '/p/[token]',
     // P19.28-T1 AC-4 (ADR-0286 §2): *Tambah user*'s invitation link, opened signed out or signed in, as the claim link is.
     '/user-invite/[token]',
     // P19.24-T2 (ADR-0280 §5): the KPM report's *Kirim ke owner* link — signed out it asks to sign in, coming back to it.
@@ -148,10 +168,12 @@ export const GATES: readonly RouteGate[] = [
   // P19.4-T3 (ADR-0207 §1): the Super Admin's reads across KPMs.
   { route: '/admin/companies/[companyId]/kpms', on: 'page', permission: 'platform_kpm_figures:read' },
   // P19.15-T1, T4 AC-1 (ADR-0258 §8): the company's proposal data; the API asks which company the reader may read.
-  { route: '/admin/companies/[companyId]/proposal', on: 'page', permission: 'product_data:read' },
+  // P19.37 (ADR-0296 §1): `…/proposal` is a redirect to *Produk* now, gated by where it lands.
   // P19.23-T4 (ADR-0278): the company's pages through `CompanyFrame`, each with its own gate.
   { route: '/admin/companies/[companyId]/products', on: 'page', permission: 'product_catalog:crud' },
-  { route: '/admin/companies/[companyId]/products/[productId]', on: 'page', permission: 'product_catalog:crud' },
+  // P19.37 (ADR-0296 §1): a product's page reads the product data; today's catalogue form, moved under it, keeps its gate.
+  { route: '/admin/companies/[companyId]/products/[productId]', on: 'page', permission: 'product_data:read' },
+  { route: '/admin/companies/[companyId]/products/[productId]/catalogue', on: 'page', permission: 'product_catalog:crud' },
   { route: '/admin/companies/[companyId]/products/details', on: 'page', permission: 'product_catalog:crud' },
   { route: '/admin/companies/[companyId]/publish', on: 'page', permission: 'company_template:read' },
   { route: '/admin/companies/[companyId]/settings/campaigns', on: 'page', permission: 'company_template:read' },
@@ -214,11 +236,25 @@ export const GATES: readonly RouteGate[] = [
   { route: '/group-tree/[membershipId]', on: 'page', permission: 'org_tree:read' },
   { route: '/leads', on: 'page', permission: 'lead:read' },
   { route: '/new-hires', on: 'page', permission: 'new_hires:read_roster' },
+  // P19.35 (ADR-0294 §5): everybody with a membership.
+  { route: '/achievements', on: 'page', permission: 'gamification:read' },
+  { route: '/leaderboard', on: 'page', permission: 'gamification:read' },
   { route: '/new-hires/[membershipId]', on: 'page', permission: 'activation:read' },
   { route: '/product-catalog', on: 'layout', permission: 'product_catalog:read' },
   { route: '/proposal', on: 'page', permission: 'proposal:read' },
   { route: '/proposal/[proposalId]', on: 'page', permission: 'proposal:read' },
   { route: '/proposal/new', on: 'page', permission: 'proposal:read' },
+  // P19.39 (ADR-0298 §6): the Financial Needs Analysis, under its own grant.
+  { route: '/fna', on: 'page', permission: 'fna:read' },
+  { route: '/fna/analisa', on: 'page', permission: 'fna:read' },
+  { route: '/fna/analisa/[leadId]', on: 'page', permission: 'fna:read' },
+  { route: '/fna/kalkulator', on: 'page', permission: 'fna:read' },
+  { route: '/simulasi', on: 'page', permission: 'premium:calculate' },
+  // P19.40 (ADR-0299 §1, §5): Agency Update read by every member, posted by its authors; Tanya Boost asked by every member.
+  { route: '/agency-update', on: 'page', permission: 'agency_update:read' },
+  { route: '/agency-update/new', on: 'page', permission: 'agency_update:post' },
+  { route: '/agency-update/[updateId]/edit', on: 'page', permission: 'agency_update:post' },
+  { route: '/tanya', on: 'page', permission: 'tanya_boost:ask' },
   { route: '/recruitment', on: 'layout', permission: 'recruitment:read' },
   { route: '/recruitment/pitch-materials', on: 'page', permission: 'recruitment:read' },
   { route: '/training', on: 'layout', permission: 'training_progress:read' },
@@ -233,6 +269,7 @@ export const GATES: readonly RouteGate[] = [
   { route: '/leader-meetings/shared/[token]', on: 'page', permission: 'leader_meeting:read_shared_link' },
   { route: '/notifications', on: 'page', permission: 'notification:read_inbox' },
   { route: '/profile', on: 'page', permission: 'profile:read_self' },
+  { route: '/profile/notifications', on: 'page', permission: 'notification:read_inbox' },
 ];
 
 /**
@@ -369,6 +406,8 @@ function familyAdmits(family: RouteFamily, pathname: string, me: Me): boolean {
   if ((family === 'tenant' || family === 'agent') && me.membership?.status !== 'active') {
     return pathname === landingFor(me);
   }
+  // OD-600 (ADR-0291 §4): Home and Pencapaian are no staff admin's — the reader's own day, which they have none of.
+  if (family === 'agent' && sendsStaffAdminAway(pathname, me)) return false;
   return true;
 }
 

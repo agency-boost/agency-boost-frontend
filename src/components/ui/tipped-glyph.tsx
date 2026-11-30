@@ -130,7 +130,7 @@ export function TippedGlyph({
         variant="icon"
         aria-disabled={unavailable || undefined}
         aria-describedby={describes ? tipId : undefined}
-        className={cn('max-md:min-h-0 max-md:min-w-0', TAP_AREA, GLYPH_BOX_TABLET, TAP_AREA_TABLET, face, unavailable && INERT_GLYPH)}
+        className={cn('relative max-md:min-h-0 max-md:min-w-0', TAP_AREA, GLYPH_BOX_TABLET, TAP_AREA_TABLET, face, unavailable && INERT_GLYPH)}
         onFocus={show}
         onBlur={() => setShown(false)}
         onClick={show}

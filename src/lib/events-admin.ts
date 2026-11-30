@@ -38,11 +38,18 @@ export interface RollCallRow {
   status: EventAttendanceStatus;
   /** The caller's own row: drawn with no control, and its reason (OD-31). */
   self: boolean;
+  /** P19.34-T2 AC-4 (*Daftar hadir*): the answer to the invitation, and the check-in — when, how, by whom. */
+  rsvp?: 'going' | 'cancelled' | null;
+  checkedInAt?: string | null;
+  checkInMethod?: 'qr' | 'manual' | null;
+  checkedInBy?: string | null;
 }
 
 export interface RollCallCan {
   /** Holds the confirmation, is not a read-only support session, and the event has ended. */
   confirm: boolean;
+  /** *Check-in manual*: holds the confirmation and check-in has opened (P19.34-T2 AC-4). */
+  checkIn?: boolean;
 }
 
 export interface RollCall {

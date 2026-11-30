@@ -70,6 +70,11 @@ export interface Me {
      * The API always sends it; optional so a fixture that is about something else need not.
      */
     isCoreLeader?: boolean;
+    /**
+     * **A KPM's staff admin** (P19.32-T3; ADR-0291 §4): an Admin who is not an agent — the API grants them nothing an
+     * agent has, so the field's pages are not theirs. Optional so a fixture that is about something else need not.
+     */
+    isStaff?: boolean;
     /** The live groups they are tagged with, A to Z — the profile line's (ADR-0159 §5). */
     groups?: string[];
     /** Their office as the profile line names it: *0417 · Cempaka Putih* (ADR-0159 §5). */

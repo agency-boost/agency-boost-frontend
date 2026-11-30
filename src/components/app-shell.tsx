@@ -68,6 +68,11 @@ export interface NavItem {
   readonly onSelect?: () => void;
   /** **The extras' tag after the words** (P19.17-T3 AC-5; part E): the pinned *Pengaturan*'s orange *Owner*. */
   readonly tag?: string;
+  /**
+   * **The small orange *Baru* after the words** (P19.35-T3 AC-2; UI-245 (24 Nov): *"each with a small Baru tag for the
+   * first weeks"*): the tag's word, read as part of the item's name.
+   */
+  readonly fresh?: string;
 }
 
 export interface NavSection {
@@ -235,7 +240,9 @@ function NavLink({
    */
   const className = cn(
     'flex items-center rounded-xl font-semibold',
-    rail ? 'h-11 w-11 justify-center px-0' : 'h-9 gap-2.5 px-3 text-md',
+    // A row is 36px, taller only where its name needs a second line (*Financial Needs Analysis* is written in full,
+    // ADR-0290 §6; the walk of Phases 19.32–19.41, finding 5: it read *Financial Nee…*).
+    rail ? 'h-11 w-11 justify-center px-0' : 'min-h-9 gap-2.5 px-3 py-1.5 text-md',
     item.active ? 'bg-card font-bold text-secondary-ink' : 'text-secondary-contrast/[0.9]',
     item.upcoming && 'cursor-default text-secondary-contrast/30',
   );
@@ -256,8 +263,13 @@ function NavLink({
           <span aria-hidden className="absolute -right-1 -top-0.5 h-2 w-2 rounded-pill bg-alert" />
         )}
       </span>
-      {!rail && <span className="min-w-0 truncate">{item.label}</span>}
+      {!rail && <span data-nav-label="" className="min-w-0 break-words">{item.label}</span>}
       {!rail && item.tag && <OwnerTag tag={item.tag} />}
+      {!rail && item.fresh && (
+        <span data-nav-fresh="" className="shrink-0 rounded-[7px] bg-primary px-1.5 py-px text-2xs font-extrabold text-primary-contrast">
+          {item.fresh}
+        </span>
+      )}
       {!rail && item.badge !== undefined && item.badge > 0 && (
         <span className="ml-auto inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-pill bg-alert px-1.5 text-2xs font-bold text-white">
           {item.badge}
@@ -521,11 +533,6 @@ const LAPTOP_RAIL_KEY = 'ab.sidebar.rail.laptop';
 /** Before the browser paints, with the width (`useMediaQuery`'s `beforePaint`), so a tablet's first frame is the rail. */
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-/**
- * The groups the reader folded by hand, remembered for the tab's session (P19.17-T3 AC-5): a JSON list of names. Every
- * group starts open (`sidebar-icons-laptop`); P19.13-T2's `ab.sidebar.open`, the groups opened by hand, is not read.
- */
-const CLOSED_GROUPS_KEY = 'ab.sidebar.closed';
 
 /** The chevron a group's name carries (part E): Tabler's, turned to point right while the group is folded. */
 function Chevron({ open }: { open: boolean }) {
@@ -864,56 +871,26 @@ export function AppShell({
   const branding = useBranding();
   const officeName = useOfficeName();
   /**
-   * **Every group open, but one the reader folded** (P19.17-T3 AC-5; part E, `sidebar-icons-laptop`; ADR-0269 §5 — it
-   * supersedes ADR-0252 §4's *only the group holding the current page is open*). The part above *Pengaturan* scrolls, so
-   * nothing is out of reach with every group open.
+   * **Every group folded, but the current page's** (P19.35-T3 AC-2; UI-245 (24 Nov): *"groups stay collapsed except the
+   * current page's group"*; ADR-0294 §7 — it supersedes ADR-0269 §5's *every group open*, and returns to ADR-0252 §4).
    *
-   * - **A group the reader folded** stays folded for the tab's session (`sessionStorage`, `CLOSED_GROUPS_KEY`), across
-   *   pages and a reload; unfolding it forgets it. The server and the first client render both draw every group open,
-   *   so they agree. **Read after the paint, and only when something is kept**: a state change in a layout effect
-   *   re-renders the page under the shell inside the commit, and a page reading its route's params through `use()`
-   *   suspends there and never comes back.
-   * - **The route moving into a folded group unfolds it**, so the current page is never hidden under its group's name.
+   * - **The group holding the current page is open**; every other one shows its name and chevron alone.
+   * - **The reader may open or fold any group by hand**; that holds until the page changes, when the menu goes back to
+   *   the current page's group alone. Nothing is stored: the next page draws its own group.
+   * - **An unheaded section and the pinned *Pengaturan* are always drawn** (`NavGroups`, the pinned slot).
    */
   const activeGroup = sections.find((s) => s.items.some((i) => i.active))?.label ?? null;
-  const [closed, setClosed] = useState<ReadonlySet<string>>(() => new Set());
-  useEffect(() => {
-    try {
-      const stored = JSON.parse(window.sessionStorage.getItem(CLOSED_GROUPS_KEY) ?? '[]') as unknown;
-      const names = Array.isArray(stored) ? stored.filter((x): x is string => typeof x === 'string') : [];
-      if (names.length > 0) setClosed(new Set(names));
-    } catch {
-      // Storage refused or unreadable: every group open, as on a first visit.
-    }
-  }, []);
-  const keepClosed = (next: ReadonlySet<string>) => {
-    setClosed(next);
-    try {
-      window.sessionStorage.setItem(CLOSED_GROUPS_KEY, JSON.stringify([...next]));
-    } catch {
-      // Not remembered past this page; the name still folds the group.
-    }
-  };
-  useEffect(() => {
-    if (activeGroup === null) return;
-    setClosed((was) => {
-      if (!was.has(activeGroup)) return was;
+  const pathname = usePathname();
+  const [toggled, setToggled] = useState<ReadonlySet<string>>(() => new Set());
+  useEffect(() => setToggled(new Set()), [pathname]);
+  const isOpen = (label: string) => (label === activeGroup) !== toggled.has(label);
+  const toggleGroup = (label: string) => {
+    setToggled((was) => {
       const next = new Set(was);
-      next.delete(activeGroup);
-      try {
-        window.sessionStorage.setItem(CLOSED_GROUPS_KEY, JSON.stringify([...next]));
-      } catch {
-        // As above.
-      }
+      if (next.has(label)) next.delete(label);
+      else next.add(label);
       return next;
     });
-  }, [activeGroup]);
-  const isOpen = (label: string) => !closed.has(label);
-  const toggleGroup = (label: string) => {
-    const next = new Set(closed);
-    if (next.has(label)) next.delete(label);
-    else next.add(label);
-    keepClosed(next);
   };
 
   /**

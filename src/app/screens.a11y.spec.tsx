@@ -170,6 +170,8 @@ import { cellsOf, statusOf, V1_FILE_COLUMNS, viewOf } from '@test/data-upload-fi
  * and the address the archive's page reads its ids from (`useParams()`, F5 of P11's final walk).
  */
 const nav = vi.hoisted(() => ({ pathname: '/admin', params: {} as Record<string, string>, search: '' }));
+/** The Summary's cases are its *Bulanan* view's (P19.33-T2 opens `/summary` on *Tahunan*; `summary/opens-on.spec.tsx`). */
+vi.mock('./(agent)/summary/opens-on', () => ({ SUMMARY_OPENS_ON: 'month' }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
   usePathname: () => nav.pathname,
@@ -362,7 +364,8 @@ describe('screens have no axe violations', () => {
         },
       });
       renderWithSession(<RegisterPage />, { me: null });
-      await screen.findByText("You're joining Agus Prasetyo's team · KPM 0417");
+      // P19.32-T1 AC-2: the green strip, the leader's NAME in it.
+      await screen.findByText('Agus Prasetyo');
       await expectClean('register (invite)');
     } finally {
       nav.search = '';
@@ -495,7 +498,9 @@ describe('screens have no axe violations', () => {
     });
     nav.pathname = '/user-management/kpm';
     renderInLayout(AgentLayout, <RegisterKpmPage />, { me: makeMe({ membership: null }) });
-    await screen.findByText('Prudential — KPM 0417');
+    // P19.32-T2: a search, never a list — a letter typed, the suggestions scanned.
+    await userEvent.type(await screen.findByLabelText('Search'), 'b');
+    await screen.findByText('BSD City Branch');
     await expectClean('user-management/kpm');
   });
 
@@ -512,7 +517,7 @@ describe('screens have no axe violations', () => {
         body: {
           kpmId: 'kpm-1', kpmLabel: 'Prudential — KPM 0417 · BSD City Branch',
           registeredAt: null, leaderMembershipId: null, leaderName: null,
-          status: 'pending', pendingRequestTo: 'mem-ab',
+          status: 'pending', pendingRequestTo: 'mem-ab', pendingRequestToName: 'Wilson Tanoto',
         },
       },
       '/join/leaders': {
@@ -523,7 +528,8 @@ describe('screens have no axe violations', () => {
       },
     });
     renderInLayout(AgentLayout, <FindLeaderPage />, { me: joiner });
-    await screen.findByText('Request sent');
+    // P19.32-T2: the request sent reads *Menunggu persetujuan <LEADER>* with *Batalkan*.
+    await screen.findByTestId('waiting-for-leader');
     await expectClean('user-management/leader');
   });
 
@@ -2098,7 +2104,8 @@ describe('screens have no axe violations', () => {
     renderInLayout(AgentLayout, <AddAgentsPage />, { me: leader });
     // The code, not a table: the list of issued invites went with the lifecycle
     // (P3.2-T1), and axe must scan the panel in its loaded state rather than its skeleton.
-    await screen.findAllByText('JOR417');
+    // P19.32-T1 (OD-490): the link, never the code.
+    await screen.findByText('https://agencyboost.app/join?code=JOR417');
     await screen.findAllByText('Rina Wijaya');
     await expectClean('user-management/add');
   });
@@ -2628,7 +2635,8 @@ describe('screens have no axe violations', () => {
     it('the detail as an invitee, Accept and Decline in place, the organiser’s chip first', async () => {
       await open();
       await userEvent.click(screen.getByRole('button', { name: /^Internal meeting: Goal review — Q4 planning/ }));
-      await screen.findByRole('button', { name: 'Accept' });
+      // P19.34-T1 (UI-231): the invitee's two answers are *Tolak* | *Hadir* — *Decline* | *Attending* in English.
+      await screen.findByRole('button', { name: 'Attending' });
       await expectClean('calendar (detail, invitee)');
     });
 
@@ -2821,8 +2829,8 @@ describe('screens have no axe violations', () => {
       renderInLayout(AgentLayout, <NewHiresPage />, { me: { ...SARI_ME, permissions: [...SARI_ME.permissions, 'member:invite'] } });
       await userEvent.click((await screen.findAllByRole('button', { name: '+ Add agent' }))[0]);
       await screen.findByRole('dialog', { name: 'Add agent' });
-      // UI-024: the leader code's share block at the top of the modal.
-      await screen.findByText('SARI01');
+      // UI-024: the leader's link's share block at the top of the modal (the code never drawn, OD-490).
+      await screen.findByText('Invite link');
       await expectClean('new-hires (add agent)');
       await userEvent.type(screen.getByLabelText('Agent code'), '80777');
       await userEvent.type(screen.getByLabelText('Name'), 'Yusuf Hidayat');
@@ -5237,7 +5245,7 @@ describe('P18.10-T4 new hires, activation and User Management in Indonesian', ()
     await expectClean('new-hires (id)');
     await userEvent.click(screen.getAllByRole('button', { name: '+ Tambah agent' })[0]);
     const form = within(await screen.findByRole('dialog', { name: 'Tambah agent' }));
-    await form.findByText('SARI01');
+    await form.findByText('Tautan undangan');
     await expectClean('new-hires (id, add agent)');
     await userEvent.type(form.getByLabelText('Kode agen'), '80777');
     await userEvent.type(form.getByLabelText('Nama'), 'Yusuf Hidayat');
@@ -5289,13 +5297,14 @@ describe('P18.10-T4 new hires, activation and User Management in Indonesian', ()
       '/join/kpms': { body: [{ kpmId: 'kpm-1', code: '0417', branchName: 'BSD City Branch', companyName: 'Prudential', city: 'Tangerang' }] },
     });
     const kpm = inIndonesian('/user-management/kpm', <RegisterKpmPage />, makeMe({ membership: null, permissions: ['kpm:read_directory', 'kpm_registration:create'] }));
-    await screen.findByText('Prudential — KPM 0417');
+    await userEvent.type(await screen.findByLabelText('Cari'), 'b');
+    await screen.findByText('BSD City Branch');
     await userEvent.click(screen.getByRole('button', { name: 'Ajukan KPM' }));
     await expectClean('user-management/kpm (id)');
     kpm.unmount();
 
     stubFetch({
-      '/join/me': { body: { ...REGISTERED, pendingRequestTo: 'mem-x' } },
+      '/join/me': { body: { ...REGISTERED, pendingRequestTo: 'mem-x', pendingRequestToName: 'Wilson Tanoto' } },
       '/join/leaders': {
         body: [
           { membershipId: 'mem-x', fullName: 'Wilson Tanoto', role: 'ab', unitSize: 4, isCurrentLeader: false, requestSent: true },
@@ -5304,7 +5313,7 @@ describe('P18.10-T4 new hires, activation and User Management in Indonesian', ()
       },
     });
     const find = inIndonesian('/user-management/leader', <FindLeaderPage />, leader);
-    await screen.findByText('Wilson Tanoto');
+    await screen.findByTestId('waiting-for-leader');
     await expectClean('user-management/leader (id)');
     find.unmount();
 
@@ -5725,7 +5734,7 @@ describe('P18.10-T4 the public and account pages in Indonesian', () => {
       },
     });
     inIndonesian(<RegisterPage />);
-    await screen.findByText('Anda bergabung ke tim Agus Prasetyo · KPM 0417');
+    await screen.findByText('Agus Prasetyo');
     await expectClean('register (id, invite)');
   });
 
@@ -6995,9 +7004,12 @@ describe('UI V1 T14 the Leader Forum and Profil saya through axe', () => {
 /**
  * **Home and the sign-in through axe** (Phase 18.11 T11; UI-100, UI-101, UI-102): a leader's Home in the field shell on a
  * phone (the title row's bell, the tiles, *Aksi hari ini*, *Laporan tim* opened to *Group*, the chart) and on a desktop,
- * the *Isi nomor WhatsApp* sheet from the team list, an agent's Home with nothing in seven days (Boost sleeping), in
+ * the *Isi nomor WhatsApp* sheet from the team list, an agent's Home with nothing in seven days (seven ✕), in
  * both languages; the sign-in's welcome is the `login` case above.
  */
+/** 19.41's push state, unread: Home's phone cards (placed by P19.36) draw nothing — `/notifications` would answer for it. */
+const PUSH_UNREAD = { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found.', requestId: 'r-push' } } };
+
 describe('UI V1 T11 Home through axe', () => {
   afterEach(() => {
     cleanup();
@@ -7011,7 +7023,7 @@ describe('UI V1 T11 Home through axe', () => {
     nav.pathname = '/home';
     for (const width of [375, 1280]) {
       atWidth(width);
-      stubFetch({ '/home': { body: home.LEADER }, '/notifications': { body: { items: [], unread: 0 } } });
+      stubFetch({ '/home': { body: home.LEADER }, '/notifications': { body: { items: [], unread: 0 } }, '/notifications/push': PUSH_UNREAD });
       const ui = <AgentLayout><HomePage /></AgentLayout>;
       const { unmount } = renderWithSession(language === 'id' ? <InLanguage language="id">{ui}</InLanguage> : ui, { me: home.AGUS });
       await waitFor(() => expect(document.querySelector('[data-home-team]')).not.toBeNull());
@@ -7035,7 +7047,7 @@ describe('UI V1 T11 Home through axe', () => {
     nav.pathname = '/home';
     for (const width of [375, 1280]) {
       atWidth(width);
-      stubFetch({ '/home': { body: home.OWNER_VIEW }, '/notifications': { body: { items: [], unread: 0 } } });
+      stubFetch({ '/home': { body: home.OWNER_VIEW }, '/notifications': { body: { items: [], unread: 0 } }, '/notifications/push': PUSH_UNREAD });
       const ui = <AgentLayout><HomePage /></AgentLayout>;
       const { unmount } = renderWithSession(language === 'id' ? <InLanguage language="id">{ui}</InLanguage> : ui, { me: home.WILSON_OWNER });
       await waitFor(() => expect(document.querySelector('[data-home-team] [data-team-unit]')).not.toBeNull());
@@ -7045,18 +7057,19 @@ describe('UI V1 T11 Home through axe', () => {
     }
   });
 
-  it.each(['en', 'id'] as const)('UI-100, UI-102 an agent’s Home with nothing in seven days (%s)', async (language) => {
+  // *Changed 2026-11-30 (P19.36-T1 AC-3; OD-546):* a week of nothing is seven ✕ buttons, where it was Boost sleeping.
+  it.each(['en', 'id'] as const)('UI-100, P19.36-T1 AC-3 an agent’s Home with nothing in seven days (%s)', async (language) => {
     const { default: HomePage } = await import('./(agent)/home/page');
     const home = await import('@test/home-fixtures');
     nav.pathname = '/home';
     atWidth(375);
     stubFetch({
-      '/home': { body: { ...home.AGENT_VIEW, activity: { today: 0, yesterday: 0, total: 0, days: home.LEADER.activity.days.map((d) => ({ ...d, count: 0 })) } } },
-      '/notifications': { body: { items: [], unread: 0 } },
+      '/home': { body: { ...home.AGENT_VIEW, activity: { today: 0, yesterday: 0, total: 0, average: 0, days: home.LEADER.activity.days.map((d) => ({ ...d, count: 0 })) } } },
+      '/notifications': { body: { items: [], unread: 0 } }, '/notifications/push': PUSH_UNREAD,
     });
     const ui = <AgentLayout><HomePage /></AgentLayout>;
     renderWithSession(language === 'id' ? <InLanguage language="id">{ui}</InLanguage> : ui, { me: home.AGUS });
-    await waitFor(() => expect(document.querySelector('[data-home-chart] [data-boost]')).not.toBeNull());
+    await waitFor(() => expect(document.querySelectorAll('[data-home-chart] [data-chart-nothing]')).toHaveLength(7));
     await expectClean(named(language, 'home (UI V1, agent, nothing logged)'));
   });
 
@@ -7065,7 +7078,7 @@ describe('UI V1 T11 Home through axe', () => {
     const home = await import('@test/home-fixtures');
     nav.pathname = '/home';
     atWidth(375);
-    stubFetch({ '/home': { body: home.NEW_LEADER }, '/notifications': { body: { items: [], unread: 0 } } });
+    stubFetch({ '/home': { body: home.NEW_LEADER }, '/notifications': { body: { items: [], unread: 0 } }, '/notifications/push': PUSH_UNREAD });
     const empty = <AgentLayout><HomePage /></AgentLayout>;
     const first = renderWithSession(language === 'id' ? <InLanguage language="id">{empty}</InLanguage> : empty, { me: home.DEWI_AAB });
     await waitFor(() => expect(document.querySelector('[data-home-team] [data-first-agent]')).not.toBeNull());
@@ -7075,7 +7088,7 @@ describe('UI V1 T11 Home through axe', () => {
 
     stubFetch({
       '/home': { body: home.LEADER },
-      '/notifications': { body: { items: [], unread: 0 } },
+      '/notifications': { body: { items: [], unread: 0 } }, '/notifications/push': PUSH_UNREAD,
       'GET /calendar/entries/e-1': { body: home.HUDDLE_ENTRY },
     });
     const ui = <AgentLayout><HomePage /></AgentLayout>;
@@ -7234,7 +7247,13 @@ describe('P19.20 the People screens', () => {
     '/members/mem-budi/tags': { body: { membershipId: 'mem-budi', fullName: 'Budi Santoso', groupIds: [], isCoreLeader: false, canBeCoreLeader: false, canCarryGroup: false, group: { groupId: 'g-top', name: 'Top Producers 2026' }, ab: { membershipId: 'mem-agus', name: 'Agus Prasetyo' } } },
     '/members/mem-budi': { body: peopleBudi() },
     '/members/tree': { body: PEOPLE_TREE },
-    '/members/admins': { body: [{ membershipId: 'mem-maya', fullName: 'Maya Halim', initials: 'MH', agentCode: '80004', role: 'ab', grantedAt: '2026-03-02T02:00:00.000Z', grantedByName: 'Wilson Tanoto', canRevoke: true, photoUrl: null }] },
+    '/members/admins': { body: [
+      { membershipId: 'mem-maya', fullName: 'Maya Halim', initials: 'MH', agentCode: '80004', role: 'ab', grantedAt: '2026-03-02T02:00:00.000Z', grantedByName: 'Wilson Tanoto', canRevoke: true, photoUrl: null },
+      // P19.32-T3 (ADR-0291 §4): a staff admin — the *Staf* pill, the email for a line.
+      { membershipId: 'mem-staf', fullName: 'Nadia Kartika', initials: 'NK', agentCode: '', role: 'agent', grantedAt: '2026-11-22T02:00:00.000Z', grantedByName: 'Wilson Tanoto', canRevoke: true, photoUrl: null, staff: true, email: 'staf.admin@kpm0417.test' },
+    ] },
+    // P19.32-T3: *Menunggu*, an invitation not taken up, with its ⋯.
+    '/staff-invitations': { body: [{ invitationId: 'inv-dewi', fullName: 'Dewi Lestari', email: 'dewi.admin@kpm0417.test', status: 'pending', invitedAt: '2026-11-28T03:00:00.000Z', expiresAt: '2026-12-12T03:00:00.000Z' }] },
     '/people/stewards': { body: { owner: { membershipId: 'mem-wilson', fullName: 'Wilson Tanoto', agentCode: '80003', role: 'ab', photoUrl: null }, owners: [{ userId: 'u-wilson', membershipId: 'mem-wilson', fullName: 'Wilson Tanoto', agentCode: '80003', role: 'ab', photoUrl: null, since: '2026-08-04T03:00:00.000Z', state: 'active' }], canManageOwners: true, admins: 1, coreLeaders: 4 } },
     '/people/imports': { body: [{ importId: 'imp-1', fileName: 'anggota_okt_2026.xlsx', importedAt: '2026-11-02T02:00:00.000Z', byName: 'Wilson Tanoto', created: 3, updated: 1, invited: 0, skipped: 0 }] },
     '/admin/tenants/kpm-1/roster/file/preview': { body: {
@@ -7323,6 +7342,10 @@ describe('P19.20 the People screens', () => {
     await screen.findByRole('dialog');
     await screen.findAllByRole('radio');
     await expectClean(`people/admins (${language}, Tambah admin)`);
+    // P19.32-T3 AC-1: *Undang via email*, the two fields.
+    await userEvent.click(screen.getByRole('button', { name: language === 'en' ? 'Invite by email' : 'Undang via email' }));
+    await screen.findByLabelText(language === 'en' ? 'Name' : 'Nama');
+    await expectClean(`people/admins (${language}, Undang via email)`);
     await userEvent.click(screen.getByRole('button', { name: language === 'en' ? 'Cancel' : 'Batal' }));
     await userEvent.click(screen.getByRole('button', { name: language === 'en' ? 'Revoke Maya Halim’s admin access' : 'Cabut akses admin Maya Halim' }));
     await screen.findByRole('dialog');

@@ -101,6 +101,12 @@ export interface Lead {
    * learns what was proposed on a downline's lead (decision 4). Optional, so an older answer reads as none.
    */
   proposals?: LeadProposals | null;
+  /**
+   * **The Financial Needs Analysis saved on the lead, for its owner only** (P19.39; ADR-0298 §6): when — the card's
+   * *Financial Needs Analysis · <date>*. `null` on a lead with none and on every lead the reader does not own. Optional,
+   * so an older answer reads as none.
+   */
+  fna?: { savedAt: string } | null;
   version: number;
   flags: LeadFlag[];
   /** How late, in the office's own days. `null` unless `flags` carries `overdue`. */

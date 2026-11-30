@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { atWidth, makeMe, renderInIndonesian, stubFetch, wears } from '@test/harness';
 import { BSD, CONSOLE_SUPER_ADMIN } from '@test/console-fixtures';
+import { everyNavLink } from '@test/sidebar';
 import { EVEN_TAB_PHONE } from '@/components/field-nav';
 import { Shell } from '@/components/shell';
 import { enteredKpmId, enterKpm, leaveKpm } from '@/lib/super-admin-kpm';
@@ -40,7 +41,8 @@ describe('P19.23-T2 AC-5 the owner pages inside a KPM: the Owner’s menu and th
     const bar = await screen.findByRole('complementary', { name: 'Super Admin di dalam KPM' });
     await waitFor(() => expect(bar).toHaveTextContent('BSD City Branch'));
     expect(within(bar).getByRole('link', { name: /Halaman KPM/ })).toHaveAttribute('href', `/admin/tenants/${BSD}`);
-    const links = Array.from(screen.getByRole('navigation', { name: 'Utama' }).querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    // P19.35-T3 AC-2 (UI-245): only the current page's group is open — every group opened first, as a reader would.
+    const links = everyNavLink(screen.getByRole('navigation', { name: 'Utama' })).map((a) => a.getAttribute('href'));
     expect(links).toEqual(expect.arrayContaining(['/kpm/overview', '/people/members', '/people/admins', '/kpm/settings']));
     expect(links).not.toContain('/home');
     expect(links).not.toContain('/admin');

@@ -1,6 +1,9 @@
+import Link from 'next/link';
 import { createContext, useContext } from 'react';
 import { TitleAvatar, TitleBell, useFieldChrome } from '@/components/field-chrome';
+import { LineIcon } from '@/components/ui/line-icon';
 import { REMOVED_ON_PHONE } from '@/components/ui/phone';
+import { BoostButton } from '@/components/tanya/boost-button';
 import { cn } from '@/lib/cn';
 
 /**
@@ -41,8 +44,16 @@ export function PageHeader({
   subtitleOnTablet,
   bell = false,
   keepSubtitle = false,
+  back,
 }: {
   title: string;
+  /**
+   * **‹ before the title, on a phone** — where the page is one item of a list the phone reaches by a tap and the sidebar
+   * does not stand beside it: the Agency Update reader (stop motion `3-agency-update`, its viewer: *‹ Kontes Q4 · Trip
+   * Bali*; the walk of Phases 19.32–19.41, finding 11). A link to the list, named; from 768px the rail and the sidebar
+   * are the way back, and it is not drawn.
+   */
+  back?: { href: string; label: string };
   subtitle?: React.ReactNode;
   actions?: React.ReactNode;
   /**
@@ -132,10 +143,22 @@ export function PageHeader({
      */
     return (
       <div className="mb-5 flex items-start gap-4 max-lg:mb-3 max-lg:min-h-11 max-lg:items-center max-lg:gap-2 lg:mb-section lg:min-h-11" data-title-row="">
+        {back && (
+          <Link
+            href={back.href}
+            aria-label={back.label}
+            data-title-back=""
+            className="-ml-2 -mr-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-navy hover:bg-hover-row md:hidden"
+          >
+            <LineIcon name="chevronLeft" className="h-6 w-6" />
+          </Link>
+        )}
         <div className="flex min-w-0 flex-1 flex-wrap items-start justify-between gap-4 max-lg:items-center max-lg:gap-2">
           {heading}
           {rowControl}
         </div>
+        {/* P19.40-T3 AC-1 (R10, UI-261 (26 Nov)): Boost, right of the title, left of the bell and the avatar, on every page. */}
+        <BoostButton />
         {field.compact && (bell || field.bellHere) && <TitleBell chrome={field} />}
         <TitleAvatar chrome={field} />
       </div>

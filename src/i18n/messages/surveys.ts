@@ -58,6 +58,14 @@ const en = {
     laterToastLast: 'The survey stays in More until it closes',
   },
 
+  /** Home's *SURVEI MENUNGGU* card (P19.40-T2; ADR-0299 §4; R9, the owner, 27 Nov), which replaces the popup. */
+  waitingCard: {
+    eyebrow: 'SURVEY WAITING',
+    facts: ({ m, date }: { m: number; date: string }) => `±${m} min · until ${date}`,
+    fill: 'Fill in',
+    fillNamed: ({ title }: { title: string }) => `Fill in ${title}`,
+  },
+
   /** The form (C-R6, C-R8; ADR-0216 §5). */
   form: {
     savedAuto: 'Saved automatically',
@@ -247,6 +255,13 @@ const id: MessagesOf<typeof en> = {
     later: 'Nanti saja',
     laterToast: 'Kami ingatkan lagi 1 hari sebelum berakhir',
     laterToastLast: 'Survei tetap ada di Lainnya sampai ditutup',
+  },
+
+  waitingCard: {
+    eyebrow: 'SURVEI MENUNGGU',
+    facts: ({ m, date }) => `±${m} menit · sampai ${date}`,
+    fill: 'Isi',
+    fillNamed: ({ title }) => `Isi ${title}`,
   },
 
   form: {

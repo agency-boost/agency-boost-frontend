@@ -13,11 +13,13 @@ export interface KpmDirectoryEntry {
   city: string | null;
 }
 
+/** A leader a newcomer may ask (P19.32-T2; ADR-0291 §3): the NAME and the label — never a count of their unit. */
 export interface LeaderChoice {
   membershipId: string;
   fullName: string;
   role: 'ab' | 'aab';
-  unitSize: number;
+  /** The rung's code — the orange label's words. */
+  orgLevelCode: string;
   isCurrentLeader: boolean;
   requestSent: boolean;
 }
@@ -30,18 +32,25 @@ export interface JoinState {
   leaderName: string | null;
   status: 'none' | 'pending' | 'active' | 'removed';
   pendingRequestTo: string | null;
+  /** *Menunggu persetujuan <LEADER>* (P19.32-T2; UI-232): whom the open request is to. Optional for an older fixture. */
+  pendingRequestToName?: string | null;
 }
 
 export const readJoinState = () => api<JoinState>('/join/me');
 
-export const searchKpms = (q?: string) =>
-  api<KpmDirectoryEntry[]>(`/join/kpms${q ? `?q=${encodeURIComponent(q)}` : ''}`);
+/**
+ * **Cari KPM Anda** (P19.32-T2; ADR-0291 §3; UI-232 (24 Nov)): a search, never the directory — the server answers nothing
+ * to nothing typed, and five at most to a letter. Never called with an empty term.
+ */
+export const searchKpms = (q: string) =>
+  api<KpmDirectoryEntry[]>(`/join/kpms?q=${encodeURIComponent(q)}`);
 
 export const registerKpm = (kpmId: string) =>
   api<JoinState>('/join/kpm', { method: 'POST', body: { kpmId } });
 
-export const searchLeaders = (q?: string) =>
-  api<LeaderChoice[]>(`/join/leaders${q ? `?q=${encodeURIComponent(q)}` : ''}`);
+/** **Cari leader Anda** (P19.32-T2): inside the reader's own KPM only, five at most, never called with an empty term. */
+export const searchLeaders = (q: string) =>
+  api<LeaderChoice[]>(`/join/leaders?q=${encodeURIComponent(q)}`);
 
 export const requestLeader = (leaderMembershipId: string) =>
   api<JoinState>('/join/leader-request', { method: 'POST', body: { leaderMembershipId } });
@@ -63,10 +72,21 @@ export interface MyLeaderCode {
   url: string;
 }
 
+/**
+ * **Who a leader's link is from** (P19.32-T1 AC-1; ADR-0291 §1; UI-219 (24 Nov)): read signed out — the inviter's photo
+ * (or initials), NAME with the AB / AAB label, the KPM and its insurer, which *Buat akun* locks the form to.
+ */
 export interface InvitePreview {
   code: string;
   kpmLabel: string;
   leaderName: string;
+  leaderRole: 'ab' | 'aab' | 'agent';
+  leaderLevelCode: string;
+  leaderPhotoUrl: string | null;
+  kpmCode: string;
+  kpmName: string;
+  companyId: string;
+  companyName: string;
 }
 
 export const myLeaderCode = () => api<MyLeaderCode>('/join/my-code');

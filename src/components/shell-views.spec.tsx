@@ -116,8 +116,9 @@ describe('P19.2-T1 AC-1 every role in the one shell (UI-146)', () => {
     expect(tabBar()).not.toBeNull();
   });
 
-  // *Changed 2026-11-20 (P19.17-T3 AC-5; part E):* small grey capitals with a chevron, every group open.
-  it.each(ROLES)('P19.2-T1 AC-1, P19.17-T3 AC-5 %s at 1280px: the sidebar’s group names grey capitals, every one open', (_, me, path) => {
+  // *Changed 2026-11-20 (P19.17-T3 AC-5; part E):* small grey capitals with a chevron. *Changed 2026-11-30 (P19.35-T3 AC-2;
+  // UI-245):* only the current page's group open — at most one; every other folded.
+  it.each(ROLES)('P19.2-T1 AC-1, P19.35-T3 AC-2 %s at 1280px: the sidebar’s group names grey capitals, the current page’s alone open', (_, me, path) => {
     atWidth(1280);
     nav.path = path;
     renderWithSession(page(), { me });
@@ -125,10 +126,8 @@ describe('P19.2-T1 AC-1 every role in the one shell (UI-146)', () => {
     const headings = Array.from(sidebar.querySelectorAll<HTMLElement>('[aria-controls^="nav-group"]'));
     // The console's sidebar has no groups since P19.23-T1 (ADR-0277 §1): its six in one list, Platform pinned.
     if (me.user.platformRole !== 'super_admin') expect(headings.length).toBeGreaterThan(0);
-    for (const heading of headings) {
-      expect(heading).toHaveClass('uppercase', 'text-xs', 'text-secondary-muted');
-      expect(heading).toHaveAttribute('aria-expanded', 'true');
-    }
+    for (const heading of headings) expect(heading).toHaveClass('uppercase', 'text-xs', 'text-secondary-muted');
+    expect(headings.filter((h) => h.getAttribute('aria-expanded') === 'true').length).toBeLessThanOrEqual(1);
     expect(tabBar()).toBeNull();
   });
 

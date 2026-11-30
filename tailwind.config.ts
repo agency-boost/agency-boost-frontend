@@ -143,6 +143,34 @@ const config: Config = {
         badge: { potensi: token('badge-potensi'), won: token('badge-won') },
         potensi: { DEFAULT: token('pill-potensi'), ink: token('pill-potensi-ink') },
         kandidat: { DEFAULT: token('avatar-kandidat'), ink: token('avatar-kandidat-ink') },
+        // P19.35 (UI-240 to UI-243 (24 Nov); `tokens.md`, *Gamification tokens*): a tier's card and medal, the flame by its
+        // band, the strip's four states, and the podium's three places.
+        tier: {
+          bronze: { from: token('tier-bronze-from'), to: token('tier-bronze-to'), medal: token('tier-bronze-medal'), 'medal-dark': token('tier-bronze-medal-dark') },
+          silver: { from: token('tier-silver-from'), to: token('tier-silver-to'), medal: token('tier-silver-medal'), 'medal-dark': token('tier-silver-medal-dark') },
+          gold: { from: token('tier-gold-from'), to: token('tier-gold-to'), medal: token('tier-gold-medal'), 'medal-dark': token('tier-gold-medal-dark') },
+          platinum: { from: token('tier-platinum-from'), to: token('tier-platinum-to'), medal: token('tier-platinum-medal'), 'medal-dark': token('tier-platinum-medal-dark') },
+          diamond: { from: token('tier-diamond-from'), to: token('tier-diamond-to'), medal: token('tier-diamond-medal'), 'medal-dark': token('tier-diamond-medal-dark') },
+        },
+        flame: {
+          grey: { DEFAULT: token('flame-grey'), core: token('flame-grey-core') },
+          yellow: { DEFAULT: token('flame-yellow'), core: token('flame-yellow-core') },
+          orange: { DEFAULT: token('flame-orange'), core: token('flame-orange-core') },
+          red: { DEFAULT: token('flame-red'), core: token('flame-red-core') },
+          purple: { DEFAULT: token('flame-purple'), core: token('flame-purple-core') },
+          blue: { DEFAULT: token('flame-blue'), core: token('flame-blue-core') },
+          face: token('flame-face'),
+        },
+        streak: {
+          risk: { DEFAULT: token('streak-risk'), edge: token('streak-risk-edge'), ink: token('streak-risk-ink') },
+          safe: { DEFAULT: token('streak-safe'), edge: token('streak-safe-edge') },
+          off: { DEFAULT: token('streak-off'), edge: token('streak-off-edge'), ink: token('streak-off-ink') },
+        },
+        podium: {
+          1: { DEFAULT: token('podium-1'), tint: token('podium-1-tint') },
+          2: { DEFAULT: token('podium-2'), tint: token('podium-2-tint') },
+          3: { DEFAULT: token('podium-3'), tint: token('podium-3-tint') },
+        },
         // P19.22-T6, T7 (DESIGN-RULES; ADR-0276): the NPS bar, *Status kerja*, *Lama di KPM*, the response panel's agents.
         nps: { promoter: token('nps-promoter'), passive: token('nps-passive'), detractor: token('nps-detractor') },
         survey: { 'part-time': token('survey-part-time'), agent: token('survey-agent') },

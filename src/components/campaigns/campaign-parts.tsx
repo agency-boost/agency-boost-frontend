@@ -70,7 +70,16 @@ export function Poster({
         ended && "before:absolute before:inset-0 before:bg-navy/[0.28] before:content-['']",
       )}
     >
-      <span aria-hidden="true" className="relative">{campaign.poster.emoji}</span>
+      {/*
+        * P19.33-T4 (UI-227, ADR-0292 §7): **the campaign's picture**, where the Owner gave one, fills the poster; the emoji
+        * on its colour is the poster of a campaign without. Decorative: the card's title names the campaign.
+        */}
+      {campaign.poster.imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element -- a signed link, never optimised.
+        <img src={campaign.poster.imageUrl} alt="" aria-hidden="true" data-poster-image="" className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <span aria-hidden="true" className="relative">{campaign.poster.emoji}</span>
+      )}
       {size === 'card' && (
         <>
           <span className={cn(TAG, 'absolute left-2.5 top-2.5 bg-amber-dark text-navy')}>{t.sourceTag}</span>

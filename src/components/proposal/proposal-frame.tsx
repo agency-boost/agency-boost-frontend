@@ -1,11 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import type { ReactNode } from 'react';
 import { StepPills } from '@/components/plan/step-pills';
 import { LineIcon, type LineIconName } from '@/components/ui/line-icon';
 import { useMessages } from '@/i18n/language-provider';
 import { proposalMessages } from '@/i18n/messages/proposal';
+import { proposalFlowMessages } from '@/i18n/messages/proposal-flow';
 import { cn } from '@/lib/cn';
 import type { ProductCategoryCode, ProposalStatus } from '@/lib/proposals';
 import { TonePill } from '@/components/ui/tone-pill';
@@ -56,9 +56,11 @@ export function SaveLine({ save, conflict, onRetry }: { save: ProposalSaveState;
 }
 
 /** *Draf* grey, *Selesai* green — **fixed status colours**, whatever the KPM's branding (the spec's *KPM style*, rule 2). */
-export function ProposalStatusPill({ status }: { status: ProposalStatus }) {
-  const t = useMessages(proposalMessages).status;
-  return <TonePill tone={status === 'done' ? 'green' : 'grey'}>{t[status]}</TonePill>;
+export function ProposalStatusPill({ status, sentAt = null }: { status: ProposalStatus; sentAt?: string | null }) {
+  const f = useMessages(proposalFlowMessages).mine;
+  // *Since P19.38 (R4; OD-563):* *Draf* or *Terkirim* — a finished proposal not sent since reads *Draf*.
+  const sent = status === 'done' && !!sentAt;
+  return <TonePill tone={sent ? 'green' : 'grey'}>{sent ? f.sentPill : f.draftPill}</TonePill>;
 }
 
 /** A card's icon by the product's category (OD-273's default: there is no icon field; ADR-0225 §1). */
@@ -77,9 +79,4 @@ export function CategoryIcon({ category, className }: { category: string; classN
       <LineIcon name={name} className="h-5 w-5" />
     </span>
   );
-}
-
-/** A step's heading, 18px/700, under the progress bar. */
-export function StepHeading({ id, children }: { id?: string; children: ReactNode }) {
-  return <h2 id={id} className="mb-3 font-display text-lg font-bold text-navy">{children}</h2>;
 }

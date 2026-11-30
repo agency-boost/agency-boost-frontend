@@ -109,25 +109,18 @@ const en = {
     fixPassword: 'Fix the password above.',
     haveAccount: 'Already have an account? Sign in',
     signIn: 'Sign in',
-    /** On a leader's invite: the banner, its line, the join date, and the two ways a link that opens nothing leaves. */
+    /**
+     * **Registering from a leader's link or invite** (P19.32-T1 AC-2; ADR-0291 §1; UI-219 (24 Nov), Appendix A): the green
+     * strip *✓ Team <LEADER> · <KPM>* over exactly the ordinary form, its insurer locked — the account joins that team as it
+     * is made. The words a link that opens nothing leaves with, and an invite for an account that exists.
+     */
     invite: {
-      banner: ({ leader, kpm }: { leader: string; kpm: string }) => `You're joining ${leader}'s team · ${kept('KPM')} ${kpm}`,
-      bannerLine: ({ branch, company }: { branch: string; company: string }) =>
-        `${branch} · ${company}. Your agent code and join date come with the invite.`,
-      joinDate: 'Join date',
+      /** The strip's first word; the leader's NAME and the KPM follow, as typed. */
+      team: 'Team',
       existing: 'This invite is for an account that already exists. Sign in to accept it.',
       signInToAccept: 'Sign in to accept',
       withoutInvite: 'Create an account without an invite',
       checking: 'Checking your invite…',
-    },
-    /**
-     * **On a leader's link** (`?code=…`, P19.10-T2 AC-2; ADR-0236 §1): the code the link carries, and that the account
-     * joins the team of whoever shared it. No leader is named: who holds a code is read signed in, never by a visitor.
-     */
-    code: {
-      banner: ({ code }: { code: string }) => `You're joining with invite code ${code}`,
-      bannerLine: 'Once your account is made, you are in the team of the leader who shared this code. Nobody has to approve it.',
-      withoutCode: 'Create an account without a code',
     },
   },
   /** `/forgot-password`. */
@@ -267,20 +260,11 @@ const id: MessagesOf<typeof en> = {
     haveAccount: 'Sudah punya akun? Masuk',
     signIn: 'Masuk',
     invite: {
-      banner: ({ leader, kpm }) => `Anda bergabung ke tim ${leader} · ${kept('KPM')} ${kpm}`,
-      bannerLine: ({ branch, company }) =>
-        `${branch} · ${company}. Kode agen dan tanggal bergabung Anda sudah tercantum di undangan.`,
-      joinDate: 'Tanggal bergabung',
+      team: 'Tim',
       existing: 'Undangan ini untuk akun yang sudah ada. Masuk untuk menerimanya.',
       signInToAccept: 'Masuk untuk menerima',
       withoutInvite: 'Buat akun tanpa undangan',
       checking: 'Memeriksa undangan Anda…',
-    },
-    code: {
-      banner: ({ code }) => `Anda bergabung dengan kode undangan ${code}`,
-      bannerLine: `Setelah akun dibuat, Anda langsung masuk tim ${kept('leader')} yang membagikan kode ini. Tidak perlu `
-        + 'persetujuan siapa pun.',
-      withoutCode: 'Buat akun tanpa kode',
     },
   },
   forgot: {

@@ -274,7 +274,7 @@ describe('P19.15-T4 Perubahan oleh pengelola', () => {
     renderInLayout(AdminLayout, <TenantAdminsPage />, { me: SUPER_ADMIN });
     expect(await screen.findByText('Premium table turned on')).toBeInTheDocument();
     expect(screen.getByText('PRUCritical Benefit 88 · Prudential')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Prudential Proposal tab' })).toHaveAttribute('href', '/admin/companies/co-pru/proposal');
+    expect(screen.getByRole('link', { name: 'Prudential Proposal tab' })).toHaveAttribute('href', '/admin/companies/co-pru/products');
     expect(screen.getByRole('link', { name: 'In the audit log' })).toHaveAttribute(
       'href', '/admin/audit?actorUserId=66f0000000000000000000e2&action=rate_table.activated',
     );

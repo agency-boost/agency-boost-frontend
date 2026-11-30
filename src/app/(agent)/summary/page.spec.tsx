@@ -7,6 +7,8 @@ import { TenantConfigProvider } from '@/lib/tenant-config-cache';
 import PersonalSummaryPage from './page';
 
 const nav = vi.hoisted(() => ({ replace: vi.fn(), search: '' }));
+/** The views' own content, opened where each test is about (P19.33-T2's default is `opens-on.spec.tsx`'s). */
+vi.mock('./opens-on', () => ({ SUMMARY_OPENS_ON: 'month' }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: nav.replace }),
   usePathname: () => '/summary',
@@ -230,7 +232,7 @@ describe('the Personal Summary — the date header and the goal card (P10-T4; UI
     await yearly();
     const goal = await card('Goal vs. actual (APE)');
     const shown = goal.querySelector('[data-estimate]')!;
-    expect(shown).toHaveTextContent('IDR 120M · your estimate');
+    expect(shown).toHaveTextContent('IDR 120M · your own number');
     expect(shown.firstElementChild).toHaveClass('text-navy/75', 'font-semibold');
   });
 
@@ -1469,7 +1471,7 @@ describe('P19.1-T4, P19.11-T4 the goal card when production is not uploaded (UI-
       expect(found).not.toBeNull();
       return found as HTMLElement;
     });
-    expect(document.querySelector('[data-estimate]')).toHaveTextContent('IDR 120M · your estimate');
+    expect(document.querySelector('[data-estimate]')).toHaveTextContent('IDR 120M · your own number');
     expect(within(row).getByRole('button', { name: 'Edit' })).toBeInTheDocument();
     expect(within(row).getByRole('button', { name: 'Delete' })).toBeInTheDocument();
   });
@@ -1482,7 +1484,7 @@ describe('P19.1-T4, P19.11-T4 the goal card when production is not uploaded (UI-
     await goalCard();
     await yearly();
     const goal = await goalCard();
-    expect(goal.querySelector('[data-estimate]')).toHaveTextContent('IDR 120M · your estimate');
+    expect(goal.querySelector('[data-estimate]')).toHaveTextContent('IDR 120M · your own number');
     expect(goal.querySelector('[data-estimate] > span')).toHaveClass('text-navy/75');
     await userEvent.click(within(goal).getByRole('button', { name: 'Delete' }));
     await waitFor(() => expect(calls.filter((c) => c.init.method === 'PUT')).toHaveLength(1));
@@ -1500,7 +1502,7 @@ describe('P19.1-T4, P19.11-T4 the goal card when production is not uploaded (UI-
     await userEvent.click(within(goal).getByRole('button', { name: 'Cancel' }));
     expect(within(goal).queryByRole('textbox')).not.toBeInTheDocument();
     expect(goal.querySelector('[data-estimate-row]')).not.toBeNull();
-    expect(goal.querySelector('[data-estimate]')).toHaveTextContent('IDR 120M · your estimate');
+    expect(goal.querySelector('[data-estimate]')).toHaveTextContent('IDR 120M · your own number');
   });
 
   it('P19.1-T4 AC-10 a refused save says why in the card and keeps the field', async () => {
@@ -1548,7 +1550,7 @@ describe('P19.1-T4, P19.11-T4 the goal card when production is not uploaded (UI-
     expect(goal.querySelector('[data-estimate-row]')).toBeNull();
     await yearly();
     const year = await goalCard();
-    expect(year.querySelector('[data-estimate]')).toHaveTextContent('IDR 120M · your estimate');
+    expect(year.querySelector('[data-estimate]')).toHaveTextContent('IDR 120M · your own number');
     expect(within(year).getByRole('button', { name: 'Delete' })).toBeInTheDocument();
     expect(year.querySelector('[data-estimate-replaced]')).toBeNull();
   });
@@ -1561,7 +1563,7 @@ describe('P19.1-T4, P19.11-T4 the goal card when production is not uploaded (UI-
     await yearly();
     const goal = await goalCard();
     expect(goal.querySelector('[data-estimate]')).toBeNull();
-    expect(goal).not.toHaveTextContent('your estimate');
+    expect(goal).not.toHaveTextContent('your own number');
     expect(goal.querySelector('[data-estimate-replaced]')).toHaveTextContent(/^Replaced by official production data \(uploaded 12 Sep\)$/);
   });
 });

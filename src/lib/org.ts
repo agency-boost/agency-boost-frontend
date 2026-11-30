@@ -417,6 +417,13 @@ export interface DelegatedAdmin {
   grantedAt: string | null;
   grantedByName: string | null;
   canRevoke: boolean;
+  /**
+   * **A KPM's staff admin** (P19.32-T3; ADR-0291 §4; UI-221 (24 Nov)): office staff, not an agent — the *Staf* pill, no
+   * AB / AAB label, their email where a member's agent code goes. Optional for a fixture older than it; absent is a member.
+   */
+  staff?: boolean;
+  /** A staff admin's email, the row's line; `null` for a member. */
+  email?: string | null;
 }
 
 export const listAdmins = () => api<DelegatedAdmin[]>('/members/admins');

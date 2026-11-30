@@ -17,7 +17,7 @@ import {
   type ActivationAspectProgress, type ActivationItemLink, type ActivationView, type AspectStatus,
 } from '@/lib/activation';
 import { cn } from '@/lib/cn';
-import { formatPercent } from '@/lib/format';
+import { formatOfficeDay, formatPercent, OFFICE_TIME_ZONE } from '@/lib/format';
 
 /**
  * The parts the hire's page and the leader's detail share (`Overall.html:3270-3414`): the progress card
@@ -384,5 +384,27 @@ export function ActivationSkeleton({ label }: { label: string }) {
         ))}
       </div>
     </Skeleton>
+  );
+}
+
+/**
+ * ***Baru*** (P19.33-T3; UI-226, mockup G): an item the office added after the hire started — the admin's
+ * publish reached their checklist (ADR-0292 §4). A small navy pill beside the item's name, its tooltip *Ditambahkan admin
+ * {tanggal}*. Nothing for an item the checklist began with.
+ */
+export function NewItemTag({ addedAt }: { addedAt: string | null | undefined }) {
+  const t = useMessages(activationMessages);
+  const figures = useFigureLanguage();
+  if (!addedAt) return null;
+  const on = formatOfficeDay(addedAt, OFFICE_TIME_ZONE, figures);
+  return (
+    <span
+      data-new-item=""
+      title={t.addedOn({ on })}
+      className="shrink-0 rounded-pill bg-secondary px-2 py-0.5 text-2xs font-bold text-secondary-contrast"
+    >
+      {t.newItem}
+      <span className="sr-only">{` · ${t.addedOn({ on })}`}</span>
+    </span>
   );
 }

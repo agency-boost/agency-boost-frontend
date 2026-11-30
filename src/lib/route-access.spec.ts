@@ -4,7 +4,7 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { makeMe } from '@test/harness';
 import { parse, SRC } from '@test/copy-scan';
-import { landingFor } from './landing';
+import { isStaffAdmin, landingFor } from './landing';
 import type { Me } from './session';
 import {
   canOpen, FAMILY_GATES, familyAllows, GATES, gatesFor, readsOfficeAnalytics, routeFor, ROUTES, stewardsOffice, type RouteFamily,
@@ -116,6 +116,31 @@ describe('canOpen — by family and role (2026-10-11)', () => {
     expect(opens(ADMIN, ADDRESSES.field)).toEqual(ADDRESSES.field);
     expect(opens(ADMIN, ADDRESSES.console)).toEqual([]);
     expect(canOpen('/people/admins', ADMIN)).toBe(true);
+  });
+
+  /*
+   * OD-600 (ADR-0291 §4; the browser walk of Phases 19.32–19.41, finding A): a staff admin is an Admin who is not an agent.
+   * Home — the reader's own day — is not theirs, so a sign-in carrying `?next=/home` lands them on the KPM Overview; the
+   * Owner and an Admin who stand on a rung keep it.
+   */
+  it('P19.32-T3 OD-600 a staff admin opens the office’s pages and the Leaderboard, never Home or Pencapaian; the others still do', () => {
+    const staff = makeMe({
+      membership: membership({ isKpmAdmin: true, isStaff: true }),
+      permissions: [...OFFICE, 'personal_summary:read', 'gamification:read'],
+    });
+    expect(opens(staff, ADDRESSES.office)).toEqual(ADDRESSES.office);
+    expect(canOpen('/home', staff)).toBe(false);
+    expect(canOpen('/achievements', staff)).toBe(false);
+    // The office's board, which she is not on, stays hers to read.
+    expect(canOpen('/leaderboard', staff)).toBe(true);
+    expect(landingFor(staff)).toBe('/kpm/overview');
+    for (const me of [OWNER, ADMIN, AB, AGENT]) expect(canOpen('/home', me)).toBe(true);
+    for (const me of [OWNER, ADMIN, AB, AGENT]) {
+      expect(canOpen('/achievements', makeMe({ ...me, permissions: [...me.permissions, 'gamification:read'] }))).toBe(true);
+    }
+    // Left the office: no staff admin any more, and the rule for a removed membership answers them as before.
+    const left = makeMe({ ...staff, membership: membership({ isKpmAdmin: true, isStaff: true, status: 'removed' }) });
+    expect(isStaffAdmin(left)).toBe(false);
   });
 
   it('ADR-0268 §2 /people/admins is decided by its gate, kpm_admin:list: the Owner and an Admin, never a core leader', () => {

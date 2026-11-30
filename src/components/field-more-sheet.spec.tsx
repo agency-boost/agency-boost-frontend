@@ -53,3 +53,30 @@ describe('the Lainnya sheet’s account row (P19.26-T6 AC-1)', () => {
     expect(document.querySelector('[data-language-row]')).toBeNull();
   });
 });
+
+/**
+ * **"Financial Needs Analysis" always in full** (ADR-0290 §6; stop motion `0-menu`, three lines under its icon): the walk
+ * of Phases 19.32–19.41, finding 5, read *Financial Needs…* in *Lainnya › Aktivitas* at 375px — the tile's name was
+ * clamped to two lines. jsdom lays nothing out, so the tile is its classes: no clamp, no ellipsis, words that wrap.
+ */
+describe('a tile’s name in the Lainnya sheet (the walk of 19.32–19.41, finding 5)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is never clamped or cut: Financial Needs Analysis wraps onto as many lines as it needs', () => {
+    atWidth(375);
+    const fna = {
+      id: 'fna', href: '/fna', icon: 'ti-chart-pie', label: 'Financial Needs Analysis', short: 'Financial Needs Analysis',
+      active: false, fresh: true,
+    } as const;
+    const withFna: FieldChrome = {
+      ...chrome('Rina Wijaya'),
+      nav: { groups: [{ id: 'activities', items: [fna] }] } as unknown as FieldChrome['nav'],
+    };
+    renderInIndonesian(<MoreSheet chrome={withFna} onClose={() => undefined} returnTo={createRef()} />, { me: makeMe() });
+    const tile = document.querySelector('[data-tile="fna"]') as HTMLElement;
+    const name = Array.from(tile.querySelectorAll('span')).find((s) => s.textContent === 'Financial Needs Analysis')!;
+    expect(name).toBeDefined();
+    expect(name.className).not.toMatch(/line-clamp|truncate|text-ellipsis|whitespace-nowrap/);
+    expect(name).toHaveClass('break-words');
+  });
+});

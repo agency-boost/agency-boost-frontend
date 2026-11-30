@@ -58,7 +58,8 @@ function badgeOf(
 ): { tone: Tone; label: string } | null {
   // A link is a material as a file is (P19.21-T3 AC-6, ADR-0274).
   if ((!slot.file && !slot.link) || slot.state === 'missing') {
-    return slot.required ? { tone: 'alert', label: t.missing } : null;
+    // P19.33-T5 (UI-234): to an agent all six are equal — an empty one is *Missing* whichever it is.
+    return slot.required || audience === 'agent' ? { tone: 'alert', label: t.missing } : null;
   }
   if (slot.state === 'partial') return { tone: 'review', label: t.needsConfirmation };
   if (slot.state === 'complete' && audience === 'office') return { tone: 'success', label: t.complete };
@@ -151,8 +152,13 @@ export function PitchCard({
   const writes = office && canWrite;
   const badge = badgeOf(slot, audience, t);
   const missing = !slot.file && !link;
-  // The dashed edge says the slot is empty; red only where that is a gap in the pitch (a required document).
-  const edge = !missing ? 'border-hairline' : slot.required ? 'border-dashed border-alert/35' : 'border-dashed border-hairline';
+  /*
+   * **To an agent all six are equal** (P19.33-T5 AC-3; UI-234 of 24 November): no *Optional* tag, and an empty one reads as
+   * the four do. The office's page keeps ADR-0177's two optional documents.
+   */
+  const equal = slot.required || audience === 'agent';
+  // The dashed edge says the slot is empty; red only where that is a gap in the pitch.
+  const edge = !missing ? 'border-hairline' : equal ? 'border-dashed border-alert/35' : 'border-dashed border-hairline';
 
   const upload = usePdfUpload({
     // Any pitch format (P19.21-T3 AC-6): PDF, a page, PowerPoint, Word, an image or a video.
@@ -220,7 +226,7 @@ export function PitchCard({
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1">
           <h2 id={titleId} className="m-0 text-lg font-bold text-navy">{slot.title}</h2>
-          {!slot.required && <ConfigBadge tone="navy">{t.optional}</ConfigBadge>}
+          {!equal && <ConfigBadge tone="navy">{t.optional}</ConfigBadge>}
         </div>
         {badge && <PitchBadge tone={badge.tone} label={badge.label} />}
       </div>

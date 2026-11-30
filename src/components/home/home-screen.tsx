@@ -13,7 +13,6 @@ import { calendarMessages } from '@/i18n/messages/calendar';
 import { homeMessages } from '@/i18n/messages/home';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { readEntry, type CalendarEntry, type CalendarTask } from '@/lib/calendar';
-import { cn } from '@/lib/cn';
 import { minuteInZone, OFFICE_TIME_ZONE } from '@/lib/format';
 import { dayPartOf, firstNameOf, readHome, type HomeView } from '@/lib/home';
 import type { Lead } from '@/lib/leads';
@@ -24,9 +23,16 @@ import { HomeActions } from './home-actions';
 import { HomeButtons } from './home-buttons';
 import { HomeChart } from './home-chart';
 import { HomeQuoteCard } from './home-quote';
+import { EventNowCard } from './event-now-card';
 import { HomeTeam } from './home-team';
 import { HomeTiles } from './home-tiles';
-import { SurveyPopup } from '@/components/surveys/survey-popup';
+import { AgencyUpdateCard } from '@/components/agency-update/agency-update-card';
+import { SurveyWaitingCard } from '@/components/surveys/survey-waiting-card';
+import { PhoneAppCards } from '@/components/push/phone-app-cards';
+import { useTour } from '@/components/tour/tour-context';
+import { TourResume } from '@/components/tour/tour-parts';
+import { TourWelcome } from '@/components/tour/tour-welcome';
+import { HomeLeaderboard, HomePoints, HomeRecognitions } from './home-game';
 
 /** The Calendar's own detail and edit dialogs, loaded when a row asks for them: most visits open neither. */
 const DetailDialog = dynamic(() => import('@/components/calendar/detail-dialog').then((m) => m.DetailDialog), { ssr: false });
@@ -38,15 +44,18 @@ const LeadSheet = dynamic(() => import('@/components/lead-sheet').then((m) => m.
  * **Home** (UI V1, 2026-10-30, Phase 18.11 T11; UI-100, UI-101; P19.8-T2, ADR-0228; `home-mobile-stopmotion`): the page
  * every field member lands on — **the reader's day, in one order at every size** (MOB UI-164, D-39):
  *
- * the title row (*Pagi, AGUS*, the bell, the avatar) → the quote → ***Buat proposal* | *Tambah user*** → **six tiles by
- * role** → ***Aksi hari ini*** → ***Laporan aktivitas tim*** → ***Aktivitas 7 hari terakhir***.
+ * the title row (*Pagi, AGUS*, the bell, the avatar) → the quote (a tap turns to the next) → *SURVEI MENUNGGU* and the
+ * newest Agency Update (26 Nov) → the ***Poin {year}*** card → the **streak strip** → the event-now card → ***Buat
+ * proposal*** (orange) | *Tambah user* → **the tiles by role** → ***Aksi hari ini*** → ***Aktivitas 7 hari terakhir*** →
+ * (a leader) ***Laporan aktivitas tim*** → ***Leaderboard · Bulan ini*** → ***Bintang KPM*** and ***Naik tier***
+ * (P19.36-T1 AC-1; UI-240, UI-243, UI-244 (24 Nov); ADR-0295).
  *
- * - **A phone**: one column, the tiles two by two, 8px apart; the button row 8px above them.
- * - **A tablet** (P19.1-T5 AC-3; UI-113, `home-tablet`): the same blocks in the same order, in two columns where two fit
- *   — the quote, the button row, the tiles and *Aksi hari ini* full width, then *Laporan aktivitas tim* | *Aktivitas 7
- *   hari terakhir* side by side; the chart full width with no team report. `md:max-lg:` classes alone.
- * - **A laptop**: two columns, ~60% and ~40% — the quote, the button row, the tiles and *Aksi hari ini* on the left; the
- *   team report and the chart on the right.
+ * - **A phone**: one column, 8px between blocks.
+ * - **A tablet** (section R): the phone's order with its bottom bar; the Poin card and the streak side by side, an agent's
+ *   tiles four in a row, *Bintang KPM* six in a row.
+ * - **A laptop** (section R): two columns — the quote, the Poin card, the streak, the event, the buttons, the tiles three in
+ *   a row, *Aksi hari ini* and the chart on the left; *Laporan aktivitas tim*, the leaderboard, *Bintang KPM* and *Naik
+ *   tier* on the right.
  * - ***Tim saya* is gone** (MOB UI-163, ADR-0228 §2): its *Coaching minggu ini* showed *Coaching 7 hari* a second time;
  *   a leader's team tools are the tiles, which the role decides.
  * - **An entry in *Aksi hari ini* opens the Calendar's own detail over Home** (MOB UI-169, ADR-0228 §5): read fresh
@@ -119,6 +128,15 @@ export function HomeScreen() {
       });
   }, [again]);
 
+  /*
+   * **19.41's ask waits for Home and for the welcome** (R12: *"once, after Home has loaded (never during sign-in/
+   * onboarding)"*): Home's read has answered, the tour's has too, and no welcome popup is up — so *Nyalakan notifikasi?*
+   * never opens over *Selamat datang di tim …*. After *Mulai* or *Nanti* it may ask.
+   */
+  const tour = useTour();
+  const welcoming = tour?.view?.state === 'offered' && me?.user.emailVerified !== false;
+  const phoneReady = view !== null && (tour === null || tour.settled) && !welcoming;
+
   const name = firstNameOf(me?.user.fullName ?? '').toUpperCase();
   const title = t.greeting[dayPartOf(view?.now.minute ?? minuteInZone(OFFICE_TIME_ZONE, new Date()))]({ name });
   const leader = view?.leader ?? null;
@@ -126,54 +144,63 @@ export function HomeScreen() {
   return (
     <Page title={title} bell>
       {/*
-        * *Changed 2026-11-12 (P19.13-T1 AC-2, T4 AC-2; UI-192, UI-194, UI-195, ADR-0252):* **from 1024px Home is the frame's
-        * dashboard grid** — 2/3 + 1/3, both columns stretched to the row and each column's last card filling what is left,
-        * so the two end on one line; 16px between cards — where it was capped at 1200px and stuck to the left. The cap
-        * stays below 1024px, where it is wider than the screen and draws nothing: the phone's markup is as it was.
+        * *Changed 2026-11-30 (P19.36-T1 AC-1, AC-4; UI-240, UI-243, UI-244 (24 Nov), section R; ADR-0295 §1):* **one order,
+        * 8px apart** — the phone's, and the tablet's with its bottom bar — and **from 1024px two columns**: the reader's day on
+        * the left, the team and the KPM on the right. The 26 Nov cards (survey, Agency Update) stay under the quote, where
+        * their stop motion draws them (ADR-0290 §2; OD-547).
         */}
-      <div data-home="" className="max-w-[1200px] lg:max-w-none">
+      <div data-home="" className="max-w-[1200px] lg:max-w-[1040px]">
         {error && <ErrorBanner {...error} />}
         {!view && !error && <HomeSkeleton label={t.loading} />}
         {view && (
-          <div className="grid grid-cols-1 gap-3.5 md:max-lg:grid-cols-2 md:max-lg:items-start md:max-lg:gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-stretch lg:gap-cards">
-            {/* `grid-cols-1` on a phone: one `minmax(0, 1fr)` track, so the widest row cannot push the page sideways (T16). */}
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-cards">
-              <HomeQuoteCard quote={view.quote} className="md:max-lg:col-span-2" />
-              {/* P19.8-T2 AC-3 (ADR-0228 §3): the slim row above the tiles, by role. */}
-              <HomeButtons className="md:max-lg:col-span-2" />
-              {/* 8px under the button row on a phone (the mockup's `.g2+.g2`), where the column's gap is 14px. */}
-              <HomeTiles view={tiles ?? view} className="md:max-lg:col-span-2 max-md:-mt-1.5" />
-              {entryError && <div className="md:max-lg:col-span-2"><ErrorBanner {...entryError} /></div>}
-              {ticks.error && (
-                <div className="md:max-lg:col-span-2">
-                  <ErrorBanner code={ticks.error.code} message={taskWords.taskFailed} requestId={ticks.error.requestId} />
-                </div>
-              )}
+          <div className="flex flex-col gap-2 lg:grid lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start lg:gap-5">
+            {/* Left from 1024px — the reader's own day. Below it, in the page's one column, first. */}
+            <div data-home-column="me" className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-2">
+              {/* P19.36-T2 AC-1 (UI-237: *"Nanti reopens it from Home"*): the tour's strip after *Nanti*, or while it runs. */}
+              <TourResume />
+              {/*
+                * P19.41 (ADR-0300; the 26 Nov stop motion 4; OD-547): *Instal aplikasi di HP*, *Mau dapat pengingat?*,
+                * *Buka di Chrome atau Safari* and *Notifikasi mati* stand here, under the greeting and above the quote —
+                * self-contained, nothing drawn until it knows — and the *Nyalakan notifikasi?* sheet once Home is ready.
+                */}
+              <PhoneAppCards ready={phoneReady} />
+              <HomeQuoteCard quote={view.quote} quotes={view.quotes} />
+              {/* P19.40-T2, T1 (R9; ADR-0299 §2, §4): *SURVEI MENUNGGU*, then the newest Agency Update — under the quote (OD-547). */}
+              <SurveyWaitingCard />
+              <AgencyUpdateCard />
+              {/* UI-240: the *Poin {year}* card, then the streak strip — side by side on a tablet. */}
+              <HomePoints />
+              {/* P19.34-T2 AC-3 (R9 §1): the event whose check-in is open now, under the streak and above the buttons. */}
+              <EventNowCard onToast={show} />
+              <HomeButtons />
+              <HomeTiles view={tiles ?? view} />
+              {entryError && <ErrorBanner {...entryError} />}
+              {ticks.error && <ErrorBanner code={ticks.error.code} message={taskWords.taskFailed} requestId={ticks.error.requestId} />}
               <CalendarTasksContext.Provider value={ticks.value}>
-                <HomeActions
-                  actions={view.actions}
-                  today={view.today}
-                  onOpenEntry={openEntry}
-                  className="mt-1.5 md:max-lg:col-span-2 lg:mt-0 lg:flex lg:flex-1 lg:flex-col"
-                />
+                <HomeActions actions={view.actions} today={view.today} onOpenEntry={openEntry} className="mt-2" />
               </CalendarTasksContext.Provider>
+              <HomeChart activity={view.activity} className="mt-2" />
             </div>
-            <div className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-cards">
-              {/* Every leader's by role (P19.8-T2 AC-9): with nobody, its one line *Tambah agent pertama →*. */}
+            {/* Right from 1024px — the team and the KPM. Below it, after the reader's day. */}
+            <div data-home-column="team" className="contents lg:flex lg:min-w-0 lg:flex-col lg:gap-2">
+              {/* Every leader by role (P19.8-T2 AC-9): with nobody, its one line *Tambah agent pertama →*. */}
               {leader && (
                 <HomeTeam
                   team={leader.team}
                   office={leader.office ?? null}
                   onScope={setScope}
                   leaderName={me?.user.fullName ?? ''}
-                  className="mt-1.5 lg:mt-0"
+                  className="mt-2 lg:mt-0"
                 />
               )}
-              <HomeChart activity={view.activity} className={cn('mt-1.5 lg:mt-0 lg:flex lg:flex-1 lg:flex-col', !leader && 'md:max-lg:col-span-2')} />
+              <HomeLeaderboard className="mt-2 lg:mt-0" />
+              <HomeRecognitions className="mt-2" />
             </div>
           </div>
         )}
       </div>
+      {/* P19.36-T2 AC-1 (R10): the welcome popup, once Home has drawn — after verification, never over the first sign-in's steps. */}
+      {view && <TourWelcome />}
 
       {detail && (
         <DetailDialog
@@ -225,8 +252,6 @@ export function HomeScreen() {
         />
       )}
       <Toast toast={toast} />
-      {/* P19.5-T4 (C-R3 to C-R7): the survey popup, on Home only, once Home has drawn; the server says when one is due. */}
-      {view && <SurveyPopup />}
     </Page>
   );
 }

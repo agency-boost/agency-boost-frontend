@@ -95,11 +95,16 @@ const en = {
    * **The 19 November card** (P19.21-T3 AC-3; mockup f16): the note under *‹ Pengaturan* once a version is published —
    * the version hires are given, the window, and who a change reaches.
    */
+  // P19.33-T3 (UI-226, ADR-0292 §4): a publish reaches the new hires already inside their window too.
   note: ({ version, days }: { version: number; days: string }) =>
-    `New hires are given version ${version} · ${days} days. Changes become a new version, for the next new hires only.`,
-  /** An item's line: where it completes from — a feature, a module, the office's data — or *manual*. */
-  completesFromLine: ({ source }: { source: string }) => `Completes automatically from: ${source}`,
+    `New hires are given version ${version} · ${days} days. Changes reach every new hire, those already under way included.`,
+  /**
+   * An item's line (P19.33-T3; UI-226, Appendix A): ***Automatic · {source}*** — a feature, a module, the office's data —
+   * or ***Manual***, ticked by the hire or a leader.
+   */
+  completesFromLine: ({ source }: { source: string }) => `Automatic · ${source}`,
   manual: 'ticked by hand',
+  manualLine: 'Manual',
   /** The page's own orange bar while a draft waits (the frame's bar; the checklist publishes on its own, ADR-0031). */
   draftWord: 'Draft.',
   stillOn: ({ version }: { version: number }) => `Agents are still on version ${version}.`,
@@ -170,10 +175,11 @@ const id: MessagesOf<typeof en> = {
   trainingModule: `Modul ${kept('Training')}`,
   itemCodeHint: 'Diisi dari item. Permanen setelah disimpan.',
 
-  note: ({ version, days }) => `${kept('New hire')} mendapat versi ${version} · ${days} hari. Perubahan menjadi versi `
-    + `baru, hanya untuk ${kept('new hire')} berikutnya.`,
-  completesFromLine: ({ source }) => `Selesai otomatis dari: ${source}`,
+  note: ({ version, days }) => `${kept('New hire')} mendapat versi ${version} · ${days} hari. Perubahan berlaku untuk `
+    + `semua ${kept('new hire')}, termasuk yang sedang berjalan.`,
+  completesFromLine: ({ source }) => `Otomatis · ${source}`,
   manual: 'manual',
+  manualLine: 'Manual',
   draftWord: 'Draf.',
   stillOn: ({ version }) => `Agent masih memakai versi ${version}.`,
   noneYet: 'Belum ada yang diterbitkan.',

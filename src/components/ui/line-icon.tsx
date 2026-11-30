@@ -71,6 +71,8 @@ const PATHS = {
   fileText: <><path d="M14 3v4a1 1 0 0 0 1 1h4" /><path d="M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z" /><path d="M9 9h1M9 13h6M9 17h6" /></>,
   /** Tabler's `ti-paperclip`: the file a module's row names beside *Ganti* (P19.25-T4 AC-2). */
   paperclip: <path d="M15 7l-6.5 6.5a1.5 1.5 0 0 0 3 3l6.5 -6.5a3 3 0 0 0 -6 -6l-6.5 6.5a4.5 4.5 0 0 0 9 9l6.5 -6.5" />,
+  /** A QR code: *Tampilkan QR* and *Scan QR* (P19.34-T2; the 24 Nov stop motion's own glyph, section L). */
+  qr: <><rect x="4" y="4" width="6" height="6" rx="1" /><rect x="14" y="4" width="6" height="6" rx="1" /><rect x="4" y="14" width="6" height="6" rx="1" /><path d="M14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2" /></>,
 } as const;
 
 export type LineIconName = keyof typeof PATHS | NavIconName;

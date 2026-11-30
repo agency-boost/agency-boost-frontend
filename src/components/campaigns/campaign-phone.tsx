@@ -91,8 +91,12 @@ export function PhoneCampaignCard({ card, canChase, busy, error, onChase, onOpen
         className="absolute inset-0 rounded-lg focus-visible:[outline-offset:-2px]"
       />
       <div className="flex items-center gap-2.5">
-        <span aria-hidden="true" className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]', TILE[card.poster.color])}>
-          <PlanIcon name={campaignIcon(card.poster.emoji)} className="h-[1.375rem] w-[1.375rem]" />
+        <span aria-hidden="true" className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-[12px]', TILE[card.poster.color], card.poster.imageUrl && 'overflow-hidden')}>
+          {/* P19.33-T4 (UI-227): the campaign's picture in the tile, where it has one; the line icon otherwise. */}
+          {card.poster.imageUrl
+            // eslint-disable-next-line @next/next/no-img-element -- a signed link, never optimised.
+            ? <img src={card.poster.imageUrl} alt="" data-poster-image="" className="h-full w-full object-cover" />
+            : <PlanIcon name={campaignIcon(card.poster.emoji)} className="h-[1.375rem] w-[1.375rem]" />}
         </span>
         <div className="min-w-0 flex-1">
           {titleTerms.length === 0 ? title : (
