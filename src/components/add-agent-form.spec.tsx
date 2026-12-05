@@ -133,13 +133,14 @@ describe('+ Add agent, the one form (P18.8-T3 AC-1)', () => {
     expect(screen.getByText('That number is not one WhatsApp can open. Copy the link and send it another way.')).toBeInTheDocument();
   });
 
-  it('UI-024 the modal opens on the reader’s leader code: Kode leader, Salin tautan · Salin kode · QR · WhatsApp, then atau kirim undangan langsung', async () => {
+  it('UI-024 the modal opens on the reader’s link — P19.32-T1 (OD-490): Salin tautan · QR · WhatsApp, no code — then atau kirim undangan langsung', async () => {
     stubFetch({ '/join/my-code': { body: { code: 'AGUS01', url: 'https://app.test/join?code=AGUS01' } } });
     open();
     const dialog = screen.getByRole('dialog', { name: 'Add agent' });
-    expect(await within(dialog).findByText('AGUS01')).toBeInTheDocument();
+    expect(await within(dialog).findByText('Invite link')).toBeInTheDocument();
+    expect(within(dialog).queryByText('AGUS01')).not.toBeInTheDocument();
     const block = dialog.querySelector('[data-invite-share="modal"]') as HTMLElement;
-    expect(within(block).getAllByRole('button').map((b) => b.textContent)).toEqual(['Copy link', 'Copy code', 'QR']);
+    expect(within(block).getAllByRole('button').map((b) => b.textContent)).toEqual(['Copy link', 'QR']);
     expect(within(block).getByRole('link', { name: /WhatsApp/ })).toHaveAttribute('href', expect.stringContaining('wa.me/?text='));
     expect(within(dialog).getByText('or send an invite directly')).toBeInTheDocument();
     // The fixed +62 before the number, and the mockup's examples in the fields.

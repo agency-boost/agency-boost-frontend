@@ -5,6 +5,7 @@ import { axe } from 'vitest-axe';
 import { AgentShell } from '@/components/agent-shell';
 import { ToastHost } from '@/components/ui/toast';
 import type { Me } from '@/lib/session';
+import { mayReadPending } from '@/lib/survey-pending';
 import { resetPending, type MySurveyRun, type SurveyPending } from '@/lib/surveys';
 import { atWidth, makeMe, renderInIndonesian, renderWithSession, stubFetch } from '@test/harness';
 import { SurveyPopup } from './survey-popup';
@@ -21,6 +22,8 @@ const INDAH: Me = makeMe({
     membershipId: 'mem-indah', kpmId: 'kpm-1', orgLevelCode: 'AGENT', hierarchyRole: 'agent', status: 'active',
     isKpmOwner: false, isKpmAdmin: false, directCount: 0,
   },
+  // Every active tenant role holds it; the shell asks `/surveys/pending` only of a reader who does.
+  permissions: ['survey:respond'],
 });
 
 /** The reminder mockup's run: *Survei NPS KPM Q4 2026*, 27 October to 9 November. */
@@ -113,6 +116,48 @@ describe('P19.5-T4 the survey reminder (C-R1 to C-R10; survey-reminder-user-2026
       await userEvent.click(within(bar).getByRole('button', { name: 'Lainnya' }));
       const sheet = await screen.findByRole('dialog', { name: 'Lainnya' });
       expect(sheet.querySelector('[data-survey-cards]')).toBeNull();
+    });
+
+    /*
+     * The walk of Phases 19.32–19.41, finding 9: `403 GET /surveys/pending` on every page for newcomer@ (in no KPM) and
+     * untagged@ (waiting for a leader, no `survey:respond`) — the shell asked whoever it drew. Only a member who holds the
+     * grant is asked now; the others have nothing to answer, and the API refuses them all the same.
+     */
+    describe('who is asked (the walk of 19.32–19.41, finding 9)', () => {
+      const NEWCOMER: Me = makeMe({ membership: null, permissions: [] });
+      const WAITING: Me = makeMe({
+        membership: { ...INDAH.membership!, membershipId: 'mem-untagged', status: 'pending' },
+        permissions: [],
+      });
+      const asked = (stub: ReturnType<typeof stubFetch>) => stub.calls.filter((c) => c.url.includes('/surveys/pending')).length;
+
+      it.each([
+        ['somebody in no KPM', NEWCOMER],
+        ['a member without survey:respond (waiting for a leader)', WAITING],
+      ])('never asks %s, and draws no dot', async (_, me) => {
+        atWidth(375);
+        const stub = stubFetch({ '/surveys/pending': { status: 403, body: { error: { code: 'PERM_DENIED', message: 'x' } } } });
+        renderInIndonesian(<AgentShell title="Home">x</AgentShell>, { me });
+        await act(async () => { await new Promise((r) => setTimeout(r, 0)); });
+        expect(asked(stub)).toBe(0);
+        expect(document.querySelector('[data-survey-dot]')).toBeNull();
+      });
+
+      it('asks a member who holds it, once for the page', async () => {
+        atWidth(375);
+        const stub = stubFetch({ '/surveys/pending': { body: pending() } });
+        renderInIndonesian(<AgentShell title="Home">x</AgentShell>, { me: INDAH });
+        await within(tabBar()).findByRole('button', { name: 'Lainnya, ada survei yang perlu diisi' });
+        expect(asked(stub)).toBe(1);
+      });
+
+      it('mayReadPending: a membership and the grant, both', () => {
+        expect(mayReadPending(INDAH)).toBe(true);
+        expect(mayReadPending(NEWCOMER)).toBe(false);
+        expect(mayReadPending(WAITING)).toBe(false);
+        expect(mayReadPending(makeMe({ membership: null, permissions: ['survey:respond'] }))).toBe(false);
+        expect(mayReadPending(null)).toBe(false);
+      });
     });
   });
 

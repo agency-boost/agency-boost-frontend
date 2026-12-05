@@ -5,23 +5,30 @@ import { homeMessages } from '@/i18n/messages/home';
 import { languageOf } from '@/components/home/home-quote';
 import type { HomeView } from '@/lib/home';
 import { englishOnly, englishShown } from '@test/english-left';
-import { renderInIndonesian, renderWithSession, stubFetch, wears } from '@test/harness';
+import { makeMe, renderInIndonesian, renderWithSession, stubFetch, wears } from '@test/harness';
 import { AGENT_VIEW, AGUS, AGUS_AB, LEADER, WIWIK_TASK } from '@test/home-fixtures';
 import HomePage from './page';
 
+const router = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }));
+
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  useRouter: () => router,
   usePathname: () => '/home',
   useSearchParams: () => new URLSearchParams(),
 }));
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  router.replace.mockClear();
+});
 
 const open = async (view: HomeView, how: 'en' | 'id' = 'en') => {
   stubFetch({ '/home': { body: view } });
   const result = (how === 'id' ? renderInIndonesian : renderWithSession)(<HomePage />, { me: AGUS });
   await screen.findByRole('heading', { level: 1 });
   await waitFor(() => expect(document.querySelector('[data-home-tiles]')).not.toBeNull());
+  // A leader's *Laporan aktivitas tim* is fetched when Home first draws (the bundle, 2026-11-30): wait for it as for the rest.
+  if (view.leader) await waitFor(() => expect(document.querySelector('[data-home-team]')).not.toBeNull());
   return result;
 };
 
@@ -40,7 +47,7 @@ describe('UI-100 Home', () => {
     await open(LEADER);
     const card = document.querySelector('[data-home-quote]')!;
     expect(card.querySelector('[data-boost="thinking"]')).not.toBeNull();
-    expect(card.querySelector('p')).toHaveAttribute('lang', 'en');
+    expect(card.querySelector('[data-quote-text]')).toHaveAttribute('lang', 'en');
     expect(card.querySelector('cite')).toHaveTextContent(/^Robert Collier$/);
     expect(languageOf('Gantungkan cita-citamu setinggi langit.')).toBe('id');
     expect(languageOf('Habis gelap terbitlah terang.')).toBe('id');
@@ -50,7 +57,7 @@ describe('UI-100 Home', () => {
 
   it('UI-100 the quote is the same words in ID mode: content, never translated', async () => {
     await open(LEADER, 'id');
-    expect(document.querySelector('[data-home-quote] p')).toHaveTextContent(LEADER.quote.text);
+    expect(document.querySelector('[data-home-quote] [data-quote-text]')).toHaveTextContent(LEADER.quote.text);
   });
 
   it('UI-100 Aktivitas saya shows + Log when today is 0, and opens /activity/log', async () => {
@@ -75,23 +82,23 @@ describe('UI-100 Home', () => {
     await open(LEADER);
     const schedule = tile(/^Today’s schedule$/);
     expect(schedule).toHaveAttribute('href', '/calendar?view=agenda&date=2026-10-30');
-    expect(schedule).toHaveTextContent('2meetings');
-    expect(schedule).toHaveTextContent('Tasks 3');
+    // *Changed 2026-11-30 (P19.36-T1 AC-2; UI-240):* the 84px tile — today's open tasks small after the meetings.
+    expect(schedule).toHaveTextContent('2meetings · 3 tasks');
   });
 
-  it('UI-100 Active Agent and Coaching 7 hari show the Unit Dashboard’s numbers and format: 4 of 12, the ring, Unit 1/4 · AAB 3/8', async () => {
+  /*
+   * *Rewritten 2026-11-30 (P19.36-T1 AC-2; UI-240 (24 Nov)):* the 84px tile has room for the figure and its line alone —
+   * *4 dari 12 · Okt*; the ring and the *Unit · AAB* split stay on the Unit Dashboard the tile opens.
+   */
+  it('UI-100 P19.36-T1 AC-2 Active Agent and Coaching 7 hari show the Unit Dashboard’s numbers: 4 of 12 · Oct, 2 of 12', async () => {
     await open(LEADER);
-    const active = tile(/^Active Agent October$/);
+    const active = tile(/^Active Agent$/);
     expect(active).toHaveAttribute('href', '/unit/dashboard');
-    expect(active).toHaveTextContent('4of 12');
-    expect(within(active).getByRole('img')).toHaveAccessibleName(/33%/);
-    expect([...active.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Unit 1/4', 'AAB 3/8']);
-
+    expect(active).toHaveTextContent('4of 12 · Oct');
+    expect(within(active).queryByRole('img')).toBeNull();
     const coached = tile(/^Coaching 7 days$/);
     expect(coached).toHaveAttribute('href', '/coaching');
     expect(coached).toHaveTextContent('2of 12');
-    expect(within(coached).getByRole('img')).toHaveAccessibleName(/17%/);
-    expect([...coached.querySelectorAll('li')].map((li) => li.textContent)).toEqual(['Unit 1/4', 'AAB 1/8']);
   });
 
   // *Rewritten 2026-11-10 (P19.11-T1 AC-3; UX-2):* the Calendar's own rows, today's alone — where they were Home's own,
@@ -123,33 +130,36 @@ describe('UI-100 Home', () => {
     expect(tasks.compareDocumentPosition(timed) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('UI-100 the chart shows the 7 days ending today, Hari ini last and in the accent, the total on the header', async () => {
+  /*
+   * *Rewritten 2026-11-30 (P19.36-T1 AC-3; UI-240 (24 Nov)):* orange bars, a ✕ box for a day of nothing, every day a
+   * button to its own Log Activity, the header's total a link to the dashboard (`home-order.spec.tsx` holds the rest).
+   */
+  it('UI-100 P19.36-T1 AC-3 the chart shows the 7 days ending today, Today last in the accent, the total on the header', async () => {
     await open(LEADER);
     const chart = document.querySelector('[data-home-chart]') as HTMLElement;
-    expect(chart).toHaveTextContent('18 activities');
-    expect(within(chart).getByRole('link')).toHaveAttribute('href', '/activity/log');
-    const bars = chart.querySelectorAll('.grid-cols-7')[0].children;
-    expect([...bars].map((b) => b.textContent)).toEqual(['0', '0', '3', '6', '4', '5', '0']);
-    expect(bars[6]).toHaveAttribute('data-today', 'true');
-    expect(bars[6].className).toContain('text-primary-ink');
-    const days = chart.querySelectorAll('.grid-cols-7')[1].children;
-    expect([...days].map((d) => d.textContent)).toEqual(['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Today']);
-    // A screen reader hears each day and its count.
-    expect(chart).toHaveTextContent('Your activity per day, last 7 days: Sat: 0, Sun: 0, Mon: 3');
+    expect(chart.querySelector('[data-chart-total]')).toHaveTextContent('18 activities');
+    expect(chart.querySelector('[data-chart-total]')).toHaveAttribute('href', '/activity/dashboard');
+    const days = [...chart.querySelectorAll<HTMLElement>('[data-chart-day]')];
+    expect(days.map((d) => d.querySelector('[data-chart-bar]') ? d.textContent : '✕')).toEqual(['✕', '✕', '3Mon', '6Tue', '4Wed', '5Thu', '✕']);
+    expect(days[6]).toHaveAttribute('data-today', 'true');
+    expect(days[6]).toHaveTextContent('Today');
+    expect(days[2]).toHaveAttribute('href', '/activity/log?date=2026-10-26');
+    // A screen reader hears each day, its count and where it goes.
+    expect(days[2]).toHaveAccessibleName(/: 3\. Log activity on this day$/);
   });
 
-  it('UI-100 nothing in all seven days: Boost sleeping and one line in the chart’s place (UI-102)', async () => {
-    await open({ ...AGENT_VIEW, activity: { today: 0, yesterday: 0, total: 0, days: LEADER.activity.days.map((d) => ({ ...d, count: 0 })) } });
+  it('UI-100 P19.36-T1 AC-3 OD-546 nothing in all seven days: seven ✕, each a way into its day — the sleeping Boost retired', async () => {
+    await open({ ...AGENT_VIEW, activity: { today: 0, yesterday: 0, total: 0, average: 0, days: LEADER.activity.days.map((d) => ({ ...d, count: 0 })) } });
     const chart = document.querySelector('[data-home-chart]') as HTMLElement;
-    expect(chart.querySelector('[data-boost]')).not.toBeNull();
-    expect(chart).toHaveTextContent('No activity in the last 7 days');
-    expect(chart).not.toHaveTextContent('activities');
+    expect(chart.querySelector('[data-boost]')).toBeNull();
+    expect(chart.querySelectorAll('[data-chart-nothing]')).toHaveLength(7);
+    expect(chart.querySelector('[data-chart-total]')).toHaveTextContent('0 activities');
   });
 
   it('UI-100 P19.11-T1 AC-4 agents see no leader tiles and no Laporan tim; nothing today, Aksi hari ini says so', async () => {
     await open(AGENT_VIEW);
-    // *Changed 2026-11-07 (P19.8-T2 AC-4; OD-284):* the Agent's *Leads* joins their two.
-    expect(document.querySelectorAll('[data-stat-tile]')).toHaveLength(3);
+    // *Changed 2026-11-30 (P19.36-T1 AC-2; UI-240):* an agent's four — *Leads*, then *Goal tahun ini* or *90 hari*.
+    expect([...document.querySelectorAll('[data-home-tile]')].map((t) => t.getAttribute('data-home-tile'))).toEqual(['activity', 'schedule', 'leads', 'goal']);
     expect(tile(/^Leads$/)).toHaveAttribute('href', '/leads');
     expect(screen.queryByText(/Active Agent/)).toBeNull();
     expect(screen.queryByText(/^Coaching 7 days$/)).toBeNull();
@@ -263,15 +273,14 @@ describe('UI-100 Home in ID mode', () => {
     await open(LEADER, 'id');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Pagi, AGUS');
     // *Changed 2026-11-07 (P19.8-T2 AC-8; MOB UI-165):* *Laporan aktivitas tim*, the owner's copy change.
-    for (const words of ['Aktivitas saya', 'Jadwal hari ini', 'Aksi hari ini', 'Laporan aktivitas tim', 'Aktivitas 7 hari terakhir', 'Coaching 7 hari', 'Active Agent Oktober']) {
+    for (const words of ['Aktivitas saya', 'Jadwal hari ini', 'Aksi hari ini', 'Laporan aktivitas tim', 'Aktivitas 7 hari terakhir', 'Coaching 7 hari', 'Active Agent']) {
       expect(screen.getByText(words)).toBeInTheDocument();
     }
-    expect(tile(/^Jadwal hari ini$/)).toHaveTextContent('2meeting');
-    expect(tile(/^Jadwal hari ini$/)).toHaveTextContent('Tugas 3');
+    expect(tile(/^Jadwal hari ini$/)).toHaveTextContent('2meeting · 3 tugas');
     // *Changed 2026-11-07 (P19.8-T2 AC-4):* *+ Log* alone when today is 0; *Kemarin 5* beside a count (`home-review.spec.tsx`).
     expect(tile(/^Aktivitas saya$/)).toHaveTextContent('Log');
     expect(screen.getByText('Dari: WILSON TANOTO')).toBeInTheDocument();
-    expect(screen.getByText('18 aktivitas')).toBeInTheDocument();
+    expect(document.querySelector('[data-chart-total]')).toHaveTextContent('18 aktivitas');
     expect(screen.getByText('Kmrn')).toBeInTheDocument();
     const english = englishOnly(homeMessages);
     expect(englishShown(document.body, english)).toEqual([]);
@@ -314,7 +323,7 @@ describe('P19.11-T1 Aksi hari ini ticks, counts open tasks, says when today is e
     const stub = await show(LEADER, {
       'PUT /leads/l-1/next-action/done': [{ body: { id: 'l-1', version: 3 } }, { body: { id: 'l-1', version: 4 } }],
     });
-    expect(tile(/^Today’s schedule$/)).toHaveTextContent('Tasks 3');
+    expect(tile(/^Today’s schedule$/)).toHaveTextContent('3 tasks');
     await user.click(within(rowOf('lead:l-1')).getByRole('checkbox', { name: 'Done: Ibu Wiwik Setyaningsih' }));
     await waitFor(() => expect(rowOf('lead:l-1')).toHaveAttribute('data-done'));
     const ticks = stub.calls.filter((c) => c.url.includes('/next-action/done'));
@@ -322,11 +331,11 @@ describe('P19.11-T1 Aksi hari ini ticks, counts open tasks, says when today is e
     drawnDone(rowOf('lead:l-1'));
     // Still listed, in its place; the chip counts what is left.
     expect([...document.querySelectorAll('[data-task]')].map((r) => r.getAttribute('data-task'))).toEqual(['coaching:s-1:i-1', 'lead:l-1']);
-    expect(tile(/^Today’s schedule$/)).toHaveTextContent('Tasks 2');
+    expect(tile(/^Today’s schedule$/)).toHaveTextContent('2 tasks');
     await user.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(rowOf('lead:l-1')).not.toHaveAttribute('data-done'));
     expect(JSON.parse(stub.calls.filter((c) => c.url.includes('/next-action/done'))[1].init.body as string)).toEqual({ done: false, version: 3 });
-    expect(tile(/^Today’s schedule$/)).toHaveTextContent('Tasks 3');
+    expect(tile(/^Today’s schedule$/)).toHaveTextContent('3 tasks');
     expect(homeReads(stub)).toHaveLength(1);
   });
 
@@ -339,12 +348,12 @@ describe('P19.11-T1 Aksi hari ini ticks, counts open tasks, says when today is e
     };
     const stub = await show(ticked, { 'PUT /leads/l-1/next-action/done': { body: { id: 'l-1', version: 3 } } });
     drawnDone(rowOf('lead:l-1'));
-    expect(tile(/^Today’s schedule$/)).toHaveTextContent('Tasks 2');
+    expect(tile(/^Today’s schedule$/)).toHaveTextContent('2 tasks');
     await user.click(within(rowOf('lead:l-1')).getByRole('checkbox'));
     await waitFor(() => expect(rowOf('lead:l-1')).not.toHaveAttribute('data-done'));
     expect(JSON.parse(stub.calls.find((c) => c.url.includes('/next-action/done'))!.init.body as string)).toEqual({ done: false, version: 2 });
     expect(within(rowOf('lead:l-1')).getByText('IBU WIWIK SETYANINGSIH').className).not.toContain('line-through');
-    expect(tile(/^Today’s schedule$/)).toHaveTextContent('Tasks 3');
+    expect(tile(/^Today’s schedule$/)).toHaveTextContent('3 tasks');
   });
 
   it('P19.11-T1 AC-3 a task with no number fills it from the row: the lead is read first, so its email and version are its own', async () => {
@@ -385,6 +394,37 @@ describe('P19.11-T1 Aksi hari ini ticks, counts open tasks, says when today is e
     });
     expect(within(actions).getByText('Tidak ada tugas atau jadwal hari ini.')).toBeInTheDocument();
     expect(within(actions).getByRole('link', { name: 'Semua untuk hari ini di Kalender' })).toBeInTheDocument();
+  });
+
+  /*
+   * The browser walk of Phases 19.32–19.41 (2026-11-30), finding A: 0417's staff admin opened `/home` and read a Poin card,
+   * *Mulai streak hari ini*, *Aktivitas saya + Log* and an empty 7-day chart — an agent's day she does not have.
+   */
+  it('P19.32-T3 OD-600 a KPM’s staff admin is taken to the KPM Overview: no Home is read or drawn for her', async () => {
+    const staff = makeMe({
+      user: { ...AGUS.user, fullName: 'Nadia Kartika' },
+      membership: {
+        membershipId: 'mem-staf', kpmId: 'kpm-1', orgLevelCode: 'AGENT', hierarchyRole: 'agent', status: 'active',
+        isKpmOwner: false, isKpmAdmin: true, directCount: 0, isStaff: true,
+      },
+      permissions: ['personal_summary:read', 'unit_dashboard:read', 'gamification:read', 'kpm_admin:list'],
+    });
+    const stub = stubFetch({ '/home': { body: LEADER } });
+    renderWithSession(<HomePage />, { me: staff });
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith('/kpm/overview'));
+    expect(screen.getByText('Taking you to your work…')).toBeInTheDocument();
+    // None of an agent's pieces — and none of Home's reads, the gamification cards' included.
+    expect(document.querySelector('[data-home-tiles]')).toBeNull();
+    expect(document.querySelector('[data-home-chart]')).toBeNull();
+    expect(stub.calls).toHaveLength(0);
+  });
+
+  it('P19.32-T3 OD-600 an Admin who stands on a rung keeps their Home: only the staff admin is taken away', async () => {
+    const admin = makeMe({ ...AGUS_AB, membership: { ...AGUS_AB.membership!, isKpmAdmin: true } });
+    stubFetch({ '/home': { body: LEADER } });
+    renderWithSession(<HomePage />, { me: admin });
+    await waitFor(() => expect(document.querySelector('[data-home-tiles]')).not.toBeNull());
+    expect(router.replace).not.toHaveBeenCalled();
   });
 
   it('P19.11-T1 AC-5 Home reads itself again after the office’s midnight and draws the new day’s list', async () => {

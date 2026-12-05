@@ -1,23 +1,12 @@
-'use client';
-
-import { use } from 'react';
-import { CompanyFrame, useCompany } from '@/components/kpm-template/company-frame';
-import { ProposalDataScreen } from '@/components/proposal-data/proposal-data-screen';
-import { useCan } from '@/lib/session';
+import { redirect } from 'next/navigation';
 
 /**
- * ***Proposal*** (`/admin/companies/[companyId]/proposal`; P19.15-T1, T4 AC-1; ADR-0258 §8; the P1b spec's *Where it
- * lives*): Super Admin → *Perusahaan* → {company} → *Proposal*, a tab beside *Template KPM* and *Pengaturan perusahaan* —
- * the company's proposal data, product by product (`ProposalDataScreen`, the same screen *Data produk* mounts for a
- * holder of *Kelola data produk*, ADR-0260 §5). The API decides who may change anything; the screen asks it.
+ * ***Proposal*, the separate *Tabel premi* page — replaced** (`/admin/companies/[companyId]/proposal`; *since 2026-11-29,
+ * P19.37-T1 AC-1, ADR-0296 §1, R7: "one page — replaces the separate 'Produk' and 'Tabel premi' pages"*). Its premium
+ * tables, *Isian* and *Uji coba* are on each product's page now; an address kept in a bookmark or an old link — *Perubahan
+ * oleh pengelola*'s — lands on *Produk*.
  */
-export default function CompanyProposalPage({ params }: { params: Promise<{ companyId: string }> }) {
-  const { companyId } = use(params);
-  const company = useCompany(companyId);
-  const canManage = useCan('product_data:manage');
-  return (
-    <CompanyFrame companyId={companyId} company={company} permission="product_data:read" active="products">
-      <ProposalDataScreen companyId={companyId} canManage={canManage} />
-    </CompanyFrame>
-  );
+export default async function CompanyProposalPage({ params }: { params: Promise<{ companyId: string }> }) {
+  const { companyId } = await params;
+  redirect(`/admin/companies/${encodeURIComponent(companyId)}/products`);
 }

@@ -1,3 +1,4 @@
+import type { AchievedApe } from './achieved-ape';
 import { api } from '@/lib/api-client';
 import { PRONOUN_FORMS, type Pronoun } from '@/lib/coaching';
 import { messagesIn } from '@/i18n/catalogue';
@@ -119,6 +120,11 @@ export interface Goal extends Omit<GoalInputs, 'monthsLeft' | 'apeAchievedMinor'
    * that predates it, where an office figure in `achieved` is read as the automatic one (`automaticOf`).
    */
   official?: GoalOfficial | null;
+  /**
+   * **`ACHIEVED_APE` for the year** (P19.33-T1; R3, ADR-0292 §1): the number and its label the Summary's *Tahunan* and
+   * the Unit Dashboard's *Tahun ini* read too. Optional for a fixture about something else; the API always sends it.
+   */
+  achievedApe?: AchievedApe;
   /** The figure **in force** — derived from the office's calendar unless it was overridden. */
   monthsLeft: number;
   /** Whether the figure above is the agent's own choice or the office's calendar. */

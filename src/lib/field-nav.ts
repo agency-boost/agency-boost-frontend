@@ -2,6 +2,7 @@ import type { NavIconName } from '@/components/ui/nav-icon';
 import type { MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 import type { shellMessages } from '@/i18n/messages/shell';
+import { isUnder, leadsByRole } from './nav-rules';
 import type { Me } from './session';
 
 /**
@@ -36,9 +37,15 @@ import type { Me } from './session';
 export type FieldDestinationId =
   | 'home' | 'activity' | 'calendar' | 'unit' | 'searchAgent'
   | 'leads' | 'goals' | 'summary' | 'training' | 'activation' | 'surveys'
+  // P19.35-T3 AC-2 (UI-245 (24 Nov)): *Pencapaian* and *Leaderboard*, both under *Saya*.
+  | 'achievements' | 'leaderboard'
   | 'sales' | 'recruitment'
+  // P19.38-T1 (UI-260 (26 Nov), R1): the sales tools beside Sales.
+  | 'fna' | 'simulasi' | 'proposal'
   | 'coaching' | 'newHires' | 'groupTree' | 'userManagement'
   | 'campaign' | 'event'
+  // P19.40-T1 (UI-259 (26 Nov), R9): *Agency Update*, Program's third item.
+  | 'agencyUpdate'
   // The extras of the Owner, the Admins and the core leaders (P19.17-T3 AC-4).
   | 'kpmOverview' | 'advancedAnalytics' | 'forum' | 'dataUpload'
   | 'allMembers' | 'importPeople' | 'orgTree' | 'kpmAdmins'
@@ -71,6 +78,11 @@ export interface FieldDestination {
   readonly opens?: 'agentSearch';
   /** A live count — the leaders waiting past their office's limit (ADR-0157 §3) — drawn as the nav's red pill. */
   readonly badge?: number;
+  /**
+   * **The small orange *Baru* tag** (P19.35-T3 AC-2; UI-245 (24 Nov): *"each with a small Baru tag for the first weeks"*):
+   * on the *Lainnya* tile and the sidebar's line, until the owner says the weeks are over (OD-536).
+   */
+  readonly fresh?: boolean;
 }
 
 /**
@@ -137,20 +149,8 @@ export interface FieldNav {
   readonly evenTabs?: boolean;
 }
 
-/**
- * **A leader by role** (ADR-0189 §1; OD-247's default): on a leader rung — an AB or an AAB by class, the rung's leader
- * tier (ADR-0156 §3) — or the office's Owner or an Admin, or anybody who already leads somebody. A count may add the
- * items, never remove them: a new AB with nobody yet is a leader, and an Agent with a direct report stays one.
- * Somebody in no office, or whose membership is pending or removed — not in the office yet — is not.
- */
-export function leadsByRole(membership: Me['membership'] | null | undefined): boolean {
-  if (!membership || membership.status !== 'active') return false;
-  return membership.hierarchyRole === 'ab' || membership.hierarchyRole === 'aab'
-    || membership.isKpmOwner || membership.isKpmAdmin
-    // Data may add the tools, never take them away (ADR-0189 §1): somebody on an Agent rung who already leads people
-    // keeps the leader items they had under ADR-0087.
-    || (membership.directCount ?? 0) > 0;
-}
+/** *A leader by role* and *a page beneath an address*: in `lib/nav-rules.ts`, so a screen asks them without the menus. */
+export { isUnder, leadsByRole } from './nav-rules';
 
 /**
  * **Who runs the office** (P19.17-T3; `PERMISSIONS.md`): its Owner or an Admin, active. They have every extra, *KPM
@@ -171,11 +171,6 @@ export function extrasOf(membership: Me['membership'] | null | undefined): Field
   return null;
 }
 
-/** Whether `pathname` is `href` or a page beneath it. */
-export function isUnder(pathname: string, href: string): boolean {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
 /** The Pengaturan hub (P19.17-T3 AC-4; part B: *the 11 sidebar items become one menu item "Pengaturan"*; Phase 19.21). */
 export const SETTINGS_HUB = '/kpm/settings';
 
@@ -189,7 +184,7 @@ export function fieldNav(
    * The items whose names are the reader's words, not kept terms: *Survei* (EN *Surveys*), *Pengaturan* (EN *Settings*)
    * and its *Lainnya* tile, *Pengaturan KPM* (EN *KPM settings*).
    */
-  words: { surveys: string; settings?: string; settingsTile?: string } = { surveys: 'Survei' },
+  words: { surveys: string; settings?: string; settingsTile?: string; achievements?: string; simulasi?: string } = { surveys: 'Survei' },
 ): FieldNav {
   const on = (href: string) => isUnder(pathname, href);
   const membership = me?.membership;
@@ -231,15 +226,27 @@ export function fieldNav(
     dest('training', '/training', 'ti-school', kept('Training')),
     // *Survei* (P19.5-T4; C-R2; OD-267, D-37): every field role's, at all times — the menu follows the role (ADR-0189).
     dest('surveys', '/surveys', 'ti-clipboard-list', words.surveys),
+    // P19.35-T3 AC-2 (UI-245 (24 Nov); stop motion Q): *Pencapaian* (flame) and *Leaderboard* (trophy), each *Baru*.
+    dest('achievements', '/achievements', 'ti-flame', words.achievements ?? 'Pencapaian', words.achievements ?? 'Pencapaian', { fresh: true }),
+    dest('leaderboard', '/leaderboard', 'ti-trophy', kept('Leaderboard'), kept('Leaderboard'), { fresh: true }),
   ];
 
   const aktivitas: FieldDestination[] = [
-    // One entry since P18.5-T12: the plan, the catalog's tabs and every `/proposal*` address (ADR-0221 §8).
+    // One entry since P18.5-T12: the plan and the catalog's tabs (ADR-0221 §8). *Since P19.38 (ADR-0297 §1):* `/proposal*`
+    // is *Proposal*'s own, beside it.
     {
       ...dest('sales', '/attack-plan', 'ti-compass', kept('Sales')),
-      active: on('/attack-plan') || on('/product-catalog') || on('/proposal'),
+      active: on('/attack-plan') || on('/product-catalog'),
     },
     { ...dest('recruitment', '/recruitment/attack-plan', 'ti-user-search', kept('Recruitment')), active: on('/recruitment') },
+    /*
+     * **The sales tools beside Sales** (P19.38-T1; UI-260 (26 Nov), R1: *"Sales · Recruitment · FNA · Simulasi premi ·
+     * Proposal (new tiles, same order)"*): every role that has Sales, also with no data (D-37). *Financial Needs Analysis*
+     * always in full; each new item *Baru* for its first weeks, as the menu stop motion's laptop draws it (OD-565).
+     */
+    dest('fna', '/fna', 'ti-chart-pie', kept('Financial Needs Analysis'), kept('Financial Needs Analysis'), { fresh: true }),
+    dest('simulasi', '/simulasi', 'ti-calculator', words.simulasi ?? 'Simulasi premi', words.simulasi ?? 'Simulasi premi', { fresh: true }),
+    dest('proposal', '/proposal', 'ti-file-text', 'Proposal', 'Proposal', { fresh: true }),
   ];
 
   /*
@@ -278,6 +285,8 @@ export function fieldNav(
   const program: FieldDestination[] = [
     dest('campaign', '/campaigns', 'ti-trophy', kept('Campaign')),
     dest('event', '/events', 'ti-calendar-event', kept('Event')),
+    // P19.40-T1 (R9: *"Lainnya › Program › Campaign · Event · Agency Update"*, and the laptop's PROGRAM group): every role's.
+    dest('agencyUpdate', '/agency-update', 'ti-speakerphone', kept('Agency Update'), kept('Agency Update'), { fresh: true }),
   ];
 
   /*

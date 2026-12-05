@@ -2,6 +2,8 @@
 
 import type { ReactNode } from 'react';
 import { AgentShell } from '@/components/agent-shell';
+import { TierCelebrationGate } from '@/components/gamification/tier-celebration';
+import { TourProvider } from '@/components/tour/tour-context';
 import { TenantConfigProvider } from '@/lib/tenant-config-cache';
 
 /**
@@ -19,7 +21,12 @@ import { TenantConfigProvider } from '@/lib/tenant-config-cache';
 export default function AgentLayout({ children }: { children: ReactNode }) {
   return (
     <TenantConfigProvider>
-      <AgentShell>{children}</AgentShell>
+      {/* P19.36-T2 (R10, UI-237): the welcome tour's state, for Home's popup and strip and each real page's guide bar. */}
+      <TourProvider>
+        <AgentShell>{children}</AgentShell>
+      </TourProvider>
+      {/* P19.35-T3 AC-3 (R6, Case 10): the full-screen *TIER BARU*, once per tier, on the next open of the app. */}
+      <TierCelebrationGate />
     </TenantConfigProvider>
   );
 }

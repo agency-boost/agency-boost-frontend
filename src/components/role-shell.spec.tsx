@@ -69,8 +69,10 @@ describe('RoleShell', () => {
 
       expect(await screen.findByRole('link', { name: 'Activity' })).toBeInTheDocument();
       expect(screen.queryByText('KPM OWNER')).toBeNull();
+      // Folded until opened: the page is in no group (P19.35-T3 AC-2, UI-245).
+      expect(screen.getByRole('button', { name: 'People Owner' })).toHaveAttribute('aria-expanded', 'false');
+      await userEvent.click(screen.getByRole('button', { name: 'People Owner' }));
       expect(screen.getByRole('link', { name: 'All members' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'People Owner' })).toHaveAttribute('aria-expanded', 'true');
     },
   );
 

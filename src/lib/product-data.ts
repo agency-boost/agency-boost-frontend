@@ -47,8 +47,16 @@ export interface ProductDataRow {
     effectiveTo: string | null;
     gapCount: number;
     scheduledFrom: string | null;
+    /** The version in force: the template (ADR-0258) or the package's long format (ADR-0296); `null` with none. */
+    format?: 'template' | 'package' | null;
   };
   illustration: { state: 'published' | 'none'; blocks: number };
+  /** ***Aktif*** (P19.37; ADR-0296 §2): offered in the sales tools. */
+  offered?: boolean;
+  /** *Katalog & attack plan*: *Terisi* or *Belum*. */
+  catalogue?: 'filled' | 'empty';
+  /** *Ilustrasi & manfaat*: the file, and how many bullets. */
+  materials?: { illustration: boolean; benefits: number };
 }
 
 export interface ProductDataOverview {
@@ -56,6 +64,8 @@ export interface ProductDataOverview {
   canManage: boolean;
   counters: Record<ProductDataStatus, number>;
   lastUpdated: { at: string; by: { id: string; name: string | null } | null } | null;
+  /** *Laporan agen*'s number for a reader who manages the company; else `null` (P19.37). */
+  openReports?: number | null;
   products: ProductDataRow[];
 }
 
@@ -135,6 +145,10 @@ export interface RateTableView {
   rulesSource: 'ketentuan' | 'previous' | 'catalogue' | 'typed' | 'intake';
   rulesConfirmed: boolean;
   used: boolean;
+  /** ADR-0258's template, or the package's long format (ADR-0296). */
+  format?: 'template' | 'package';
+  packageSummary?: Record<string, unknown> | null;
+  packageRules?: Record<string, unknown> | null;
   file: {
     header: string[];
     columnMap: Record<string, RateColumnRole>;
@@ -172,6 +186,11 @@ export interface ProductDataDetail {
   product: {
     id: string; code: string; name: string; category: string; channel: string; isSyariah: boolean; lifecycle: string;
     version: number; currencies: ProductCurrency[]; kind: string; rules: ProductRules;
+    /** The product page (P19.37; ADR-0296): *Aktif*, *Katalog & attack plan*, *Ilustrasi & manfaat*. */
+    offered?: boolean;
+    catalogue?: 'filled' | 'empty';
+    keyBenefits?: string[];
+    illustration?: { label: string; bytes: number } | null;
   };
   canManage: boolean;
   catalogueRules: RateRules;

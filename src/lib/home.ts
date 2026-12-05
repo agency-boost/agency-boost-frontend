@@ -29,6 +29,12 @@ export interface HomeQuote {
   pose: HomeQuotePose;
 }
 
+/** One of the 20 approved quotes (P19.36-T1 AC-1; UI-244 (24 Nov)): content, in the language it was said in. */
+export interface HomeQuoteText {
+  text: string;
+  person: string;
+}
+
 export interface HomeDay {
   date: string;
   count: number;
@@ -41,6 +47,20 @@ export interface HomeActivity {
   /** The seven office days ending today, oldest first. */
   days: HomeDay[];
   total: number;
+  /** `HOME_ACTIVITY_AVERAGE_7D` (P19.36-T1 AC-3): the chart's dashed line and its key, one decimal; 0 with nothing. */
+  average: number;
+}
+
+/**
+ * **The agent's fourth tile** (P19.36-T1 AC-2; UI-240 (24 Nov)): *90 hari* — a new agent's own 90-Day Activation while
+ * it runs — or *Goal tahun ini* — the Personal Summary's *Tahunan* attainment, `null` (*–*) with no goal to measure.
+ */
+export interface HomeAgentTile {
+  kind: 'activation' | 'goal';
+  done: number;
+  total: number;
+  percent: number | null;
+  senior: boolean;
 }
 
 /** *Jadwal hari ini*: today's timed items, and today's open *Tugas*. */
@@ -181,6 +201,8 @@ export interface HomeView {
   month: string;
   now: HomeNow;
   quote: HomeQuote;
+  /** The 20 approved quotes in the owner's order: a tap on the card turns to the next (P19.36-T1 AC-1; UI-244). */
+  quotes: HomeQuoteText[];
   activity: HomeActivity;
   schedule: HomeSchedule;
   actions: HomeAction[];
@@ -189,6 +211,8 @@ export interface HomeView {
   /** *New hires*: the reader's Group's new hires before a first sale; 0 when they lead nobody. */
   newHires: number;
   leader: HomeLeader | null;
+  /** An agent's fourth tile (P19.36-T1 AC-2); `null` for a leader, whose six tiles are the AB's. */
+  agentTile: HomeAgentTile | null;
 }
 
 /**
@@ -272,3 +296,38 @@ export const reportedOn = (count: number | null): boolean => count !== null && c
 export function logLink(host: string): string {
   return `${host}/activity/log`;
 }
+
+/*
+ * ── The welcome tour (P19.36-T2; ADR-0295 §5; the 24 Nov brief R10, UI-237) ─────────────────────────────────────
+ */
+
+/** A step, by code, in R10's order: Goal Setting, Log Activity, Leads, Calendar, 90-Day Activation. */
+export type TourStep = 'goal' | 'activity' | 'leads' | 'calendar' | 'activation';
+export type TourState = 'none' | 'offered' | 'later' | 'running' | 'skipped' | 'done';
+export type TourAction = 'start' | 'later' | 'next' | 'skip';
+
+/** `GET /home/tour`: the reader's own tour, kept on the server per membership so it follows them to every device. */
+export interface TourView {
+  state: TourState;
+  /** 1-based while `running`. */
+  step: number | null;
+  steps: TourStep[];
+  leaderName: string | null;
+}
+
+export const readTour = () => api<TourView>('/home/tour');
+
+/** *Mulai*, *Nanti*, *Lanjut ›*, *Lewati*. */
+export const updateTour = (action: TourAction) => api<TourView>('/home/tour', { method: 'POST', body: { action } });
+
+/** Where each step's real page is (R10): its route, which the guide bar sits on. */
+export const TOUR_HREF: Record<TourStep, string> = {
+  goal: '/goals',
+  activity: '/activity/log',
+  leads: '/leads',
+  calendar: '/calendar',
+  activation: '/activation',
+};
+
+/** Log Activity on one day (P19.36-T1 AC-3): a chart's column opens the day it stands for. */
+export const logActivityOn = (date: string) => `/activity/log?date=${date}`;

@@ -149,11 +149,16 @@ export const companyHref = (companyId: string) => `/admin/companies/${companyId}
 export const settingsHref = (companyId: string) => `/admin/companies/${companyId}/settings`;
 /** P19.23-T4 (ADR-0278 §1): *Produk & proposal*, a product, the full editor, *Campaigns*, and *Terbitkan ke KPM*. */
 export const productsHref = (companyId: string) => `/admin/companies/${companyId}/products`;
-export const productHref = (companyId: string, productId: string) => `/admin/companies/${companyId}/products/${productId}`;
+/** *Since P19.37 (ADR-0296 §1):* a product's page — *Aktif*, *Katalog*, *Tabel premi*, *Ilustrasi & manfaat*; `upload` opens *Unggah*. */
+export const productHref = (companyId: string, productId: string, upload = false) =>
+  `/admin/companies/${companyId}/products/${productId}${upload ? '?upload=1' : ''}`;
+/** Today's catalogue form — *Info produk*, *Sales attack plan*, *Proposal & premi* — opened by the page's *Ubah* (P19.37). */
+export const productCatalogueHref = (companyId: string, productId: string) => `/admin/companies/${companyId}/products/${productId}/catalogue`;
 export const productDetailsHref = (companyId: string) => `/admin/companies/${companyId}/products/details`;
 export const campaignsHref = (companyId: string) => `/admin/companies/${companyId}/settings/campaigns`;
 export const publishHref = (companyId: string) => `/admin/companies/${companyId}/publish`;
-export const proposalHref = (companyId: string) => `/admin/companies/${companyId}/proposal`;
+/** *Since P19.37 (ADR-0296 §1):* the separate *Tabel premi* page is the product page; the old address redirects there. */
+export const proposalHref = (companyId: string) => `/admin/companies/${companyId}/products`;
 export const templateHref = (companyId: string, templateId: string) => `/admin/companies/${companyId}/templates/${templateId}`;
 export const sectionHref = (companyId: string, templateId: string, slug: SectionSlug) =>
   `${templateHref(companyId, templateId)}/${slug}`;

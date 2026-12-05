@@ -79,6 +79,17 @@ const WHO = {
 } as const;
 
 /**
+ * *Re-recorded 2026-11-30 (later) by the walk fix meant to move them — Financial Needs Analysis in full (ADR-0290 §6;
+ * parity F-377):* **1280 and the *Lainnya* sheet only** — the sidebar's rows `min-h-9 py-1.5` with the label wrapping
+ * instead of `truncate`, and the sheet's tiles `break-words` instead of `line-clamp-2`. Every 360, 375, 768 and 1024 page
+ * digest, and the account menu's, are unchanged.
+ *
+ * *Re-recorded 2026-11-30 by the changes meant to move them — P19.35-T3 AC-2 (ADR-0294 §7), P19.38-T1 AC-1 (ADR-0297 §1)
+ * and P19.40-T1 AC-2 (ADR-0299):* **1280 and the *Lainnya* sheet only** — *Achievements* and *Leaderboard* with *New* in
+ * *Me*, and the sidebar's groups folded but the current page's (P19.35); the sheet's *Activities* with *Financial Needs
+ * Analysis · Premium simulation · Proposal* (P19.38) and *Programs* with *Agency Update* (P19.40). Every 360, 375, 768
+ * and 1024 page digest, and the account menu's, are unchanged.
+ *
  * *Re-recorded 2026-11-20 by P19.17-T3, the change meant to move them all (AC-3, AC-5, AC-6, AC-7; ADR-0269; part E):*
  * **every width, the sheet and the account menu** — the menu's Tabler outline icons, one set everywhere (the tab bar's
  * four and *Lainnya*'s at 360, 375 and 768px); from 1024px every row with its icon, the group names grey capitals with a
@@ -114,36 +125,36 @@ const BEFORE: Record<keyof typeof WHO, Record<number, string>> = {
     375: '8f0d9464837e84d78b3f4b96072edcdeac1f4c3fd8b775cb598853c360a3e6ec',
     768: 'ad2ea50cd53ab4fc483c4e5b119fe0305e13f8e90511e30007d187ab0da95baf',
     1024: 'ec4e682503e4df62362a5cace75028ab909fe84f120af9da4bf2c543b03639f0',
-    1280: '8b181c9fbe527d035a78e47b919c5b5452e67be797fb6af1449c38983df94cef',
+    1280: '6fdb38d0d35f1bb9803a62c586802eb61c187e28b791320762b8de2b65c0bf3b',
   },
   AAB: {
     360: '8f0d9464837e84d78b3f4b96072edcdeac1f4c3fd8b775cb598853c360a3e6ec',
     375: '8f0d9464837e84d78b3f4b96072edcdeac1f4c3fd8b775cb598853c360a3e6ec',
     768: 'ad2ea50cd53ab4fc483c4e5b119fe0305e13f8e90511e30007d187ab0da95baf',
     1024: '5b420c99645990ddda657824df2edf294d7e1079feb1abd9a2b2f45d24488f53',
-    1280: '81ee8ef702ea4f9bfc8f4a99ab5ae21101db9df396d27041e57244378e73b95a',
+    1280: '5eaf713d80d54a2437c2df0efd4334eee035354e43cb46ef03dd6bcdd16f7258',
   },
   Agent: {
     360: 'c2da0524e1a6e45a488ae5a39821bf28aa23c62df8e18e03acc093c34f400ace',
     375: 'c2da0524e1a6e45a488ae5a39821bf28aa23c62df8e18e03acc093c34f400ace',
     768: '20e82ea68dae01fd91c337415595dba5539a7720c83a1b5ff0544588c8bffc8e',
     1024: 'ca5a890f0849c725979a91b97ae7042dac4c5798ac20895782767945465d81c8',
-    1280: 'b52c421a6974154fce376d66eb1600cabe985e6f6378916c4f001457cf156564',
+    1280: 'be1af51325c016c71b60cd366dee8e28192c083ae15b1f550d165eca44583bba',
   },
 };
 
 /** The *Lainnya* sheet open at 375px, and the sidebar's account menu open at 1280px: recorded as above. */
 const OPENED: Record<keyof typeof WHO, { sheet: string; menu: string }> = {
   AB: {
-    sheet: 'e114aae57de5477b09d42b40b0f5ab846cb6a44c74d51d0d4ae3d15711684df9',
+    sheet: 'b382ef4b961547d18145c3e4aa4bb08afd496f595d373ce5d6433221b5dd58c0',
     menu: 'db8f36a698509ba97978dff0e03c07aef8f623e934189c65d4a775cccaf70566',
   },
   AAB: {
-    sheet: '447a00748e6a69ee5c0b272d907d0f3f2b16b37bd2acbab99ab193a4eb23072a',
+    sheet: '5db00a8fdae9e16bace936280a67accde2c0d70c249cfeabd929d6623e9ea45c',
     menu: 'db8f36a698509ba97978dff0e03c07aef8f623e934189c65d4a775cccaf70566',
   },
   Agent: {
-    sheet: 'fb1a233037214e0e98951eddc72e4c7483f0ba54cef0bba02a36e6bc084c1f02',
+    sheet: '2a217e9e388ad5539d4d7ebc6306402bea947bdc34aa0aa8ae6a1e4ee5496627',
     menu: 'db8f36a698509ba97978dff0e03c07aef8f623e934189c65d4a775cccaf70566',
   },
 };

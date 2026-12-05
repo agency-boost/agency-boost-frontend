@@ -1,7 +1,7 @@
 'use client';
 
 import type { ReactNode } from 'react';
-import type { EntryType } from '@/lib/calendar';
+import { ANSWER_LOOK_CLASS, type Answer, type AnswerLook, type EntryType } from '@/lib/calendar';
 import { cn } from '@/lib/cn';
 
 /**
@@ -117,3 +117,16 @@ export const CHIP = 'inline-flex items-center gap-1.5 rounded-pill border border
 
 /** The detail dialog's and the entry dialog's small uppercase labels (`:226`, `:181`). */
 export const DETAIL_LABEL = 'mb-1 block text-xs font-bold uppercase tracking-[0.04em] text-muted';
+
+/** P19.34-T1 (UI-231): the classes an answer's look lays over a block — hatched, or faded and struck; none for solid. */
+export function lookClass(look: AnswerLook): string | undefined {
+  return look ? ANSWER_LOOK_CLASS[look] : undefined;
+}
+
+/** What an event's look says after its name, read and never drawn: *waiting for your answer*, or *declined*. */
+export function answerNote(
+  item: { myAnswer?: Answer | null },
+  t: { owes: { waiting: string; declined: string } },
+): string {
+  return item.myAnswer === 'pending' ? t.owes.waiting : item.myAnswer === 'declined' ? t.owes.declined : '';
+}

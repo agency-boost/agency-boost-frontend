@@ -30,7 +30,7 @@ describe('P19.23-T4 AC-2 Jenjang and the company’s tabs', () => {
     atWidth(px);
     render();
     const tabs = within(await screen.findByRole('navigation', { name: 'Perusahaan' }));
-    expect(tabs.getAllByRole('link').map((l) => l.textContent)).toEqual(['Jenjang', 'Produk & proposal', 'Pengaturan template', 'Terbitkan ke KPM']);
+    expect(tabs.getAllByRole('link').map((l) => l.textContent)).toEqual(['Jenjang', 'Produk', 'Pengaturan template', 'Terbitkan ke KPM']);
     expect(tabs.getByRole('link', { name: 'Jenjang' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('link', { name: 'Perusahaan & template' })).toHaveAttribute('href', '/admin/companies');
     const list = within(await screen.findByRole('list', { name: 'Jenjang' }));

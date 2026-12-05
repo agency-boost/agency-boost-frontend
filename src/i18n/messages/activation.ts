@@ -84,6 +84,9 @@ const en = {
 
   /** Who ticked a done item and when (OD-121, T4 AC-5): `who` a name or `you`, `when` a day already written. */
   you: 'you',
+  /** P19.33-T3 (UI-226): an item the office added after the hire started, and when. */
+  newItem: 'New',
+  addedOn: ({ on }: { on: string }) => `Added by the office ${on}`,
   tickedBy: ({ who, when }: { who: string; when: string }) => `Ticked by ${who} · ${when}`,
   completedFromBy: ({ label, who, when }: { label: string; who: string; when: string }) =>
     `Completed from ${label} by ${who} · ${when}`,
@@ -187,6 +190,8 @@ const id: MessagesOf<typeof en> = {
   fromData: ({ label }) => `Dari ${label}`,
 
   you: 'Anda',
+  newItem: 'Baru',
+  addedOn: ({ on }) => `Ditambahkan admin ${on}`,
   tickedBy: ({ who, when }) => `Dicentang oleh ${who} · ${when}`,
   completedFromBy: ({ label, who, when }) => `Diselesaikan dari ${label} oleh ${who} · ${when}`,
   completedFrom: ({ label, when }) => `Diselesaikan dari ${label} · ${when}`,

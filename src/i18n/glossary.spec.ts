@@ -33,7 +33,9 @@ describe('P18.10-T1 AC-7 the kept-English list', () => {
     // 121 since P19.22-T6, T7: `NPS_KPM_OVERALL` and `QUAL_PERSON_ISSUE_ITEMS` (ADR-0276 §1, §5). 122 since P19.25-T4:
     // `TRAINING_MODULE_DONE_COUNT` (ADR-0282 §2). 123 since P19.25: `EVENT_KEHADIRAN` (ADR-0281). 124 since P19.26-T1:
     // `COUNTED_MEMBERS` (ADR-0284 §1).
-    expect(names).toHaveLength(124);
+    // 126 since P19.33: `ACHIEVED_APE` and `NEW_HIRES_ACTIVATED` (ADR-0292 §1, §5). 133 since P19.35: points, the streak,
+    // tiers and the recognitions' seven (ADR-0294).
+    expect(names).toHaveLength(133);
     expect([...KEPT_ENGLISH.metrics].sort()).toEqual([...names].sort());
   });
 

@@ -111,8 +111,10 @@ describe('UI V1 /new-hires in Indonesian', () => {
     list();
     await userEvent.click((await screen.findAllByRole('button', { name: '+ Tambah agent' }))[0]);
     const modal = await screen.findByRole('dialog', { name: 'Tambah agent' });
-    expect(await within(modal).findByText('AGUS01')).toBeInTheDocument();
-    expect(modal).toHaveTextContent('Kode leader');
+    // P19.32-T1 (OD-490): the link, never the code.
+    expect(await within(modal).findByText('Tautan undangan')).toBeInTheDocument();
+    expect(modal).not.toHaveTextContent('Kode leader');
+    expect(modal).not.toHaveTextContent('AGUS01');
     expect(modal).toHaveTextContent('atau kirim undangan langsung');
     expect(modal).toHaveTextContent('Ada di kontrak agen.');
     expect(modal).toHaveTextContent('Link undangan dikirim ke nomor ini.');

@@ -201,7 +201,7 @@ describe('a coachee’s Personal Summary tab (P11-T7 AC-4)', () => {
       monthly: { ...figures(), source: { provenance: 'self_reported', month: null } },
     }));
     const goal = await card('Goal vs. actual (APE)');
-    expect(goal.querySelector('[data-estimate]')).toHaveTextContent('IDR 30M · her estimate');
+    expect(goal.querySelector('[data-estimate]')).toHaveTextContent('IDR 30M · her own number');
     // Her page, read by her coach: none of the reader's own actions (UI-157 items 1, 3, 4) — those are hers to take.
     expect(within(goal).queryByRole('button', { name: /Enter interim production|Edit|Delete/ })).not.toBeInTheDocument();
     expect(goal.querySelector('[data-who-uploads]')).toBeNull();
@@ -401,7 +401,7 @@ describe('a coachee’s Personal Summary tab (P11-T7 AC-4)', () => {
       expect(within(first).getByText('Rina Wijaya’s')).toBeInTheDocument();
       expect(within(second).getByText('Rina Wijaya’s')).toBeInTheDocument();
       expect(first.querySelector('[data-channel="whatsapp"]')).not.toBeNull();
-      expect(leads.querySelector('[data-make-proposal]')).toBeNull();
+      expect(leads.querySelector('[data-lead-tools-icon]')).toBeNull();
       expect(leads.querySelector('[data-proposal-pill]')).toBeNull();
     });
 

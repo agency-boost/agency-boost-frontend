@@ -1,3 +1,4 @@
+import type { AchievedApe } from './achieved-ape';
 import { api } from './api-client';
 import type { Lead } from './leads';
 import type { RatioDisplayUnit } from './ratio-format';
@@ -162,8 +163,10 @@ export interface Summary {
    * `realised` (P19.11-T4): the API always sends it; optional so a fixture about something else need not, and without it
    * the month reads as its `production` says.
    */
-  monthly: PeriodFigures & { source: FigureSource | null } & ProductionHeld & { realised?: MonthRealised };
-  yearly: PeriodFigures & { source: FigureSource } & ProductionHeld;
+  monthly: PeriodFigures & { source: FigureSource | null } & ProductionHeld & { realised?: MonthRealised }
+    & { achievedApe?: AchievedApe };
+  /** `achievedApe` (P19.33-T1; R3): Goal Setting's number and label for the year — optional for older fixtures. */
+  yearly: PeriodFigures & { source: FigureSource } & ProductionHeld & { achievedApe?: AchievedApe };
   /**
    * **The office's figure replaced an estimate** (P19.1-T4 AC-11; ADR-0195 §3): the day it was written, for *Diganti data
    * produksi resmi (diunggah 5 Des)*; `null` when nothing was replaced. Optional so a fixture about something else need

@@ -297,13 +297,17 @@ function LineContent({
 /**
  * **A goal's progress, on its line** (AC-5, AC-7): the % — navy below 100%, green from 100%, never red, judged on the
  * server's unrounded figure — and *Rp x / y* in grey, a thin bar under them in the same colour. No goal: a dashed bar and
- * *Goal belum diatur*; nothing uploaded: the dashed bar and *Belum diunggah*; a year made before the month: *Target tahun
- * ini tercapai*. **No figure is shown as 0.**
+ * *Goal belum diatur*; a year made before the month: *Target tahun ini tercapai*. **Nothing uploaded is the member's own
+ * number** since P19.33-T1 (R3, UI-225): *Rp 0 / 120 Jt* and the grey *belum diunggah* tag, the line as an uploaded row's;
+ * the dashed *Belum diunggah* only on a reply with no actual at all.
  */
 function Progress({
   goal, align = 'start',
 }: {
-  goal: { set?: boolean; targetMinor: number | null; actualMinor: number | null; attainmentPct: number | null };
+  goal: {
+    set?: boolean; targetMinor: number | null; actualMinor: number | null; attainmentPct: number | null;
+    achievedApe?: { uploaded: boolean };
+  };
   align?: 'start' | 'end';
 }) {
   const figures = useFigureLanguage();
@@ -322,13 +326,28 @@ function Progress({
   const tone = progressTone(pct);
   const share = goalShare({ ...goal, set: true }) ?? 0;
   const width = pct > 0 ? Math.max(share, 2) : 0;
+  // P19.33-T1 (R3, UI-225): the member's own number with the production not uploaded — a small grey tag, no dot, which
+  // wraps under the figures rather than cutting them.
+  const tagged = goal.achievedApe !== undefined && !goal.achievedApe.uploaded;
   return (
     <span className="flex w-full min-w-0 flex-col">
-      <span className={cn('flex min-w-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium', align === 'end' && 'justify-end')}>
+      <span
+        className={cn(
+          'flex min-w-0 items-center gap-1.5 whitespace-nowrap text-sm font-medium', tagged && 'flex-wrap gap-y-0.5',
+          align === 'end' && 'justify-end',
+        )}
+      >
         <b data-progress-tone={tone} className={cn('font-bold', tone === 'green' ? 'text-signal-green' : 'text-navy')}>
           {formatPercent(pct, {}, figures)}
         </b>
-        <span className="min-w-0 truncate text-signal-grey">{formatRupiahCompactPair(actual, target, '/', figures)}</span>
+        <span className={cn('min-w-0 text-signal-grey', tagged ? 'shrink-0' : 'truncate')}>
+          {formatRupiahCompactPair(actual, target, '/', figures)}
+        </span>
+        {tagged && (
+          <span data-not-uploaded="" className="shrink-0 rounded-pill bg-base px-1.5 py-px text-xs font-semibold text-signal-grey">
+            {t.own.notUploadedTag}
+          </span>
+        )}
       </span>
       <span aria-hidden="true" data-goal-bar={share} className="mt-[5px] block h-[5px] w-full overflow-hidden rounded-sm bg-base">
         <span className={cn('block h-full rounded-sm', tone === 'green' ? 'bg-signal-green' : 'bg-secondary')} style={{ width: `${width}%` }} />

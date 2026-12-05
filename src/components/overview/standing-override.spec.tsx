@@ -273,7 +273,8 @@ describe('AchievedCell (P18.3-T2 AC-8)', () => {
 
       const alert = await within(dialog).findByRole('alert');
       expect(alert).toHaveTextContent(message);
-      expect(alert).toHaveTextContent(code);
+      // P19.32-T1 AC-3 (ADR-0291 §2; UI-220): the code is logged and kept on the banner, never drawn.
+      expect(alert).toHaveAttribute('data-error-code', code);
       expect(screen.getByRole('dialog')).toBe(dialog);
       expect(within(dialog).getByRole('textbox', { name: 'Reason' })).toHaveValue('Typed reason');
       expect(within(dialog).getByRole('button', { name: 'Save' })).toBeEnabled();

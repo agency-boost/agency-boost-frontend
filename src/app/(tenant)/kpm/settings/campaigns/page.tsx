@@ -6,9 +6,8 @@ import { SettingsScreen } from '@/components/settings-screen';
 import { ActionMenu } from '@/components/ui/action-menu';
 import { ConfigBadge } from '@/components/ui/config-badge';
 import { EmptyState } from '@/components/ui/empty-state';
-import { POSTER_FILL } from '@/components/campaigns/campaign-parts';
+import { CampaignPictureField, type CampaignPicture } from '@/components/campaigns/campaign-picture-field';
 import { useLadder } from '@/components/ui/role-badge';
-import { DateField } from '@/components/ui/date-field';
 import { Button, Field, Select, Textarea, TextInput } from '@/components/ui/field';
 import { LineIcon } from '@/components/ui/line-icon';
 import { ResponsiveSheet } from '@/components/ui/responsive-sheet';
@@ -22,9 +21,8 @@ import { campaignsMessages } from '@/i18n/messages/campaigns';
 import { settingsMessages } from '@/i18n/messages/settings';
 import { settingsCampaignsMessages } from '@/i18n/messages/settings-campaigns';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
-import { figureWords, officeDay, officeDayEdge, POSTER_COLORS, ratioUnitsOf, type PosterColor } from '@/lib/campaigns';
+import { figureWords, officeDay, officeDayEdge, ratioUnitsOf } from '@/lib/campaigns';
 import { cn } from '@/lib/cn';
-import { suggestCode } from '@/lib/config-code';
 import { formatCalendarDay, formatDayRange, moneyPrefix, parseDecimal } from '@/lib/format';
 import { parseDigits, toMinor } from '@/lib/goals';
 import { useCan } from '@/lib/session';
@@ -280,42 +278,23 @@ export default function CampaignsSettingsPage() {
   function panel() {
     const isNew = editing === 'new';
     const structural = draft.kind === 'structural';
-    const ready = draft.title.trim() && draft.code.trim() && draft.startsAt
+    // P19.33-T4 (UI-227): no code to type — the server generates it from the title.
+    const ready = draft.title.trim() && draft.startsAt
       && (structural ? draft.window : draft.endsAt)
       && draft.requirements.every((r) => r.metricKey && r.value.trim() !== '');
     const setRow = (key: number, fields: Partial<RequirementDraft>) =>
       setDraft((n) => ({ ...n, requirements: n.requirements.map((r) => (r.key === key ? { ...r, ...fields } : r)) }));
     return (
       <div className="flex flex-col pb-2">
-        <div className="flex flex-wrap gap-3">
-          <Field label={t.fieldTitle} htmlFor="c-title" className="min-w-60 flex-1">
-            <TextInput
-              id="c-title"
-              value={draft.title}
-              disabled={busy}
-              onChange={(e) => setDraft((n) => ({
-                ...n,
-                title: e.target.value,
-                code: n.touched ? n.code : suggestCode(e.target.value),
-              }))}
-            />
-          </Field>
-          <Field
-            label={s.code}
-            htmlFor="c-code"
-            hint={isNew ? t.codeHintNew : t.codeHintEditing}
-            className="min-w-48"
-          >
-            <TextInput
-              id="c-code"
-              value={draft.code}
-              disabled={busy || !isNew}
-              onChange={(e) => setDraft((n) => ({
-                ...n, code: e.target.value.toUpperCase(), touched: e.target.value !== '',
-              }))}
-            />
-          </Field>
-        </div>
+        {/* P19.33-T4 (UI-227): *Kode* hidden — generated from the title on a create, and never changed by an edit. */}
+        <Field label={t.fieldTitle} htmlFor="c-title">
+          <TextInput
+            id="c-title"
+            value={draft.title}
+            disabled={busy}
+            onChange={(e) => setDraft((n) => ({ ...n, title: e.target.value }))}
+          />
+        </Field>
 
         {/*
           * D-fields (P18.2-T7 AC-9): what the agent's card draws — the tab it sits under, its section, the window
@@ -358,29 +337,29 @@ export default function CampaignsSettingsPage() {
           )}
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-3">
-          <Field
-            label={t.starts}
-            htmlFor="c-starts"
-            hint={structural ? undefined : t.startsHint}
-            className="min-w-48 flex-1"
-          >
-            <DateField
+        {/*
+          * P19.33-T4 (UI-227, mockup H): ***Bulan mulai / Bulan selesai*** — whole months, never free dates: the 1st of the
+          * first month to the last day of the last, in the office's calendar. A structural campaign has a start month alone.
+          */}
+        <div className="mt-3 grid grid-cols-2 gap-3">
+          <Field label={t.startMonth} htmlFor="c-starts">
+            <TextInput
               id="c-starts"
-              value={draft.startsAt}
+              type="month"
+              value={draft.startsAt.slice(0, 7)}
               disabled={busy}
-              onChange={(startsAt) => setDraft((n) => ({ ...n, startsAt }))}
-              className="w-full"
+              onChange={(e) => setDraft((n) => ({ ...n, startsAt: e.target.value ? `${e.target.value}-01` : '' }))}
             />
           </Field>
           {!structural && (
-            <Field label={t.ends} htmlFor="c-ends" className="min-w-48 flex-1">
-              <DateField
+            <Field label={t.endMonth} htmlFor="c-ends">
+              <TextInput
                 id="c-ends"
-                value={draft.endsAt}
+                type="month"
+                value={draft.endsAt.slice(0, 7)}
+                min={draft.startsAt.slice(0, 7) || undefined}
                 disabled={busy}
-                onChange={(endsAt) => setDraft((n) => ({ ...n, endsAt }))}
-                className="w-full"
+                onChange={(e) => setDraft((n) => ({ ...n, endsAt: e.target.value ? lastDayOf(e.target.value) : '' }))}
               />
             </Field>
           )}
@@ -390,6 +369,16 @@ export default function CampaignsSettingsPage() {
           <legend className="mb-1 text-sm font-semibold text-navy">{t.openTo}</legend>
           <p id="c-rungs-hint" className="mb-1.5 text-sm text-muted">{t.openToHint}</p>
           <div className="flex flex-wrap gap-x-4 gap-y-1.5" aria-describedby="c-rungs-hint">
+            {/* P19.33-T4 (UI-227): *Semua* first, ticked by default — no rung, which the API reads as everybody. */}
+            <label className={cn('flex items-center gap-2 text-md text-navy', CHECK_LINE_TOUCH)}>
+              <input
+                type="checkbox"
+                checked={draft.rungs.length === 0}
+                disabled={busy}
+                onChange={() => setDraft((n) => ({ ...n, rungs: [] }))}
+              />
+              {t.openToEverybody}
+            </label>
             {ladder.map((rung) => (
               <label key={rung.code} className={cn('flex items-center gap-2 text-md text-navy', CHECK_LINE_TOUCH)}>
                 <input
@@ -407,34 +396,13 @@ export default function CampaignsSettingsPage() {
           </div>
         </fieldset>
 
-        <div className="mt-3 flex flex-wrap items-end gap-3">
-          <Field label={t.posterEmoji} htmlFor="c-emoji" className="w-32">
-            <TextInput
-              id="c-emoji"
-              value={draft.emoji}
-              disabled={busy}
-              onChange={(e) => setDraft((n) => ({ ...n, emoji: e.target.value }))}
-            />
-          </Field>
-          <Field label={t.posterColour} htmlFor="c-color" className="min-w-40">
-            <Select
-              id="c-color"
-              value={draft.color}
-              disabled={busy}
-              onChange={(e) => setDraft((n) => ({ ...n, color: e.target.value as PosterColor }))}
-            >
-              {POSTER_COLORS.map((colour) => <option key={colour} value={colour}>{t.colours[colour]}</option>)}
-            </Select>
-          </Field>
-          {/* The poster as the card draws it, so the colour is seen and not only named. */}
-          <span
-            aria-hidden="true"
-            data-poster-preview
-            className={cn('flex h-10 w-16 items-center justify-center rounded-md text-xl', POSTER_FILL[draft.color])}
-          >
-            {draft.emoji}
-          </span>
-        </div>
+        {/* P19.33-T4 (UI-227, mockup H): ***Gambar*** — pasted or uploaded — in place of the emoji and the colour. */}
+        <CampaignPictureField
+          value={draft.picture}
+          title={draft.title}
+          disabled={busy}
+          onChange={(picture) => setDraft((n) => ({ ...n, picture, pictureChanged: true }))}
+        />
 
         <Field label={t.cardLine} htmlFor="c-blurb" hint={t.cardLineHint} className="mt-3">
           <TextInput
@@ -461,7 +429,9 @@ export default function CampaignsSettingsPage() {
           * smallest that keeps a campaign's requirements whole.
           */}
         <fieldset className="mt-3" aria-describedby="c-requirements-hint">
-          <legend className="mb-1 text-sm font-semibold text-navy">{t.toReach}</legend>
+          <legend className="mb-1 text-sm font-semibold text-navy">
+            {t.toReach} <em className="font-normal not-italic text-muted">{t.toReachOptional}</em>
+          </legend>
           <p id="c-requirements-hint" className="mb-1.5 text-sm text-muted">{t.toReachHint}</p>
           <ul className="flex flex-col gap-2.5">
             {draft.requirements.map((row, i) => {
@@ -487,7 +457,8 @@ export default function CampaignsSettingsPage() {
                         * activity, the five ratios, a unit's active agents.
                         */}
                       {metrics.filter((m) => m.campaign).map((m) => (
-                        <option key={m.key} value={m.key} disabled={taken.has(m.key)}>{m.name}</option>
+                        // P19.33-T4 (UI-227): the metric's name in the reader's language; the server's where none is held.
+                        <option key={m.key} value={m.key} disabled={taken.has(m.key)}>{t.metricNames[m.key] ?? m.name}</option>
                       ))}
                       {/* A requirement stored before the set existed stays on its own campaign, and goes back unchanged. */}
                       {row.metricKey && !measurable && (
@@ -574,7 +545,8 @@ export default function CampaignsSettingsPage() {
                 ...(structural && !isNew ? {} : { subtype: null }),
                 window: structural ? draft.window : 'campaign_dates',
                 appliesToOrgLevelCodes: draft.rungs,
-                poster: { emoji: draft.emoji.trim(), color: draft.color },
+                // P19.33-T4: the picture alone — the key just uploaded, or `null` taken off; nothing when untouched.
+                ...(draft.pictureChanged ? { poster: { image: draft.picture.key } } : {}),
                 blurb: draft.blurb.trim(),
                 description: draft.description.trim(),
                 startsAt: toInstant(draft.startsAt, 'start'),
@@ -582,7 +554,8 @@ export default function CampaignsSettingsPage() {
                 reward: draft.reward.trim(),
                 requirements,
               };
-              if (isNew) await createCampaign({ ...body, code: draft.code.trim() });
+              // P19.33-T4 (UI-227): no code — the server generates it from the title.
+              if (isNew) await createCampaign(body);
               else await updateCampaign(editing!, body);
               setEditing(null);
             })}
@@ -649,13 +622,11 @@ export default function CampaignsSettingsPage() {
 function draftOf(campaign: CampaignRow) {
   return {
     title: campaign.title,
-    code: campaign.code,
-    touched: true,
     kind: campaign.kind,
     window: campaign.window,
     rungs: campaign.appliesToOrgLevelCodes,
-    emoji: campaign.poster.emoji,
-    color: (POSTER_COLORS as readonly string[]).includes(campaign.poster.color) ? campaign.poster.color as PosterColor : 'navy',
+    picture: { key: null, previewUrl: campaign.poster.imageUrl ?? null } as CampaignPicture,
+    pictureChanged: false,
     blurb: campaign.blurb,
     description: campaign.description,
     startsAt: localDate(campaign.startsAt),
@@ -668,12 +639,19 @@ function draftOf(campaign: CampaignRow) {
 /** A new campaign's form: *Musiman* unless it is opened from *Struktural*'s filter. */
 function emptyDraft(kind: CampaignKindCode = 'seasonal') {
   return {
-    title: '', code: '', touched: false,
+    title: '',
     kind, window: (kind === 'structural' ? 'calendar_year' : 'campaign_dates') as CampaignWindowCode,
+    // P19.33-T4 (UI-227): *Semua* — no rung — by default.
     rungs: [] as string[],
-    // A poster to start from, which the Owner changes; the preview beside the fields shows it.
-    emoji: '🎯', color: 'navy' as PosterColor,
+    picture: { key: null, previewUrl: null } as CampaignPicture,
+    pictureChanged: false,
     blurb: '', description: '', startsAt: '', endsAt: '',
     reward: '', requirements: [] as RequirementDraft[],
   };
+}
+
+/** The last day of a `YYYY-MM` month, `YYYY-MM-DD` — calendar arithmetic on the month's own numbers (P19.33-T4). */
+function lastDayOf(month: string): string {
+  const [y, m] = month.split('-').map(Number);
+  return `${month}-${String(new Date(Date.UTC(y, m, 0)).getUTCDate()).padStart(2, '0')}`;
 }

@@ -1482,6 +1482,10 @@ const HOME_PAIRS: ReadonlyArray<[file: string, ours: string, theirs: string]> = 
   ['home.ts', 'HomeOfficeTeam', 'HomeOfficeTeamDto'],
   ['home.ts', 'HomeTeamUnit', 'HomeTeamUnitDto'],
   ['home.ts', 'HomeTeamUnitLeader', 'HomeTeamUnitLeaderDto'],
+  // P19.36 (ADR-0295): the 20 quotes, the agent's fourth tile, and the welcome tour.
+  ['home.ts', 'HomeQuoteText', 'HomeQuoteTextDto'],
+  ['home.ts', 'HomeAgentTile', 'HomeAgentTileDto'],
+  ['home.ts', 'TourView', 'TourDto'],
 ];
 
 describe('UI V1 Home’s read matches the API document (Phase 18.11 T11)', () => {
@@ -1492,6 +1496,11 @@ describe('UI V1 Home’s read matches the API document (Phase 18.11 T11)', () =>
 
   it('UI-100 the client reads GET /home, which the document has', () => {
     expect(doc.paths['/api/v1/home']?.get).toBeDefined();
+  });
+
+  it('P19.36-T2 AC-1 the client reads and walks the welcome tour, GET and POST /home/tour, which the document has', () => {
+    expect(doc.paths['/api/v1/home/tour']?.get).toBeDefined();
+    expect(doc.paths['/api/v1/home/tour']?.post).toBeDefined();
   });
 });
 

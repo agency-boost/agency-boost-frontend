@@ -29,7 +29,7 @@ import { askedFor, type AddAgentResult } from '@/lib/invites';
 import { useCan, useSession } from '@/lib/session';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { useOpenedOnce } from '@/lib/use-opened-once';
-import { leadsByRole } from '@/lib/field-nav';
+import { leadsByRole } from '@/lib/nav-rules';
 import { sampleUnitView } from '@/lib/sample-data';
 import {
   DEFAULT_PERIOD, keepView, lockedWords, productionToast, readUnitDashboard, storedView, unitPeriods, unitViews,

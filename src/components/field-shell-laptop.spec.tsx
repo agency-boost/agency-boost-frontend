@@ -269,3 +269,24 @@ describe('P19.1-T1 AC-4 the 64px icon rail from 1024 to 1279px (UI-114)', () => 
     expect((await axe(document.body, rules)).violations).toEqual([]);
   });
 });
+
+/**
+ * **"Financial Needs Analysis" in full in the sidebar too** (ADR-0290 §6; the walk of Phases 19.32–19.41, finding 5: the
+ * laptop's row read *Financial Nee…* beside its *Baru*). A row is 36px at least and grows to a second line where its name
+ * needs one; no name is cut. jsdom lays nothing out, so the row is its classes.
+ */
+describe('a sidebar row’s name (the walk of 19.32–19.41, finding 5)', () => {
+  afterEach(() => { route.path = '/goals'; });
+
+  it('is never cut: the row grows to a second line rather than an ellipsis', () => {
+    route.path = '/fna';
+    at(1280);
+    const link = within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: /Financial Needs Analysis/ });
+    const name = link.querySelector('[data-nav-label]') as HTMLElement;
+    expect(name).toHaveTextContent(/^Financial Needs Analysis$/);
+    expect(name.className).not.toMatch(/truncate|line-clamp|text-ellipsis|whitespace-nowrap/);
+    expect(name).toHaveClass('break-words');
+    expect(link).toHaveClass('min-h-9');
+    expect(link).not.toHaveClass('h-9');
+  });
+});

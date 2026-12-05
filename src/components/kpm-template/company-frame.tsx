@@ -53,7 +53,7 @@ export type CompanyTab = 'ladder' | 'products' | 'settings' | 'publish';
 
 /**
  * **A company's page** (P19.23-T4 AC-2; ADR-0278 §1; frames 29–40): its name, *‹ Perusahaan & template*, and its four
- * tabs — ***Jenjang · Produk & proposal · Pengaturan template · Terbitkan ke KPM***. The Default template (the Template
+ * tabs — ***Jenjang · Produk · Pengaturan template · Terbitkan ke KPM*** (*Produk* since P19.37, ADR-0296 §1). The Default template (the Template
  * library) has two: it has no products of its own and no KPM to publish to (ADR-0278 §2).
  *
  * **The tabs are the mockup's pills**: a white rounded group, the current one navy; on a phone one row of equal widths,

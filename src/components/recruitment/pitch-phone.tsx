@@ -1,6 +1,5 @@
 'use client';
 
-import { useId } from 'react';
 import { PlanIcon } from '@/components/plan/plan-icons';
 import { usePitchOpen } from '@/components/recruitment/pitch-open';
 import { ErrorBanner } from '@/components/ui/field';
@@ -9,12 +8,11 @@ import { recruitmentPitchMessages } from '@/i18n/messages/recruitment-pitch';
 import { cn } from '@/lib/cn';
 import { formatShortDay } from '@/lib/format';
 import { isHtmlDocument } from '@/lib/html-document';
-import { pitchRing, type PitchMaterialsView, type PitchSlot } from '@/lib/recruitment-pitch';
+import type { PitchMaterialsView, PitchSlot } from '@/lib/recruitment-pitch';
 
 /**
- * **Pitch Materials on a phone** (UI V1, UI-107; `attack-plan-mobile` 6; Mobile only, the agents' tab): a progress ring
- * and one line in place of the pink banner — *Recruitment Pitch belum lengkap · 2 belum ada* — then **Wajib** and
- * **Opsional**, each with its count, and one row per document: a file glyph, the document's English name as the app
+ * **Pitch Materials on a phone** (UI V1, UI-107; `attack-plan-mobile` 6; Mobile only, the agents' tab): since P19.33-T5
+ * (UI-234) one list of all six, equal — the ring, its line and the *Wajib* / *Opsional* groups gone — one row per document: a file glyph, the document's English name as the app
  * names it (the server's title, UI-107), then the file's name and day with a small *Lihat*, or *Belum diunggah*.
  *
  * **No state pills** (the owner: there is no *Terunggah* or *Perlu konfirmasi* to an agent) and no file size (*< 1 KB*
@@ -25,48 +23,16 @@ import { pitchRing, type PitchMaterialsView, type PitchSlot } from '@/lib/recrui
  */
 export function PhonePitch({ view }: { view: PitchMaterialsView }) {
   const t = useMessages(recruitmentPitchMessages);
-  const required = view.slots.filter((s) => s.required);
-  const optional = view.slots.filter((s) => !s.required);
-  const uploaded = required.filter((s) => s.file !== null || !!s.link).length;
-  const missing = required.length - uploaded;
-  const share = required.length === 0 ? 1 : uploaded / required.length;
+  /*
+   * **All six equal** (P19.33-T5 AC-3; UI-234 of 24 November, mockup M): one list in the office's order — no ring, no
+   * *Recruitment Pitch belum lengkap · n belum ada* line, no *Wajib* and *Opsional* groups.
+   */
   return (
     <div data-layout="phone-pitch">
-      <div className="mt-3 flex items-center gap-3 rounded-lg bg-card p-3" data-state={missing === 0 ? 'complete' : 'incomplete'}>
-        <span
-          role="img"
-          aria-label={t.uploadedRing({ done: uploaded, total: required.length })}
-          // The ring's share as a conic fill: the accent over the grey pill ground, never a colour alone (the figure says it).
-          style={{ background: `conic-gradient(var(--color-primary) ${share * 360}deg, var(--color-pill-grey) 0)` }}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full"
-        >
-          <span aria-hidden="true" className="flex h-[2.125rem] w-[2.125rem] items-center justify-center rounded-full bg-card text-sm font-bold text-navy">
-            {pitchRing(uploaded, required.length)}
-          </span>
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="m-0 text-md font-bold text-navy">{missing === 0 ? t.completeTitle : t.incompleteTitle}</p>
-          <p className="m-0 mt-0.5 text-sm text-muted">{missing === 0 ? t.allUploaded : t.missingCount({ n: missing })}</p>
-        </div>
-      </div>
-      <Group label={t.requiredGroup} slots={required} />
-      {optional.length > 0 && <Group label={t.optionalGroup} slots={optional} />}
-    </div>
-  );
-}
-
-function Group({ label, slots }: { label: string; slots: readonly PitchSlot[] }) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id}>
-      <h2 className="mx-0.5 mb-1.5 mt-3.5 flex items-baseline gap-1.5 text-lg font-bold text-navy">
-        <span id={id}>{label}</span>
-        <span className="text-sm font-semibold text-muted">{slots.length}</span>
-      </h2>
-      <ul className="m-0 list-none overflow-hidden rounded-lg bg-card p-0">
-        {slots.map((slot) => <Row key={slot.slot} slot={slot} />)}
+      <ul aria-label={t.allMaterials} className="m-0 mt-3 list-none overflow-hidden rounded-lg bg-card p-0">
+        {view.slots.map((slot) => <Row key={slot.slot} slot={slot} />)}
       </ul>
-    </section>
+    </div>
   );
 }
 

@@ -101,10 +101,35 @@ export interface Lead {
    * learns what was proposed on a downline's lead (decision 4). Optional, so an older answer reads as none.
    */
   proposals?: LeadProposals | null;
+  /**
+   * **The Financial Needs Analysis saved on the lead, for its owner only** (P19.39; ADR-0298 §6): when — the card's
+   * *Financial Needs Analysis · <date>*. `null` on a lead with none and on every lead the reader does not own. Optional,
+   * so an older answer reads as none.
+   */
+  fna?: LeadFna | null;
   version: number;
   flags: LeadFlag[];
   /** How late, in the office's own days. `null` unless `flags` carries `overdue`. */
   overdueDays: number | null;
+}
+
+/**
+ * `Lead.fna`: when the analysis was last saved, and — since P19.43-T2 AC-3 (ADR-0303 §3) — where its ladder stood, read
+ * from the result as it was saved: the document icon's sheet draws *Laporan <date> · Tangga n dari 5 · <layer>* from it.
+ */
+export interface LeadFna {
+  savedAt: string;
+  /** `focus`: the first tangga not done, or `null` when all five are. Absent from an older answer, read as none. */
+  ladder?: { reached: number; focus: number | null } | null;
+}
+
+/**
+ * **Whether a lead shows the document icon** (P19.43-T2 AC-2; ADR-0303 §2; §4.1 (2 Dec)): it has a Financial Needs
+ * Analysis or at least one proposal, draft or sent — on the reader's own lead, which is the only one the server answers
+ * either on. A lead with neither shows WhatsApp only.
+ */
+export function hasLeadTools(lead: Pick<Lead, 'fna' | 'proposals'>): boolean {
+  return !!lead.fna || (lead.proposals?.count ?? 0) > 0;
 }
 
 /** `Lead.proposals`: the lead's live proposals, drafts included, the latest one's products, the last client (ADR-0257). */
@@ -118,6 +143,22 @@ export interface LeadProposals {
   latestDone: LeadLatestDoneProposal | null;
   /** **What step 1 starts from for this lead** (P19.14-T1 AC-5; ADR-0254 §4): the last client, the age moved up. */
   client: LeadProposalClient | null;
+  /**
+   * **What ② *Data* starts from after the lead's own answers** (P19.43-T1 AC-2; ADR-0303 §1): the last proposal's
+   * insured, the age today — no draft exists before the first product. Absent from an older answer.
+   */
+  insured?: LeadProposalInsured | null;
+}
+
+/** `LeadProposals.insured`: a proposal's *Tertanggung*, as `ProposalInsured` (`proposals.ts`) holds it. */
+export interface LeadProposalInsured {
+  relation: 'client' | 'spouse' | 'child' | 'other';
+  name: string | null;
+  age: number;
+  ageSetOn: string;
+  birthDate: string | null;
+  gender: LeadGender;
+  smoker: boolean;
 }
 
 /** `LeadProposals.latestDone`. */
@@ -176,12 +217,40 @@ export interface LeadProposalNote {
   products: string[];
 }
 
-/** One line of a lead's *Riwayat*: a move along its ladder, or a proposal made. */
-export type LeadHistoryEntry = LeadMove | LeadProposalNote;
+/**
+ * **A *Riwayat* line a sales tool wrote** (P19.43-T3 AC-4; ADR-0303 §5): `fna` — *Financial Needs Analysis disimpan*, on
+ * every *Simpan di lead*; `proposal_sent` — *Proposal dikirim lewat WhatsApp*, on every *Kirim*, linked to its proposal
+ * while it exists. The owner's alone.
+ */
+export interface LeadToolNote {
+  kind: 'fna' | 'proposal_sent';
+  at: string;
+  proposalId: string | null;
+}
+
+/** One line of a lead's *Riwayat*: a move along its ladder, a proposal made, an analysis saved or a proposal sent. */
+export type LeadHistoryEntry = LeadMove | LeadProposalNote | LeadToolNote;
+
+/**
+ * **The client's answers Proposal and the Financial Needs Analysis share, kept on the lead** (P19.42-T4 AC-3; ADR-0302
+ * §6; OD-618): *Umur* (the age at the next birthday **today**, the server's), the date of birth it came from, *Kelamin*
+ * and *Merokok* — the latest from either flow. The owner's own lead only; `null` otherwise and until one is given.
+ */
+export interface LeadClientAnswers {
+  age: number | null;
+  birthDate: string | null;
+  gender: LeadGender | null;
+  smoker: boolean | null;
+  /** When the latest answer was given: the latest wins. */
+  setAt: string;
+  from: 'proposal' | 'fna';
+}
 
 /** One lead read by its id: the list's shape, and its *Riwayat*, oldest first (UI-105; P19.7-T2). */
 export interface LeadDetail extends Lead {
   history: LeadHistoryEntry[];
+  /** P19.42-T4 AC-3: absent from an older API, read as none. */
+  clientAnswers?: LeadClientAnswers | null;
 }
 
 export interface LeadPage {
@@ -405,6 +474,15 @@ export const setLeadStatus = (id: string, statusCode: string, version?: number) 
 /** Closing, or reopening. Its own act, and its own permission. */
 export const setLeadOutcome = (id: string, outcome: LeadOutcome | null, version?: number) =>
   api<Lead>(`/leads/${id}/outcome`, { method: 'PATCH', body: { outcome, version } });
+
+/**
+ * **`PUT /leads/:id/client-answers`** (P19.42-T4 AC-3; OD-618): the Financial Needs Analysis' *Tentang klien* kept on the
+ * lead, so Proposal ② starts from it — *Umur* (an age, or a date of birth the server works it out from), *Kelamin*,
+ * *Merokok*; any of them. The reader's own lead only (`404` otherwise). Not pinned: the latest answer wins.
+ */
+export const setLeadClientAnswers = (
+  id: string, body: { age?: number | null; birthDate?: string | null; gender?: LeadGender | null; smoker?: boolean | null },
+) => api<{ clientAnswers: LeadClientAnswers }>(`/leads/${id}/client-answers`, { method: 'PUT', body });
 
 export const deleteLead = (id: string) =>
   api<{ id: string; deletedAt: string }>(`/leads/${id}`, { method: 'DELETE' });

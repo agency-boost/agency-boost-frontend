@@ -1,34 +1,36 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
-import { Button, ButtonLink, Card, ErrorBanner, Field, TextInput } from '@/components/ui/field';
+import { DeadLinkCard, InviterCard } from '@/components/join/inviter-card';
+import { Button, ButtonLink, Card, ErrorBanner } from '@/components/ui/field';
 import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { previewInvite, redeemInvite, type InvitePreview } from '@/lib/join';
 import { acceptInvite, inviteTokenOf, readInviteBanner, type InviteBanner } from '@/lib/invites';
-import { formatCalendarDay } from '@/lib/format';
 import { signInPathFrom } from '@/lib/return-path';
 import { useSession } from '@/lib/session';
 import { landingFor } from '@/lib/landing';
 import { RoleShell } from '@/components/role-shell';
-import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
+import { useMessages } from '@/i18n/language-provider';
 import { joinMessages } from '@/i18n/messages/join';
 import { LinkBranding } from '@/components/branding/link-branding';
 
 /**
- * Opening a leader's invite link, or typing their code.
+ * **Opening a leader's link** (P19.32-T1; ADR-0291 §1, §2; UI-219, UI-220 (24 Nov); the stop motion's section A).
  *
- * The prototype validates nothing — any non-empty string resolves to the same hardcoded
- * office and leader (`Overall.html:8846-8859`). Here the code is checked before anything
- * is written, and the joiner is shown **whose unit and which office** before they accept:
- * this path skips approval, so the one moment to understand it is this one.
+ * **Link-only.** Nobody types a code: there is no field, no *Kode undangan*, no *Use a different code* — a person joins
+ * through the link (or its QR, or its WhatsApp share) and nothing else. The link opens, **signed out**, on who invites —
+ * photo, NAME with the AB / AAB label, the KPM and its insurer — with *Buat akun & bergabung* (the registration form,
+ * which joins the team as the account is made) and *Sudah punya akun? Masuk* (back here, signed in, to join in one step).
+ * A link that opens nothing reads *Tautan tidak berlaku · Minta tautan baru ke leader Anda.*, never a code.
+ *
+ * The prototype validates nothing — any non-empty string resolves to the same hardcoded office and leader
+ * (`Overall.html:8846-8859`). Here the link is read before anything is written, and joining is a separate tap.
  */
 export default function JoinPage() {
   return (
-    // `useSearchParams` needs a boundary, and the link somebody opens carries the code
-    // in the query string.
+    // `useSearchParams` needs a boundary, and the link carries the code in the query string.
     <Suspense fallback={<Waiting />}>
       {/* P19.6-T1 AC-13 (ADR-0218 §9): an invitation's KPM — its logo and colours; AgencyBoost's without one. */}
       <LinkBranding />
@@ -49,33 +51,137 @@ function Waiting() {
 
 function Join() {
   const params = useSearchParams();
-  // A leader's invite to one person (P18.8-T3 AC-4): its own page, not the leader-code check below.
+  // A leader's invite to one person (P18.8-T3 AC-4): its own banner, drawn the same way.
   const inviteToken = inviteTokenOf(params);
   if (inviteToken) return <InviteJoin token={inviteToken} />;
-  return <CodeJoin />;
+  return <LinkJoin code={params.get('code')?.trim() || null} />;
+}
+
+/** A refusal that means *the link opens nothing* — `404` or `410` — rather than *not now* (a limit, the network). */
+const isDeadLink = (err: ApiError) => err.code === 'NOT_FOUND' || err.code === 'ORG_INVITE_EXPIRED';
+
+/**
+ * **A leader's link** (`/join?code=…`; ADR-0236 §1, ADR-0291 §1). Read before anybody signs in. Signed out: the two
+ * doors. Signed in with no KPM yet — or waiting in the code's — *Terima dan bergabung* places them at once. Already in a
+ * KPM: told so, with the way back.
+ */
+function LinkJoin({ code }: { code: string | null }) {
+  const router = useRouter();
+  const { me, loading, reload } = useSession();
+  const t = useMessages(joinMessages).link;
+  const [preview, setPreview] = useState<InvitePreview | null>(null);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [dead, setDead] = useState(code === null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (!code) return;
+    let live = true;
+    previewInvite(code)
+      .then((read) => { if (live) setPreview(read); })
+      .catch((err) => {
+        if (!live) return;
+        const shown = toDisplayError(err);
+        if (isDeadLink(shown)) setDead(true);
+        else setError(shown);
+      });
+    return () => { live = false; };
+  }, [code]);
+
+  async function accept() {
+    if (!code) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await redeemInvite(code);
+      await reload();
+      router.replace('/');
+    } catch (err) {
+      const shown = toDisplayError(err);
+      if (isDeadLink(shown)) setDead(true);
+      else setError(shown);
+      setBusy(false);
+    }
+  }
+
+  /*
+   * **In an office means active in one** (P19.10-T2 AC-3; ADR-0236 §2). Somebody still waiting — registered to an office,
+   * with a request open or none — is placed by a link from that office; one from another office is refused by the server,
+   * in words that say so.
+   */
+  const alreadyIn = me?.membership?.status === 'active';
+  const here = code ? `?code=${encodeURIComponent(code)}` : '';
+
+  return (
+    <RoleShell title={t.title} allowSignedOut>
+      <Card className="mx-auto max-w-md">
+        {error && <div className="mb-3"><ErrorBanner {...error} /></div>}
+        {dead ? (
+          <DeadLinkCard />
+        ) : !preview ? (
+          !error && <Skeleton label={t.checking}><SkeletonText lines={3} /></Skeleton>
+        ) : alreadyIn && me ? (
+          <div className="rounded-md border border-hairline bg-base p-3">
+            <p className="text-md text-navy">{t.alreadyIn}</p>
+            <p className="mt-1 text-sm text-muted">{t.alreadyInLine}</p>
+            {/* The way out: somebody who opened a colleague's link by mistake. */}
+            <ButtonLink href={landingFor(me)} variant="secondary" className="mt-3">{t.backToWork}</ButtonLink>
+          </div>
+        ) : (
+          <InviterCard
+            name={preview.leaderName}
+            role={preview.leaderRole}
+            levelCode={preview.leaderLevelCode}
+            photoUrl={preview.leaderPhotoUrl}
+            kpmName={preview.kpmName}
+            companyName={preview.companyName}
+          >
+            {!loading && !me ? (
+              <>
+                {/* *Buat akun* is the registration form, insurer locked, joining the team as the account is made. */}
+                <ButtonLink href={`/register${here}`} className="w-full">{t.create}</ButtonLink>
+                <ButtonLink href={signInPathFrom({ pathname: '/join', search: here })} variant="secondary" className="w-full">
+                  {t.signIn}
+                </ButtonLink>
+              </>
+            ) : (
+              <Button className="w-full" disabled={busy || loading} onClick={() => void accept()}>
+                {busy ? t.joining : t.accept}
+              </Button>
+            )}
+          </InviterCard>
+        )}
+      </Card>
+    </RoleShell>
+  );
 }
 
 /**
- * **A leader's invite, for an account that exists** (P18.8-T3 AC-4, ADR-0170 §4, case d): the banner, read before
- * anybody signs in, and — signed in as the account the code belongs to — *Accept and join*, which places them under
- * the leader at once and sends them to their landing: their activation, for a new hire. Signed out, it says to sign
- * in and comes back here after. The server refuses an account the code is not theirs (404) and one already in an
- * office (409), in its own words.
+ * **A leader's invite, to one person** (`/join?invite=…`; P18.8-T3 AC-4, ADR-0170 §4): the same card. Signed out, *Buat
+ * akun & bergabung* registers on the invite, and an invite whose agent code already has an account offers *Masuk* alone;
+ * signed in, *Terima dan bergabung*. The server refuses an account the code is not theirs and one already in an office,
+ * in its own words.
  */
 function InviteJoin({ token }: { token: string }) {
   const router = useRouter();
   const { me, loading, reload } = useSession();
   const [banner, setBanner] = useState<InviteBanner | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
+  const [dead, setDead] = useState(false);
   const [busy, setBusy] = useState(false);
-  const t = useMessages(joinMessages).invite;
-  const figures = useFigureLanguage();
+  const words = useMessages(joinMessages);
+  const t = words.invite;
 
   useEffect(() => {
     let live = true;
     readInviteBanner(token)
       .then((b) => { if (live) setBanner(b); })
-      .catch((err) => { if (live) setError(toDisplayError(err)); });
+      .catch((err) => {
+        if (!live) return;
+        const shown = toDisplayError(err);
+        if (isDeadLink(shown)) setDead(true);
+        else setError(shown);
+      });
     return () => { live = false; };
   }, [token]);
 
@@ -94,194 +200,37 @@ function InviteJoin({ token }: { token: string }) {
 
   const here = `?invite=${encodeURIComponent(token)}`;
   return (
-    <RoleShell title={t.title} subtitle={t.subtitle} allowSignedOut>
-      <Card>
-        {error && <ErrorBanner {...error} />}
-        {!banner && !error && <Skeleton label={t.checking}><SkeletonText lines={3} /></Skeleton>}
+    <RoleShell title={t.title} allowSignedOut>
+      <Card className="mx-auto max-w-md">
+        {error && <div className="mb-3"><ErrorBanner {...error} /></div>}
+        {dead && <DeadLinkCard />}
+        {!banner && !error && !dead && <Skeleton label={t.checking}><SkeletonText lines={3} /></Skeleton>}
         {banner && (
-          <div>
-            <div className="rounded-md border-l-4 border-l-primary bg-base p-3">
-              <p className="font-display text-lg font-bold text-navy">{t.banner({ leader: banner.leaderName, kpm: banner.kpm.code })}</p>
-              <p className="mt-1 text-md text-muted">{banner.kpm.branchName} · {banner.companyName}</p>
-              <p className="mt-1 text-md text-navy">{t.details({ code: banner.agentCode, date: formatCalendarDay(banner.joinDate, figures) })}</p>
-            </div>
+          <InviterCard
+            name={banner.leaderName}
+            role={banner.leaderRole}
+            levelCode={banner.leaderLevelCode}
+            photoUrl={banner.leaderPhotoUrl}
+            kpmName={banner.kpm.branchName}
+            companyName={banner.companyName}
+          >
             {!loading && !me ? (
-              <div className="mt-4">
-                <p className="text-md text-navy">{t.signedOut}</p>
-                <ButtonLink href={signInPathFrom({ pathname: '/join', search: here })} className="mt-3">
-                  {t.signIn}
-                </ButtonLink>
-                {!banner.existingAccount && (
-                  <p className="mt-2 text-sm text-muted">
-                    {t.noAccount}{' '}
-                    <Link href={`/register${here}`} className="underline">{t.createOne}</Link>.
-                  </p>
-                )}
-              </div>
+              banner.existingAccount ? (
+                <ButtonLink href={signInPathFrom({ pathname: '/join', search: here })} className="w-full">{t.signIn}</ButtonLink>
+              ) : (
+                <>
+                  <ButtonLink href={`/register${here}`} className="w-full">{words.link.create}</ButtonLink>
+                  <ButtonLink href={signInPathFrom({ pathname: '/join', search: here })} variant="secondary" className="w-full">
+                    {words.link.signIn}
+                  </ButtonLink>
+                </>
+              )
             ) : (
-              <Button className="mt-4" disabled={busy || loading} onClick={() => void accept()}>
+              <Button className="w-full" disabled={busy || loading} onClick={() => void accept()}>
                 {busy ? t.accepting : t.accept}
               </Button>
             )}
-          </div>
-        )}
-      </Card>
-    </RoleShell>
-  );
-}
-
-function CodeJoin() {
-  const params = useSearchParams();
-  const router = useRouter();
-  const { me, loading, reload } = useSession();
-
-  const [code, setCode] = useState(params.get('code') ?? '');
-  const [preview, setPreview] = useState<InvitePreview | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [checking, setChecking] = useState(false);
-  const t = useMessages(joinMessages).code;
-
-  const fromLink = params.get('code');
-
-  // A link arrives with the code already in it, so the check runs without being asked.
-  useEffect(() => {
-    if (!fromLink) return;
-    setChecking(true);
-    void previewInvite(fromLink)
-      .then(setPreview)
-      .catch((err) => setError(toDisplayError(err)))
-      .finally(() => setChecking(false));
-  }, [fromLink]);
-
-  async function check(event: React.FormEvent) {
-    event.preventDefault();
-    setChecking(true);
-    setError(null);
-    setPreview(null);
-    try {
-      setPreview(await previewInvite(code));
-    } catch (err) {
-      setError(toDisplayError(err));
-    } finally {
-      setChecking(false);
-    }
-  }
-
-  async function accept() {
-    setBusy(true);
-    setError(null);
-    try {
-      await redeemInvite(preview!.code);
-      await reload();
-      router.replace('/');
-    } catch (err) {
-      setError(toDisplayError(err));
-      setBusy(false);
-    }
-  }
-
-  /*
-   * **In an office means active in one** (P19.10-T2 AC-3; ADR-0236 §2). Somebody still waiting — registered to an office,
-   * with a request open or none — is placed by a code from that office, so they get the form; a code from another
-   * office is refused by the server, in words that say so.
-   */
-  const alreadyIn = me?.membership?.status === 'active';
-  /*
-   * **Signed out, the code goes with them** (P19.10-T2 AC-1): *Sign in* comes back here, and *Create one* registers on
-   * the code, which joins the leader's unit as the account is made. Until then both dropped it, and a newcomer on a
-   * leader's link ended up registered to the office and waiting for somebody to approve them.
-   */
-  const carried = code.trim();
-  const signInHref = carried ? signInPathFrom({ pathname: '/join', search: `?code=${encodeURIComponent(carried)}` }) : '/login';
-  const registerHref = carried ? `/register?code=${encodeURIComponent(carried)}` : '/register';
-
-  return (
-    <RoleShell
-      title={t.title}
-      subtitle={t.subtitle}
-      // Opened from an emailed link by somebody who may have no account yet: it says *Sign in first* itself.
-      allowSignedOut
-    >
-
-      <Card>
-        {error && <ErrorBanner {...error} />}
-
-        {!loading && !me && (
-          <div className="mb-4 rounded-md border border-hairline bg-base p-3">
-            <p className="text-md text-navy">{t.signInFirst}</p>
-            <ButtonLink href={signInHref} className="mt-3">
-              {t.signIn}
-            </ButtonLink>
-            <p className="mt-2 text-sm text-muted">
-              {t.noAccount({ link: (words) => <Link href={registerHref} className="underline">{words}</Link> })}
-            </p>
-          </div>
-        )}
-
-        {alreadyIn && (
-          <div className="rounded-md border border-hairline bg-base p-3">
-            <p className="text-md text-navy">{t.alreadyIn}</p>
-            <p className="mt-1 text-sm text-muted">{t.alreadyInLine}</p>
-            {/* The way out. Somebody who opened a colleague's invite by mistake was told
-                this and then given nothing — no link, and until 2026-09-06 no sidebar
-                either, so the browser's back button was the only exit. */}
-            <ButtonLink href={landingFor(me)} variant="secondary" className="mt-3">
-              {t.backToWork}
-            </ButtonLink>
-          </div>
-        )}
-
-        {/* UI-086 (Phase 18.11 T9): somebody already in an office is told so and given the way back — no field, no
-            button they cannot use; the server refuses them a code whatever they type (`POST /join/redeem`). */}
-        {!alreadyIn && !preview && (
-          <form onSubmit={check} className="flex flex-col gap-4" noValidate>
-            <Field
-              label={t.label}
-              htmlFor="code"
-              hint={t.hint}
-            >
-              <TextInput
-                id="code"
-                autoComplete="off"
-                autoCapitalize="characters"
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-                invalid={Boolean(error)}
-              />
-            </Field>
-            <Button type="submit" disabled={checking || code.trim().length < 4}>
-              {checking ? t.checking : t.check}
-            </Button>
-          </form>
-        )}
-
-        {!alreadyIn && preview && (
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-wide text-muted">
-              {t.inviteFor}
-            </p>
-            <p className="mt-1 font-display text-xl font-bold text-navy">{preview.kpmLabel}</p>
-            <p className="mt-1 text-md text-navy">{t.reportTo({ leader: <strong>{preview.leaderName}</strong> })}</p>
-            <p className="mt-3 text-md text-muted">{t.straightAway}</p>
-
-            <div className="mt-4 flex flex-wrap gap-2">
-              <Button disabled={busy || alreadyIn || !me} onClick={() => void accept()}>
-                {busy ? t.joining : t.accept}
-              </Button>
-              <Button
-                variant="secondary"
-                disabled={busy}
-                onClick={() => {
-                  setPreview(null);
-                  setError(null);
-                }}
-              >
-                {t.different}
-              </Button>
-            </div>
-          </div>
+          </InviterCard>
         )}
       </Card>
     </RoleShell>

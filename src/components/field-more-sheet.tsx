@@ -198,6 +198,7 @@ export function MoreSheet({
                     extra={Boolean(group.tag)}
                     soon={t.soon}
                     doneSuffix={t.doneSuffix}
+                    fresh={t.fresh}
                     dot={item.id === 'surveys' && surveyDot}
                     dotSuffix={t.surveyWaiting}
                   />
@@ -249,8 +250,8 @@ function SheetTag({ tag, words }: { tag: FieldGroupTag; words: { owner: string; 
  * named in words for a screen reader, as the sidebar's *Upcoming* items are.
  */
 function Tile({
-  item, extra = false, soon, doneSuffix, dot = false, dotSuffix = '',
-}: { item: FieldDestination; extra?: boolean; soon: string; doneSuffix: string; dot?: boolean; dotSuffix?: string }) {
+  item, extra = false, soon, doneSuffix, dot = false, dotSuffix = '', fresh = '',
+}: { item: FieldDestination; extra?: boolean; soon: string; doneSuffix: string; dot?: boolean; dotSuffix?: string; fresh?: string }) {
   /*
    * **A live count rides the icon** (P19.2-T1 AC-9): the Super Admin's *Leaders past the limit*, as the console's drawer
    * drew its badge — the alert-red pill at the icon's corner, and the number in the tile's name. No field item has one.
@@ -263,14 +264,24 @@ function Tile({
         'flex h-12 w-12 items-center justify-center rounded-[14px]',
         item.active
           ? 'bg-secondary text-secondary-contrast'
-          : extra ? 'bg-primary-50 text-primary-ink' : 'bg-pill-grey text-secondary-ink',
+          : extra || item.fresh ? 'bg-primary-50 text-primary-ink' : 'bg-pill-grey text-secondary-ink',
         item.soon && 'opacity-50',
-        (count > 0 || dot) && 'relative',
+        (count > 0 || dot || item.fresh) && 'relative',
       )}
     >
       <NavIcon name={item.icon} className="h-[22px] w-[22px]" />
       {/* P19.5-T4 (C-R2): the red dot on *Survei* while a survey waits, said in its name. */}
       {dot && <span data-survey-dot="" className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-card bg-alert" />}
+      {/*
+        * P19.35-T3 AC-2 (UI-245 (24 Nov); stop motion Q): the small orange *Baru* at the icon's corner — drawn from its data,
+        * so the tile's words stay its name, and said in the link's name below.
+        */}
+      {item.fresh && fresh && (
+        <span
+          data-tile-fresh={fresh}
+          className="absolute -right-2.5 -top-1.5 rounded-[7px] bg-primary px-1 text-2xs font-extrabold leading-tight text-primary-contrast after:content-[attr(data-tile-fresh)]"
+        />
+      )}
       {count > 0 && (
         <span className="absolute -right-1 -top-1 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-pill bg-alert px-1 text-2xs font-bold text-white">
           {count}
@@ -293,13 +304,15 @@ function Tile({
       href={item.href}
       aria-current={item.active ? 'page' : undefined}
       // A count is in the name, as the sidebar's rail says it (*Leaders past the limit, 2*); none otherwise.
-      aria-label={count > 0 ? `${item.short}, ${count}` : dot ? `${item.short}${dotSuffix}` : undefined}
+      aria-label={count > 0 ? `${item.short}, ${count}` : dot ? `${item.short}${dotSuffix}` : item.fresh && fresh ? `${item.short}, ${fresh}` : undefined}
       data-tile={item.id}
       className={cn(face, 'text-ink hover:bg-hover-row', item.active && 'font-semibold')}
     >
       {icon}
-      <span className="line-clamp-2">{item.short}</span>
+      {/* Its name in full, on as many lines as it takes (ADR-0290 §6: *Financial Needs Analysis* on three; stop motion `0-menu`). */}
+      <span className="break-words">{item.short}</span>
       {item.done && <span className="sr-only">{doneSuffix}</span>}
+
     </Link>
   );
 }

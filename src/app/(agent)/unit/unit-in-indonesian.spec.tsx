@@ -176,7 +176,8 @@ describe('P18.10-T4 the Unit Dashboard in Indonesian', () => {
     show(NEW_HIRE_VIEW);
     await roster();
     expect(within(panel()).getByRole('button', {
-      name: 'Belum diunggah untuk Siti Rahma, jadi tidak dihitung dalam total ini. Belum ada penjualan pertama untuk Yanti Puspita, new hire, jadi tidak dihitung dalam total ini.',
+      // P19.33-T1 (R3): the target is every goal, and who is counted with their own number.
+      name: 'Target = goal tahunan 12 orang. Belum diunggah untuk Siti Rahma: dihitung dengan angka mereka sendiri. Belum ada penjualan pertama untuk Yanti Puspita, new hire, jadi tidak dihitung dalam total ini.',
     })).toBeInTheDocument();
     noEnglishLeft();
   });

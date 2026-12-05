@@ -31,6 +31,13 @@ const TINTS = [
   'bg-teal/15 text-teal-ink',
 ] as const;
 
+/**
+ * **On navy, a filled light circle** (the browser walk of Phases 19.32–19.41, finding B; stop motion P's `.sti`, `.pri2`):
+ * the soft tints are see-through, and on *Bintang KPM*'s and *Naik tier*'s navy their dark initials vanished (*IP*, *SP*, *MH*
+ * on a dark ground). The card's white with navy initials, 14.06:1, as the stop motion draws them — for every person alike.
+ */
+export const ON_NAVY_TONE = 'bg-card text-navy font-extrabold';
+
 export function tintFor(seed: string): string {
   let hash = 0;
   for (const ch of seed) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
@@ -54,6 +61,7 @@ export function Avatar({
   photoUrl,
   seed,
   size = 36,
+  onNavy = false,
   className,
 }: {
   name: string;
@@ -62,6 +70,8 @@ export function Avatar({
   seed?: string;
   /** In px: 28 (an upline), 32, 36, 40, 44. */
   size?: number;
+  /** Drawn on a navy surface: `ON_NAVY_TONE` in place of the person's tint, the initials' and a loading photo's. */
+  onNavy?: boolean;
   className?: string;
 }) {
   const [broken, setBroken] = useState(false);
@@ -70,6 +80,7 @@ export function Avatar({
   const box = cn('inline-flex shrink-0 items-center justify-center overflow-hidden rounded-full font-bold', className);
   // Initials at about a third of the circle, never under 12px (UI-008: *nothing under 12px, at any width*; T16).
   const style = { width: size, height: size, fontSize: Math.max(AVATAR_MIN_TEXT_PX, Math.round(size * 0.36)) };
+  const tone = onNavy ? ON_NAVY_TONE : tintFor(seed ?? name);
   if (photoUrl && !broken) {
     return (
       // A member's photo is a user upload served from storage: `next/image` would need its host configured.
@@ -79,7 +90,7 @@ export function Avatar({
         alt=""
         aria-hidden="true"
         data-loaded={loaded === photoUrl ? '' : undefined}
-        className={cn(box, 'object-cover', loaded !== photoUrl && tintFor(seed ?? name))}
+        className={cn(box, 'object-cover', loaded !== photoUrl && tone)}
         style={style}
         onLoad={() => setLoaded(photoUrl)}
         onError={() => setBroken(true)}
@@ -87,7 +98,7 @@ export function Avatar({
     );
   }
   return (
-    <span aria-hidden="true" className={cn(box, tintFor(seed ?? name))} style={style}>
+    <span aria-hidden="true" className={cn(box, tone)} style={style}>
       {initialsFor(name)}
     </span>
   );

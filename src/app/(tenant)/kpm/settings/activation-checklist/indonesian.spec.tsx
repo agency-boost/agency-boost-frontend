@@ -81,12 +81,12 @@ describe('P18.10-T4 Settings › Activation checklist in Indonesian', () => {
   it('AC-2 P19.21-T3 AC-3 says the note, the cards and their lines in Indonesian, as the mockup words them', async () => {
     render();
     expect(await screen.findByText(
-      'New hire mendapat versi 1 · 90 hari. Perubahan menjadi versi baru, hanya untuk new hire berikutnya.',
+      'New hire mendapat versi 1 · 90 hari. Perubahan berlaku untuk semua new hire, termasuk yang sedang berjalan.',
     )).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Activation checklist', level: 1 })).toBeInTheDocument();
     expect(screen.getByRole('region', { name: '1. Pengenalan' })).toHaveTextContent('2 item');
-    expect(within(rowOf('Pelajari dasar-dasar asuransi')).getByText('Selesai otomatis dari: manual')).toBeInTheDocument();
-    expect(within(rowOf('Atur goal: target APE & aktivitas')).getByText('Selesai otomatis dari: Goal Setting')).toBeInTheDocument();
+    expect(within(rowOf('Pelajari dasar-dasar asuransi')).getByText('Manual')).toBeInTheDocument();
+    expect(within(rowOf('Atur goal: target APE & aktivitas')).getByText('Otomatis · Goal Setting')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tambah item ke 1. Pengenalan' })).toHaveTextContent('Tambah item');
     expect(screen.getByRole('button', { name: 'Tambah aspek' })).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(ENGLISH);
@@ -182,9 +182,9 @@ describe('P18.10-T4 the checklist’s link badges in Indonesian', () => {
     await screen.findByText('Atur goal: target APE & aktivitas');
     expect(within(rowOf('Selesaikan modul prospek')).getByRole('button', { name: /^Dicentang manual — tautan ini tidak menyelesaikan item/ }))
       .toHaveTextContent('Dicentang manual');
-    expect(within(rowOf('Selesaikan modul prospek')).getByText('Selesai otomatis dari: Training › Menyusun daftar prospek'))
+    expect(within(rowOf('Selesaikan modul prospek')).getByText('Otomatis · Training › Menyusun daftar prospek'))
       .toBeInTheDocument();
-    expect(within(rowOf('Tutup case pertama secara mandiri')).getByText('Selesai otomatis dari: Sales data')).toBeInTheDocument();
+    expect(within(rowOf('Tutup case pertama secara mandiri')).getByText('Otomatis · Sales data')).toBeInTheDocument();
     let sheet = await openItem('Atur goal: target APE & aktivitas');
     expect(within(sheet).getByRole('button', { name: 'Otomatis — selesai saat the hire has saved any goal since joining' }))
       .toHaveTextContent('Otomatis');

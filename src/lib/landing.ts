@@ -14,6 +14,28 @@ export const OFFICE_LANDING = '/kpm/overview';
 export const HOME = '/home';
 
 /**
+ * **A KPM's staff admin** (P19.32-T3; [ADR-0291](../../../docs/04-adr/0291-invites-are-link-only-a-newcomer-searches-and-a-kpm-may-have-admins-who-are-not-agents.md)
+ * §4): an active Admin of the office who is not an agent. Their menu is the KPM's alone (OD-509) and they land on the KPM
+ * Overview with the Owner and the Admins. A Super Admin, whose `me` carries no membership of their own, never is one.
+ */
+export function isStaffAdmin(me: Pick<Me, 'user' | 'membership'> | null): boolean {
+  return me !== null && me.user.platformRole !== 'super_admin'
+    && me.membership?.isStaff === true && me.membership.status === 'active';
+}
+
+/**
+ * **The reader's own day, which a staff admin has none of** (OD-600): Home — their activity, points, streak, 90 days — and
+ * *Pencapaian*, their points and tier. A staff admin who opens one (typed, or from a push's tap) is taken to their landing,
+ * and neither is read for them. *Leaderboard* stays readable: the office's board, which they are not on.
+ */
+export const NOT_FOR_STAFF_ADMINS: readonly string[] = [HOME, '/achievements'];
+
+/** Whether `pathname` is one of `NOT_FOR_STAFF_ADMINS` and `me` a staff admin: `canOpen` refuses it, the page sends them on. */
+export function sendsStaffAdminAway(pathname: string, me: Pick<Me, 'user' | 'membership'> | null): boolean {
+  return NOT_FOR_STAFF_ADMINS.includes(pathname) && isStaffAdmin(me);
+}
+
+/**
  * A member's **field landing**: **Home** (`/home`), whoever they are in the field (UI V1, 2026-10-30, ADR-0180 §10).
  *
  * Until then it followed the graph — the Unit Dashboard for somebody with a direct report (P15-T4 AC-4, D-landing), the

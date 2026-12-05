@@ -1,4 +1,5 @@
 import { api, apiBlob } from '@/lib/api-client';
+import type { PremiumFrequency, PremiumQuote, QuoteChoice } from '@/lib/company-products';
 import type { LeadGender } from '@/lib/leads';
 
 /**
@@ -260,6 +261,8 @@ export interface ProposalItem {
   calcNote: CalcNote | string | null;
   /** **What the card shows of its calculation** (P19.15-T1; ADR-0258 §5); `null` on a typed item. */
   calc?: ItemCalc | null;
+  /** **P19.38 (ADR-0297 §6): the package calculation** — the choices asked, the table's answer, its version; `null` typed. */
+  quote?: ItemQuote | null;
   totalPaid: ProposalTotalPaid | null;
   /** Always `null`: the compare mode is *Later*. */
   choice: null;
@@ -271,19 +274,40 @@ export interface Proposal {
   leadId: string;
   leadDeleted: boolean;
   client: ProposalClient;
+  /** **② *Data*** (P19.38-T2 AC-2; ADR-0297 §4): the *Tertanggung* every product is priced for; `null` until entered. */
+  insured?: ProposalInsuredData | null;
+  /** What ② starts from while `insured` is `null`: the lead's last proposal's insured, the age today (Case 1). */
+  prefill?: ProposalInsuredData | null;
   showTotal: boolean;
   status: ProposalStatus;
   doneAt: string | null;
   firstDoneAt: string | null;
+  /** The last *Kirim* (P19.38-T3 AC-2): *Terkirim* while `status` is `done`. */
+  sentAt?: string | null;
+  firstSentAt?: string | null;
+  /** Where *Proposal saya* opens it again (R4). */
+  resumeStep?: ResumeStep;
   /** `YYYY-MM-DD`, the KPM's calendar: the day it was finished, else today. */
   date: string;
   /** **The PDF's file name**, `Proposal-{Nama klien}-{date}.pdf` (ADR-0222 §6): the server's, which *Simpan PDF* saves under. */
   fileName: string;
   items: ProposalItem[];
   totals: ProposalTotal[];
+  /**
+   * **③'s bar, per year** (P19.43-T1 AC-8; ADR-0303 §1): every priced premium a year — monthly × 12, plus yearly — per
+   * currency, IDR first, the server's (`perYearOf`): no premium formula lives here. Absent from an older answer.
+   */
+  perYear?: ProposalYearTotal[];
   duplicatedFrom: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** One line of `Proposal.perYear`. */
+export interface ProposalYearTotal {
+  currency: ProposalCurrency;
+  amountMinor: number;
+  items: number;
 }
 
 /** `PATCH /proposals/:id`'s answer: the items a change of the client's age took out, by id. */
@@ -315,6 +339,9 @@ export interface ProposalRow {
   totals: ProposalTotal[];
   leadId: string;
   leadDeleted: boolean;
+  /** P19.38-T3 AC-1 (R4): the last *Kirim*, and where a tap resumes it. */
+  sentAt?: string | null;
+  resumeStep?: ResumeStep;
   updatedAt: string;
 }
 
@@ -328,6 +355,8 @@ export interface ProposalPage {
 export interface ProposalQuery {
   search?: string;
   status?: ProposalStatus;
+  /** *Proposal saya*'s tab (P19.38-T3 AC-1). */
+  box?: ProposalBox;
   leadId?: string;
   page?: number;
   pageSize?: number;
@@ -381,6 +410,35 @@ export interface CatalogProduct {
   plans: CatalogPlan[];
   faq: CatalogFaq[];
   riders: CatalogRiderName[];
+  /** P19.38: *Ilustrasi & manfaat*'s bullets — the card's benefit line, *Rincian*'s *Manfaat*. */
+  keyBenefits: string[];
+  /** P19.38: the premium table in force today; `null` — *Belum ada tabel premi*, the premium typed (R3). */
+  table: CatalogTable | null;
+  /** P19.38: the materials holding a file, opened through the catalogue's link (`openDocumentLink`). */
+  documents: CatalogDocument[];
+}
+
+export interface CatalogRange {
+  min: number;
+  max: number;
+}
+
+/** What *Rincian*'s *Ketentuan* reads of a product's premium table (P19.38-T2 AC-3). */
+export interface CatalogTable {
+  id: string;
+  version: number;
+  effectiveFrom: string;
+  /** `package` prices the card; `template` is P19.15's (the UP typed, the premium worked out). */
+  format: 'package' | 'template';
+  ages: CatalogRange | null;
+  ups: CatalogRange | null;
+  smokerRated: boolean | null;
+  kind: 'up_options' | 'plans' | 'fixed_premium' | null;
+}
+
+export interface CatalogDocument {
+  slot: string;
+  label: string;
 }
 
 export interface ProposalCatalog {
@@ -392,6 +450,8 @@ export interface ProposalSettingsPatch {
   showTotal?: boolean;
   leadId?: string;
   client?: ProposalClientInput;
+  /** ② *Data* (P19.38). */
+  insured?: ProposalInsuredInput;
 }
 
 /** What an item's write may carry. A `null` field value clears a money field. */
@@ -403,20 +463,112 @@ export interface ProposalItemPatch {
   payFrequency?: PayFrequency;
   up?: { amountMinor: number | null };
   premium?: { amountMinor: number | null };
+  /** P19.38: a package card's choices, laid over the ones asked before; alone. */
+  quote?: Partial<QuoteSelection>;
 }
+
+// ------------------------------------------------------------------------------------------------ P19.38: the three steps
+
+/** Where a draft opens again (R4): ② *Data*, ③ *Produk*, or its PDF. */
+export type ResumeStep = 'data' | 'product' | 'pdf';
+/** *Proposal saya*'s two tabs (R4). */
+export type ProposalBox = 'draft' | 'sent';
+
+/** **② *Data*, as the proposal holds it** (ADR-0297 §4): who is insured, and what prices them. */
+export interface ProposalInsuredData {
+  /** `client` is *Diri sendiri*: the lead. */
+  relation: InsuredRelation;
+  name: string | null;
+  /** The age at the next birthday on `ageSetOn`. */
+  age: number;
+  ageSetOn: string;
+  /** Where a birth date was typed, `YYYY-MM-DD`. */
+  birthDate: string | null;
+  gender: LeadGender;
+  smoker: boolean;
+}
+
+/** What ② sends: the age **or** the birth date; the other is worked out on the office's day. */
+export interface ProposalInsuredInput {
+  relation?: InsuredRelation;
+  name?: string | null;
+  age?: number;
+  birthDate?: string | null;
+  gender?: LeadGender;
+  smoker?: boolean;
+}
+
+/** **What a product card chose** (ADR-0297 §6): `null` is *not chosen* — a choice of one is made by the table. */
+export interface QuoteSelection {
+  variant: string | null;
+  plan: string | null;
+  option: string | null;
+  upMinor: number | null;
+  payTerm: string | null;
+  frequency: PremiumFrequency | null;
+}
+
+export const NO_QUOTE_SELECTION: QuoteSelection = {
+  variant: null, plan: null, option: null, upMinor: null, payTerm: null, frequency: null,
+};
+
+export interface QuoteTermChoice {
+  key: string;
+  years: number | null;
+  toAge: number | null;
+  available: boolean;
+}
+
+export interface QuoteChoices {
+  variants: QuoteChoice<string>[];
+  plans: QuoteChoice<string>[];
+  options: QuoteChoice<string>[];
+  ups: QuoteChoice<number>[];
+  payTerms: QuoteTermChoice[];
+  frequencies: QuoteChoice<PremiumFrequency>[];
+}
+
+/** **A package item's calculation, as kept** (ADR-0297 §6): never worked out again on a read (R3). */
+export interface ItemQuote {
+  asked: QuoteSelection;
+  state: PremiumQuote['state'];
+  missing: PremiumQuote['missing'] | null;
+  kind: 'up_options' | 'plans' | 'fixed_premium';
+  table: { id: string; version: number; effectiveFrom: string } | null;
+  variant: string | null;
+  plan: string | null;
+  option: string | null;
+  payTerm: string | null;
+  frequency: PremiumFrequency | null;
+  annualPremiumMinor: number | null;
+  derivedBy: Record<string, number> | null;
+  smokerRated: boolean;
+  ages: { min: number; max: number };
+  choices: QuoteChoices;
+  payYears: number | null;
+}
+
+export interface ProposalLink {
+  url: string;
+  expiresAt: string;
+}
+
+/** `POST …/send`'s answer: the proposal, and the short link where one was asked for. */
+export type SentProposal = Proposal & { link: ProposalLink | null };
 
 // ------------------------------------------------------------------------------------------------ addresses
 
 /** *Riwayat*, the Sales tools strip's third tab (ADR-0221 §8). */
 export const PROPOSAL_HREF = '/proposal';
 
-/** Step 1 with nothing stored: `?leadId=` chooses that lead (*Buat proposal* on a lead's card and sheet). */
-export function newProposalHref(leadId?: string): string {
-  return leadId ? `/proposal/new?leadId=${encodeURIComponent(leadId)}` : '/proposal/new';
-}
+/** Step 1 with nothing stored: in `lib/hrefs.ts`, so Home and a lead card can link here without this module. */
+export { newProposalHref } from './hrefs';
 
-/** Where a stored proposal opens (P19.14-T1 AC-1): step 1 *Untuk siapa*, step 2 *Produk*, or the result, the PDF. */
-export type ProposalView = 1 | 2 | 'pdf';
+/**
+ * **Where a stored proposal opens** (*since P19.38-T2, ADR-0297 §3:* ① *Klien* · ② *Data* · ③ *Produk*, then the result,
+ * the PDF). *P19.14 had* `1 | 2 | 'pdf'`; its addresses still open (`stepOf`).
+ */
+export type ProposalView = 'klien' | 'data' | 'produk' | 'pdf';
 
 /** A stored proposal at a step, or at its result (`?step=pdf`). */
 export function proposalHref(id: string, view?: ProposalView): string {
@@ -427,8 +579,10 @@ export function proposalHref(id: string, view?: ProposalView): string {
  * **Where a proposal's row opens** (P19.14-T4 AC-3; ADR-0257 §3): a *Selesai* one at its result, the PDF; a *Draf* at
  * its products, where it is finished. *Riwayat*'s rows and the lead sheet's read the same rule.
  */
-export function proposalRowHref(row: { id: string; status: ProposalStatus }): string {
-  return proposalHref(row.id, row.status === 'done' ? 'pdf' : 2);
+export function proposalRowHref(row: { id: string; status: ProposalStatus; resumeStep?: ResumeStep }): string {
+  // P19.38 (R4): a draft resumes at its step — ② or ③ — and a finished one opens its PDF.
+  if (row.status === 'done') return proposalHref(row.id, 'pdf');
+  return proposalHref(row.id, row.resumeStep === 'data' ? 'data' : 'produk');
 }
 
 /**
@@ -436,9 +590,11 @@ export function proposalRowHref(row: { id: string; status: ProposalStatus }): st
  * else (a stored proposal opens on its products).
  */
 export function stepOf(value: string | undefined | null): ProposalView {
-  if (value === '1') return 1;
+  if (value === 'klien' || value === '1') return 'klien';
+  if (value === 'data') return 'data';
   if (value === 'pdf' || value === '3') return 'pdf';
-  return 2;
+  // `produk`, P19.14's `2`, or nothing: a stored proposal opens on its products.
+  return 'produk';
 }
 
 // ------------------------------------------------------------------------------------------------ words
@@ -471,15 +627,55 @@ const qs = (query: Record<string, string | number | boolean | undefined>) => {
 export const listProposals = (query: ProposalQuery = {}) =>
   api<ProposalPage>('/proposals' + qs({ ...query }));
 
-/**
- * The draft, created at step 1's *Lanjut* for one of the reader's own Sales leads with step 1's client — **or the lead's
- * empty draft the reader already has**, its client taken from this call, which the server answers rather than making
- * another (P19.11-T3 AC-8; P19.14-T1).
+/*
+ * *P19.43-T3 AC-2 (ADR-0303 §4):* `createProposal(leadId, client)` — the draft made at step 1's *Lanjut* with the lead
+ * alone, or the lead's empty draft reused — is gone with the empty draft: a proposal is saved with its first product
+ * (`startProposal`).
  */
-export const createProposal = (leadId: string, client: ProposalClientInput) =>
-  api<Proposal>('/proposals', { method: 'POST', body: { leadId, client } });
 
 export const readProposal = (id: string) => api<Proposal>(`/proposals/${encodeURIComponent(id)}`);
+
+/**
+ * **`POST /proposals` as the three steps make it** (P19.38; ADR-0297 §3): at ① *Lanjut* with the lead alone — ② starts
+ * from `prefill` — or, from Simulasi premi's *Jadikan proposal* (R5), with ② and the one product's choices.
+ */
+export const startProposal = (body: {
+  leadId: string;
+  insured?: ProposalInsuredInput;
+  /** ② *+ Detail klien*, the policy holder's (P19.43-T1: sent with the first product, nothing saved before it). */
+  client?: { details: ProposalClientDetails };
+  /** **Exactly one** (P19.43-T3 AC-2; ADR-0303 §4): no proposal is saved without its first product. */
+  items: { productId: string; quote?: Partial<QuoteSelection> }[];
+  from?: 'simulasi';
+}) => api<Proposal>('/proposals', { method: 'POST', body });
+
+/** ***Kirim*** (P19.38-T3 AC-2): the proposal to *Terkirim*; `link` asks for the short link a `wa.me` message carries. */
+export const sendProposal = (id: string, expectedVersion: number, link: boolean) =>
+  api<SentProposal>(`/proposals/${encodeURIComponent(id)}/send`, { method: 'POST', body: { expectedVersion, link } });
+
+/** What *Premi tidak sesuai?* reports (R6; ADR-0296 §8): the product, the version, every input, both premiums. */
+export interface PremiumReportInput {
+  productId: string;
+  rateTableId: string | null;
+  inputs: {
+    variant: string | null; plan: string | null; option: string | null; age: number; gender: LeadGender;
+    smoker: boolean | null; upMinor: number | null; payTerm: string | null; frequency: PremiumFrequency | null;
+  };
+  appPremiumMinor: number | null;
+  officialPremiumMinor: number;
+}
+
+/** ***Premi tidak sesuai?*** (P19.38-T3 AC-4): `POST /premium-reports`, the report and its photo — for *Laporan agen*. */
+export function sendPremiumReport(report: PremiumReportInput, photo: File | null) {
+  const form = new FormData();
+  form.append('report', JSON.stringify(report));
+  if (photo) form.append('file', photo);
+  return api<{ id: string }>('/premium-reports', { method: 'POST', body: form });
+}
+
+/** **The PDF a short link names** (P19.38-T3 AC-2): public, the client's — no session sent or asked for. */
+export const proposalLinkPdf = (token: string) =>
+  apiBlob(`/proposal-links/${encodeURIComponent(token)}/pdf`, { skipRefresh: true });
 
 /** The products step 2 may add, each `outOfAge` for this client's age. */
 export const proposalCatalog = (age: number | null) =>
@@ -488,8 +684,10 @@ export const proposalCatalog = (age: number | null) =>
 export const patchProposal = (id: string, expectedVersion: number, body: ProposalSettingsPatch) =>
   api<PatchedProposal>(`/proposals/${encodeURIComponent(id)}`, { method: 'PATCH', body: { ...body, expectedVersion } });
 
-export const addProposalItem = (id: string, expectedVersion: number, productId: string) =>
-  api<Proposal>(`/proposals/${encodeURIComponent(id)}/items`, { method: 'POST', body: { expectedVersion, productId } });
+export const addProposalItem = (id: string, expectedVersion: number, productId: string, quote?: Partial<QuoteSelection>) =>
+  api<Proposal>(`/proposals/${encodeURIComponent(id)}/items`, {
+    method: 'POST', body: { expectedVersion, productId, ...(quote ? { quote } : {}) },
+  });
 
 export const patchProposalItem = (id: string, itemId: string, expectedVersion: number, body: ProposalItemPatch) =>
   api<Proposal>(`/proposals/${encodeURIComponent(id)}/items/${encodeURIComponent(itemId)}`, {

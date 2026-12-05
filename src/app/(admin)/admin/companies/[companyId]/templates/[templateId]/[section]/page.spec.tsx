@@ -118,7 +118,7 @@ describe('P18.11-T20 a template section', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
 
     const banner = await screen.findByText(/One summary tile, two names/, undefined, SAVED);
-    expect(banner.closest('[role="alert"]')).toHaveTextContent('CONFIG_SUMMARY_GROUP_LABEL_MISMATCH · r-7');
+    expect(banner.closest('[role="alert"]')).toHaveAttribute('data-error-code', 'CONFIG_SUMMARY_GROUP_LABEL_MISMATCH');
     expect(saveState()).toHaveTextContent('Not saved yet');
     expect(screen.getByText('Submission polis baru')).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));

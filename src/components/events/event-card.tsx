@@ -1,6 +1,7 @@
 'use client';
 
 import type { CSSProperties, ReactNode } from 'react';
+import { PlanIcon, type PlanIconName } from '@/components/plan/plan-icons';
 import { useMessages } from '@/i18n/language-provider';
 import { eventsMessages } from '@/i18n/messages/events';
 import { cn } from '@/lib/cn';
@@ -26,9 +27,25 @@ export function EventTagLabel({ event }: { event: GuestEvent }) {
 }
 
 /**
- * The poster: the event type's emoji on its colour (`:8527-8528`). The colour is the office's own data —
+ * **The poster's glyph, by the type's code: a line icon, never its emoji** (the 24 Nov brief: *"No emoji in the UI (line
+ * icons only)"*; UI-102; the walk of Phases 19.32–19.41, finding 7 — the detail sheet drew 📚). The five types every
+ * company starts with (`EVENT_TYPE_DEFAULTS`) each have their own; a type an office added, the calendar's event. The
+ * type's emoji stays the office's data, chosen in its settings; it is no longer drawn here.
+ */
+const TYPE_ICON: Record<string, PlanIconName> = {
+  TRAINING: 'ti-school',
+  PRODUCT_LAUNCH: 'rocket',
+  RECOGNITION: 'ti-trophy',
+  RECRUITMENT: 'ti-user-plus',
+  COMMUNITY: 'ti-users-group',
+};
+export const eventTypeIcon = (code: string): PlanIconName => TYPE_ICON[code] ?? 'ti-calendar-event';
+
+/**
+ * The poster: the event type's glyph on its colour (`:8527-8528`). The colour is the office's own data —
  * the type's swatch, as the Company template draws it — so it is a style, not a class; with none, navy.
- * The modal's is the prototype's poster; the card's is the same frame at icon size (P18.7-T10 AC-1).
+ * The modal's is the prototype's poster; the card's is the same frame at icon size (P18.7-T10 AC-1). The glyph is
+ * `eventTypeIcon`'s line icon at the frame's font size (`1em`), where the prototype drew the type's emoji.
  */
 export function EventPosterFrame({ event, className, past, children }: {
   event: GuestEvent;
@@ -49,7 +66,9 @@ export function EventPosterFrame({ event, className, past, children }: {
         className,
       )}
     >
-      <span aria-hidden="true" className="relative">{event.type.emoji ?? '📅'}</span>
+      <span aria-hidden="true" data-poster-glyph={eventTypeIcon(event.type.code)} className="relative flex">
+        <PlanIcon name={eventTypeIcon(event.type.code)} className="h-[1em] w-[1em]" />
+      </span>
       {children}
     </div>
   );

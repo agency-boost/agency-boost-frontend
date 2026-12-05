@@ -213,7 +213,7 @@ describe('a coachee’s Goal Setting tab (P11-T7 AC-5)', () => {
     show([{ body: goal({ apeAchievedMinor: 120_000_000_00, achieved: { minor: 120_000_000_00, provenance: 'self_reported', month: null } }) }]);
     await screen.findByRole('button', { name: 'Save goal' });
     const field = screen.getByRole('textbox', { name: 'APE already produced this year' });
-    expect(field).toHaveAccessibleDescription(/^(Her|Their|His) own estimate, not uploaded$/);
+    expect(field).toHaveAccessibleDescription(/^(Her|Their|His) own number$/);
     expect(field).toHaveValue('IDR 120M');
   });
 
@@ -229,7 +229,7 @@ describe('a coachee’s Goal Setting tab (P11-T7 AC-5)', () => {
     const shown = screen.getByText('APE already produced this year').closest('dl')!;
     // The read-only pill is compact too (UX-7): never clipped in its fixed width.
     expect(shown.querySelector('dd')).toHaveTextContent(/^IDR 120M$/);
-    expect(shown.querySelector('[data-figure-line="estimate"]')).toHaveTextContent(/^(Her|Their|His) own estimate, not uploaded$/);
+    expect(shown.querySelector('[data-figure-line="estimate"]')).toHaveTextContent(/^(Her|Their|His) own number$/);
     expect(screen.queryByRole('button', { name: /^Use automatic/ })).not.toBeInTheDocument();
   });
 

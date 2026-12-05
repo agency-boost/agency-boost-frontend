@@ -23,17 +23,40 @@ const REGISTERED = {
 const OFFICES = [
   { kpmId: 'kpm-1', code: '0417', branchName: 'BSD City Branch', companyName: 'Prudential', city: 'Tangerang' },
 ];
+/** Five suggestions, the server's cut (ADR-0291 §3): what one letter answers in a company with many KPMs. */
+const FIVE = ['KaiZen Family', 'KaiZen Surabaya', 'Kebayoran Agency', 'Kemang Raya', 'Kelapa Gading'].map((branchName, i) => ({
+  kpmId: `kpm-k${i}`, code: `0000${i + 1}`, branchName, companyId: 'co-pru', companyName: 'Prudential', city: 'Jakarta',
+}));
 
 describe('register KPM (P3-T3)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('shows the empty state and an open search for somebody in no office', async () => {
-    stubFetch({ '/join/me': { body: NO_OFFICE }, '/join/kpm-request': { body: { request: null } }, '/join/kpms': { body: OFFICES } });
+  it('P19.32-T2 AC-1 Cari KPM Anda: a search box and nothing else — no request, no list, until a letter is typed', async () => {
+    const { calls } = stubFetch({ '/join/me': { body: NO_OFFICE }, '/join/kpm-request': { body: { request: null } }, '/join/kpms': { body: FIVE } });
     renderInLayout(AgentLayout, <RegisterKpmPage />, { me: NEWCOMER });
 
     expect(await screen.findByText('No office registered yet')).toBeInTheDocument();
-    expect(screen.getByLabelText('Search')).toBeInTheDocument();
-    expect(await screen.findByText('Prudential — KPM 0417')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Search for your KPM' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Search')).toHaveAttribute('placeholder', 'KPM name or code');
+    expect(calls.some((c) => c.url.includes('/join/kpms'))).toBe(false);
+    expect(screen.queryByRole('button', { name: 'Select' })).not.toBeInTheDocument();
+    // No emoji (the brief's rule): the card's picture is a line icon.
+    expect(document.body).not.toHaveTextContent('🏢');
+  });
+
+  it('P19.32-T2 AC-1 one letter: up to five suggestions, the NAME and KPM <code> · <insurer> — no count, no owner, no city', async () => {
+    const { calls } = stubFetch({ '/join/me': { body: NO_OFFICE }, '/join/kpm-request': { body: { request: null } }, '/join/kpms': { body: FIVE } });
+    renderInLayout(AgentLayout, <RegisterKpmPage />, { me: NEWCOMER });
+
+    await userEvent.type(await screen.findByLabelText('Search'), 'k');
+    await vi.waitFor(() => expect(calls.find((c) => c.url.includes('/join/kpms'))!.url).toContain('q=k'));
+    expect(await screen.findAllByRole('button', { name: 'Select' })).toHaveLength(5);
+    expect(screen.getByText('KaiZen Family')).toBeInTheDocument();
+    expect(screen.getByText('KPM 00001 · Prudential')).toBeInTheDocument();
+    expect(screen.queryByText(/Jakarta/)).not.toBeInTheDocument();
+    // Cleared: back to nothing at all.
+    await userEvent.clear(screen.getByLabelText('Search'));
+    await vi.waitFor(() => expect(screen.queryByRole('button', { name: 'Select' })).not.toBeInTheDocument());
   });
 
   it('P18.10 §C1: the subtitle names no company, because the directory under it lists every company', async () => {
@@ -71,6 +94,7 @@ describe('register KPM (P3-T3)', () => {
     });
     renderInLayout(AgentLayout, <RegisterKpmPage />, { me: NEWCOMER });
 
+    await userEvent.type(await screen.findByLabelText('Search'), 'b');
     await userEvent.click(await screen.findByRole('button', { name: 'Select' }));
 
     expect(await screen.findByText('Prudential — KPM 0417 · BSD City Branch')).toBeInTheDocument();
@@ -132,11 +156,12 @@ describe('register KPM (P3-T3)', () => {
     expect(document.querySelector('.border-l-amber')).toBeNull();
   });
 
-  it('tells an empty directory apart from an empty search', async () => {
+  it('says a search that matched nothing — and nothing at all before a letter is typed', async () => {
     stubFetch({ '/join/me': { body: NO_OFFICE }, '/join/kpm-request': { body: { request: null } }, '/join/kpms': { body: [] } });
     renderInLayout(AgentLayout, <RegisterKpmPage />, { me: NEWCOMER });
 
-    expect(await screen.findByText('No offices are available to join.')).toBeInTheDocument();
+    await screen.findByLabelText('Search');
+    expect(screen.queryByText('No offices match that search.')).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Search'), 'zzz');
     expect(await screen.findByText('No offices match that search.')).toBeInTheDocument();
   });
@@ -152,6 +177,7 @@ describe('register KPM (P3-T3)', () => {
     });
     renderInLayout(AgentLayout, <RegisterKpmPage />, { me: NEWCOMER });
 
+    await userEvent.type(await screen.findByLabelText('Search'), 'b');
     await userEvent.click(await screen.findByRole('button', { name: 'Select' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('already registered');
   });

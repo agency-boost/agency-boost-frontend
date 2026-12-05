@@ -1282,6 +1282,16 @@ describe('Switch', () => {
     expect(control).toBeChecked();
     expect(control).toBeDisabled();
   });
+
+  it('labelHidden keeps the name for a screen reader and shows the switch alone', async () => {
+    const changed: boolean[] = [];
+    render(<Switch id="s" label="Aktif · PRUCinta" labelHidden checked={false} onChange={(next) => changed.push(next)} />);
+
+    const control = screen.getByRole('switch', { name: 'Aktif · PRUCinta' });
+    expect(screen.getByText('Aktif · PRUCinta')).toHaveClass('sr-only');
+    await userEvent.click(control);
+    expect(changed).toEqual([true]);
+  });
 });
 
 describe('CodeField', () => {

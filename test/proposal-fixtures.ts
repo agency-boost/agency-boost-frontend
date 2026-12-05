@@ -107,6 +107,8 @@ export function product(over: Partial<CatalogProduct> & { productId: string; cod
     defaultInsured: 'client', currency: { fixed: 'IDR' }, fields: [], payTerms: [],
     frequencies: ['monthly', 'quarterly', 'semiannual', 'annual'], smokerRated: false, planRule: null, entryAge: null,
     outOfAge: false, plans: [], faq: [], riders: [],
+    // P19.38 (ADR-0297): the catalogue's table, *Ilustrasi & manfaat*'s bullets and the materials.
+    keyBenefits: [], table: null, documents: [],
     ...over,
   };
 }
@@ -211,3 +213,66 @@ export function row(over: Partial<ProposalRow> = {}): ProposalRow {
 
 export const conflict = { status: 409, body: { error: { code: 'VERSION_CONFLICT', message: 'Changed.', details: { expectedVersion: 4, actualVersion: 5 } } } };
 export const serverError = { status: 500, body: { error: { code: 'INTERNAL_ERROR', message: 'Something went wrong.', requestId: 'r-500' } } };
+
+// ------------------------------------------------------------------------------------------------ P19.38: the three steps
+
+/** P19.38 (ADR-0297): the grants the three steps, Simulasi premi and *Premi tidak sesuai?* read. */
+export const FLOW_PERMISSIONS = [...PROPOSAL_PERMISSIONS, 'premium:calculate', 'premium_report:create'];
+export const RINA_FLOW = { ...RINA, permissions: FLOW_PERMISSIONS };
+
+const rp = (rupiah: number) => rupiah * 100;
+export const CINTA_TABLE = {
+  id: 't-cinta', version: 2, effectiveFrom: '2026-11-26', format: 'package' as const,
+  ages: { min: 21, max: 60 }, ups: { min: rp(250_000_000), max: rp(2_500_000_000) }, smokerRated: false, kind: 'up_options' as const,
+};
+/** PRUCinta with its package table and *Ilustrasi & manfaat* (the stop motion's; agency-made figures). */
+export const CINTA_PACKAGE = product({
+  productId: 'prod-cinta', code: 'PRUCINTA', name: 'PRUCinta', category: 'life', typeLabel: 'JIWA', needTag: 'FAMILY',
+  table: CINTA_TABLE,
+  keyBenefits: ['Santunan meninggal dunia 100% UP', 'Tambahan santunan bila meninggal karena kecelakaan di bulan Ramadan', 'Kontribusi tetap selama masa bayar'],
+  documents: [{ slot: 'illustration', label: 'Illustration / Simulation' }],
+});
+/** A product with no premium table: *Belum ada tabel premi*, the premium typed (Case 6). */
+export const TECT = product({ productId: 'prod-tect', code: 'PRUTECT_CARE', name: 'PRUTect Care', category: 'health', typeLabel: 'KESEHATAN' });
+
+export const UPS = [250_000_000, 500_000_000, 1_000_000_000, 2_500_000_000].map((up) => ({ value: rp(up), available: true }));
+export const QUOTE_CHOICES = {
+  variants: [], plans: [], options: [],
+  ups: UPS,
+  payTerms: [
+    { key: '5', years: 5, toAge: null, available: false }, { key: '10', years: 10, toAge: null, available: true },
+    { key: '15', years: 15, toAge: null, available: false }, { key: '20', years: 20, toAge: null, available: false },
+  ],
+  frequencies: [
+    { value: 'monthly' as const, available: true }, { value: 'quarterly' as const, available: false },
+    { value: 'semiannual' as const, available: false }, { value: 'annual' as const, available: true },
+  ],
+};
+
+/** `POST /premiums/calculate`'s answer: PRUCinta, a man of 36, UP 500 jt, *Bulanan* — Rp 558.000. */
+export const CINTA_QUOTE = {
+  state: 'ok' as const, productId: 'prod-cinta', table: { id: 't-cinta', version: 2, effectiveFrom: '2026-11-26' }, missing: null,
+  kind: 'up_options' as const, currency: 'IDR', premiumMinor: rp(558_000), annualPremiumMinor: rp(6_138_000), upMinor: rp(500_000_000),
+  variant: null, plan: null, option: null, payTerm: '10', frequency: 'monthly' as const, derivedBy: null, smokerRated: false,
+  ages: { min: 21, max: 60 }, choices: QUOTE_CHOICES,
+};
+
+/** The same, kept on a proposal item. */
+export function cintaItem(over: Partial<ProposalItem> = {}): ProposalItem {
+  return itemOf(CINTA_PACKAGE, {
+    itemId: 'i-cinta', payTerm: '10', payFrequency: 'monthly', fixedField: 'up',
+    up: { amountMinor: rp(500_000_000), currency: 'IDR' }, premium: { amountMinor: rp(558_000), currency: 'IDR' },
+    rateTableVersionId: 't-cinta', rateTableEffectiveFrom: '2026-11-26',
+    quote: {
+      asked: { variant: null, plan: null, option: null, upMinor: rp(500_000_000), payTerm: null, frequency: 'monthly' },
+      state: 'ok', missing: null, kind: 'up_options', table: { id: 't-cinta', version: 2, effectiveFrom: '2026-11-26' },
+      variant: null, plan: null, option: null, payTerm: '10', frequency: 'monthly', annualPremiumMinor: rp(6_138_000),
+      derivedBy: null, smokerRated: false, ages: { min: 21, max: 60 }, choices: QUOTE_CHOICES, payYears: 10,
+    },
+    totalPaid: { amountMinor: rp(558_000) * 120, years: 10 },
+    ...over,
+  });
+}
+
+export const SELF_36 = { relation: 'client' as const, name: null, age: 36, ageSetOn: '2026-11-26', birthDate: null, gender: 'male' as const, smoker: false };
+export const BUDI = lead({ id: 'l-budi', name: 'Budi Contoh', contact: { phone: '+6281234567890', email: null }, statusCode: 'NOT_YET_APPROACHED' });

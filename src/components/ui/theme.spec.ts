@@ -374,6 +374,9 @@ describe('on a phone', () => {
       // decision sets under 12px: the brief's phone type scale, *Bottom tab labels 11/400*, for the Super Admin's bar
       // inside a KPM alone, below 768px alone (`EVEN_TAB_PHONE`). Every other bar keeps UI-008's 12px.
       'components/field-nav.tsx text-[0.6875rem]': 'the inside-KPM bar’s tab labels, 11/400 (UI-202)',
+      // *Added 2026-12-05 (P19.44; P0-8 (2 Dec), ADR-0304):* the ⓘ's "i" — a glyph (`aria-hidden`) inside the 16px circle the
+      // Financial Needs Analysis spec draws; the button's name is its `aria-label`, the popover's text is 13px.
+      'components/fna/info-tip.tsx text-[10px]': 'the Cara hitung circle’s "i", a glyph inside its 16px ring (P0-8)',
     };
     const src = join(__dirname, '../..');
     const found: string[] = [];

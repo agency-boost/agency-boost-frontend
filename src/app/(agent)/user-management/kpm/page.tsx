@@ -5,6 +5,7 @@ import { Page } from '@/components/page';
 import { USER_MANAGEMENT_TITLE, UserManagementTabs } from '@/components/user-management-tabs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button, ButtonLink, Card, ErrorBanner, Field, Select, TextInput } from '@/components/ui/field';
+import { LineIcon } from '@/components/ui/line-icon';
 import { REMOVED_ON_PHONE } from '@/components/ui/phone';
 import { PhoneTip } from '@/components/ui/phone-tip';
 import { SkeletonCards } from '@/components/ui/skeleton';
@@ -46,6 +47,11 @@ import {
  * applicant as Prudential and left the button dead when the search was empty. *Kirim permintaan* needs only the branch
  * name; an account with no company is asked for one in the same card. Registered with nobody asked, the card says the
  * next step, not *"menunggu leader"*.
+ *
+ * **P19.32-T2 (ADR-0291 §3; UI-232 (24 Nov); the stop motion's section D).** ***Cari KPM Anda*, never a list**: nothing
+ * shows until a letter is typed; then at most five suggestions — the KPM's name, *KPM <code> · <insurer>* — and no member
+ * count, owner or city. The server answers nothing to nothing typed and five at most to anything, so no request lists the
+ * directory. No emoji (the brief's rule): the empty card's 🏢 is the building line icon.
  */
 export default function RegisterKpmPage() {
   const words = useMessages(userManagementMessages);
@@ -73,8 +79,13 @@ export default function RegisterKpmPage() {
   }, []);
 
   const search = useCallback(async (term: string) => {
+    // Nothing typed, nothing asked (UI-232): the directory is never listed, and the server would answer nothing anyway.
+    if (!term.trim()) {
+      setResults(null);
+      return;
+    }
     try {
-      setResults(await searchKpms(term || undefined));
+      setResults(await searchKpms(term.trim()));
     } catch (err) {
       setError(toDisplayError(err));
       setResults([]);
@@ -142,9 +153,7 @@ export default function RegisterKpmPage() {
       {state && !registered && (
         <>
           <Card className="mb-4">
-            <p className="text-3xl" aria-hidden>
-              🏢
-            </p>
+            <LineIcon name="building" className="h-8 w-8 text-navy" />
             <h2 className="mt-1 font-display text-xl font-bold text-navy">{t.noneTitle}</h2>
             <p className="mt-1 text-md text-muted">{t.noneLine}</p>
           </Card>
@@ -168,17 +177,12 @@ export default function RegisterKpmPage() {
                   key={k.kpmId}
                   className="flex flex-wrap items-center gap-3 rounded-md border border-hairline p-3"
                 >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-md font-bold text-secondary-contrast">
-                    {k.code.slice(0, 2)}
+                  <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary text-md font-bold text-secondary-contrast">
+                    {initialsOf(k.branchName)}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-md font-semibold text-navy">
-                      {t.office({ company: k.companyName, code: k.code })}
-                    </span>
-                    <span className="block text-sm text-muted">
-                      {k.branchName}
-                      {k.city ? ` · ${k.city}` : ''}
-                    </span>
+                    <span className="block truncate text-md font-bold uppercase text-navy">{k.branchName}</span>
+                    <span className="block text-sm text-muted">{t.officeLine({ company: k.companyName, code: k.code })}</span>
                   </span>
                   <Button disabled={busy !== null} onClick={() => void choose(k.kpmId)}>
                     {busy === k.kpmId ? t.registering : t.select}
@@ -187,12 +191,7 @@ export default function RegisterKpmPage() {
               ))}
             </ul>
 
-            {results?.length === 0 && (
-              <EmptyState
-                variant={q ? 'filtered' : 'empty'}
-                title={q ? t.noMatch : t.noneAvailable}
-              />
-            )}
+            {results?.length === 0 && q.trim() && <EmptyState variant="filtered" title={t.noMatch} />}
           </Card>
 
           {/* Where the search ends for somebody whose branch has never been provisioned.
@@ -334,4 +333,9 @@ function AskForKpm({
       )}
     </Card>
   );
+}
+
+/** A KPM's two letters for its circle: the first of its first two words, as a person's initials are drawn. */
+function initialsOf(name: string): string {
+  return name.split(/\s+/).filter(Boolean).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 }

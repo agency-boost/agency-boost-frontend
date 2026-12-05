@@ -110,7 +110,8 @@ const PREVIEW_DELAY_MS = 250;
 const TRACK = {
   annualApe: { min: 0, max: 1_000_000_000, step: 10_000_000 },
   savings: { min: 0, max: 500_000_000, step: 5_000_000 },
-  caseSize: { min: 1_000_000, max: 60_000_000, step: 500_000 },
+  // P19.33-T2 (UI-238): the case size moves in Rp 1 Jt steps (it was Rp 0,5 Jt).
+  caseSize: { min: 1_000_000, max: 60_000_000, step: 1_000_000 },
 } as const;
 
 /**
@@ -281,10 +282,17 @@ export function GoalCalculator({
    * own estimate on a coachee's tab (*the coach's view labels it as the member's*), and *⚡ Otomatis · per {month}* for
    * the office's, whose ⓘ says who corrected it where somebody did. Nothing with neither: no figure is claimed.
    */
+  /*
+   * **R3's labels** (P19.33-T1; UI-225, ADR-0292 §1): nothing uploaded, the figure is *Angka Anda* — typed or Rp 0; uploaded,
+   * *Diunggah · per {month}*; typed over the upload, *Diubah oleh Anda* with *↶ Pakai otomatis*, as live. A coach's typing
+   * keeps ADR-0183's *Diisi oleh {name}*.
+   */
+  const ownLine = <FigureLine kind="estimate">{words.produced.own({ who: voice })}</FigureLine>;
   const producedLine = typedShown ? (
-    producedChanged || (mine && !typedBy) ? <FigureLine kind="edited">{t.edited}</FigureLine>
-      : typedBy ? <FigureLine kind="typed-by">{words.produced.typedBy({ name: typedBy.name })}</FigureLine>
-        : <FigureLine kind="estimate">{words.produced.own({ who: voice })}</FigureLine>
+    typedBy && !producedChanged ? <FigureLine kind="typed-by">{words.produced.typedBy({ name: typedBy.name })}</FigureLine>
+      : automatic === null ? ownLine
+        : producedChanged || mine ? <FigureLine kind="edited">{t.edited}</FigureLine>
+          : ownLine
   ) : automatic ? (
     <FigureLine
       kind="auto"
@@ -295,7 +303,7 @@ export function GoalCalculator({
     >
       {t.automatic({ month: formatMonth(automatic.month, figures) })}
     </FigureLine>
-  ) : null;
+  ) : ownLine;
   /** *↶ Pakai otomatis (Rp 67 Jt)* (ADR-0230 §4): back to the office's figure; none without one. */
   const useAutomatic = producedTypable && typedShown && automatic ? (
     <button

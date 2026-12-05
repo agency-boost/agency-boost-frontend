@@ -85,8 +85,11 @@ export const TEXT_TAP = 'max-md:inline-flex max-md:min-h-11 max-md:items-center 
  * line keeps its height and the figure beside it does not move, and an invisible square at least
  * 44 × 44px, centred on the glyph, takes the tap.
  *
- * It hangs from the nearest positioned box, which must be the glyph's own size: `TippedGlyph`'s wrapper,
- * which is `relative` at every size already.
+ * It hangs from the nearest positioned box, so **the element wearing it is positioned itself** — `relative` (or
+ * `max-md:relative`), or `absolute` where it is placed so. Without one the square hangs from whatever positioned box is
+ * further out and takes *its* size: on *Daftar hadir*, the QR screen and the scanner, all three `fixed inset-0`, the ✕'s
+ * square became the whole screen, and every tap on a phone closed it (the walk of Phases 19.32–19.41, finding 1).
+ * `tap-area.spec.ts` holds every use to it.
  */
 export const TAP_AREA = 'max-md:after:absolute max-md:after:left-1/2 max-md:after:top-1/2 '
   + 'max-md:after:h-[max(100%,2.75rem)] max-md:after:w-[max(100%,2.75rem)] '

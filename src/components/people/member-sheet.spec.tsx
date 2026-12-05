@@ -106,6 +106,19 @@ describe('P19.20-T2 the member sheet', () => {
     });
   });
 
+  it('P19.33-T5 AC-4 UI-236 a long email sits on its own row, the card’s whole width, and wraps rather than running out', async () => {
+    const long = 'heriyanto.tandra.kantor.pusat.jakarta.selatan@gmail.com';
+    stubFetch({ '/members/mem-budi/tags': { body: tags }, '/members/mem-budi': { body: budi({ email: long }) } });
+    renderWithSession(<MemberSheet membershipId="mem-budi" onClose={vi.fn()} />);
+
+    const sheet = await screen.findByRole('dialog');
+    const value = await within(sheet).findByText(long);
+    const cell = value.closest('[data-cell-wide]') as HTMLElement;
+    expect(cell).not.toBeNull();
+    expect(cell.className.split(' ')).toContain('col-span-full');
+    expect(value.className.split(' ')).toContain('break-all');
+  });
+
   it('P19.20-T2 AC-2 nobody who may not change them is offered a pencil; an email they sign in with has none (OD-400)', async () => {
     stubFetch({
       '/members/mem-budi/tags': { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found' } } },

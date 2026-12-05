@@ -156,6 +156,42 @@ const HELD_BACK: readonly [page: string, modules: readonly string[]][] = [
     'components/notification-popover.tsx', 'lib/use-inbox.ts', 'lib/surveys.ts', 'lib/leader-limit-requests.ts',
     'lib/branding.ts', 'lib/tenant-config.ts', 'components/ui/modal.tsx',
   ]],
+  /*
+   * **Phases 19.32–19.41 (the bundle, 2026-11-30)** put fifteen routes past 200 kB, the worst 239. Every page: the tour's
+   * guide bar loads once a tour runs, and `RequireSession`'s one path test no longer brings the menus. The lead card's
+   * Financial Needs Analysis pill and *Buat proposal* link come from lean modules; Home loads its conditional cards, a
+   * leader's team block, the push cards and the Streak sheet when it draws them; each Financial Needs Analysis step, each
+   * proposal sheet and the PDF step, the product page's setup and dialogs, a member's sheet load when they are drawn.
+   */
+  ['components/page.tsx', ['components/tour/tour-parts.tsx', 'components/tour/tour-context.tsx', 'lib/field-nav.ts']],
+  ['components/lead-card.tsx', ['i18n/messages/fna.ts', 'lib/fna.ts', 'lib/proposals.ts']],
+  // P19.43-T2 (ADR-0303 §2): the card draws the document icon; its sheet — both sections, their reads — loads on the tap.
+  ['components/lead-card.tsx', ['components/lead-tools.tsx', 'components/ui/responsive-sheet.tsx']],
+  ['app/(agent)/home/page.tsx', [
+    'i18n/messages/unit-dashboard.ts', 'i18n/messages/proposal.ts', 'lib/proposals.ts', 'components/push/phone-app-cards.tsx',
+    'components/gamification/streak-sheet.tsx', 'components/events/check-in-scan.tsx', 'components/home/event-now-card.tsx',
+    'components/home/home-team.tsx', 'components/surveys/survey-waiting-card.tsx', 'components/tour/tour-parts.tsx',
+    'components/tour/tour-welcome.tsx',
+  ]],
+  ...(['fna', 'fna/analisa', 'fna/analisa/[leadId]', 'fna/kalkulator'] as const).map((route): [string, string[]] => [
+    `app/(agent)/${route}/page.tsx`,
+    ['components/fna/fna-questions.tsx', 'components/fna/fna-result.tsx', 'components/fna/fna-allocation.tsx', 'components/fna/fna-sheets.tsx'],
+  ]),
+  ...(['proposal/new', 'proposal/[proposalId]', 'simulasi'] as const).map((route): [string, string[]] => [
+    `app/(agent)/${route}/page.tsx`,
+    ['components/proposal/product-sheets-flow.tsx', 'components/proposal/pdf-step.tsx', 'i18n/messages/fna.ts', 'lib/product-catalog.ts'],
+  ]),
+  ...(['(tenant)/kpm/data-produk', '(admin)/admin/companies/[companyId]/products/[productId]'] as const).map((route): [string, string[]] => [
+    `app/${route}/page.tsx`,
+    [
+      'components/proposal-data/product-detail.tsx', 'components/product-proposal-editor.tsx', 'components/company-products/package-try.tsx',
+      'components/company-products/upload-table-dialog.tsx', 'components/company-products/benefits-dialog.tsx',
+      'components/company-products/access-tab.tsx', 'components/company-products/reports-tab.tsx',
+    ],
+  ]),
+  ['app/(tenant)/people/members/page.tsx', ['components/people/member-sheet.tsx', 'components/groups/group-dialog.tsx']],
+  ['app/(admin)/admin/tenants/[kpmId]/page.tsx', ['lib/templates.ts']],
+  ['app/(agent)/events/check-in/page.tsx', ['components/events/check-in-scan.tsx']],
 ];
 
 describe('a route loads at first only what its first paint draws (P18.11-T16, the bundle)', () => {
@@ -170,6 +206,25 @@ describe('a route loads at first only what its first paint draws (P18.11-T16, th
   it('lib/hrefs.ts, which screens link through instead of loading a module, imports nothing', () => {
     const text = readFileSync(join(SRC, 'lib', 'hrefs.ts'), 'utf8');
     expect(text.match(/^\s*(?:import|export\s[^;]*\sfrom)\s/m)).toBeNull();
+  });
+
+  it('the lean modules every page or lead card loads stay lean (the bundle, 2026-11-30)', () => {
+    // What each may load: types, React, and the one area or helper it exists to carry — never a screen's client.
+    const allowed: Record<string, readonly string[]> = {
+      'components/tour/tour-state.ts': [],
+      'lib/nav-rules.ts': [],
+      // P19.43 (ADR-0303 §2): the card's icon words — `fna-pill.ts`'s place, the pill gone with it.
+      'i18n/messages/lead-tools.ts': ['i18n/catalogue.ts', 'i18n/kept.ts'],
+      'components/events/check-in-toast.ts': ['i18n/catalogue.ts', 'i18n/messages/check-in.ts', 'lib/format.ts'],
+    };
+    for (const [module, may] of Object.entries(allowed)) {
+      const loads = [...readFileSync(join(SRC, module), 'utf8').matchAll(IMPORT)]
+        .filter((m) => !typeOnly(m[1]))
+        .map((m) => resolve(m[2], join(SRC, module)))
+        .filter((file): file is string => file !== null)
+        .map((file) => relative(SRC, file));
+      expect(loads.filter((m) => !may.includes(m)), module).toEqual([]);
+    }
   });
 
   it('the walker sees what it guards: New Hires still reaches the activation client it draws', () => {

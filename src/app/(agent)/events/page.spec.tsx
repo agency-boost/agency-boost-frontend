@@ -47,7 +47,8 @@ const listReady = () => screen.findByRole('heading', { level: 3, name: 'Kickoff 
 const dialog = (name: string) => screen.findByRole('dialog', { name });
 const section = (name: string) => screen.getByRole('region', { name });
 const titlesIn = (name: string) => within(section(name)).queryAllByRole('heading', { level: 3 }).map((h) => h.textContent);
-const card = (title: string) => screen.getByRole('heading', { level: 3, name: title }).closest<HTMLElement>('[data-event]')!;
+// P19.33-T5 (UI-233): the card is one fixed height, its refusal said under it in the card's slot.
+const card = (title: string) => screen.getByRole('heading', { level: 3, name: title }).closest<HTMLElement>('[data-event-slot]')!;
 const bodyOf = (call: { init: RequestInit }) => JSON.parse(String(call.init.body));
 
 describe('/events, KPM Events (P18.2-T5, T6)', () => {
@@ -195,7 +196,7 @@ describe('/events, KPM Events (P18.2-T5, T6)', () => {
       list();
       await listReady();
       const kickoff = card('Kickoff 2026');
-      expect(kickoff.textContent).not.toMatch(/\p{Extended_Pictographic}/u);
+      expect(kickoff.textContent).not.toMatch(/\p{Emoji_Presentation}/u);
       expect(kickoff.querySelector('[style]')).toBeNull();
       expect(kickoff).toHaveTextContent(/^24Oct/);
     });
@@ -329,7 +330,8 @@ describe('/events, KPM Events (P18.2-T5, T6)', () => {
       await userEvent.click(joinOn('Kickoff 2026')!);
       const alert = await within(card('Kickoff 2026')).findByRole('alert');
       expect(alert).toHaveTextContent('This event has already ended.');
-      expect(alert).toHaveTextContent('EVENT_RSVP_CLOSED');
+      // P19.32-T1 AC-3 (UI-220): the code is on the alert for support, never drawn.
+      expect(alert).toHaveAttribute('data-error-code', 'EVENT_RSVP_CLOSED');
       await waitFor(() => expect(titlesIn('Past')).toContain('Kickoff 2026'));
       expect(calls.filter((c) => /\/events$/.test(c.url))).toHaveLength(2);
       expect(within(card('Kickoff 2026')).getByText("Didn't join")).toBeInTheDocument();
@@ -349,7 +351,7 @@ describe('/events, KPM Events (P18.2-T5, T6)', () => {
   });
 
   describe('the modal (T5 AC-5)', () => {
-    it('P18.2-T5 AC-5 opens over the list at its address, named by the event, with the tag, audience, 📅, 📍 and description', async () => {
+    it('P18.2-T5 AC-5 opens over the list at its address, named by the event, with the tag, audience, date, place and description', async () => {
       modal(KICKOFF);
       const box = await dialog('Kickoff 2026');
       expect(within(box).getByText('Not Joined')).toBeInTheDocument();
@@ -359,6 +361,30 @@ describe('/events, KPM Events (P18.2-T5, T6)', () => {
       expect(within(box).getByText('BSD City Branch')).toBeInTheDocument();
       expect(within(box).getByText('About ev-kickoff.')).toBeInTheDocument();
       expect(box).toHaveAttribute('aria-modal', 'true');
+    });
+
+    /*
+     * The walk of Phases 19.32–19.41, finding 7 (the 24 Nov brief: *"No emoji in the UI (line icons only)"*): the sheet
+     * drew 📚 as its poster and 📅 📍 before the date and the place. Line icons now, the layout as it was.
+     */
+    it('draws no emoji: the poster, the date and the place are line icons', async () => {
+      modal(KICKOFF);
+      const box = await dialog('Kickoff 2026');
+      expect(box.textContent).not.toMatch(/\p{Emoji_Presentation}/u);
+      // Kickoff 2026 is a *Recognition*: its poster is the trophy; a Training's the school, a type an office added the calendar's.
+      expect(box.querySelector('[data-poster-glyph]')).toHaveAttribute('data-poster-glyph', 'ti-trophy');
+      expect(box.querySelector('[data-poster-glyph] svg')).toHaveAttribute('aria-hidden', 'true');
+      const date = within(box).getByText('24 Oct 2026', { selector: 'strong' }).closest('span.flex')!;
+      expect(date.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+      const place = within(box).getByText('BSD City Branch').closest('span.flex')!;
+      expect(place.querySelector('svg[aria-hidden="true"]')).not.toBeNull();
+    });
+
+    it('an online event’s place takes the video glyph, as the list’s card does', async () => {
+      modal({ ...KICKOFF, location: 'Online — Zoom', locationUrl: 'https://zoom.us/j/1' });
+      const box = await dialog('Kickoff 2026');
+      expect(box.textContent).not.toMatch(/\p{Emoji_Presentation}/u);
+      expect(within(box).getByRole('link', { name: /Online — Zoom/ }).closest('span.flex')!.querySelector('svg')).not.toBeNull();
     });
 
     it('P18.2-T5 AC-5 the ✕ is named Close; Close, Escape and the scrim each close it', async () => {
@@ -438,7 +464,8 @@ describe('/events, KPM Events (P18.2-T5, T6)', () => {
       await userEvent.click(within(box).getByRole('button', { name: 'Join event' }));
       const alert = await within(box).findByRole('alert');
       expect(alert).toHaveTextContent('This event has already ended.');
-      expect(alert).toHaveTextContent('EVENT_RSVP_CLOSED');
+      // P19.32-T1 AC-3 (UI-220): the code is on the alert for support, never drawn.
+      expect(alert).toHaveAttribute('data-error-code', 'EVENT_RSVP_CLOSED');
       expect(alert).not.toHaveTextContent('its RSVP is closed');
       await within(box).findByText("You didn't join this event");
       expect(calls.filter((c) => c.url.endsWith('/events/ev-kickoff'))).toHaveLength(2);

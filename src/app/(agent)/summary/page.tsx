@@ -1,5 +1,6 @@
 'use client';
 
+import { SUMMARY_OPENS_ON } from './opens-on';
 import { Suspense, useEffect, useState } from 'react';
 import { Page } from '@/components/page';
 import { SummaryCards, useSummaryViews, type SummaryView } from '@/components/personal-summary';
@@ -94,7 +95,8 @@ function PersonalSummary() {
   const t = useMessages(summaryMessages);
   const figures = useFigureLanguage();
   const views = useSummaryViews();
-  const { asked, view, chooseView, choose, key } = useSummaryPeriod(summaryPeriodFrom(useQuery()));
+  // P19.33-T2 (UI-224): the page opens on *Tahunan*; *Bulanan* one tap away.
+  const { asked, view, chooseView, choose, key } = useSummaryPeriod(summaryPeriodFrom(useQuery()), SUMMARY_OPENS_ON);
   /** The last Summary read, and the period it was read for. */
   const [held, setHeld] = useState<{ key: string; summary: Summary } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);

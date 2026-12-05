@@ -63,9 +63,10 @@ const en = {
      * The member's own figure, which has no month — **their estimate** since P19.1-T4 (UI-157, ADR-0195), entered on Goal
      * Settings or the Summary and replaced once the office uploads production: *Your own estimate, not uploaded*.
      */
-    own: ({ who }: { who: Voice }) => `${cap(who.possessive)} own estimate, not uploaded`,
+    // P19.33-T1 (R3, UI-225): *Angka Anda* — the member's own number, the label R3 gives it on every screen.
+    own: ({ who }: { who: Voice }) => `${cap(who.possessive)} own number`,
     /** The visible label beside an estimate (UI-157 item 4): *your estimate*, *her estimate*. */
-    estimate: ({ who }: { who: Voice }) => `${who.possessive} estimate`,
+    estimate: ({ who }: { who: Voice }) => `${who.possessive} own number`,
     /**
      * A figure typed in the app by somebody other than the member — a coach (S2): never *their own*. `name` as stored,
      * or `null` when they can no longer be named, and then *a leader*.
@@ -97,8 +98,9 @@ const en = {
 const id: MessagesOf<typeof en> = {
   produced: {
     // UI-157's own words (*perkiraan Anda*); the coachee's *perkiraannya* follows the catalogue's *-nya* (§B.0).
-    own: ({ who }) => `${who.self ? 'Perkiraan Anda' : 'Perkiraannya'}, bukan dari unggahan`,
-    estimate: ({ who }) => (who.self ? 'perkiraan Anda' : 'perkiraannya'),
+    // P19.33-T1 (R3, UI-225): *Angka Anda*, the brief's label, over UI-157's *perkiraan Anda*; a coachee's *angkanya*.
+    own: ({ who }) => (who.self ? 'Angka Anda' : 'Angkanya'),
+    estimate: ({ who }) => (who.self ? 'Angka Anda' : 'angkanya'),
     typedBy: ({ name }) => `Diisi oleh ${name ?? kept('leader')}, bukan dari unggahan`,
     upload: `Dari unggahan ${kept('KPM')} Anda`,
     corrected: ({ by }) => (by === null ? 'Dikoreksi manual' : `Dikoreksi oleh ${by}`),

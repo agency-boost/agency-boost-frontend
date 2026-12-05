@@ -2,6 +2,7 @@
 
 import { useRouter } from 'next/navigation';
 import { useCallback, useState } from 'react';
+import { endThisDevice } from './push';
 import { useSession } from './session';
 
 /**
@@ -31,6 +32,9 @@ export function useSignOut(): { signOut: () => Promise<void>; busy: boolean } {
   const signOut = useCallback(async () => {
     setBusy(true);
     try {
+      // P19.41 (ADR-0300 §3): this device stops receiving the person's notices — a shared phone must not keep getting the
+      // last person's. Its request leaves with the session's token before the session ends; the sign-out never waits.
+      void endThisDevice();
       await end();
       router.replace('/login');
     } finally {

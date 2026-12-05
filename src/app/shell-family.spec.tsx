@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import AdminLayout from '@/app/(admin)/layout';
 import AgentLayout from '@/app/(agent)/layout';
@@ -9,6 +9,7 @@ import KpmOverviewPage from '@/app/(tenant)/kpm/overview/page';
 import { complianceView, overviewView, performanceView } from '@/app/(tenant)/kpm/overview/overview-fixtures';
 import MembersPage from '@/app/(tenant)/people/members/page';
 import { makeMe, renderInLayout, stubFetch } from '@test/harness';
+import { openEveryGroup } from '@test/sidebar';
 import type { Me } from '@/lib/session';
 
 const nav = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn(), pathname: '/' }));
@@ -129,7 +130,8 @@ describe('a shell admits only its own family (2026-10-11)', () => {
       renderInLayout(TenantLayout, <KpmOverviewPage />, { me: ADMIN });
 
       expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument();
-      // The office view's menu (ADR-0198 §2): its groups in the one shell's sidebar; no console tag any more.
+      // The office view's menu (ADR-0198 §2): its groups in the one shell's sidebar; no console tag any more. Only the
+      // current page's group opens (P19.35-T3 AC-2, UI-245): *KPM* holds the Overview, so Data upload is drawn.
       expect(screen.getByRole('link', { name: 'Data upload' })).toHaveAttribute('href', '/kpm/data-upload');
       expect(screen.queryByText('KPM OWNER')).not.toBeInTheDocument();
       expect(nav.replace).not.toHaveBeenCalled();
@@ -162,8 +164,9 @@ describe('a shell admits only its own family (2026-10-11)', () => {
       renderInLayout(AgentLayout, <PersonalSummaryPage />, { me: OWNER });
 
       expect(await screen.findByRole('navigation', { name: 'Main' })).toBeInTheDocument();
-      // One menu, the role's (ADR-0269 §4): the extras on a field page as on every other.
-      expect(screen.getByRole('link', { name: 'Data upload' })).toHaveAttribute('href', '/kpm/data-upload');
+      // One menu, the role's (ADR-0269 §4): the extras on a field page as on every other — *KPM* folded until opened
+      // (P19.35-T3 AC-2, UI-245).
+      expect(within(openEveryGroup()).getByRole('link', { name: 'Data upload' })).toHaveAttribute('href', '/kpm/data-upload');
       expect(screen.queryByText('KPM OWNER')).not.toBeInTheDocument();
       expect(nav.replace).not.toHaveBeenCalled();
     });

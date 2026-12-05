@@ -5,6 +5,7 @@ import { axe } from 'vitest-axe';
 import {
   atWidth, InLanguage, makeMe, renderInLayout, renderWithSession, stubFetch, wears, type StubReply,
 } from '@test/harness';
+import { openEveryGroup } from '@test/sidebar';
 import {
   AAB_RUNG, agendaRead, AGUS, busy, coachingTask, DOWNLINE, entry, joinedEvent, leadTask, monthRead, peoplePage, person, RINA,
   SHELL_STUBS, threeDayRead, trip, WEEK, weekRead,
@@ -139,7 +140,8 @@ describe('P12-T2 — my calendar, week view', () => {
     // *Changed 2026-11-20 (P19.17-T3 AC-5, AC-6; ADR-0269 §5):* every row carries its own icon, a group's too, and the
     // rail holds one icon per group — so *Event*'s glyph is read in the panel, its group open, not on the rail.
     const own = link.querySelector('svg')!.innerHTML;
-    const eventList = within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Event' });
+    // P19.35-T3 AC-2 (UI-245): *Program* is folded until opened — the current page is in no group.
+    const eventList = within(openEveryGroup()).getByRole('link', { name: 'Event' });
     expect(eventList.querySelector('svg')).not.toBeNull();
     expect(own).not.toBe(eventList.querySelector('svg')!.innerHTML);
   });
@@ -421,7 +423,7 @@ describe('P12-T2 — my calendar, week view', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Save event' }));
       const dialog = await screen.findByRole('dialog', { name: 'New event' });
       expect(await within(dialog).findByText('Refused: INTERNAL_ERROR')).toBeInTheDocument();
-      expect(within(dialog).getByText('INTERNAL_ERROR · req-1')).toBeInTheDocument();
+      expect(within(dialog).getByRole('alert')).toHaveAttribute('data-request-id', 'req-1');
     });
   });
 
@@ -770,7 +772,7 @@ describe('P12-T2 — my calendar, week view', () => {
       const stub = show({ [WEEK_READ]: [refusal(500, 'INTERNAL_ERROR'), { body: weekRead() }] });
       const alert = await screen.findByRole('alert');
       expect(alert).toHaveTextContent('The calendar couldn\'t be loaded.');
-      expect(alert).toHaveTextContent('INTERNAL_ERROR · req-1');
+      expect(alert).toHaveAttribute('data-request-id', 'req-1');
       await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
       await grid();
       expect(calls(stub, WEEK_READ)).toHaveLength(2);
@@ -1264,17 +1266,37 @@ describe('P12-T4 — invitations and the people picker', () => {
       invitees: [{ membershipId: 'mem-agus', name: 'Agus Santoso', placed: false, readerCoaches: false }],
     });
 
-    it('puts Decline in Delete’s place and Accept in Edit’s, and the organiser’s chip first', async () => {
+    it('P19.34-T1 AC-1 asks Decline | Attending side by side (Tolak | Hadir), the organiser’s chip first, the reader’s own answer on theirs', async () => {
       show({ [WEEK_READ]: { body: weekRead({ entries: [invited] }) } });
       await grid();
       await userEvent.click(screen.getByRole('button', { name: /^Internal meeting: Weekly unit standup/ }));
       const dialog = await screen.findByRole('dialog', { name: 'Weekly unit standup' });
-      expect(within(dialog).getAllByRole('button').map((b) => b.textContent)).toEqual(['★Organiser', 'Decline', 'Close', 'Accept']);
+      expect(within(dialog).getAllByRole('button').map((b) => b.textContent)).toEqual(['★Organiser', 'Decline', 'Attending']);
       const [first, second] = within(dialog).getAllByRole('listitem');
       expect(first).toHaveTextContent(/^SDSari Dewi/);
       expect(within(first).getByRole('button', { name: 'Organiser' })).toBeInTheDocument();
       expect(second).toHaveTextContent('Agus Santoso');
-      expect(within(dialog).getByRole('button', { name: 'Accept' })).toHaveAttribute('aria-pressed', 'false');
+      expect(within(dialog).getByRole('button', { name: 'Attending' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('P19.34-T1 AC-1 an answered invitation offers Change answer, which asks again', async () => {
+      show({ [WEEK_READ]: { body: weekRead({ entries: [{ ...invited, myAnswer: 'accepted' }] }) } });
+      await grid();
+      await userEvent.click(screen.getByRole('button', { name: /^Internal meeting: Weekly unit standup/ }));
+      const dialog = await screen.findByRole('dialog', { name: 'Weekly unit standup' });
+      expect(within(dialog).getAllByRole('button').map((b) => b.textContent)).toEqual(['★Organiser', 'Change answer', 'Close']);
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Change answer' }));
+      expect(within(dialog).getByRole('button', { name: /Attending/ })).toHaveAttribute('aria-pressed', 'true');
+      expect(within(dialog).getByRole('button', { name: 'Decline' })).toHaveAttribute('aria-pressed', 'false');
+    });
+
+    it('P19.34-T1 AC-1 draws a pending invitation hatched and a declined one faded and struck, with no badge', async () => {
+      show({ [WEEK_READ]: { body: weekRead({ entries: [invited, { ...invited, entryId: 'e-no', title: 'Unit meeting', myAnswer: 'declined' }] }) } });
+      await grid();
+      expect(screen.getByRole('button', { name: /Weekly unit standup.*waiting for your answer/ }).className).toContain('outline-dashed');
+      const declined = screen.getByRole('button', { name: /Unit meeting.*declined/ });
+      expect(declined.className).toContain('line-through');
+      expect(declined.className).toContain('opacity-55');
     });
 
     it('after an answer the detail closes, a toast says what changed, the grid reads again and the badge is told (the product owner’s walk, 2026-10-03)', async () => {
@@ -1290,7 +1312,7 @@ describe('P12-T4 — invitations and the people picker', () => {
         const before = reads();
 
         await userEvent.click(screen.getByRole('button', { name: /^Internal meeting: Weekly unit standup/ }));
-        await userEvent.click(within(await screen.findByRole('dialog', { name: 'Weekly unit standup' })).getByRole('button', { name: 'Accept' }));
+        await userEvent.click(within(await screen.findByRole('dialog', { name: 'Weekly unit standup' })).getByRole('button', { name: 'Attending' }));
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Weekly unit standup' })).not.toBeInTheDocument());
         expect(bodyOf(calls(stub, '/answer', 'POST')[0])).toEqual({ answer: 'accepted' });
         expect(await screen.findByText('Invitation accepted.')).toBeInTheDocument();
@@ -1298,10 +1320,15 @@ describe('P12-T4 — invitations and the people picker', () => {
         await waitFor(() => expect(reads()).toBeGreaterThan(before));
 
         await userEvent.click(screen.getByRole('button', { name: /^Internal meeting: Weekly unit standup/ }));
-        await userEvent.click(within(await screen.findByRole('dialog', { name: 'Weekly unit standup' })).getByRole('button', { name: 'Decline' }));
+        // Answered: *Ubah jawaban* first, then the two answers again (P19.34-T1).
+        const again = await screen.findByRole('dialog', { name: 'Weekly unit standup' });
+        if (within(again).queryByRole('button', { name: 'Change answer' })) {
+          await userEvent.click(within(again).getByRole('button', { name: 'Change answer' }));
+        }
+        await userEvent.click(within(again).getByRole('button', { name: 'Decline' }));
         await waitFor(() => expect(screen.queryByRole('dialog', { name: 'Weekly unit standup' })).not.toBeInTheDocument());
         expect(bodyOf(calls(stub, '/answer', 'POST')[1])).toEqual({ answer: 'declined' });
-        expect(await screen.findByText('Invitation declined. It is no longer on your calendar.')).toBeInTheDocument();
+        expect(await screen.findByText('Invitation declined.')).toBeInTheDocument();
         expect(heard).toHaveBeenCalledTimes(2);
       } finally {
         window.removeEventListener('agencyboost:inbox-changed', heard);
@@ -1319,7 +1346,7 @@ describe('P12-T4 — invitations and the people picker', () => {
       expect(await screen.findByText('Refused: NOT_FOUND')).toBeInTheDocument();
     });
 
-    it('marks each invitee’s answer on the organiser’s chips, and a placed member’s chip as placed', async () => {
+    it('P19.34-T1 AC-1 writes each invitee’s answer on the organiser’s chips — Attending, Not answered yet, Declined — the placed member’s too', async () => {
       show({
         [WEEK_READ]: {
           body: weekRead({
@@ -1337,11 +1364,12 @@ describe('P12-T4 — invitations and the people picker', () => {
       await grid();
       await userEvent.click(standup());
       const dialog = await screen.findByRole('dialog', { name: 'Weekly unit standup' });
-      for (const name of ['Accepted', 'No answer yet', 'Declined']) {
-        expect(within(dialog).getByRole('button', { name })).toBeInTheDocument();
-      }
-      expect(within(dialog).getByText('Arief Nugroho').closest('li')).toHaveTextContent('Arief Nugroho, time placed by the organiser');
-      expect(within(dialog).getByText('Arief Nugroho').closest('li')!.querySelector('button')).toBeNull();
+      const chip = (name: string) => within(dialog).getByText(name).closest('li')!;
+      expect(chip('Indah Permata')).toHaveTextContent('Attending');
+      expect(chip('Sari Dewi')).toHaveTextContent('Not answered yet');
+      expect(chip('Rina Wijaya')).toHaveTextContent('Declined');
+      // A placed member with no answer on the row (before migration 0080) reads as not answered.
+      expect(chip('Arief Nugroho')).toHaveTextContent('Arief Nugroho, time placed by the organiserNot answered yet');
     });
   });
 
@@ -1583,7 +1611,7 @@ describe('P12-T5 — compare and Block time', () => {
       expect(reads(stub, 'mem-sari')).toHaveLength(1);
 
       await userEvent.click(within(await grid()).getByRole('button', { name: /^Internal meeting: Agency kickoff/ }));
-      await userEvent.click(screen.getByRole('button', { name: 'Accept' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Attending' }));
       await waitFor(() => expect(own(stub, '2026-09-30')).toHaveLength(2));
       await act(async () => {});
       expect(reads(stub, 'mem-indah')).toHaveLength(1);
@@ -1782,19 +1810,20 @@ describe('P12-T5 — compare and Block time', () => {
       expect(screen.getByLabelText('Start')).toHaveValue('15:00');
     });
 
-    it('lets the member read it with Close alone, and names the block as placed on their grid', async () => {
+    it('P19.34-T1 AC-1 lets the member a block was placed on answer it — hatched until they do (ADR-0293 §1)', async () => {
       show({
         [WEEK_READ]: {
           body: weekRead({
-            entries: [{ ...blocked, readerIs: 'placed', organiser: { membershipId: 'mem-agus', name: 'Agus Santoso' } }],
+            entries: [{ ...blocked, readerIs: 'placed', myAnswer: 'pending', organiser: { membershipId: 'mem-agus', name: 'Agus Santoso' } }],
           }),
         },
       }, RINA);
       await grid();
-      const block = screen.getByRole('button', { name: '1:1 coaching: 1:1 with Indah Permata, 10:00–10:30, placed on your calendar' });
+      const block = screen.getByRole('button', { name: '1:1 coaching: 1:1 with Indah Permata, 10:00–10:30, waiting for your answer' });
+      expect(block.className).toContain('outline-dashed');
       await userEvent.click(block);
       const dialog = await screen.findByRole('dialog', { name: '1:1 with Indah Permata' });
-      expect(within(dialog).getAllByRole('button').map((b) => b.textContent)).toEqual(['★Organiser', 'Close']);
+      expect(within(dialog).getAllByRole('button').map((b) => b.textContent)).toEqual(['★Organiser', 'Decline', 'Attending']);
     });
 
     it('lets the leader edit their own block, the member kept on it', async () => {
@@ -1962,7 +1991,8 @@ describe('P12-T6 — 1:1 coaching entries (ADR-0099)', () => {
     const dialog = await screen.findByRole('dialog', { name: '1:1 Coaching — Indah Permata' });
     expect(within(dialog).getByRole('link', { name: 'Indah Permata' })).toHaveAttribute('href', '/coaching/mem-indah/session');
     expect(within(dialog).queryByRole('link', { name: 'Arief Nugroho' })).not.toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Accepted' })).toBeInTheDocument();
+    // P19.34-T1: the answer is the chip's word now, not a glyph with a tooltip.
+    expect(within(dialog).getAllByText('Attending').length).toBeGreaterThan(0);
   });
 
   it('P12-T6 AC-1 links nowhere for the coachee, nor on an entry of any other type', async () => {

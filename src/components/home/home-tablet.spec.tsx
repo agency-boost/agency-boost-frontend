@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import AgentLayout from '@/app/(agent)/layout';
@@ -38,13 +38,30 @@ vi.mock('next/navigation', () => ({
  * dashboard grid, 2/3 + 1/3 with both columns stretched and each column's last card filling it, 16px between the cards,
  * and no 1200px cap. **375 is unchanged** (T1 AC-6).
  */
+/*
+ * *Re-recorded 2026-11-30 (P19.36-T1 AC-1, AC-2, AC-3, AC-4; UI-240, UI-244 (24 Nov), section R; ADR-0295):* **every
+ * size** — the new order, the quote card a button, the orange *Buat proposal*, the 84px tiles, the chart's seven buttons
+ * with its ✕ boxes and its average, and from 1024px the two columns of section R — and 19.41's `PhoneAppCards` above the
+ * quote (its toast region, outside a shell; no card on this browser).
+ */
+/*
+ * *Re-recorded 2026-11-30 (the browser walk of Phases 19.32–19.41, findings C and D):* **every size** — the chart's bars
+ * and ✕ boxes take the stop motion's 8px corners, and a tile's small line wraps between words beside its number. Nothing
+ * else moved: with those two put back, the earlier digests come out again.
+ */
+/*
+ * *Re-recorded 2026-11-30 (CI's real-browser walk; UI-240's *"Laptop (sidebar, D-40 frame)"*, UI-192, ADR-0252 §1):*
+ * **1024 and 1280 only** — Home's 1040px cap from 1024px is undone (`lg:max-w-none`), so its two columns fill the frame
+ * as every page does. **375 is unchanged**: the class is `lg:` alone.
+ */
 const BEFORE_T5: Record<375 | 1024 | 1280, string> = {
-  375: '361aaffdcdcdd54fe7320b36690809c5ce9c82fe8767835582d2fffe689195b4',
-  1024: 'dbf73e388fbff0b1da5d5844a8454d94f4aeb3da20383f8422f3d701c0af3880',
-  1280: 'dbf73e388fbff0b1da5d5844a8454d94f4aeb3da20383f8422f3d701c0af3880',
+  375: '5c22f09427a573e0d7ea8b3cdb2f81301cd123ba8cf38e2ec41ed65e21fe8a80',
+  1024: 'fda9f717a4723bd70cc02d3b40c3d054b1ccfe618d41e3cada6207da25f4ee84',
+  1280: 'fda9f717a4723bd70cc02d3b40c3d054b1ccfe618d41e3cada6207da25f4ee84',
 };
 
-const BLOCKS = ['quote', 'buttons', 'tiles', 'actions', 'team', 'chart'] as const;
+// P19.36-T1 AC-1: the chart before the team report now (UI-240's order).
+const BLOCKS = ['quote', 'buttons', 'tiles', 'actions', 'chart', 'team'] as const;
 const block = (name: (typeof BLOCKS)[number]) => document.querySelector<HTMLElement>(`[data-home-${name}]`);
 
 async function open(px: number, view: HomeView = LEADER, me = AGUS_AB) {
@@ -52,6 +69,8 @@ async function open(px: number, view: HomeView = LEADER, me = AGUS_AB) {
   stubFetch({ '/home': { body: view } });
   renderWithSession(<HomePage />, { me });
   await waitFor(() => expect(block('chart')).not.toBeNull());
+  // A leader's *Laporan aktivitas tim* is fetched when Home first draws (the bundle, 2026-11-30): wait for it as for the rest.
+  if (view.leader) await waitFor(() => expect(block('team')).not.toBeNull());
   return document.querySelector('[data-home]') as HTMLElement;
 }
 
@@ -59,44 +78,34 @@ const spans = (el: HTMLElement | null, px: number) => wears(el!, px).split(' ').
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('P19.1-T5 AC-3 Home on a tablet (UI-113, home-tablet)', () => {
-  it.each([768, 1023])('P19.1-T5 AC-3 at %ipx: the phone’s blocks in the phone’s order, two columns', async (px) => {
+describe('P19.1-T5 AC-3 Home on a tablet (UI-113, home-tablet) — as P19.36-T1 AC-4 (section R) redraws it', () => {
+  /*
+   * *Rewritten 2026-11-30 (P19.36-T1 AC-4; UI-240 (24 Nov), section R; ADR-0295 §1):* the tablet is **the phone's order
+   * in one column, with its bottom bar** — the two columns of UI-113 (*Laporan tim | Aktivitas 7 hari* side by side) give
+   * way; the Poin card and the streak are side by side instead (`home-order.spec.tsx`).
+   */
+  it.each([768, 1023])('P19.36-T1 AC-4 at %ipx: the phone’s blocks in the phone’s order, one column', async (px) => {
     const home = await open(px);
     const drawn = BLOCKS.map(block);
     expect(drawn.every((el) => el !== null)).toBe(true);
     for (let i = 1; i < drawn.length; i += 1) {
       expect(drawn[i - 1]!.compareDocumentPosition(drawn[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
-    expect(wears(home.firstElementChild!, px).split(' ')).toContain('grid-cols-2');
+    const worn = wears(home.firstElementChild!, px).split(' ');
+    expect(worn).toEqual(expect.arrayContaining(['flex', 'flex-col']));
+    expect(worn).not.toContain('grid-cols-2');
+    for (const name of BLOCKS) expect(spans(block(name), px)).toBe(false);
   });
 
-  it.each([768, 1023])('P19.1-T5 AC-3 at %ipx: the quote full width, the tiles 2×2 across it, then Laporan tim | Aktivitas 7 hari side by side', async (px) => {
-    await open(px);
-    expect(spans(block('quote'), px)).toBe(true);
-    // P19.8-T2 AC-1: the button row full width, between the quote and the tiles.
-    expect(spans(block('buttons'), px)).toBe(true);
-    expect(spans(block('tiles'), px)).toBe(true);
-    expect(wears(block('tiles')!, px).split(' ')).toContain('grid-cols-2');
-    // *Aksi hari ini* keeps its place in the phone's order, full width, above the pair.
-    expect(spans(block('actions'), px)).toBe(true);
-    // The pair: one column each.
-    expect(spans(block('team'), px)).toBe(false);
-    expect(spans(block('chart'), px)).toBe(false);
-    expect(screen.getByRole('heading', { name: 'Activity, last 7 days' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Team activity report' })).toBeInTheDocument();
-  });
-
-  it('P19.1-T5 AC-3 at 768px: a leader with nobody keeps Laporan aktivitas tim beside the chart; an Agent’s chart is full width', async () => {
+  it('P19.36-T1 AC-4 at 768px: a leader with nobody keeps Laporan aktivitas tim after the chart; an Agent has none', async () => {
     // P19.8-T2 AC-9: the team report is every leader's by role — with nobody, its one line.
     await open(768, NEW_LEADER);
     expect(block('team')).not.toBeNull();
-    expect(spans(block('chart'), 768)).toBe(false);
+    expect(block('chart')!.compareDocumentPosition(block('team')!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     vi.unstubAllGlobals();
     document.body.innerHTML = '';
     await open(768, AGENT_VIEW, makeMe({ user: { ...makeMe().user, fullName: 'Rina Wijaya' }, permissions: ['personal_summary:read'] }));
     expect(block('team')).toBeNull();
-    expect(spans(block('chart'), 768)).toBe(true);
-    expect(spans(block('quote'), 768)).toBe(true);
   });
 
   it('P19.1-T5 AC-3 at 768px: the tab bar is at most 470px, centred', async () => {

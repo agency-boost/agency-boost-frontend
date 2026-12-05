@@ -40,7 +40,11 @@ export const KEPT_ENGLISH = {
     // (*Saya*, *Aktivitas*, *Tim saya*, *Program*) are Indonesian words, translated (`shellMessages`); *KPM* is above.
     'Home', 'Activity', 'Unit', 'Unit Dashboard', 'Search agent', 'Summary', 'Leads', 'Goal Setting', 'Personal Summary',
     'Sales', 'Coaching', 'New Hires', 'Group Tree', 'User Management', 'User Mgmt', 'Event', 'Leader Forum', 'KPM Analytics',
+    // P19.35-T3 AC-2 (UI-245 (24 Nov); ADR-0294): *Lainnya › Saya › Leaderboard*, the brief's own word.
+    'Leaderboard',
     '90-day activation',
+    // P19.38-T1 (UI-260 (26 Nov), R8: *always written in full in the UI*; ADR-0290 §6): *Aktivitas*' new tile.
+    'Financial Needs Analysis',
     // The platform console (`components/admin-shell.tsx`), beyond the two above.
     'Companies', 'KPMs', 'Platform admin',
     'Manage companies', 'Org role ladder', 'All KPMs', 'Pending KPM requests', 'Leaders past the limit',
@@ -56,6 +60,9 @@ export const KEPT_ENGLISH = {
     // P19.23-T6 (ADR-0279; the Super Admin mockups' frames f52–f55): the console's *Platform* item and title, and its first
     // section, English in the Indonesian UI.
     'Platform', 'Audit log',
+    // P19.40 (ADR-0299; the 26 Nov report's R9, UI-259): *Lainnya › Program*'s third item, the page and Home's card — the
+    // client's own words in the Indonesian UI, *Agency Update*.
+    'Agency Update',
   ],
   /**
    * §A.2 — a destination's title, its menu item in title case, and the other titles that are names. The titles that
@@ -137,6 +144,11 @@ export const KEPT_ENGLISH = {
     'Members who finished a module',
     // P19.26-T1 (ADR-0284 §1; `metrics-and-definitions.md`, `COUNTED_MEMBERS`): the console's one count of members.
     'Anggota (counted member)',
+    // P19.33 (ADR-0292 §1, §5; `metrics-and-definitions.md` §A.22): `ACHIEVED_APE` and `NEW_HIRES_ACTIVATED`.
+    'Achieved APE (Angka Anda / Diunggah)', 'New hires activated (Teraktivasi)',
+    // P19.35 (ADR-0294; `metrics-and-definitions.md` §A.23): points, the streak, tiers and the recognitions.
+    'Points this year (Poin)', 'Points this month or week (Leaderboard)', 'Current streak', 'Longest streak (Rekor)',
+    'Tier this year', 'Moved up a tier this month (Naik tier)', 'Bintang KPM recognition',
     // P19.25 (ADR-0281; `metrics-and-definitions.md`, `EVENT_KEHADIRAN`): an event's roll call, hadir or tidak hadir.
     'Kehadiran — hadir or tidak hadir',
     'Event attendance status', 'Event attendance rate', 'Event NPS', 'Campaign qualification',
@@ -281,6 +293,12 @@ export const KEPT_ENGLISH = {
     // P19.4-T4 (ADR-0209; the glossary's *Rider*, kept): add-on cover sold only with a base product — the riders spec's
     // own word in the Indonesian UI (*"Rider ini tidak terpasang …"*, the chip *Rider*).
     'Rider', 'rider', 'riders',
+    // P19.34 (ADR-0293; the glossary's *Check-in*, kept): the 24 Nov brief's own word in the Indonesian UI — *Check-in
+    // berhasil*, *Check-in dibuka*, *Check-in manual*, *Sudah check-in* — and *Scan*, as it writes *Scan QR*.
+    'Check-in', 'check-in', 'Scan', 'scan',
+    // P19.35 (ADR-0294; the glossary's *Leaderboard*, *Streak*, *Tier* and the five tier names, kept): the 24 Nov brief's
+    // own words in the Indonesian UI — *Lainnya › Saya › Leaderboard*, *{n} hari streak*, *TIER BARU*, *Naik ke Gold*.
+    'Streak', 'streak', 'Tier', 'tier', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond',
     // For approval (§B.10, P18.10-T4): KPM Analytics' *{name} (Direct)*, as §A.4's *Direct Unit* and *Direct Group*.
     'Direct',
     // For approval (§B.10, P18.10-T4, new hires and activation): New Hires' unit for the reader's own hires, as §A.4's
@@ -317,6 +335,9 @@ export const KEPT_ENGLISH = {
     // P19.22-T6, T7 (ADR-0276; `advanced-analytics-*` mockups): the navy panel's *Response rate*, as the 19 November screens
     // write it inside the Indonesian UI (*SURVEY_RESPONSE_RATE*).
     'Response rate',
+    // P19.39 (ADR-0298; R8 *Update 27 Nov (2)*; `glossary.md`, *Tangga*): the ladder's three layers, written in English
+    // inside the Indonesian UI as the owner's stop motion and PDF do — *Foundation · Growth · Freedom*.
+    'Foundation', 'Growth', 'Freedom',
   ],
   /**
    * For approval (§B.10, P18.10-T4, public and account): *Your account*'s *Pronoun* options — English pronouns, which only
@@ -336,6 +357,8 @@ export type KeptTerm = (typeof KEPT_ENGLISH)[keyof typeof KEPT_ENGLISH][number];
  */
 export const SAME_IN_INDONESIAN = [
   'Menu', 'Status', 'Email', 'email', 'Total', 'Label', 'Item', 'PDF', 'online', 'WhatsApp',
+  // P19.40-T3 (ADR-0299 §5): the mascot's name in the chat, *Boost* — a name, the same in both languages (UI-102, D-11).
+  'Boost',
   // For approval (§B.10, Phase 18.11 T9): the invite share block's *QR* button (UI-084), as the report writes it in
   // both languages.
   'QR',
@@ -345,6 +368,8 @@ export const SAME_IN_INDONESIAN = [
   'PIC',
   // For approval (§B.10, P18.10-T4, new hires and activation): New Hires' column, the loanword §B.10's *checklist* is.
   'Checklist',
+  // P19.41 (ADR-0300; the 26 Nov stop motion's *Notifikasi diblokir*): the phones' own names, the same in both languages.
+  'iPhone', 'Android (Chrome)',
   // For approval (§B.10, P18.10-T4, field selling): a balance's formula between its two sides, *A vs B* — as Indonesian
   // writes *versus*.
   'vs',
@@ -374,6 +399,12 @@ export const SAME_IN_INDONESIAN = [
   // For approval (§B.10, P19.7-T1; the proposal spec of 3 November and the glossary's *Proposal* and *Plan*): the Super
   // Admin's *Proposal* section on a product, the spec's own word in the Indonesian UI.
   'Proposal',
+  // For approval (§B.10, P19.43; §4.1 (2 Dec): *"Accessibility label: 'Financial Needs Analysis & Proposal'"*): the lead
+  // card's document icon, named as the package names it in the Indonesian UI (the glossary's *Analysis and proposals sheet*).
+  'Financial Needs Analysis & Proposal',
+  // For approval (§B.10, P19.38; the 26 Nov package's R2): Proposal's step ② *Data* and a product's *Plan* (PRUWell
+  // Medical's Bronze … Diamond, *Bandingkan plan*) — the package's own words in the Indonesian UI, as the glossary's *Plan*.
+  'Data', 'Plan',
   // For approval (§B.10, P19.5-T4; `coaching-survey-results-2026-11-02.html`): the coaching *Survei* tab's bar, as the
   // mockup writes it in the Indonesian UI — *Full-time*, *Part-time*, and the generations *Gen Z · Gen Y · Gen X*
   // (the glossary's *Demographics*).
@@ -395,6 +426,11 @@ export const SAME_IN_INDONESIAN = [
   // For approval (§B.10, P19.19-T1; `kpm-overview-v2-*` mockups): KPM Overview's numbered section titles, as the approved
   // mockups write them in the Indonesian UI.
   '3 · Coaching', '4 · Compliance',
+  // For approval (§B.10, P19.33-T3; UI-226, Appendix A): an activation item ticked by hand, *Manual* in both languages.
+  'Manual',
+  // P19.39 (ADR-0298; R8's own words in the Indonesian UI): the table's *Ideal* column, the sheets' *Note:* and *Tips:*
+  // lines, the Proteksi table's *TARGET* head, the units *%* and *×*, and *—* for nothing.
+  'Ideal', 'Note:', 'Tips:', 'TARGET', '%', '×', '—',
 ] as const;
 
 /**
@@ -407,6 +443,11 @@ export const SAME_IN_INDONESIAN = [
  */
 export const KEPT_ELSEWHERE = [
   'Pending', 'Removed', 'Groups', 'Owner',
+  // P19.33-T4 (UI-227, ADR-0292 §7, OD-516): *Yang harus dicapai*'s metric names, **in Bahasa in the campaign form** at
+  // the client's request, kept English everywhere else the registry's names are drawn (§A.4) — for approval (§B.10).
+  'APE achieved', 'New Hire', 'New active agents', 'Rolling persistency', 'Active agents in unit',
+  'Touches on the goal activities', 'Selling success rate', 'Recruitment success rate', 'Leads per activity',
+  'Set appointment to meeting', 'Selling vs Recruitment balance',
   // P18.10-T4, the office reporting: *Month* is §B.4's field (*Bulan*, Data upload's month) and §A.3's Calendar tab;
   // *Categories* is §B.4's word for a group of chips (*Kategori*, the compliance tree's) and §A.3's Training tab.
   'Month', 'Categories',
@@ -458,4 +499,7 @@ export const KEPT_ELSEWHERE = [
   // P19.22-T8 (ADR-0276): *Informal group* is the forum's tab, kept as the 19 November screens write it (`kept()`), and
   // the Unit Dashboard's view and the account menu's line, translated there (*Group informal*).
   'Informal group',
+  // P19.35 (ADR-0294 §4): *Gold* is a tier, kept with *Bronze* … *Diamond*; a campaign poster's colour of the same
+  // spelling is translated in the campaign form's palette (*Emas*, `settings-campaigns.ts`).
+  'Gold',
 ] as const;

@@ -22,6 +22,8 @@ const INDAH: Me = makeMe({
     membershipId: 'mem-indah', kpmId: 'kpm-1', orgLevelCode: 'AGENT', hierarchyRole: 'agent', status: 'active',
     isKpmOwner: false, isKpmAdmin: false, directCount: 0,
   },
+  // Every active tenant role holds it; the shell asks `/surveys/pending` only of a reader who does.
+  permissions: ['survey:respond'],
 });
 
 const score = (kode: string, id: string): FormQuestion => ({
@@ -126,6 +128,18 @@ describe('P19.5-T4 the survey form (C-R6, C-R8, C-R9; ADR-0216 §5)', () => {
     expect(await screen.findByText('Hanya lihat: jawaban anggota yang tersimpan tidak ditampilkan.')).toBeInTheDocument();
     for (const radio of screen.getAllByRole('radio')) expect(radio).toBeDisabled();
     expect(calls.some((c) => c.init.method === 'PUT')).toBe(false);
+  });
+
+  it('P19.33-T5 AC-1 UI-228 Kembali / Lanjut sit directly under the question, in the page — never fixed over the bottom bar', async () => {
+    show(FORM());
+    await screen.findByText('Pertanyaan 1 dari 3 · ditutup 9 Nov');
+    const foot = document.querySelector('[data-survey-foot]')!;
+    expect(foot.className).not.toMatch(/\bfixed\b/);
+    expect(within(foot as HTMLElement).getByRole('button', { name: 'Kembali' })).toBeInTheDocument();
+    expect(within(foot as HTMLElement).getByRole('button', { name: 'Lanjut' })).toBeInTheDocument();
+    // Before the notice in the page's order: the buttons follow the question's control.
+    const notice = document.querySelector('[data-survey-notice]')!;
+    expect(foot.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('axe: the form, clean', async () => {

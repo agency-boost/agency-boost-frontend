@@ -14,6 +14,8 @@ export interface ActivityCount {
   activityTypeCode: string;
   label: string;
   count: number;
+  /** One of the count came from Calendar (P19.34-T3): *· dari Calendar*. Optional for the fixtures written before it. */
+  fromCalendar?: boolean;
 }
 
 export interface ActivityDay {

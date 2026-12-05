@@ -143,14 +143,12 @@ describe('P18.10-T4 the pages before a session in Indonesian', () => {
     noEnglishLeft();
   });
 
-  it('AC-1, AC-3, AC-4 registration on a leader’s invite: the banner whole, the leader, office and company as stored', async () => {
+  it('P19.32-T1 AC-2 registration on a leader’s invite: the green strip, Tim and the leader’s NAME, the KPM as stored; no join date', async () => {
     query.current = 'invite=kpm-1.secret';
     stubFetch({ '/companies': { body: INSURERS }, '/invites/': { body: BANNER } });
     renderInIndonesian(<RegisterPage />, { me: null });
-    expect(await screen.findByText('Anda bergabung ke tim Agus Prasetyo · KPM 0417')).toBeInTheDocument();
-    expect(screen.getByText('BSD City Branch · Prudential. Kode agen dan tanggal bergabung Anda sudah tercantum di undangan.'))
-      .toBeInTheDocument();
-    expect(screen.getByLabelText('Tanggal bergabung')).toHaveValue('2026-10-27');
+    await vi.waitFor(() => expect(document.querySelector('[data-team-strip]')).toHaveTextContent('Tim Agus Prasetyo · BSD City Branch'));
+    expect(screen.queryByLabelText('Tanggal bergabung')).not.toBeInTheDocument();
     noEnglishLeft();
   });
 
@@ -163,14 +161,15 @@ describe('P18.10-T4 the pages before a session in Indonesian', () => {
     noEnglishLeft();
   });
 
-  it('AC-1 an invite link that opens nothing: the server’s sentence, then the two ways on in Indonesian', async () => {
+  it('P19.32-T1 AC-3 an invite link that opens nothing: Tautan tidak berlaku, then the two ways on in Indonesian', async () => {
     query.current = 'invite=kpm-1.secret';
     stubFetch({
       '/companies': { body: INSURERS },
       '/invites/': { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Undangan ini sudah kedaluwarsa.', requestId: 'r' } } },
     });
     renderInIndonesian(<RegisterPage />, { me: null });
-    expect(await screen.findByText('Undangan ini sudah kedaluwarsa.')).toBeInTheDocument();
+    expect(await screen.findByText('Tautan tidak berlaku')).toBeInTheDocument();
+    expect(screen.getByText('Minta tautan baru ke leader Anda.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Masuk' })).toHaveAttribute('href', '/login');
     expect(screen.getByRole('link', { name: 'Buat akun tanpa undangan' })).toHaveAttribute('href', '/register');
     noEnglishLeft();

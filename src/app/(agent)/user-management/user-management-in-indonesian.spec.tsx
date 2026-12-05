@@ -31,6 +31,8 @@ const NO_OFFICE = {
 };
 const REGISTERED = { ...NO_OFFICE, kpmId: 'kpm-1', kpmLabel: 'Prudential — KPM 0417 · BSD City Branch', status: 'pending' };
 const OFFICES = [{ kpmId: 'kpm-1', code: '0417', branchName: 'BSD City Branch', companyName: 'Prudential', city: 'Tangerang' }];
+/** *Cari KPM Anda* answers only once a letter is typed (P19.32-T2; ADR-0291 §3). */
+const typeIn = async (label: string, q = 'b') => userEvent.type(await screen.findByLabelText(label), q);
 const NEWCOMER = makeMe({ membership: null, permissions: ['kpm:read_directory', 'kpm_registration:create'] });
 const JOINER = makeMe({
   membership: {
@@ -60,24 +62,28 @@ describe('P18.10-T4 User Management in Indonesian', () => {
     expect(ENGLISH.length).toBeGreaterThan(80);
     stubFetch({ '/join/me': { body: NO_OFFICE }, '/join/kpm-request': { body: { request: null } }, '/join/kpms': { body: OFFICES } });
     renderInLayout(AgentLayout, <RegisterKpmPage />, { me: NEWCOMER });
-    await screen.findByText('Prudential — KPM 0417');
+    await typeIn('Search');
+    await screen.findByText('KPM 0417 · Prudential');
     expect(englishShown(document.body, ENGLISH)).toEqual(expect.arrayContaining(['No office registered yet', 'Select']));
   });
 
   it('AC-1, AC-2 Register KPM: the title and tabs kept, the locked tab’s reason, the search and an office in Indonesian', async () => {
     stubFetch({ '/join/me': { body: NO_OFFICE }, '/join/kpm-request': { body: { request: null } }, '/join/kpms': { body: OFFICES } });
     inIndonesian(<RegisterKpmPage />, NEWCOMER);
-    expect(await screen.findByText('Prudential — KPM 0417')).toBeInTheDocument();
+    await typeIn('Cari');
+    expect(await screen.findByText('KPM 0417 · Prudential')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^User Management$/);
     const tabs = within(screen.getByRole('navigation', { name: 'User Management' }));
     expect(tabs.getByText('Register KPM')).toBeInTheDocument();
     expect(tabs.getByText('Find Your Leader')).toHaveAttribute('title', 'Daftarkan KPM terlebih dahulu');
     expect(screen.getByText('Temukan KPM tempat cabang Anda berada.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Belum ada KPM yang terdaftar' })).toBeInTheDocument();
-    expect(screen.getByLabelText('Cari')).toHaveAttribute('placeholder', 'Kode KPM atau nama cabang');
+    // P19.32-T2 (UI-232): *Cari KPM Anda*, *Nama atau kode KPM*, and a suggestion's NAME over *KPM <kode> · <perusahaan>*.
+    expect(screen.getByRole('heading', { name: 'Cari KPM Anda' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Cari')).toHaveAttribute('placeholder', 'Nama atau kode KPM');
     expect(screen.getByRole('button', { name: 'Pilih' })).toBeInTheDocument();
-    // The branch and the city as stored.
-    expect(screen.getByText('BSD City Branch · Tangerang')).toBeInTheDocument();
+    expect(screen.getByText('BSD City Branch')).toBeInTheDocument();
+    expect(screen.queryByText(/Tangerang/)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Ajukan KPM' }));
     expect(screen.getByLabelText('Apa nama cabang Anda?')).toHaveAttribute('placeholder', 'Cabang Surabaya');
     expect(screen.getByRole('button', { name: 'Kirim permintaan' })).toBeDisabled();
@@ -108,41 +114,45 @@ describe('P18.10-T4 User Management in Indonesian', () => {
     inIndonesian(<RegisterKpmPage />, NEWCOMER);
     expect(await screen.findByRole('heading', { name: 'Permintaan Anda untuk Surabaya Branch ditolak' })).toBeInTheDocument();
     expect(screen.getByText('Tidak ada alasan yang diberikan. Tanyakan kepada pengelola wilayah Anda.')).toBeInTheDocument();
-    expect(screen.getByText('Tidak ada KPM yang tersedia untuk diikuti.')).toBeInTheDocument();
+    await typeIn('Cari', 'zzz');
+    expect(await screen.findByText('Tidak ada KPM yang cocok dengan pencarian itu.')).toBeInTheDocument();
   });
 
-  it('UI-086 Find Your Leader with no office yet: the invite card, in Indonesian', async () => {
+  it('P19.32-T1 Find Your Leader with no office yet: no code card — invites are link-only', async () => {
     stubFetch({ '/join/me': { body: NO_OFFICE } });
     inIndonesian(<FindLeaderPage />, NEWCOMER);
-    expect(await screen.findByRole('heading', { name: /^Punya kode, tautan, atau QR dari leader\?/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Gunakan undangan saja' })).toHaveAttribute('href', '/join');
+    expect(await screen.findByRole('heading', { name: 'Daftarkan KPM terlebih dahulu' })).toBeInTheDocument();
+    expect(screen.queryByText(/^Punya kode, tautan, atau QR/)).not.toBeInTheDocument();
   });
 
-  it('AC-1, AC-2 Find Your Leader: the leaders, a request sent, and one at a time, in Indonesian', async () => {
+  it('P19.32-T2 AC-1 Find Your Leader: Cari leader Anda, the leaders a letter finds with Minta, in Indonesian', async () => {
     stubFetch({
-      '/join/me': { body: { ...REGISTERED, pendingRequestTo: 'mem-ab' } },
+      '/join/me': { body: REGISTERED },
       '/join/leaders': {
         body: [
-          { membershipId: 'mem-ab', fullName: 'Wilson Tanoto', role: 'ab', unitSize: 4, isCurrentLeader: false, requestSent: true },
-          { membershipId: 'mem-aab', fullName: 'Dewi Lestari', role: 'aab', unitSize: 0, isCurrentLeader: false, requestSent: false },
+          { membershipId: 'mem-ab', fullName: 'Wilson Tanoto', role: 'ab', orgLevelCode: 'AB', isCurrentLeader: false, requestSent: false },
+          { membershipId: 'mem-aab', fullName: 'Dewi Lestari', role: 'aab', orgLevelCode: 'AAB', isCurrentLeader: false, requestSent: false },
         ],
       },
     });
     inIndonesian(<FindLeaderPage />, JOINER);
-    expect(await screen.findByText('Wilson Tanoto')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 2, name: 'Cari leader Anda' })).toBeInTheDocument();
     expect(screen.getByText('Cari leader di KPM Anda dan minta untuk di-tag.')).toBeInTheDocument();
-    // P19.10-T2 AC-3 (ADR-0236 §2): the invite again for somebody in an office with no leader — a code from it places
-    // them. T16 had taken it away while `/join` refused any member.
-    expect(screen.getByRole('heading', { name: /^Punya kode, tautan, atau QR dari leader\?/ })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 2, name: 'Cari leader' })).toBeInTheDocument();
     expect(screen.getByText('Dia perlu menyetujuinya.')).toBeInTheDocument();
     expect(screen.getByLabelText('Cari berdasarkan nama')).toHaveAttribute('placeholder', 'Nama');
-    expect(screen.getByText('4 di unit-nya')).toBeInTheDocument();
-    expect(screen.getByText('Belum punya unit — dia tetap dapat menerima Anda')).toBeInTheDocument();
-    expect(screen.getByText('Permintaan terkirim')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Tarik kembali' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Kirim permintaan' })).toBeInTheDocument();
-    expect(screen.getByText(/^Satu permintaan dalam satu waktu\./)).toBeInTheDocument();
+    await typeIn('Cari berdasarkan nama', 'w');
+    expect(await screen.findByText('Wilson Tanoto')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: 'Minta' })).toHaveLength(2);
+    expect(screen.queryByText(/di unit-nya|Belum punya unit/)).not.toBeInTheDocument();
+    noEnglishLeft();
+  });
+
+  it('P19.32-T2 AC-1 a request sent: Menunggu persetujuan <LEADER>. and Batalkan, in Indonesian', async () => {
+    stubFetch({ '/join/me': { body: { ...REGISTERED, pendingRequestTo: 'mem-ab', pendingRequestToName: 'Wilson Tanoto' } } });
+    inIndonesian(<FindLeaderPage />, JOINER);
+    const waiting = await screen.findByTestId('waiting-for-leader');
+    expect(waiting).toHaveTextContent('Menunggu persetujuan Wilson Tanoto.');
+    expect(within(waiting).getByRole('button', { name: 'Batalkan' })).toBeInTheDocument();
     noEnglishLeft();
   });
 
@@ -158,13 +168,12 @@ describe('P18.10-T4 User Management in Indonesian', () => {
     const card = await screen.findByTestId('reporting-to');
     expect(within(card).getAllByText('Penggantian leader dilakukan melalui Admin KPM Anda.').length).toBeGreaterThan(0);
     expect(within(card).getByText('Saat ini melapor ke')).toBeInTheDocument();
-    // UI-086: no invite for somebody already under a leader.
-    expect(screen.queryByText(/^Punya kode, tautan, atau QR/)).not.toBeInTheDocument();
     second.unmount();
 
     stubFetch({ '/join/me': { body: REGISTERED }, '/join/leaders': { body: [] } });
     inIndonesian(<FindLeaderPage />, JOINER);
-    expect(await screen.findByText('KPM ini belum punya AB atau AAB.')).toBeInTheDocument();
+    await typeIn('Cari berdasarkan nama', 'zzz');
+    expect(await screen.findByText('Tidak ada leader yang cocok dengan pencarian itu.')).toBeInTheDocument();
   });
 
   it('AC-1, AC-2, AC-4 Add New Agents: the leader code, the untagged pool and the team, in Indonesian', async () => {
@@ -182,13 +191,13 @@ describe('P18.10-T4 User Management in Indonesian', () => {
     expect(screen.getByRole('heading', { name: 'Undang seseorang' })).toBeInTheDocument();
     // UI-084: the share block's words, in both its layouts; *QR* and *WhatsApp* alike in both languages.
     expect(screen.getAllByRole('button', { name: 'Salin tautan' })).toHaveLength(2);
-    expect(screen.getAllByRole('button', { name: 'Salin kode' })).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Tampilkan kode QR' })).toHaveTextContent('QR');
     expect(screen.getAllByRole('link', { name: 'Bagikan undangan lewat WhatsApp' })).toHaveLength(2);
-    expect(screen.getAllByText('Kode leader')).toHaveLength(2);
     expect(screen.getByText('Tautan undangan')).toBeInTheDocument();
-    // The leader code and its link as served.
-    expect(screen.getAllByText('JOR417')).toHaveLength(2);
+    // P19.32-T1 (OD-490): link-only — no *Kode leader*, no *Salin kode*, the code only inside the link.
+    expect(screen.queryByText('Kode leader')).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Salin kode' })).not.toBeInTheDocument();
+    expect(screen.queryByText('JOR417')).not.toBeInTheDocument();
     expect(screen.getByText('Agen tanpa leader. Ketuk Tambahkan untuk memasukkannya ke unit Anda.')).toBeInTheDocument();
     expect(screen.getAllByText('80002 · tidak melapor ke siapa pun').length).toBeGreaterThan(0);
     // UI-082: the phone's + keeps the words as its name.

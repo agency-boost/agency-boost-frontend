@@ -118,7 +118,7 @@ describe('P19.21-T3 AC-3 the activation checklist as the client’s 19 November 
   it('P19.21-T3 AC-3 says which version hires get and the window in one note, from the server', async () => {
     render();
     expect(await screen.findByText(
-      'New hires are given version 1 · 90 days. Changes become a new version, for the next new hires only.',
+      'New hires are given version 1 · 90 days. Changes reach every new hire, those already under way included.',
     )).toBeInTheDocument();
     // Nothing waits to publish: no bar.
     expect(document.querySelector('[data-draft-bar]')).toBeNull();
@@ -129,9 +129,9 @@ describe('P19.21-T3 AC-3 the activation checklist as the client’s 19 November 
     await screen.findByText('Learn insurance basics');
     expect(card('1. Introduction')).toHaveTextContent('2 item');
     expect(card('2. Initial Setup')).toHaveTextContent('1 item');
-    expect(within(rowOf('Learn insurance basics')).getByText('Completes automatically from: ticked by hand')).toBeInTheDocument();
+    expect(within(rowOf('Learn insurance basics')).getByText('Manual')).toBeInTheDocument();
     expect(within(rowOf('Goal setting: APE & activity targets'))
-      .getByText('Completes automatically from: Goal Setting')).toBeInTheDocument();
+      .getByText('Automatic · Goal Setting')).toBeInTheDocument();
     expect(within(card('1. Introduction')).getByRole('button', { name: 'Add item to 1. Introduction' }))
       .toHaveTextContent('Add item');
   });
@@ -160,7 +160,7 @@ describe('P19.21-T3 AC-3 the activation checklist as the client’s 19 November 
     const bar = document.querySelector<HTMLElement>('[data-draft-bar]')!;
     expect(bar).toHaveTextContent('Draft. Agents are still on version 1.');
     expect(within(bar).getByRole('button', { name: 'Publish to agents' })).toBeDisabled();
-    expect(within(rowOf('Learn insurance basics')).getByText('Completes automatically from: Leads')).toBeInTheDocument();
+    expect(within(rowOf('Learn insurance basics')).getByText('Automatic · Leads')).toBeInTheDocument();
     await userEvent.click(within(bar).getByRole('button', { name: 'Save draft' }));
     await waitFor(() => expect(calls.some((c) => c.init.method === 'PUT')).toBe(true));
     expect(sent(calls, 'PUT').aspects[0].items[0]).toEqual({ code: 'INSURANCE_BASICS', label: 'Learn insurance basics', autoLink: 'feature:leads' });
@@ -273,7 +273,7 @@ describe('Settings › Activation checklist (P5-T3), inside the 19 November card
     await userEvent.selectOptions(within(sheet).getByLabelText('Completes from'), 'feature:leads');
     await userEvent.click(within(sheet).getByRole('button', { name: 'Save' }));
     await userEvent.click(screen.getByRole('button', { name: 'Undo my edits' }));
-    expect(within(rowOf('Learn insurance basics')).getByText('Completes automatically from: ticked by hand')).toBeInTheDocument();
+    expect(within(rowOf('Learn insurance basics')).getByText('Manual')).toBeInTheDocument();
     expect(document.querySelector('[data-draft-bar]')).toBeNull();
     expect(calls.some((c) => c.init.method === 'PUT')).toBe(false);
   });
@@ -290,7 +290,7 @@ describe('Settings › Activation checklist (P5-T3), inside the 19 November card
     await userEvent.click(screen.getByRole('button', { name: 'Save draft' }));
     expect(await screen.findByText(/no agent is offered it/)).toBeInTheDocument();
     expect(within(rowOf('Learn insurance basics'))
-      .getByText('Completes automatically from: Training › Building Your Prospect List')).toBeInTheDocument();
+      .getByText('Automatic · Training › Building Your Prospect List')).toBeInTheDocument();
     expect(calls.some((c) => c.init.method === 'PUT')).toBe(true);
   });
 
@@ -383,7 +383,7 @@ describe('the badge says whether a link works, never when (Phase 13 exit review;
     render(OWNER, WITH_LINKS);
     await screen.findByText('Mandatory training');
     const row = rowOf('Mandatory training');
-    expect(within(row).getByText('Completes automatically from: Training › Building Your Prospect List')).toBeInTheDocument();
+    expect(within(row).getByText('Automatic · Training › Building Your Prospect List')).toBeInTheDocument();
     expect(within(row).getByRole('button', { name: /^Ticked by hand — / })).toBeInTheDocument();
     // A working link claims nothing more than its line on the card; its sheet says Auto, with the registry's sentence.
     expect(within(rowOf('Goal setting: APE & activity targets')).queryByRole('button', { name: /^(Auto|Ticked by hand) — / })).toBeNull();
@@ -395,7 +395,7 @@ describe('the badge says whether a link works, never when (Phase 13 exit review;
     const { calls } = render(OWNER, WITH_LINKS);
     await screen.findByText('Close first case independently');
     expect(within(rowOf('Close first case independently'))
-      .getByText('Completes automatically from: Sales data')).toBeInTheDocument();
+      .getByText('Automatic · Sales data')).toBeInTheDocument();
     const sheet = await openItem('Close first case independently');
     const select = within(sheet).getByLabelText('Completes from');
     expect(select).toBeDisabled();

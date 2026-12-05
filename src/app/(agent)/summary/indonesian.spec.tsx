@@ -19,6 +19,8 @@ import PersonalSummaryPage from './page';
  * English is `page.spec.tsx`'s, unchanged but for its figures.
  */
 const nav = vi.hoisted(() => ({ replace: vi.fn(), search: '' }));
+/** The views' own content, opened where each test is about (P19.33-T2's default is `opens-on.spec.tsx`'s). */
+vi.mock('./opens-on', () => ({ SUMMARY_OPENS_ON: 'month' }));
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: nav.replace }),
   usePathname: () => '/summary',
@@ -529,7 +531,7 @@ describe('P19.1-T4, P19.11-T4 the goal card’s UI-157 words in Indonesian', () 
     expect((await card('Target vs. realisasi (APE)')).querySelector('[data-estimate-row]')).toBeNull();
     await userEvent.click(screen.getByRole('button', { name: 'Tahunan' }));
     const goal = await card('Target vs. realisasi (APE)');
-    expect(goal.querySelector('[data-estimate]')).toHaveTextContent('Rp 120 Jt · perkiraan Anda');
+    expect(goal.querySelector('[data-estimate]')).toHaveTextContent('Rp 120 Jt · Angka Anda');
     const row = goal.querySelector('[data-estimate-row]') as HTMLElement;
     expect(within(row).getByRole('button', { name: 'Ubah' })).toBeInTheDocument();
     expect(within(row).getByRole('button', { name: 'Hapus' })).toBeInTheDocument();

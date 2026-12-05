@@ -2,14 +2,17 @@
 
 import { Suspense } from 'react';
 import { Page } from '@/components/page';
-import { NewProposal } from '@/components/proposal/proposal-screens';
+import { NewProposalFlow } from '@/components/proposal/flow-screens';
 import { useMessages } from '@/i18n/language-provider';
 import { proposalMessages } from '@/i18n/messages/proposal';
+import { FLOW_EXIT } from '@/lib/flow-shell';
 import { useQuery } from '@/lib/use-query';
 
 /**
- * **`/proposal/new` — step 1, with nothing stored** (P19.7-T2 AC-3, AC-4; ADR-0221 §3). `?leadId=` chooses that lead:
- * *Buat proposal* on a Sales lead's card and sheet comes here with it. *Lanjut* creates the draft and moves on to it.
+ * **`/proposal/new` — ① ② ③ with nothing stored** (P19.38-T2 AC-1; ADR-0297 §3; *since P19.43-T1 AC-2, T3 AC-2,
+ * ADR-0303 §4*). Without `?leadId=`, ① *Klien*: the shared lead picker, no bar, a tap going straight to ②. With it — the
+ * lead's *+ Buat proposal* in its sheets, Home — ② *Data*; `&step=produk`, ③ *Produk*. **Nothing is saved before the
+ * first product**, which makes the draft and opens it at `/proposal/:id`.
  */
 export default function NewProposalPage() {
   return (
@@ -24,9 +27,10 @@ function NewProposalAt() {
   const t = useMessages(proposalMessages);
   const query = useQuery();
   const leadId = typeof query.leadId === 'string' && query.leadId !== '' ? query.leadId : null;
+  const step = query.step === 'produk' ? 'produk' : 'data';
   return (
-    <Page title={t.title} permission="proposal:read">
-      <NewProposal leadId={leadId} />
+    <Page title={t.title} permission="proposal:read" flow={{ exitHref: FLOW_EXIT.proposal }}>
+      <NewProposalFlow leadId={leadId} step={step} />
     </Page>
   );
 }

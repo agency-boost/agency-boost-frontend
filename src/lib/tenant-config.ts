@@ -890,6 +890,8 @@ export interface CampaignRow {
 export interface CampaignRowPoster {
   emoji: string;
   color: string;
+  /** P19.33-T4 (UI-227, ADR-0292 §7): the picture, signed for this read; `null` without one. Optional for older fixtures. */
+  imageUrl?: string | null;
 }
 
 /*
@@ -899,6 +901,14 @@ export interface CampaignRowPoster {
 
 export const listCampaigns = (includeArchived = false) =>
   api<CampaignRow[]>(`/kpm/settings/campaigns${includeArchived ? '?includeArchived=true' : ''}`);
+
+/** P19.33-T4 (UI-227, ADR-0292 §7): a signature for a campaign's picture — a PNG, a JPEG or a WebP of at most 5 MB. */
+export const requestCampaignPosterUpload = (body: { filename: string; mimeType: string; bytes: number }) =>
+  api<SignedUpload>('/kpm/settings/campaigns/poster-uploads', { method: 'POST', body });
+
+/** The picture's types and bound, as the server checks them (`CAMPAIGN_POSTER_IMAGE_TYPES`, 5 MB). */
+export const CAMPAIGN_PICTURE_TYPES: readonly string[] = ['image/png', 'image/jpeg', 'image/webp'];
+export const CAMPAIGN_PICTURE_MAX_BYTES = 5 * 1024 * 1024;
 
 export const createCampaign = (body: Record<string, unknown>) =>
   api<CampaignRow>('/kpm/settings/campaigns', { method: 'POST', body });

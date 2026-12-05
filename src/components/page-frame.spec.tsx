@@ -150,7 +150,7 @@ describe('P19.13-T2 the floating sidebar (UI-196)', () => {
     field(AB, 1280);
     const home = within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Home' });
     expect(home).toHaveAttribute('aria-current', 'page');
-    expect(home).toHaveClass('bg-card', 'font-bold', 'text-secondary-ink', 'h-9', 'rounded-xl');
+    expect(home).toHaveClass('bg-card', 'font-bold', 'text-secondary-ink', 'min-h-9', 'rounded-xl');
     expect(home.querySelector('svg')!.parentElement).toHaveClass('text-secondary-ink');
     const calendar = within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Calendar' });
     expect(calendar).not.toHaveClass('bg-card');
@@ -159,7 +159,7 @@ describe('P19.13-T2 the floating sidebar (UI-196)', () => {
   it('P19.17-T3 AC-5 a group’s current page is the same pill, with its own icon, in the top section’s column', () => {
     field(AB, 1280);
     const goals = within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Goal Setting' });
-    expect(goals).toHaveClass('bg-card', 'font-bold', 'text-secondary-ink', 'h-9', 'px-3');
+    expect(goals).toHaveClass('bg-card', 'font-bold', 'text-secondary-ink', 'min-h-9', 'px-3');
     expect(goals.className).not.toContain('pl-[2.6875rem]');
     expect(goals.querySelector('svg')).toHaveAttribute('data-icon', 'ti-target');
   });

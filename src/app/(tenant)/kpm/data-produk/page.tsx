@@ -2,7 +2,8 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { Page } from '@/components/page';
-import { ProposalDataScreen } from '@/components/proposal-data/proposal-data-screen';
+import { ProductPage } from '@/components/company-products/product-page';
+import { CompanyProductsScreen } from '@/components/company-products/products-screen';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Card, ErrorBanner } from '@/components/ui/field';
 import { FilterChips } from '@/components/ui/list-rows';
@@ -16,8 +17,9 @@ import { useQuery } from '@/lib/use-query';
 
 /**
  * ***Data produk*** (`/kpm/data-produk`; P19.15-T4 AC-2, AC-3; ADR-0260 §5; the P1b spec's *Who can do what*): the
- * insurers' proposal data, in the office console — **the company *Proposal* tab** (`ProposalDataScreen`, the Super
- * Admin's own screen) mounted for each company the reader may open:
+ * insurers' product data, in the office console — *since 2026-11-29 (P19.37; ADR-0296 §1)* **the company's product page**
+ * (`CompanyProductsScreen`, the Super Admin's own screen; a product's page by `?product=`) mounted for each company the
+ * reader may open:
  *
  * - **a product data manager** (*Kelola data produk*): every insurer ticked, in full, and their own KPM's company
  *   read-only where it is not ticked — *Data produk* in their menu under *Pengaturan*;
@@ -42,6 +44,12 @@ export default function DataProdukPage() {
   );
 }
 
+/** *Data produk*'s own addresses: a company, and one of its products (`upload` opens *Unggah*). */
+function hrefOf(companyId: string, productId?: string, upload = false): string {
+  const query = new URLSearchParams({ company: companyId, ...(productId ? { product: productId } : {}), ...(upload ? { upload: '1' } : {}) });
+  return `/kpm/data-produk?${query.toString()}`;
+}
+
 /** The same ids, whatever their order. */
 const sameSet = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((id) => b.includes(id));
 
@@ -50,6 +58,7 @@ function Companies() {
   const { me, reload } = useSession();
   const query = useQuery();
   const asked = typeof query.company === 'string' ? query.company : null;
+  const product = typeof query.product === 'string' ? query.product : null;
   const [items, setItems] = useState<ReadableCompany[] | null>(null);
   const [chosen, setChosen] = useState<string | null>(asked);
   const [error, setError] = useState<ApiError | null>(null);
@@ -103,8 +112,30 @@ function Companies() {
           chips={items.map((c) => ({ key: c.companyId, label: c.canManage ? c.name : `${c.name} · ${t.readOnly}` }))}
         />
       )}
-      {/* Keyed by the company, so a choice starts its screen afresh rather than carrying another company's state. */}
-      <ProposalDataScreen key={current.companyId} companyId={current.companyId} canManage={current.canManage} />
+      {/*
+        * *Since P19.37 (ADR-0296 §1; R7: "Granted users see the same page for that company only")*: the company's product
+        * page — *Produk · Laporan agen* — and a product's page, by `?product=`. Keyed by the company, so a choice starts its
+        * screen afresh rather than carrying another company's state.
+        */}
+      {product ? (
+        <ProductPage
+          key={`${current.companyId}-${product}`}
+          companyId={current.companyId}
+          productId={product}
+          companyName={current.name}
+          back={{ href: hrefOf(current.companyId) }}
+          canManage={current.canManage}
+          openUpload={query.upload === '1'}
+        />
+      ) : (
+        <CompanyProductsScreen
+          key={current.companyId}
+          companyId={current.companyId}
+          canManage={current.canManage}
+          access={false}
+          productHref={(productId, upload) => hrefOf(current.companyId, productId, upload)}
+        />
+      )}
     </div>
   );
 }

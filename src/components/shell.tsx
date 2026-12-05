@@ -116,8 +116,16 @@ function Chrome({
    * a KPM, on its owner pages, the Owner's menu** (KPM · People · Pengaturan, `insideKpmNav`) and the floating bar below.
    */
   const ownerPagesInside = superAdmin && me !== null && insideKpm(me) && !isUnder(pathname, '/admin');
-  const fieldWords = { surveys: t.surveys, settings: t.settings, settingsTile: t.settingsTile };
-  const nav = ownerPagesInside
+  /*
+   * **A KPM's staff admin** (P19.32-T3; ADR-0291 §4): an Admin who is not an agent holds no field page's grant, so their
+   * menu is the KPM's alone — KPM · People · Pengaturan, the bar *Overview · All members · Data upload · Pengaturan* — as
+   * the Super Admin's inside a KPM is, never the field groups whose pages would refuse them.
+   */
+  const staffAdmin = !superAdmin && me?.membership?.isStaff === true && me.membership.status === 'active';
+  const fieldWords = {
+    surveys: t.surveys, settings: t.settings, settingsTile: t.settingsTile, simulasi: t.simulasi, achievements: t.achievements,
+  };
+  const nav = ownerPagesInside || staffAdmin
     ? insideKpmNav(pathname, fieldWords)
     : superAdmin
       ? adminNav(pathname, t.admin, { approvalsPending })
@@ -135,6 +143,8 @@ function Chrome({
     ...(d.soon ? { upcoming: true } : {}),
     ...(d.done ? { done: true } : {}),
     ...(d.badge !== undefined ? { badge: d.badge } : {}),
+    // P19.35-T3 AC-2 (UI-245): the sidebar's *Baru*, as the sheet's tile draws it.
+    ...(d.fresh ? { fresh: t.fresh } : {}),
     ...(d.opens === 'agentSearch' ? { onSelect: () => setSearching(true) } : {}),
   });
 

@@ -1,4 +1,4 @@
-import { isUnder } from './field-nav';
+import { isUnder } from './nav-rules';
 import type { Me } from './session';
 
 /**
@@ -13,6 +13,8 @@ export const NO_KPM_ROUTES: readonly string[] = [
   '/owner-invite',
   // P19.28-T1 AC-4 (ADR-0286 §2): *Tambah user*'s invitation link, opened before they are in any office.
   '/user-invite',
+  // P19.38-T3 AC-2 (ADR-0297 §7): a proposal's short link, opened by the client, who is in no office.
+  '/p',
 ];
 
 /**

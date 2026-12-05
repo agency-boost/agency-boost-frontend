@@ -240,12 +240,17 @@ export function sampleHomeView(today: string, quote: HomeView['quote']): HomeVie
     // 09:00 in Jakarta on the browser's day (P19.11-T1: `now` carries its instant); nothing here counts on from it.
     now: { minute: 9 * 60, at: `${today}T02:00:00.000Z` },
     quote,
-    activity: { today: 3, yesterday: 0, days, total: counts.reduce((a, b) => a + b, 0) },
+    // P19.36-T1 AC-1: a sample's quote card turns to nothing — no list.
+    quotes: [],
+    // P19.36-T1 AC-3: the chart's dashed average, the sample's own round figure (23 over 7).
+    activity: { today: 3, yesterday: 0, days, total: counts.reduce((a, b) => a + b, 0), average: 3.3 },
     schedule: { meetings: 2, tasks: 1 },
     actions: [],
     // *Leads* (P19.8-T2 AC-4): every reader's tile, the Agent's too; *New hires* is not this reader's.
     leads: 4,
     newHires: 0,
     leader: null,
+    // P19.36-T1 AC-2: an agent's fourth tile, *Goal tahun ini*, at a round sample figure.
+    agentTile: { kind: 'goal', done: 0, total: 0, percent: 40, senior: true },
   };
 }

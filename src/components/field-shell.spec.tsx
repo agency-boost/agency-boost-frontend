@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { atWidth, makeMe, renderLive, renderWithSession, resetLanguage, wears } from '@test/harness';
+import { openEveryGroup } from '@test/sidebar';
 import type { Me } from '@/lib/session';
 import { AgentShell } from './agent-shell';
 import { PageHeader } from './page-header';
@@ -261,18 +262,22 @@ describe('UI-004 the field shell from 1024px: the sidebar, regrouped as the shee
     renderWithSession(screenWith(), { me: CORE_LEADER });
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const headings = () => Array.from(nav.querySelectorAll('[aria-controls^="nav-group"]'));
+    // P19.35-T3 AC-2 (UI-245): the current page's group alone is open — *Goal Setting* is in *Me*.
     expect(headings().map((h) => [h.querySelector('span.truncate')?.textContent, h.getAttribute('aria-expanded')])).toEqual([
-      ['Me', 'true'], ['Activities', 'true'], ['My team', 'true'], ['Programs', 'true'], ['KPM', 'true'], ['People', 'true'],
+      ['Me', 'true'], ['Activities', 'false'], ['My team', 'false'], ['Programs', 'false'], ['KPM', 'false'], ['People', 'false'],
     ]);
+    openEveryGroup(nav);
     const order = Array.from(nav.querySelectorAll('[aria-controls^="nav-group"] span.truncate, li > a, li > button, [data-sidebar-pinned] a'))
-      .map((el) => (el.querySelector('span.truncate')?.textContent ?? el.textContent ?? '').trim());
+      .map((el) => (el.querySelector('span.truncate, [data-nav-label]')?.textContent ?? el.textContent ?? '').trim());
     // Unit Dashboard heads the sidebar's top section and is listed once; the sheet keeps it as *My team*'s first.
     expect(order).toEqual([
       'Home', 'Activity', 'Calendar', 'Unit Dashboard',
-      'Me', 'Leads', 'Goal Setting', 'Personal Summary', 'Training', 'Surveys',
-      'Activities', 'Sales', 'Recruitment',
+      'Me', 'Leads', 'Goal Setting', 'Personal Summary', 'Training', 'Surveys', 'Achievements', 'Leaderboard',
+      // P19.38-T1 AC-1 (ADR-0297 §1): Sales · Recruitment · Financial Needs Analysis · Simulasi premi · Proposal.
+      'Activities', 'Sales', 'Recruitment', 'Financial Needs Analysis', 'Premium simulation', 'Proposal',
       'My team', 'Coaching', 'New Hires', 'User Management', 'Group Tree',
-      'Programs', 'Campaign', 'Event',
+      // P19.40-T1 AC-2 (R9): Program's Campaign · Event · Agency Update.
+      'Programs', 'Campaign', 'Event', 'Agency Update',
       'KPM', 'Overview', 'Advanced analytics', 'Strategic Leader Forum', 'Data upload',
       'People', 'All members', 'Import people', 'Org tree',
       'Settings',
@@ -284,7 +289,8 @@ describe('UI-004 the field shell from 1024px: the sidebar, regrouped as the shee
     renderWithSession(screenWith(), { me: AB });
     const heading = screen.getByRole('button', { name: 'My team' });
     expect(heading).toHaveClass('uppercase', 'text-xs', 'font-bold', 'text-secondary-muted');
-    expect(heading).toHaveAttribute('aria-expanded', 'true');
+    // Folded: the page (*Goal Setting*) is in *Me* (P19.35-T3 AC-2).
+    expect(heading).toHaveAttribute('aria-expanded', 'false');
     expect(Array.from(heading.querySelectorAll('svg')).map((svg) => svg.getAttribute('data-icon'))).toEqual(['ti-chevron-down']);
     expect(screen.queryByText(/unit tools/i)).not.toBeInTheDocument();
   });
@@ -342,7 +348,10 @@ describe('UI-004 the Lainnya sheet', () => {
     expect(within(sheet).getByText('Rina')).toBeInTheDocument();
     expect(within(sheet).getByText('AB · 0417 · Cempaka Putih')).toBeInTheDocument();
     expect(groupsOf(sheet)).toEqual(['Me', 'Activities', 'My team', 'Programs']);
-    expect(tilesOf(sheet, 'Me')).toEqual(['Leads', 'Goal Setting', 'Personal Summary', 'Training', 'Surveys']);
+    expect(tilesOf(sheet, 'Me')).toEqual(['Leads', 'Goal Setting', 'Personal Summary', 'Training', 'Surveys', 'Achievements', 'Leaderboard']);
+    // P19.35-T3 AC-2 (UI-245): the two new tiles say *New*, drawn at the icon's corner and in the name.
+    expect(within(sheet).getByRole('link', { name: 'Achievements, New' })).toHaveAttribute('href', '/achievements');
+    expect(within(sheet).getByRole('link', { name: 'Leaderboard, New' }).querySelector('[data-tile-fresh="New"]')).not.toBeNull();
     expect(tilesOf(sheet, 'My team')).toEqual(['Unit Dashboard', 'Coaching', 'New Hires', 'User Mgmt', 'Group Tree']);
     for (const grid of sheet.querySelectorAll('ul')) expect(grid).toHaveClass('grid-cols-4');
     const buttons = within(sheet).getAllByRole('button');

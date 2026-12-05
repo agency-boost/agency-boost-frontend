@@ -71,7 +71,8 @@ const en = {
    * automatic figure's — *Automatic*, with the month the office's year to date reads when there is one — and a figure
    * the reader typed over it. `month` written by the caller.
    */
-  automatic: ({ month }: { month: string | null }) => (month ? `Automatic · as of ${month}` : 'Automatic'),
+  // P19.33-T1 (R3, UI-225): the office's figure is *Diunggah*; the months left from the calendar stay *Otomatis*.
+  automatic: ({ month }: { month: string | null }) => (month ? `Uploaded · as of ${month}` : 'Automatic'),
   edited: 'Edited by you',
   /** Puts the automatic figure back (ADR-0230 §4, the findings' words): `amount` written short by the caller, *IDR 67M*. */
   useAutomatic: ({ amount }: { amount: string }) => `Use automatic (${amount})`,
@@ -163,7 +164,7 @@ const id: MessagesOf<typeof en> = {
   produced: 'APE yang sudah dicapai tahun ini',
   // The draft mockup's and the findings' own words (MOB UI-190): *⚡ Otomatis · per Okt 2026*, *Diubah oleh Anda*,
   // *↶ Pakai otomatis (Rp 67 Jt)*.
-  automatic: ({ month }) => (month ? `Otomatis · per ${month}` : 'Otomatis'),
+  automatic: ({ month }) => (month ? `Diunggah · per ${month}` : 'Otomatis'),
   edited: 'Diubah oleh Anda',
   useAutomatic: ({ amount }) => `Pakai otomatis (${amount})`,
   remaining: 'Sisa yang dibutuhkan',

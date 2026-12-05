@@ -14,7 +14,7 @@ import { readProductDataChanges, type ProductDataChange } from '@/lib/product-da
 import { useMediaQuery } from '@/lib/use-media-query';
 
 /** The company's *Proposal* tab, where a table version a manager turned on can be turned off (the P1b spec's *Undo*). */
-export const proposalTabOf = (companyId: string) => `/admin/companies/${companyId}/proposal`;
+export const proposalTabOf = (companyId: string) => `/admin/companies/${companyId}/products`;
 
 /**
  * **The change's line in the audit log**: the platform's log, where every change to a company's data is written whoever

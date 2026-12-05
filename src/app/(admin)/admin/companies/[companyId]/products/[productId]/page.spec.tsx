@@ -4,132 +4,212 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { atWidth, renderInIndonesian, routeParams, stubFetch } from '@test/harness';
 import { englishOnly, englishShown } from '@test/english-left';
-import { adminCompaniesConsoleMessages } from '@/i18n/messages/admin-companies-console';
+import { companyProductsMessages } from '@/i18n/messages/company-products';
 import { PRUDENTIAL, SUPER_ADMIN } from '@test/kpm-template-fixtures';
-import ProductPage from './page';
+import CompanyProductPage from './page';
 
-const SA = { ...SUPER_ADMIN, permissions: [...SUPER_ADMIN.permissions, 'product_catalog:crud'] };
-
-const push = vi.fn();
+let search = '';
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push, replace: vi.fn() }),
-  usePathname: () => '/admin/companies/c1/products/p2',
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => '/admin/companies/c1/products/p1',
+  useSearchParams: () => new URLSearchParams(search),
 }));
 
-const plan = {
-  goodFit: 'Nasabah yang ingin perlindungan kesehatan', opening: 'Bapak/Ibu ingin asuransi kesehatan',
-  benefits: ['8 pilihan plan'], fullScript: 'Script', objections: [{ objection: 'Mahal', answer: 'Mulai Rp200 ribu' }],
-  nextAction: 'Buat ilustrasi',
+const RULES = { upStep: null, upMin: null, upMax: null, premiumMin: null, premiumMax: null, entryAgeMin: null, entryAgeMax: null, payTermMaxAge: {} };
+const version = (n: number, over: Record<string, unknown> = {}) => ({
+  id: `t${n}`, productId: 'p1', version: n, status: 'active', effectiveFrom: '2026-11-26', effectiveTo: null,
+  source: { fileName: 'prucinta.csv', type: 'csv' }, uploadedAt: '2026-11-26T03:00:00.000Z', uploadedBy: { id: 'u', name: 'Root' },
+  activatedAt: '2026-11-26T03:00:00.000Z', activatedBy: { id: 'u', name: 'Root' }, turnedOffAt: null, turnedOffBy: null, basis: null,
+  mapped: true, rowCount: 1128, gaps: [], gapCount: 0, testCases: [], overrideReason: null,
+  rules: { upStep: null, upMin: null, upMax: null, premiumMin: null, premiumMax: null, entryAgeMin: null, entryAgeMax: null, payTermMaxAge: {} },
+  frequencies: { monthly: null, quarterly: null, semiannual: null, annual: null }, rulesSource: 'catalogue', rulesConfirmed: true, used: false,
+  format: 'package', packageSummary: null, packageRules: null, file: null,
+  previous: { rules: RULES, frequencies: { monthly: null, quarterly: null, semiannual: null, annual: null }, from: 'catalogue', version: null }, ...over,
+});
+const detail = (over: Record<string, unknown> = {}) => ({
+  product: {
+    id: 'p1', code: 'PRUCINTA', name: 'PRUCinta', category: 'life', channel: 'conventional', isSyariah: false, lifecycle: 'active',
+    version: 1, currencies: ['IDR'], kind: 'base', offered: true, catalogue: 'filled',
+    rules: {
+      proposalFields: [], planOptions: [], syariahName: null, defaultInsured: null, proposalTypeLabel: null, currencies: ['IDR'],
+      calcType: 'manual', entryAge: null, payTerms: [], frequencies: [], smokerRated: false, planRule: null, upStep: null, upMin: null,
+      upMax: null, premiumMin: null, premiumMax: null, needTag: null,
+    },
+    keyBenefits: ['Santunan meninggal dunia 100% UP', 'Tambahan santunan kecelakaan di bulan Ramadan', 'Kontribusi tetap selama 10 tahun'],
+    illustration: null, ...over,
+  },
+  canManage: true, catalogueRules: RULES, inForce: version(3), scheduled: null, versions: [version(3), version(2, { status: 'old', format: 'template' })],
+});
+const PREVIEW = {
+  rateTableId: 't4', version: 4, effectiveFrom: '2026-12-01', fileName: 'prucinta.csv',
+  product: { id: 'p1', name: 'PRUCinta', fileName: 'PRUCinta' }, kind: 'up_options',
+  summary: { kind: 'up_options', rows: 1128, variants: [], plans: [], options: [], ups: [25_000_000_000, 250_000_000_000], ages: { min: 21, max: 60 }, terms: [], genders: ['male', 'female'], smokerRated: true, frequencies: ['monthly', 'annual'], fixedPremiumMinor: null },
+  old: { id: 't3', version: 3, effectiveFrom: '2026-11-26', format: 'package', summary: null },
+  samples: [{ gender: 'male', age: 36, smoker: false, variant: null, plan: null, option: null, upMinor: 50_000_000_000, payTerm: '10', frequency: 'monthly', oldMinor: 55_000_000, newMinor: 55_800_000 }],
+  diff: { same: 1127, changed: 1, added: 0, removed: 0 },
+  questions: [{ key: 'smokerSame', facts: { differing: 4, compared: 564 } }, { key: 'payTerm', facts: {} }, { key: 'quarterly', facts: {} }, { key: 'semiannual', facts: {} }],
 };
-const product = (id: string, code: string, name: string, over: Record<string, unknown> = {}) => ({
-  id, companyId: 'c1', code, name, tagline: 'Asuransi kesehatan as-billed', channel: 'conventional', category: 'health',
-  kind: 'base', attachesTo: [], currencies: ['IDR'], primaryNeeds: [], eligibleAgeBands: [], eligibleBudgetBands: [],
-  benefits: [], differentiator: '', bestFor: '', defaultAttackPlan: plan, lifecycle: 'active', replacedByProductId: null,
-  activeByDefault: true, sortOrder: 1, version: 1,
-  proposalFields: [{ key: 'age', label: 'Usia masuk' }, { key: 'plan', label: 'Plan / kamar' }], ...over,
-});
-const draftOf = (s: string, draft: unknown = null) => ({
-  id: 'p2', code: 'PRUSEHAT', name: 'PRUSehat', state: s, draft, releasedTo: null, firstPublishedAt: null,
-  alsoFits: [], brochure: { label: 'brosur-prusehat.pdf' },
-});
+const ADMIN = { ...SUPER_ADMIN, permissions: [...SUPER_ADMIN.permissions, 'product_catalog:crud', 'product_data:read', 'product_data:manage'] };
 
-function render(s = 'published', extra: Record<string, unknown> = {}) {
-  const sent: unknown[] = [];
+function render(extra: Record<string, unknown> = {}, me = ADMIN) {
   stubFetch({
     '/admin/companies': { body: [PRUDENTIAL] },
-    '/admin/companies/c1/products': { body: [product('p2', 'PRUSEHAT', 'PRUSehat'), product('p3', 'PRUWELL_HEALTH', 'PRUWell Health')] },
-    'GET /admin/companies/c1/products/drafts': { body: [draftOf(s)] },
-    'PUT /admin/companies/c1/products/p2/draft': ({ body }: { body: unknown }) => { sent.push(body); return { body: draftOf('draft', body) }; },
+    'GET /product-data/companies/c1/products/p1': { body: detail() },
     ...extra,
   } as never);
-  renderInIndonesian(<ProductPage params={routeParams({ companyId: 'c1', productId: 'p2' })} />, { me: SA });
-  return sent;
+  renderInIndonesian(<CompanyProductPage params={routeParams({ companyId: 'c1', productId: 'p1' })} />, { me });
 }
 
 /**
- * **P19.23-T4 AC-3 — one product** (ADR-0278 §4; frames 31–34): *Info produk*, the *Sales attack plan* with *Ubah* on
- * each part and *Juga sesuai*, *Proposal & premi*; changes saved as a draft, *Terbitkan…* to the publish tab.
+ * **P19.37-T1 AC-2, AC-3 — one product's page** (ADR-0296 §1; R7; UI-257; the stop motion's C frames 2–7): *Aktif*; the
+ * three blocks; *Unggah* → *lama → baru* → the questions → *Terapkan*; a PDF refused in one line (OD-497); *Ilustrasi &
+ * manfaat*; *Isian & uji coba*.
  */
-describe('P19.23-T4 AC-3 a product', () => {
-  afterEach(() => { vi.unstubAllGlobals(); push.mockReset(); });
+describe('P19.37-T1 one product’s page', () => {
+  afterEach(() => { vi.unstubAllGlobals(); search = ''; });
 
-  it('P19.23-T4 AC-3 Info produk saves only what changed as the draft, and says it is a draft', async () => {
-    atWidth(1024);
-    const sent = render();
-    expect(await screen.findByText('Kesehatan · Konvensional')).toBeInTheDocument();
-    expect(screen.getByText('brosur-prusehat.pdf')).toBeInTheDocument();
-    const save = screen.getByRole('button', { name: 'Simpan draf' });
-    expect(save).toBeDisabled();
-    expect(screen.queryByText('Draf · belum diterbitkan')).toBeNull();
-    await userEvent.clear(screen.getByLabelText('Nama produk'));
-    await userEvent.type(screen.getByLabelText('Nama produk'), 'PRUSehat Plus');
-    expect(screen.getByText('Draf · belum diterbitkan')).toBeInTheDocument();
-    await userEvent.selectOptions(screen.getByLabelText('Mata uang'), 'both');
-    await userEvent.click(save);
-    await vi.waitFor(() => expect(sent).toEqual([{ name: 'PRUSehat Plus', currencies: ['IDR', 'USD'] }]));
-    expect(screen.getByText(/Perubahan disimpan sebagai draf template/)).toBeInTheDocument();
-  });
-
-  it('P19.23-T4 AC-3 the Sales attack plan: each part with Ubah, and Juga sesuai by code', async () => {
-    atWidth(390);
-    const sent = render();
-    await userEvent.click(await screen.findByRole('tab', { name: 'Sales attack plan' }));
-    for (const title of ['Cocok untuk', 'Kalimat pembuka', 'Tekankan manfaat berikut', 'Script lengkap — cara menyampaikannya', 'Jika ada keberatan', 'Tindakan berikutnya', 'Juga sesuai']) {
-      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument();
-    }
-    const opening = screen.getByRole('heading', { name: 'Kalimat pembuka' }).closest('section')!;
-    await userEvent.click(within(opening).getByRole('button', { name: /Ubah/ }));
-    await userEvent.clear(within(opening).getByRole('textbox', { name: 'Kalimat pembuka' }));
-    await userEvent.type(within(opening).getByRole('textbox', { name: 'Kalimat pembuka' }), 'Halo');
-    const also = screen.getByRole('heading', { name: 'Juga sesuai' }).closest('section')!;
-    await userEvent.click(within(also).getByRole('button', { name: /Ubah/ }));
-    await userEvent.click(within(also).getByRole('checkbox', { name: 'PRUWell Health' }));
-    await userEvent.click(screen.getByRole('button', { name: 'Terbitkan...' }));
-    await vi.waitFor(() => expect(push).toHaveBeenCalledWith('/admin/companies/c1/publish'));
-    expect(sent).toEqual([{ defaultAttackPlan: { ...plan, opening: 'Halo' }, alsoFits: ['PRUWELL_HEALTH'] }]);
-  });
-
-  it('P19.23-T4 AC-3 Proposal & premi lists the columns in order and opens the premium table', async () => {
-    render('unpublished');
-    expect(await screen.findByText('Draf · belum diterbitkan')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('tab', { name: 'Proposal & premi' }));
-    expect(screen.getAllByRole('listitem').map((li) => li.textContent)).toEqual(expect.arrayContaining(['1Usia masuk', '2Plan / kamar']));
-    expect(screen.getByRole('link', { name: /Tabel premi · ganti file/ })).toHaveAttribute('href', '/admin/companies/c1/proposal');
-  });
-
-  it('P19.23-T4 AC-3 says the API’s refusal of a draft, and a product that is not the company’s', async () => {
-    render('published', {
-      'PUT /admin/companies/c1/products/p2/draft': { status: 400, body: { error: { code: 'VALIDATION_FAILED', message: 'Ubah minimal satu isian.' } } },
-    });
-    await userEvent.type(await screen.findByLabelText('Deskripsi singkat (kartu katalog)'), ' x');
-    await userEvent.click(screen.getByRole('button', { name: 'Simpan draf' }));
-    expect(await screen.findByText('Ubah minimal satu isian.')).toBeInTheDocument();
-    vi.unstubAllGlobals();
-    stubFetch({
-      '/admin/companies': { body: [PRUDENTIAL] }, '/admin/companies/c1/products': { body: [] }, '/admin/companies/c1/products/drafts': { body: [] },
-    });
-    renderInIndonesian(<ProductPage params={routeParams({ companyId: 'c1', productId: 'nope' })} />, { me: SA });
-    expect(await screen.findByText('Produk ini bukan milik perusahaan ini.')).toBeInTheDocument();
-  });
-
-  it('P19.23-T4 AC-3 passes axe on each tab', async () => {
+  it('AC-3 draws the three blocks: the catalogue’s state and Ubah, the table in force and its versions, the bullets', async () => {
     atWidth(1280);
     render();
-    await screen.findByText('Kesehatan · Konvensional');
+    expect(await screen.findByRole('heading', { name: 'PRUCinta' })).toBeInTheDocument();
+    expect(screen.getByRole('switch', { name: 'Aktif · PRUCinta' })).toBeChecked();
+    // The switch stands beside the name with *Aktif* after it, as the mockup draws it: its own label is not shown twice.
+    expect(document.querySelector('label[for$="-aktif"]')).toHaveClass('sr-only');
+    // *Katalog & Sales attack plan* says what it holds — the designer's *"sama seperti sekarang"* is not copy (finding 3).
+    expect(screen.getByText('Kategori, deskripsi, poin jualan')).toBeInTheDocument();
+    expect(screen.queryByText(/sama seperti sekarang/)).toBeNull();
+    expect(screen.getByRole('link', { name: 'Ubah' })).toHaveAttribute('href', '/admin/companies/c1/products/p1/catalogue');
+    expect(screen.getByText('Berlaku 26 Nov 2026')).toBeInTheDocument();
+    expect(screen.getByText('Versi 3 · lama tersimpan')).toBeInTheDocument();
+    expect(screen.getByText('Kontribusi tetap selama 10 tahun')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Prudential · Produk/ })).toHaveAttribute('href', '/admin/companies/c1/products');
+  });
+
+  it('AC-3 Unggah: a PDF answers “File belum bisa dibaca, coba Excel/CSV”, and nothing is sent', async () => {
+    atWidth(1280);
+    let sent = false;
+    render({ 'POST /product-data/companies/c1/products/p1/premium-tables': () => { sent = true; return { body: PREVIEW }; } });
+    await userEvent.click((await screen.findAllByRole('button', { name: /Unggah/ }))[0]);
+    const dialog = await screen.findByRole('dialog', { name: 'PRUCinta · tabel premi baru' });
+    await userEvent.upload(within(dialog).getByLabelText('File (Excel atau CSV)'), new File(['%PDF'], 'TABEL PREMI PRUCINTA.pdf', { type: 'application/pdf' }));
+    await userEvent.type(within(dialog).getByLabelText('Berlaku mulai'), '2026-12-01');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Baca file' }));
+    expect(await within(dialog).findByText('File belum bisa dibaca, coba Excel/CSV')).toBeInTheDocument();
+    expect(sent).toBe(false);
+    expect(document.body.textContent).not.toMatch(/Anthropic/);
+  });
+
+  it('AC-3 Unggah → lama → baru → the questions answered → Terapkan; the version is in force with a toast', async () => {
+    atWidth(1280);
+    const applied: unknown[] = [];
+    render({
+      'POST /product-data/companies/c1/products/p1/premium-tables': { status: 201, body: PREVIEW },
+      'POST /product-data/companies/c1/premium-tables/t4/apply': ({ body }: { body: unknown }) => { applied.push(body); return { body: version(4, { effectiveFrom: '2026-12-01' }) }; },
+    });
+    await userEvent.click((await screen.findAllByRole('button', { name: /Unggah/ }))[0]);
+    const dialog = await screen.findByRole('dialog', { name: 'PRUCinta · tabel premi baru' });
+    await userEvent.upload(within(dialog).getByLabelText('File (Excel atau CSV)'), new File(['product,…'], 'prucinta.csv', { type: 'text/csv' }));
+    await userEvent.type(within(dialog).getByLabelText('Berlaku mulai'), '2026-12-01');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Baca file' }));
+    expect(await within(dialog).findByText('Laki-laki · tidak merokok · 36 th · UP Rp 500 Jt · bulan')).toBeInTheDocument();
+    expect(within(dialog).getByText(/Rp 550\.000/)).toBeInTheDocument();
+    expect(within(dialog).getByText('1.128 harga')).toBeInTheDocument();
+    const apply = within(dialog).getByRole('button', { name: 'Terapkan' });
+    expect(apply).toBeDisabled();
+    await userEvent.selectOptions(within(dialog).getByLabelText('Harga perokok = bukan perokok. Benar?'), 'yes');
+    await userEvent.selectOptions(within(dialog).getByLabelText('Masa bayar tidak ada di file'), '10');
+    // 3 and 6 bulan start empty (*Kosongkan*).
+    expect(within(dialog).getByLabelText('3 bulan tidak ada di file · faktor?')).toHaveValue('none');
+    await userEvent.click(apply);
+    await vi.waitFor(() => expect(applied).toEqual([{ answers: { smokerSame: 'yes', payTerm: 10, quarterly: 'none', semiannual: 'none' } }]));
+    expect(await screen.findByText('Tabel PRUCinta berlaku 1 Des 2026')).toBeInTheDocument();
+  });
+
+  it('AC-3 a “Tidak” stops Terapkan and says why; Batal deletes the draft', async () => {
+    atWidth(1280);
+    let deleted = false;
+    render({
+      'POST /product-data/companies/c1/products/p1/premium-tables': { status: 201, body: PREVIEW },
+      'DELETE /product-data/companies/c1/rate-tables/t4': () => { deleted = true; return { status: 204 }; },
+    });
+    await userEvent.click((await screen.findAllByRole('button', { name: /Unggah/ }))[0]);
+    const dialog = await screen.findByRole('dialog');
+    await userEvent.upload(within(dialog).getByLabelText('File (Excel atau CSV)'), new File(['x'], 'prucinta.csv', { type: 'text/csv' }));
+    await userEvent.type(within(dialog).getByLabelText('Berlaku mulai'), '2026-12-01');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Baca file' }));
+    await userEvent.selectOptions(await within(dialog).findByLabelText('Harga perokok = bukan perokok. Benar?'), 'no');
+    expect(within(dialog).getByText(/tabel tidak diterapkan/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Terapkan' })).toBeDisabled();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Batal' }));
+    await vi.waitFor(() => expect(deleted).toBe(true));
+  });
+
+  it('?upload=1 (Perbaiki tabel) opens Unggah at once', async () => {
+    atWidth(1280);
+    search = 'upload=1';
+    render();
+    expect(await screen.findByRole('dialog', { name: 'PRUCinta · tabel premi baru' })).toBeInTheDocument();
+  });
+
+  it('AC-3 Ilustrasi & manfaat: the file and 3 to 5 bullets, saved', async () => {
+    atWidth(1280);
+    const sent: string[] = [];
+    render({
+      'POST /product-data/companies/c1/products/p1/illustration-file': () => { sent.push('file'); return { status: 201, body: { productId: 'p1', illustration: { label: 'Ilustrasi manfaat', bytes: 3 } } }; },
+      'PUT /product-data/companies/c1/products/p1/key-benefits': ({ body }: { body: { benefits: string[] } }) => { sent.push(`benefits ${body.benefits.length}`); return { body: { productId: 'p1', keyBenefits: body.benefits } }; },
+    });
+    await screen.findByRole('heading', { name: 'PRUCinta' });
+    await userEvent.click(screen.getAllByRole('button', { name: /Unggah/ })[1]);
+    const dialog = await screen.findByRole('dialog', { name: 'PRUCinta · ilustrasi & manfaat' });
+    await userEvent.upload(within(dialog).getByLabelText('Ilustrasi (PDF)'), new File(['%PDF'], 'Ilustrasi PRUCinta 2026.pdf', { type: 'application/pdf' }));
+    await userEvent.clear(within(dialog).getByLabelText('Manfaat 3'));
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Simpan' }));
+    expect(await within(dialog).findByText('Tulis 3 sampai 5 manfaat, atau kosongkan semuanya.')).toBeInTheDocument();
+    await userEvent.type(within(dialog).getByLabelText('Manfaat 3'), 'Kontribusi tetap');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Simpan' }));
+    await vi.waitFor(() => expect(sent).toEqual(['file', 'benefits 3']));
+    expect(await screen.findByText('Manfaat PRUCinta tersimpan')).toBeInTheDocument();
+  });
+
+  it('AC-3 Isian & uji coba: for a package table, Uji coba asks the agent’s own calculation', async () => {
+    atWidth(1280);
+    const asked: unknown[] = [];
+    render({
+      'POST /premiums/calculate': ({ body }: { body: unknown }) => {
+        asked.push(body);
+        return { body: {
+          state: 'ok', productId: 'p1', table: { id: 't3', version: 3, effectiveFrom: '2026-11-26' }, kind: 'up_options', premiumMinor: 55_800_000,
+          choices: { variants: [], plans: [], options: [], ups: [{ value: 50_000_000_000, available: true }], payTerms: [{ key: '10', years: 10, toAge: null, available: true }], frequencies: [{ value: 'monthly', available: true }, { value: 'quarterly', available: false }, { value: 'semiannual', available: false }, { value: 'annual', available: true }] },
+        } };
+      },
+    });
+    await userEvent.click(await screen.findByRole('button', { name: 'Isian & uji coba' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Uji coba' }));
+    expect(await screen.findByText('Rp 558.000')).toBeInTheDocument();
+    expect(screen.getByText('Tabel premi 26 Nov 2026 · versi 3')).toBeInTheDocument();
+    expect(asked[0]).toMatchObject({ productId: 'p1', age: 36, gender: 'male', frequency: 'monthly' });
+  });
+
+  it('a reader who may only read: the switch disabled, no Unggah', async () => {
+    atWidth(1280);
+    render({ 'GET /product-data/companies/c1/products/p1': { body: { ...detail(), canManage: false } } }, { ...ADMIN, permissions: [...SUPER_ADMIN.permissions, 'product_data:read'] });
+    expect(await screen.findByRole('switch', { name: 'Aktif · PRUCinta' })).toBeDisabled();
+    expect(screen.queryByRole('button', { name: /Unggah/ })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Ubah' })).toBeNull();
+  });
+
+  it('on a phone the blocks stack, and it passes axe', async () => {
+    atWidth(375);
+    render();
+    await screen.findByRole('heading', { name: 'PRUCinta' });
     const rules = { 'color-contrast': { enabled: false }, region: { enabled: false } };
-    for (const tab of ['Info produk', 'Sales attack plan', 'Proposal & premi']) {
-      await userEvent.click(screen.getByRole('tab', { name: tab }));
-      expect((await axe(document.body, { rules })).violations ?? []).toHaveLength(0);
-    }
+    expect((await axe(document.body, { rules })).violations ?? []).toHaveLength(0);
   });
 
-  it('P18.10-T7 AC-1 in Indonesian, no English of the product’s page is left on any tab', async () => {
+  it('P18.10-T7 AC-1 in Indonesian, no English of ours is left', async () => {
     atWidth(1280);
     render();
-    await screen.findByText('Kesehatan · Konvensional');
-    for (const tab of ['Info produk', 'Sales attack plan', 'Proposal & premi']) {
-      await userEvent.click(screen.getByRole('tab', { name: tab }));
-      expect(englishShown(document.body, englishOnly(adminCompaniesConsoleMessages)), tab).toEqual([]);
-    }
+    await screen.findByRole('heading', { name: 'PRUCinta' });
+    expect(englishShown(document.body, englishOnly(companyProductsMessages))).toEqual([]);
   });
 });

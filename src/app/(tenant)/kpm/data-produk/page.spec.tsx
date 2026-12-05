@@ -5,19 +5,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { atWidth, makeMe, renderWithSession, stubFetch } from '@test/harness';
 import DataProdukPage from './page';
 
+let search = '';
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
   usePathname: () => '/kpm/data-produk',
-  useSearchParams: () => new URLSearchParams(''),
+  useSearchParams: () => new URLSearchParams(search),
 }));
 
 /*
- * The company *Proposal* tab is D1's screen (P19.15-T1, T4 AC-1), pinned in its own specs; here it stands as what this
- * page hands it — which company, and whether in full.
+ * The company's product page and a product's page are P19.37's screens (ADR-0296 §1), pinned in their own specs; here
+ * each stands as what this page hands it — which company, which product, and whether in full.
  */
-vi.mock('@/components/proposal-data/proposal-data-screen', () => ({
-  ProposalDataScreen: ({ companyId, canManage }: { companyId: string; canManage: boolean }) => (
-    <section aria-label="Proposal tab" data-company={companyId} data-manage={String(canManage)} />
+vi.mock('@/components/company-products/products-screen', () => ({
+  CompanyProductsScreen: ({ companyId, canManage, access, productHref }: { companyId: string; canManage: boolean; access: boolean; productHref: (id: string, upload?: boolean) => string }) => (
+    <section aria-label="Proposal tab" data-company={companyId} data-manage={String(canManage)} data-access={String(access)} data-href={productHref('p1', true)} />
+  ),
+}));
+vi.mock('@/components/company-products/product-page', () => ({
+  ProductPage: ({ companyId, productId, canManage, openUpload, back }: { companyId: string; productId: string; canManage: boolean; openUpload: boolean; back: { href: string } }) => (
+    <section aria-label="Product page" data-company={companyId} data-product={productId} data-manage={String(canManage)} data-upload={String(openUpload)} data-back={back.href} />
   ),
 }));
 
@@ -30,7 +36,7 @@ const OWNER = makeMe({ membership: { ...membership, isKpmAdmin: false, isKpmOwne
 
 const PRU = { companyId: 'co-pru', name: 'Prudential', canManage: true, own: true };
 const MANU = { companyId: 'co-manu', name: 'Manulife', canManage: true, own: false };
-const screenOf = () => screen.getByRole('region', { name: 'Proposal tab' });
+const screenOf = () => screen.getAllByRole('region', { name: 'Proposal tab' })[0];
 
 /**
  * **P19.15-T4 AC-2, AC-3 — *Data produk*** (`/kpm/data-produk`; ADR-0260 §5): the company *Proposal* tab for each
@@ -38,7 +44,24 @@ const screenOf = () => screen.getByRole('region', { name: 'Proposal tab' });
  * with chips; an Owner's own company read-only; and the session read again when the grant moved since it was read.
  */
 describe('P19.15-T4 Data produk', () => {
-  afterEach(() => vi.unstubAllGlobals());
+  afterEach(() => { vi.unstubAllGlobals(); search = ''; });
+
+  it('P19.37 mounts the company’s product page — no Akses — and a product’s page by ?product=', async () => {
+    stubFetch({ '/product-data/companies': { body: { items: [PRU, MANU] } } });
+    renderWithSession(<DataProdukPage />, { me: HOLDER });
+    await waitFor(() => expect(screenOf()).toHaveAttribute('data-access', 'false'));
+    expect(screenOf()).toHaveAttribute('data-href', '/kpm/data-produk?company=co-pru&product=p1&upload=1');
+
+    vi.unstubAllGlobals();
+    search = 'company=co-manu&product=p9&upload=1';
+    stubFetch({ '/product-data/companies': { body: { items: [PRU, MANU] } } });
+    renderWithSession(<DataProdukPage />, { me: HOLDER });
+    const page = await screen.findByRole('region', { name: 'Product page' });
+    expect(page).toHaveAttribute('data-company', 'co-manu');
+    expect(page).toHaveAttribute('data-product', 'p9');
+    expect(page).toHaveAttribute('data-upload', 'true');
+    expect(page).toHaveAttribute('data-back', '/kpm/data-produk?company=co-manu');
+  });
 
   it('P19.15-T4 AC-2 a holder: a chip per insurer, her own first, each opening its tab in full', async () => {
     stubFetch({ '/product-data/companies': { body: { items: [PRU, MANU] } } });

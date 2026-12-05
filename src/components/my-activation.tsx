@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import {
-  ActivationSkeleton, AspectCard, AttributionMark, AutoBadge, AutoSaveDateField, ByHandBadge, GoToLink, ITEM_CHECKBOX, ITEM_ROW,
+  ActivationSkeleton, AspectCard, AttributionMark, AutoBadge, AutoSaveDateField, ByHandBadge, GoToLink, ITEM_CHECKBOX, ITEM_ROW, NewItemTag,
   ProgressHeading, ProgressSummary, RowError, useWriteQueue,
 } from '@/components/activation-parts';
 import { DataItemRow } from '@/components/activation-data-item';
@@ -320,6 +320,7 @@ function MyItemRow({
             <input type="checkbox" checked={item.done} disabled className={ITEM_CHECKBOX} />
             <span>{item.label}</span>
           </label>
+          <NewItemTag addedAt={item.addedAt} />
           <AutoBadge link={item.link} />
           <AttributionMark words={words} />
         </div>
@@ -347,6 +348,7 @@ function MyItemRow({
             />
             <span>{item.label}</span>
           </label>
+          <NewItemTag addedAt={item.addedAt} />
           {isTickedByHandLink(item) && <ByHandBadge />}
           <AttributionMark words={words} />
           {/* Beside the box it confirms, on the row's own line. */}

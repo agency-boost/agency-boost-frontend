@@ -264,10 +264,10 @@ export default function ActivationChecklistPage() {
   }
 
   /** Where an item completes from, as its line names it (mockup f16): the office's data, a feature, a module, *manual*. */
-  function sourceOf(item: DraftItem): { words: string; link: ActivationLink | null } {
+  function sourceOf(item: DraftItem): { words: string; link: ActivationLink | null; manual?: boolean } {
     if (item.autoLink === null) {
       const data = bound.get(item.code);
-      return data ? { words: data.label, link: data } : { words: t.manual, link: null };
+      return data ? { words: data.label, link: data } : { words: t.manual, link: null, manual: true };
     }
     const link = links.get(item.autoLink) ?? null;
     if (item.autoLink.startsWith('feature:')) {
@@ -394,7 +394,10 @@ export default function ActivationChecklistPage() {
                   })}
                 >
                   <span className="text-md font-semibold text-navy">{item.label}</span>
-                  <span className="text-sm text-muted">{t.completesFromLine({ source: source.words })}</span>
+                  {/* P19.33-T3 (UI-226, Appendix A): *Otomatis · {source}*, or *Manual* for an item ticked by hand. */}
+                  <span className="text-sm text-muted">
+                    {source.manual ? t.manualLine : t.completesFromLine({ source: source.words })}
+                  </span>
                 </button>
                 {/* Data honesty: a link that does not work says *Dicentang manual*, beside the line naming it. */}
                 {source.link && !source.link.live && <LinkBadge link={source.link} />}

@@ -4,7 +4,7 @@ import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import {
-  ActivationSkeleton, AspectCard, AttributionMark, AutoSaveDateField, ByHandBadge, ITEM_ROW, ProgressHeading,
+  ActivationSkeleton, AspectCard, AttributionMark, AutoSaveDateField, ByHandBadge, ITEM_ROW, NewItemTag, ProgressHeading,
   ProgressSummary, RowError, useWriteQueue, V1_ITEM_CHECKBOX, V1_ITEM_ROW,
 } from '@/components/activation-parts';
 import { DataItemRow } from '@/components/activation-data-item';
@@ -30,7 +30,7 @@ import { useFigureLanguage, useLanguage, useMessages } from '@/i18n/language-pro
 import { activationMessages } from '@/i18n/messages/activation';
 import { newHiresMessages } from '@/i18n/messages/new-hires';
 import { samplePreviewMessages } from '@/i18n/messages/sample-preview';
-import { leadsByRole } from '@/lib/field-nav';
+import { leadsByRole } from '@/lib/nav-rules';
 import { sampleNewHires } from '@/lib/sample-data';
 import {
   ACTIVATION_NOTE_MAX, aspectTitle, attributionOf, autoBadge, correctionOf, correctStartDate, earliestStart,
@@ -1121,6 +1121,7 @@ function HireItemRow({
           />
           <span className="break-words">{item.label}</span>
         </label>
+        <NewItemTag addedAt={item.addedAt} />
         {!manual && item.link && (
           <AutoMarker name={item.label} explanation={[autoBadge(item.link.completesWhen, language).tip, words].filter(Boolean).join(' ')} />
         )}

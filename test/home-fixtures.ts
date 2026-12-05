@@ -88,8 +88,15 @@ export const WIWIK_TASK: CalendarTask = {
 export const LEADER: HomeView = {
   today: '2026-10-30', yesterday: '2026-10-29', month: '2026-10', now: { minute: 9 * 60 + 5, at: '2026-10-30T02:05:00.000Z' },
   quote: { index: 2, text: 'Success is the sum of small efforts, repeated day in and day out.', person: 'Robert Collier', pose: 'thinking' },
+  // P19.36-T1 AC-1 (UI-244): the 20 approved quotes — three here, the day's at its index, so a tap turns to the next.
+  quotes: [
+    { text: 'Well done is better than well said.', person: 'Benjamin Franklin' },
+    { text: 'You miss 100% of the shots you don\'t take.', person: 'Wayne Gretzky' },
+    { text: 'Success is the sum of small efforts, repeated day in and day out.', person: 'Robert Collier' },
+    { text: 'Gantungkan cita-citamu setinggi langit.', person: 'Soekarno' },
+  ],
   activity: {
-    today: 0, yesterday: 5, total: 18,
+    today: 0, yesterday: 5, total: 18, average: 2.6,
     days: [
       { date: '2026-10-24', count: 0 }, { date: '2026-10-25', count: 0 }, { date: '2026-10-26', count: 3 },
       { date: '2026-10-27', count: 6 }, { date: '2026-10-28', count: 4 }, { date: '2026-10-29', count: 5 },
@@ -111,6 +118,7 @@ export const LEADER: HomeView = {
     team: TEAM,
     office: null,
   },
+  agentTile: null,
 };
 
 /**
@@ -119,7 +127,7 @@ export const LEADER: HomeView = {
  */
 export const NEW_LEADER: HomeView = {
   ...LEADER,
-  activity: { today: 0, yesterday: 0, total: 0, days: LEADER.activity.days.map((d) => ({ ...d, count: 0 })) },
+  activity: { today: 0, yesterday: 0, total: 0, average: 0, days: LEADER.activity.days.map((d) => ({ ...d, count: 0 })) },
   schedule: { meetings: 0, tasks: 0 },
   actions: [],
   leads: 0,
@@ -140,6 +148,14 @@ export const AGENT_VIEW: HomeView = {
   leads: 5,
   newHires: 0,
   leader: null,
+  // P19.36-T1 AC-2: a senior agent's fourth tile — *Goal tahun ini*, the Summary's 42%.
+  agentTile: { kind: 'goal', done: 0, total: 0, percent: 42, senior: true },
+};
+
+/** P19.36-T1 AC-2 (UI-240): a new agent whose 90-Day Activation runs — *90 hari 14 / 15*. */
+export const NEW_AGENT_VIEW: HomeView = {
+  ...AGENT_VIEW,
+  agentTile: { kind: 'activation', done: 14, total: 15, percent: null, senior: false },
 };
 
 /** The KPM Owner as the 19 November review signed in (P19.18-T4): Wilson, the root AB and the Owner, leading the office. */

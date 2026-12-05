@@ -43,7 +43,10 @@ const pane = () => renderToStaticMarkup(createElement(
 const MEASURE = `(() => {
   const box = (el) => el.getBoundingClientRect();
   return [...document.querySelectorAll('[data-lead-section]')].map((section) => {
-    const label = section.firstElementChild;
+    // The tools section (ADR-0303 §3) holds two labelled sections; its first heading is its label.
+    const label = section.matches('[data-lead-section="tools"]')
+      ? section.querySelector('[data-lead-tools-section] > h3')
+      : section.firstElementChild;
     const above = section.previousElementSibling ?? section.parentElement.previousElementSibling;
     const field = label.nextElementSibling;
     return {
@@ -76,7 +79,9 @@ describe.skipIf(!CHROME)('P19.11-T3 AC-9 the lead sheet’s section gaps, in a r
   it.each([[375], [768], [1280]])('P19.11-T3 AC-9 at %ipx every section label sits 16px under what is above it, 6px over its field', async (width) => {
     await browser.show(await pageFor(pane()), width, 2400);
     const gaps = await browser.tab.evaluate<Gap[]>(MEASURE);
-    expect(gaps.map((g) => g.name)).toEqual(['type', 'status', 'next-action', 'remarks', 'outcome', 'details', 'proposals', 'history']);
+    // *Amended 2026-12-05 (P19.43-T3 AC-1, ADR-0303 §3):* the list of proposals became `tools` — the Financial Needs
+    // Analysis and Proposal sections above *Riwayat*.
+    expect(gaps.map((g) => g.name)).toEqual(['type', 'status', 'next-action', 'remarks', 'outcome', 'details', 'tools', 'history']);
     for (const g of gaps) {
       expect({ name: g.name, gap: g.gap }).toEqual({ name: g.name, gap: 16 });
       expect({ name: g.name, toField: g.toField }).toEqual({ name: g.name, toField: 6 });

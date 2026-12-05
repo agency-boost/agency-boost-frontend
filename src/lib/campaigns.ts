@@ -41,6 +41,8 @@ export const POSTER_COLORS: readonly PosterColor[] = ['amber', 'amber-dark', 'na
 export interface CampaignPoster {
   emoji: string;
   color: PosterColor;
+  /** P19.33-T4 (UI-227, ADR-0292 §7): the campaign's picture, signed for this read; `null` or absent: the emoji tile. */
+  imageUrl?: string | null;
 }
 
 /** One requirement: a metric, a comparator and a number. `idr_minor` is integer sen (invariant §9). */

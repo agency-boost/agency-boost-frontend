@@ -80,7 +80,8 @@ describe('P18.10-T4 the primitives in Indonesian', () => {
     expect(config).toHaveTextContent(
       'Aplikasi ini belum dikonfigurasi dengan benar. Untuk pengembang: NEXT_PUBLIC_API_ORIGIN is not set.',
     );
-    expect(server).toHaveTextContent('Anda tidak memiliki izin untuk melakukan tindakan ini.PERM_DENIED · r-1');
+    expect(server).toHaveTextContent(/^Anda tidak memiliki izin untuk melakukan tindakan ini\.$/);
+    expect(server).toHaveAttribute('data-error-code', 'PERM_DENIED');
     noEnglishLeft(container);
     // English, as before: each sentence as it was composed.
     expect(errorSentence('NETWORK', uiMessages.en.errors.network, 'en')).toBe(

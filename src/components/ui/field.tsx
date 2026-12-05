@@ -478,10 +478,16 @@ export function Switch({
   className,
   phoneTarget = false,
   tabletTarget = false,
+  labelHidden = false,
 }: {
   id: string;
   /** Stays the same in both states — it names the control, not the state. */
   label: string;
+  /**
+   * The label for a screen reader only (`sr-only`): the switch stands alone where its mockup draws it alone — a table's
+   * *Aktif* column, beside a title (the browser walk of 19.32–19.41, finding 2). The accessible name is unchanged.
+   */
+  labelHidden?: boolean;
   checked: boolean;
   disabled?: boolean;
   onChange: (next: boolean) => void;
@@ -530,7 +536,7 @@ export function Switch({
           )}
         />
       </span>
-      <label htmlFor={id} className={cn(LABEL_CLASS, disabled && 'opacity-40')}>{label}</label>
+      <label htmlFor={id} className={labelHidden ? 'sr-only' : cn(LABEL_CLASS, disabled && 'opacity-40')}>{label}</label>
     </span>
   );
 }
@@ -771,20 +777,23 @@ export function Card({
 /**
  * The standard way to render an ApiRequestError.
  *
- * **A server's answer shows its code and request id** under its sentence — *PERM_OWNER_ONLY · r-1* — which is what
- * support asks for. **A failure the browser detected** — *NETWORK*, *UNEXPECTED*, *CONFIG*, which no server answered
- * and which carry no request id (`lib/browser-errors.ts`) — **shows its sentence alone**, and its code goes to the
- * console (P18.9-T4 AC-10, ADR-0176 §10; the client's UI-032: a raw *NETWORK* under the sign-in error). `/login` first,
- * and every screen through this one component.
+ * **The sentence, and nothing else** (P19.32-T1 AC-3; ADR-0291 §2; UI-220 (24 Nov): *"no error code string is rendered
+ * anywhere in the UI (log them only)"*). A server's answer showed its code and request id under its sentence —
+ * *PERM_OWNER_ONLY · r-1* — until the owner found *AUTH_TOKEN_INVALID · 913af1ec-…* on an invitee's first page. Now every
+ * failure, a server's or one the browser detected, **shows its sentence alone**; its code and request id go to the
+ * console (`ConsoleCode`, once per failure) and onto the alert as `data-error-code` / `data-request-id`, where support and
+ * the tests read them. `/login` first, and every screen through this one component.
  */
 export function ErrorBanner({ code, message, requestId }: { code: string; message: string; requestId?: string }) {
-  const reference = errorReference({ code, requestId });
   return (
-    <div role="alert" className="rounded-md border border-alert/30 bg-alert/5 p-3">
+    <div
+      role="alert"
+      data-error-code={code}
+      data-request-id={requestId && requestId !== 'unknown' ? requestId : undefined}
+      className="rounded-md border border-alert/30 bg-alert/5 p-3"
+    >
       <p className="text-md font-semibold text-alert"><ErrorWords code={code} message={message} /></p>
-      {reference === null
-        ? <ConsoleCode code={code} message={message} />
-        : <p className="mt-1 text-2xs text-muted">{reference}</p>}
+      <ConsoleCode code={code} message={message} reference={errorReference({ code, requestId })} />
     </div>
   );
 }

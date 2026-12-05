@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Page } from '@/components/page';
 import { ActivityTabs, useActivityTitle } from '@/components/activity-tabs';
 import { DateField } from '@/components/ui/date-field';
@@ -18,12 +18,14 @@ import { ColumnFlow } from '@/components/ui/columns';
 import { FLOATING_BAR_BUTTON, FLOATING_BAR_ROOM, FloatingBar } from '@/components/ui/floating-bar';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { activityMessages } from '@/i18n/messages/activity';
+import { checkInMessages } from '@/i18n/messages/check-in';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { confirmationMessages } from '@/i18n/messages/confirmations';
 import { formatCalendarDay, formatNumber, formatShortDay, formatWeekday } from '@/lib/format';
 import { activityTermMentions, type TermKey } from '@/lib/terms';
 import { useSession } from '@/lib/session';
+import { useQuery } from '@/lib/use-query';
 import { shownSections } from '@/lib/summary-tiles';
 import { useTenantConfig } from '@/lib/tenant-config-cache';
 import { usePhone } from '@/lib/use-phone';
@@ -61,6 +63,36 @@ import {
  * the item numbers and the italic notes under each name go with the old layout, as the approved mockup draws it.
  */
 export default function LogActivityPage() {
+  // `useSearchParams` needs a boundary (`lib/use-query.ts`): Home's chart opens a day by `?date=` (P19.36-T1 AC-3).
+  return (
+    <Suspense fallback={<LogSkeleton />}>
+      <LogActivityScreen />
+    </Suspense>
+  );
+}
+
+/** What stands in while the address is read: the page's own loading state. */
+function LogSkeleton() {
+  const t = useMessages(activityMessages).log;
+  const title = useActivityTitle();
+  return (
+    <Page title={title} subtitle={t.subtitle} subtitleOnPhone={false}>
+      <ActivityTabs />
+      <SkeletonCards count={3} label={t.loading} />
+    </Page>
+  );
+}
+
+/**
+ * **A day asked for in the address** (P19.36-T1 AC-3; UI-240 (24 Nov): *"every day column … is a button → Log Activity on
+ * that date … ready to fill"*): `?date=YYYY-MM-DD` opens the log on that day, today's read first so the › stays held on
+ * today; a later day than today opens today. Anything else is no day, and the log opens on today as before.
+ */
+function askedDay(value: string | string[] | undefined): string | null {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) ? value : null;
+}
+
+function LogActivityScreen() {
   const t = useMessages(activityMessages).log;
   const title = useActivityTitle();
   const confirmed = useMessages(confirmationMessages);
@@ -96,7 +128,22 @@ export default function LogActivityPage() {
     }
   }, []);
 
-  useEffect(() => { void load(); }, [load]);
+  const asked = askedDay(useQuery().date);
+  useEffect(() => {
+    if (asked === null) {
+      void load();
+      return;
+    }
+    let live = true;
+    readActivityDay({})
+      .then((now) => {
+        if (!live) return;
+        setToday(now.localDate);
+        void load(asked < now.localDate ? asked : now.localDate);
+      })
+      .catch((err) => { if (live) setError(toDisplayError(err)); });
+    return () => { live = false; };
+  }, [load, asked]);
 
   /**
    * Changing the date would discard unsaved edits, so it asks first.
@@ -259,6 +306,8 @@ export default function LogActivityPage() {
           terms: mentions?.get(`${type.code}:label`) ?? [],
           value: counts[type.code] ?? 0,
           saved: day?.entries.find((e) => e.activityTypeCode === type.code)?.count ?? 0,
+          // P19.34-T3 (R11): one of the count came from Calendar — the server's, per row and day.
+          fromCalendar: day?.entries.find((e) => e.activityTypeCode === type.code)?.fromCalendar === true,
         }))}
         disabled={busy || unloggedAndClosed}
         onChange={(code, next) => {
@@ -479,6 +528,12 @@ function DayCount({ date, today, savedTotal }: { date: string; today: string | n
   );
 }
 
+/** *· dari Calendar* (P19.34-T3; R11; stop motion N): small and grey, after the activity's name. */
+function FromCalendar() {
+  const t = useMessages(checkInMessages);
+  return <span data-from-calendar="" className="whitespace-nowrap text-sm text-muted"> · {t.fromCalendar}</span>;
+}
+
 /** One activity type's row on a phone: its words, its term, its examples, and its count as typed and as saved. */
 interface PhoneRow {
   code: string;
@@ -487,6 +542,8 @@ interface PhoneRow {
   terms: readonly TermKey[];
   value: number;
   saved: number;
+  /** *· dari Calendar* after the name (P19.34-T3; R11): grey, in the name's two lines, so the row keeps its height. */
+  fromCalendar?: boolean;
 }
 
 /**
@@ -518,6 +575,7 @@ function PhoneSection({
             <span className="flex min-w-0 flex-1 items-center gap-0.5">
               <span data-activity-name="" className="line-clamp-2 min-w-0 text-base leading-tight text-ink">
                 <TermText text={row.label} terms={row.terms} />
+                {row.fromCalendar && <FromCalendar />}
               </span>
               {row.description && (
                 <TippedGlyph glyph="ⓘ" name={row.description} tip={row.description} align="fit" className="shrink-0" />

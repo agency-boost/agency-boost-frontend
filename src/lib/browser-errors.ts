@@ -19,8 +19,9 @@ export function isBrowserDetected(code: string): code is BrowserDetectedCode {
 }
 
 /**
- * **What a failure shows for support to quote** — a server's code and its request id (*PERM_DENIED · r-1*), or its
- * code alone where it carries no id — and `null` for a failure the browser detected, which shows its sentence alone.
+ * **What support quotes from a failure** — a server's code and its request id (*PERM_DENIED · r-1*), or its code alone
+ * where it carries no id — and `null` for a failure the browser detected. **Never drawn on the page** since P19.32-T1 AC-3
+ * (ADR-0291 §2; UI-220): `ErrorBanner` says it to the console (`ConsoleCode`) and keeps it on the alert's `data-*`.
  */
 export function errorReference({ code, requestId }: { code: string; requestId?: string }): string | null {
   if (isBrowserDetected(code)) return null;

@@ -26,7 +26,8 @@ import { useSurveyWords } from './survey-words';
  *   (opsional)*; the open question's box; Q4's choices and note; 1-to-5 or *Konsisten / Tidak konsisten / Tidak
  *   dilakukan* per item; *Ya / Tidak*; the areas per downline leader; *Dukungan leader* 0 to 10 with its reason.
  * - **The notice**, the run's: *"Anonim. KPM hanya melihat ringkasan, bukan nama Anda."* or B-R4's.
- * - **The foot**: *Kembali*, *Lanjut*, *Kirim* on the last screen — waiting for a required answer.
+ * - **The foot**: *Kembali*, *Lanjut*, *Kirim* on the last screen — waiting for a required answer — directly under the
+ *   question below 1024px, in the page and never over the bottom bar (P19.33-T5, UI-228).
  *
  * ***Tersimpan otomatis*** (C-R6): a choice is saved as it is made, a text as the screen is left. It opens at the first
  * question not answered. **A view-as session** reads the questions with no saved answer and can save nothing.
@@ -138,7 +139,7 @@ export function SurveyFormScreen({ runId }: { runId: string }) {
   const done = questions.filter((q) => answered(q, answers[q.kode])).length;
   return (
     // P19.13-T1 AC-2 (UI-192, UI-198): from 1024px a form at most 720px, on the frame's left edge, where it was 560px centred.
-    <div data-survey-form={form.run.runId} className="mx-auto max-w-[560px] pb-28 lg:mx-0 lg:max-w-form">
+    <div data-survey-form={form.run.runId} className="mx-auto max-w-[560px] pb-6 lg:mx-0 lg:max-w-form">
       <div className="flex h-12 items-center justify-between">
         <button
           type="button"
@@ -160,28 +161,35 @@ export function SurveyFormScreen({ runId }: { runId: string }) {
       {question.blockTitle && <p className="mt-3 text-xs font-semibold uppercase tracking-wide text-muted">{pair(question.blockTitle)}</p>}
       <h3 id={`q-${question.kode}`} className="mb-3.5 mt-1.5 text-lg font-bold leading-snug text-ink">{pair(question.text)}</h3>
 
-      <QuestionInput
-        question={question}
-        value={value}
-        disabled={viewOnly}
-        downline={form.downlineLeaders}
-        onChange={change}
-      />
+      {/*
+        * P19.33-T5 (UI-228, 24 Nov): **Kembali / Lanjut directly under the question** below 1024px — in the page, no longer
+        * fixed over the bottom bar, where *Lanjut* sat under *Unit*. The bar stays. From 1024px, as before: the notice, then
+        * the buttons.
+        */}
+      <div className="flex flex-col">
+        <QuestionInput
+          question={question}
+          value={value}
+          disabled={viewOnly}
+          downline={form.downlineLeaders}
+          onChange={change}
+        />
 
-      {form.run.notice && (
-        <p data-survey-notice={form.run.notice} className="mt-3 rounded-row bg-card px-2.5 py-2 text-xs text-muted">
-          {form.run.notice === 'anonymous' ? t.form.noticeAnonymous : t.form.noticePerPerson}
-        </p>
-      )}
+        <div data-survey-foot="" className="mt-4 flex gap-2 lg:order-last lg:mt-6">
+          <Button variant="secondary" disabled={index === 0} onClick={() => void move(index - 1)}>{t.form.back}</Button>
+          {last ? (
+            <Button className="flex-1 justify-center" disabled={!ready || sending || viewOnly} onClick={() => void send()}>
+              {sending ? t.form.sending : t.form.send}
+            </Button>
+          ) : (
+            <Button className="flex-1 justify-center" disabled={!ready && !viewOnly} onClick={() => void move(index + 1)}>{t.form.next}</Button>
+          )}
+        </div>
 
-      <div className="fixed inset-x-0 bottom-0 z-40 flex gap-2 border-t border-divider bg-card px-4 pb-[max(1rem,env(safe-area-inset-bottom))] pt-2.5 lg:static lg:mt-6 lg:border-0 lg:bg-transparent lg:px-0">
-        <Button variant="secondary" disabled={index === 0} onClick={() => void move(index - 1)}>{t.form.back}</Button>
-        {last ? (
-          <Button className="flex-1 justify-center" disabled={!ready || sending || viewOnly} onClick={() => void send()}>
-            {sending ? t.form.sending : t.form.send}
-          </Button>
-        ) : (
-          <Button className="flex-1 justify-center" disabled={!ready && !viewOnly} onClick={() => void move(index + 1)}>{t.form.next}</Button>
+        {form.run.notice && (
+          <p data-survey-notice={form.run.notice} className="mt-3 rounded-row bg-card px-2.5 py-2 text-xs text-muted">
+            {form.run.notice === 'anonymous' ? t.form.noticeAnonymous : t.form.noticePerPerson}
+          </p>
         )}
       </div>
     </div>

@@ -111,7 +111,8 @@ export function PitchMaterials({
   return (
     <div>
       {error && <ReadFailed error={error} onRetry={retry} />}
-      <PitchBanner summary={view.summary} />
+      {/* P19.33-T5 (UI-234): no *n/4 · belum lengkap* banner on the agents' tab — all six equal, none counted. */}
+      {audience === 'office' && <PitchBanner summary={view.summary} />}
       <div className={GRID}>
         {view.slots.map((slot) => (
           <PitchCard

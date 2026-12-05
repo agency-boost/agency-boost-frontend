@@ -254,10 +254,6 @@ const en = {
     unreadable: 'The PDF could not be shown on this device.',
     retry: 'Try again',
   },
-  /** Home's quick action (ADR-0221 §8). */
-  home: {
-    make: 'Make a proposal',
-  },
 };
 
 const id: MessagesOf<typeof en> = {
@@ -456,9 +452,6 @@ const id: MessagesOf<typeof en> = {
     viewOnly: 'Pratinjau PDF tidak tersedia dalam sesi hanya melihat.',
     unreadable: 'PDF tidak bisa ditampilkan di perangkat ini.',
     retry: 'Coba lagi',
-  },
-  home: {
-    make: 'Buat proposal',
   },
 };
 

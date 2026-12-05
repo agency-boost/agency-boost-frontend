@@ -21,10 +21,10 @@ describe('P18.10-T4 producedFrom in Indonesian', () => {
 
   it('AC-3 names the reader’s own figure, and a coachee’s as theirs whatever their pronoun', () => {
     const own = { provenance: 'self_reported', month: null } as const;
-    // P19.1-T4 (UI-157, ADR-0195): the member's estimate — *perkiraan Anda*, the handover's words.
-    expect(producedFrom(own, 'year', undefined, 'id', 'id')).toBe('Perkiraan Anda, bukan dari unggahan');
+    // P19.33-T1 (R3, UI-225): the member's own number — *Angka Anda*, the brief's label, over UI-157's *perkiraan Anda*.
+    expect(producedFrom(own, 'year', undefined, 'id', 'id')).toBe('Angka Anda');
     for (const pronoun of ['she', 'he', 'they'] as const) {
-      expect(producedFrom(own, 'year', pronoun, 'id', 'id')).toBe('Perkiraannya, bukan dari unggahan');
+      expect(producedFrom(own, 'year', pronoun, 'id', 'id')).toBe('Angkanya');
     }
   });
 

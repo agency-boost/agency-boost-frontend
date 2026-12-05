@@ -5,12 +5,11 @@ import { Page } from '@/components/page';
 import { USER_MANAGEMENT_TITLE, UserManagementTabs } from '@/components/user-management-tabs';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button, ButtonLink, Card, ErrorBanner, Field, TextInput } from '@/components/ui/field';
-import { RoleBadge, rungShort, useLadder } from '@/components/ui/role-badge';
+import { PersonName } from '@/components/people/people-parts';
 import { SkeletonCards } from '@/components/ui/skeleton';
 import { StatusPill } from '@/components/ui/status-pill';
 import { PhoneTip } from '@/components/ui/phone-tip';
 import { REMOVED_ON_PHONE } from '@/components/ui/phone';
-import { TippedGlyph } from '@/components/ui/tipped-glyph';
 import { Toast, useToast } from '@/components/ui/toast';
 import { useMessages } from '@/i18n/language-provider';
 import { userManagementMessages } from '@/i18n/messages/user-management';
@@ -48,13 +47,18 @@ import {
  * leader's name, and *Penggantian leader…* as 12px meta inside it — behind ⓘ on a phone; no orange left border. The
  * invite card's *Ketiganya sama saja…* behind ⓘ from 768px, not drawn on a phone (Appendix A). No sub-line below
  * 1024px (UI-087).
+ *
+ * **P19.32-T2 (ADR-0291 §3; UI-232 (24 Nov); the stop motion's section D).** ***Cari leader Anda* inside the chosen KPM, never
+ * a list**: nothing shows until a letter is typed; then at most five leaders — the AB / AAB label and the NAME, never a
+ * count of their unit — each with *Minta*. Sent, the search gives way to *Menunggu persetujuan <LEADER>.* and *Batalkan*.
+ * **No code card**: invites are link-only (R1), so *Punya kode, tautan, atau QR?* and its *Gunakan undangan saja* — a way
+ * to the code field that is gone — are gone too.
  */
 export default function FindLeaderPage() {
   const words = useMessages(userManagementMessages);
   const confirmed = useMessages(confirmationMessages);
   const t = words.leader;
   const { me } = useSession();
-  const ladder = useLadder();
   const [state, setState] = useState<JoinState | null>(null);
   const [q, setQ] = useState('');
   const [leaders, setLeaders] = useState<LeaderChoice[] | null>(null);
@@ -73,8 +77,6 @@ export default function FindLeaderPage() {
   }, [refresh]);
 
   const registered = Boolean(state?.kpmId);
-  /** An office with no leader to find: the company's rungs by their short names (OD-50), as the badges write them. */
-  const noLeaders = t.noLeaders({ ab: rungShort('AB', ladder), aab: rungShort('AAB', ladder) });
   /** Somebody who already reports to a leader is not offered the search (P18.8-T3 AC-6, ADR-0170 §6). */
   const hasLeader = Boolean(state?.leaderMembershipId);
   /** P19.20-T6 AC-1 (ADR-0273 §7): the KPM Owner is at its top — no leader to find, no code to use. */
@@ -82,7 +84,12 @@ export default function FindLeaderPage() {
 
   useEffect(() => {
     if (!registered || hasLeader) return;
-    void searchLeaders(q || undefined)
+    // Nothing typed, nothing asked (UI-232): the KPM's leaders are never listed.
+    if (!q.trim()) {
+      setLeaders(null);
+      return;
+    }
+    void searchLeaders(q.trim())
       .then(setLeaders)
       .catch((err) => {
         setError(toDisplayError(err));
@@ -101,7 +108,6 @@ export default function FindLeaderPage() {
     try {
       setState(await requestLeader(membershipId));
       show(confirmed.requestSent);
-      setLeaders(await searchLeaders(q || undefined));
     } catch (err) {
       setError(toDisplayError(err));
     } finally {
@@ -114,7 +120,7 @@ export default function FindLeaderPage() {
     setError(null);
     try {
       setState(await cancelLeaderRequest());
-      setLeaders(await searchLeaders(q || undefined));
+      if (q.trim()) setLeaders(await searchLeaders(q.trim()));
     } catch (err) {
       setError(toDisplayError(err));
     } finally {
@@ -157,19 +163,6 @@ export default function FindLeaderPage() {
         </Card>
       )}
 
-      {state && !hasLeader && !topOfKpm && (
-        <Card className="mb-4">
-          <h2 className="flex items-center gap-1.5 font-display text-lg font-bold text-navy">
-            {t.haveCode}
-            {/* Appendix A (UI-086): behind ⓘ from 768px; a phone has never shown it (P18.7-T7 AC-1, grey text row 1). */}
-            <TippedGlyph glyph="ⓘ" name={t.haveCodeLine} tip={t.haveCodeLine} align="fit" className={cn('font-normal', REMOVED_ON_PHONE)} />
-          </h2>
-          <ButtonLink href="/join" variant="secondary" className="mt-3">
-            {t.useInvite}
-          </ButtonLink>
-        </Card>
-      )}
-
       {state && registered && !topOfKpm && (
         <>
           {hasLeader ? (
@@ -186,11 +179,22 @@ export default function FindLeaderPage() {
               </p>
               <p className={cn('mt-1 text-sm text-muted', REMOVED_ON_PHONE)}>{t.changingLeader}</p>
             </Card>
+          ) : state.pendingRequestTo ? (
+            /* UI-232 (24 Nov), the stop motion's section D, last frame: the wait, by the leader's NAME, and the way back. */
+            <Card data-testid="waiting-for-leader">
+              <h2 className="font-display text-lg font-bold text-navy">{t.findALeader}</h2>
+              <p className="mt-3 rounded-md bg-pill-amber px-3 py-2.5 text-md text-pill-amber-ink">
+                {t.waitingFor} <strong className="font-bold uppercase">{state.pendingRequestToName ?? ''}</strong>.
+              </p>
+              <Button variant="secondary" className="mt-3" disabled={busy !== null} onClick={() => void withdraw()}>
+                {busy === 'cancel' ? t.withdrawing : t.withdraw}
+              </Button>
+            </Card>
           ) : (
           <Card>
             {/*
-              * The client's words at every size (P18.7-T7 AC-1, grey text rows 3 and 2): *Find a leader*, where it
-              * named the office the tabs above already sit in, and the approval in four words.
+              * The client's words at every size (P18.7-T7 AC-1, grey text rows 3 and 2): *Cari leader Anda*, and the
+              * approval in four words.
               */}
             <h2 className="font-display text-lg font-bold text-navy">{t.findALeader}</h2>
             <p className="mt-1 text-md text-muted">{t.needApprove}</p>
@@ -199,74 +203,49 @@ export default function FindLeaderPage() {
               <TextInput
                 id="leader-search"
                 placeholder={t.nameExample}
+                autoComplete="off"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
               />
             </Field>
 
-            <ul className="mt-4 flex flex-col gap-2">
-              {leaders?.map((l) => (
-                <li
-                  key={l.membershipId}
-                  className="flex flex-wrap items-center gap-3 rounded-md border border-hairline p-3"
-                >
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary-hover text-md font-bold text-secondary-contrast">
-                    {l.fullName
-                      .split(/\s+/)
-                      .map((part) => part[0])
-                      .slice(0, 2)
-                      .join('')
-                      .toUpperCase()}
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-2">
-                      <span className="text-md font-semibold text-navy">{l.fullName}</span>
-                      <RoleBadge role={l.role} />
+            {leaders && leaders.length > 0 && (
+              <ul className="mt-4 flex flex-col gap-2">
+                {leaders.map((l) => (
+                  <li
+                    key={l.membershipId}
+                    className="flex items-center gap-3 rounded-md border border-hairline p-3"
+                  >
+                    <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-secondary-hover text-md font-bold text-secondary-contrast">
+                      {l.fullName
+                        .split(/\s+/)
+                        .map((part) => part[0])
+                        .slice(0, 2)
+                        .join('')
+                        .toUpperCase()}
                     </span>
-                    <span className="block text-sm text-muted">
-                      {/* Said plainly rather than shown as "0 people in unit", which
-                          reads as a number they failed to reach. */}
-                      {l.unitSize === 0 ? t.noUnit : t.inUnit({ n: l.unitSize })}
+                    <span className="min-w-0 flex-1">
+                      <PersonName name={l.fullName} role={l.role} rungCode={l.orgLevelCode} className="text-md" />
                     </span>
-                  </span>
-
-                  {l.isCurrentLeader ? (
-                    <StatusPill status="success" label={t.yourLeader} />
-                  ) : l.requestSent ? (
-                    <span className="flex flex-wrap items-center gap-2">
-                      <StatusPill status="neutral" label={t.requestSent} />
+                    {l.isCurrentLeader ? (
+                      <StatusPill status="success" label={t.yourLeader} />
+                    ) : (
                       <Button
                         variant="secondary"
+                        className="shrink-0"
                         disabled={busy !== null}
-                        onClick={() => void withdraw()}
+                        onClick={() => void ask(l.membershipId)}
                       >
-                        {busy === 'cancel' ? t.withdrawing : t.withdraw}
+                        {busy === l.membershipId ? t.sending : t.sendRequest}
                       </Button>
-                    </span>
-                  ) : (
-                    <Button
-                      variant="secondary"
-                      disabled={busy !== null}
-                      onClick={() => void ask(l.membershipId)}
-                    >
-                      {busy === l.membershipId ? t.sending : t.sendRequest}
-                    </Button>
-                  )}
-                </li>
-              ))}
-            </ul>
-
-            {leaders?.length === 0 && (
-              <EmptyState
-                variant={q ? 'filtered' : 'empty'}
-                title={q ? t.noMatch : noLeaders}
-              />
+                    )}
+                  </li>
+                ))}
+              </ul>
             )}
-          </Card>
-          )}
 
-          {state.pendingRequestTo && (
-            <p className="mt-4 text-md text-muted">{t.oneAtATime}</p>
+            {leaders?.length === 0 && q.trim() && <EmptyState variant="filtered" title={t.noMatch} />}
+          </Card>
           )}
         </>
       )}

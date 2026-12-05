@@ -9,7 +9,7 @@ import { unitDashboardMessages } from '@/i18n/messages/unit-dashboard';
 import { cn } from '@/lib/cn';
 import { formatMonthLong, formatMonthName, formatNumber, formatPercent, formatRupiahCompact } from '@/lib/format';
 import {
-  everyRow, goalShare, missingWords, namesMissing, namesNewHires, newHireWords, totalNote,
+  everyRow, goalShare, missingWords, namesMissing, namesNewHires, newHireWords, targetWords, totalNote,
   type UnitDashboardView, type UnitPeriod,
 } from '@/lib/unit-dashboard';
 
@@ -49,7 +49,9 @@ export function UnitTiles({
   const rows = everyRow(view);
   const number = (n: number) => formatNumber(n, {}, figures);
 
+  // P19.33-T1 (R3, UI-225): the ⓘ says the target is every goal, and who is counted with their own number.
   const missing = totalNote(
+    targetWords(rows, language),
     missingWords(production.missing, namesMissing(rows, language), language),
     newHireWords(team.newHires, namesNewHires(rows, language), language),
   );

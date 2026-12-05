@@ -1,10 +1,9 @@
 import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
-import { kept } from '@/i18n/kept';
 
 /**
  * **The invite's share block** (UI V1, Phase 18.11 T9; UI-084, UI-090 — and UI-024's *+ Tambah agent* modal on New
- * Hires, T6, which reuses it): a leader's code, *Salin tautan*, *Salin kode*, the QR and WhatsApp
- * (`components/invite-share-block.tsx`).
+ * Hires, T6, which reuses it): a leader's link, *Salin tautan*, the QR and WhatsApp (`components/invite-share-block.tsx`).
+ * **Link-only since P19.32-T1** (ADR-0291 §1; OD-490): *Kode leader*, *Salin kode* and the code under the QR are gone.
  *
  * **English is the source.** The Indonesian is the report's (Appendix A: *Kode leader*, *Tautan undangan* in sentence
  * case, *Salin tautan*, *Salin kode*, *QR*; the New Hires mockup's *Pindai untuk bergabung*) and the approved glossary's
@@ -15,16 +14,13 @@ import { kept } from '@/i18n/kept';
  */
 const en = {
   linkLabel: 'Invite link',
-  codeLabel: 'Leader code',
   copyLink: 'Copy link',
-  copyCode: 'Copy code',
   /** The QR button's words, and what it does for a screen reader. */
   qr: 'QR',
   showQr: 'Show the QR code',
   hideQr: 'Hide the QR code',
-  /** The QR's sheet: its title, and the code under it. */
+  /** The QR's sheet: its title. */
   scanToJoin: 'Scan to join',
-  scanCode: ({ code }: { code: string }) => `Code ${code}`,
   /** The round green button. */
   whatsApp: 'Share the invite on WhatsApp',
   /** The modal's fourth button, under its icon. */
@@ -33,14 +29,11 @@ const en = {
 
 const id: MessagesOf<typeof en> = {
   linkLabel: 'Tautan undangan',
-  codeLabel: `Kode ${kept('leader')}`,
   copyLink: 'Salin tautan',
-  copyCode: 'Salin kode',
   qr: 'QR',
   showQr: 'Tampilkan kode QR',
   hideQr: 'Sembunyikan kode QR',
   scanToJoin: 'Pindai untuk bergabung',
-  scanCode: ({ code }) => `Kode ${code}`,
   whatsApp: 'Bagikan undangan lewat WhatsApp',
   whatsAppShort: 'WhatsApp',
 };

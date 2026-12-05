@@ -36,10 +36,10 @@ describe('producedFrom', () => {
 
   it('P19.1-T4 AC-10 names the agent’s own figure as their estimate, which has no month — and whose it is when a leader reads it', () => {
     // UI-157 (ADR-0195): the typed figure is the member's estimate, entered on Goal Settings or the Summary.
-    expect(producedFrom({ provenance: 'self_reported', month: null }, 'year')).toBe('Your own estimate, not uploaded');
+    expect(producedFrom({ provenance: 'self_reported', month: null }, 'year')).toBe('Your own number');
     // The *Whose plan* picker passed `false` here for *Their*; the picker went in P11-T7 (D-picker), and
     // a leader reads somebody else's figure on that person's coaching tabs, in their own pronoun.
-    expect(producedFrom({ provenance: 'self_reported', month: null }, 'year', 'they')).toBe('Their own estimate, not uploaded');
+    expect(producedFrom({ provenance: 'self_reported', month: null }, 'year', 'they')).toBe('Their own number');
   });
 
   it('names the source alone when the payload carries no month for it', () => {
@@ -66,9 +66,9 @@ describe('producedFrom, about a coachee', () => {
   it('P11-T7 AC-4 names a coachee’s own figure in their pronoun', () => {
     const own = { provenance: 'self_reported', month: null } as const;
     // P19.1-T4 AC-12: the member's estimate, labelled as theirs on their coach's reading of their plan (ADR-0195 §4).
-    expect(producedFrom(own, 'year', 'she')).toBe('Her own estimate, not uploaded');
-    expect(producedFrom(own, 'year', 'he')).toBe('His own estimate, not uploaded');
-    expect(producedFrom(own, 'month', 'they')).toBe('Their own estimate, not uploaded');
+    expect(producedFrom(own, 'year', 'she')).toBe('Her own number');
+    expect(producedFrom(own, 'year', 'he')).toBe('His own number');
+    expect(producedFrom(own, 'month', 'they')).toBe('Their own number');
   });
 
   it('P11-T7 AC-4 names the upload and a correction of it without ADR-0084’s six words', () => {

@@ -2,16 +2,20 @@ import { screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { englishOnly, englishShown } from '@test/english-left';
 import { makeMe, renderInIndonesian, routeParams, stubFetch } from '@test/harness';
+import CompanyProductsPage from '@/app/(admin)/admin/companies/[companyId]/products/page';
 import CompanyProposalPage from '@/app/(admin)/admin/companies/[companyId]/proposal/page';
 import DataProdukPage from '@/app/(tenant)/kpm/data-produk/page';
+import { companyProductsMessages } from '@/i18n/messages/company-products';
 import { productDataMessages } from '@/i18n/messages/product-data';
 import { productDataAccessMessages } from '@/i18n/messages/product-data-access';
 import { productDataIntakeMessages } from '@/i18n/messages/product-data-intake';
 import type { ProductDataOverview, ProductDataRow } from '@/lib/product-data';
 
+const nav = vi.hoisted(() => ({ redirect: vi.fn() }));
 vi.mock('next/navigation', () => ({
+  redirect: nav.redirect,
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => '/admin/companies/co-1/proposal',
+  usePathname: () => '/admin/companies/co-1/products',
   useSearchParams: () => new URLSearchParams(''),
 }));
 
@@ -33,26 +37,31 @@ const overview = (canManage: boolean): ProductDataOverview => ({
   ],
 });
 
-const ENGLISH = englishOnly(productDataMessages, productDataAccessMessages, productDataIntakeMessages);
+const ENGLISH = englishOnly(productDataMessages, productDataAccessMessages, productDataIntakeMessages, companyProductsMessages);
 
 /**
- * **P18.10-T7 AC-1 for the two pages of P19.15: the company *Proposal* tab and *Data produk*, read in Indonesian.** Both
- * mount `ProposalDataScreen`; each is rendered whole — its frame, its counters, its rows, *Unggah file* — and read for
- * English of ours left on the screen.
+ * **P18.10-T7 AC-1 for the product data pages, read in Indonesian.** *Since P19.37 (ADR-0296 §1)* both mount the
+ * company's product page (`CompanyProductsScreen`) — the Super Admin's *Produk* and *Data produk*; each is rendered whole
+ * and read for English of ours left on the screen.
  */
 describe('P19.15 the product data pages in Indonesian', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('P19.15-T1 /admin/companies/[companyId]/proposal: the Super Admin’s tab, in full', async () => {
+  it('P19.37-T1 /admin/companies/[companyId]/products: the Super Admin’s product page, in full', async () => {
     stubFetch({
       '/admin/companies': { body: [{ _id: 'co-1', name: 'Prudential' }] },
       '/product-data/companies/co-1/products': { body: overview(true) },
       '/product-data/companies/co-1/intakes': { body: { aiReading: true, intakes: [] } },
     });
-    const me = makeMe({ membership: null, permissions: ['product_data:read', 'product_data:manage'] });
-    renderInIndonesian(<CompanyProposalPage params={routeParams({ companyId: 'co-1' })} />, { me });
+    const me = makeMe({ membership: null, permissions: ['product_catalog:crud', 'product_data:read', 'product_data:manage'] });
+    renderInIndonesian(<CompanyProductsPage params={routeParams({ companyId: 'co-1' })} />, { me });
     expect(await screen.findByText('PRUCinta')).toBeInTheDocument();
     expect(englishShown(document.body, ENGLISH)).toEqual([]);
+  });
+
+  it('P19.37-T1 AC-1 /admin/companies/[companyId]/proposal: the replaced tab draws nothing, in either language — it sends its reader to Produk', async () => {
+    expect(await CompanyProposalPage({ params: Promise.resolve({ companyId: 'co-1' }) })).toBeUndefined();
+    expect(nav.redirect).toHaveBeenCalledWith('/admin/companies/co-1/products');
   });
 
   it('P19.15-T4 /kpm/data-produk: a holder of Kelola data produk, the insurer’s tab in full', async () => {

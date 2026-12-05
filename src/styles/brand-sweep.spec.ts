@@ -33,6 +33,10 @@ const KEPT: Record<string, { tokens: string[]; why: string }> = {
     tokens: ['bg-navy', 'bg-navy-soft'],
     why: 'the lesson card carries on-navy status words (*✓ Sudah dibuka*, the open failure), and its video box (§7)',
   },
+  'components/fna/info-tip.tsx': {
+    tokens: ['bg-navy'],
+    why: 'the ⓘ *Cara hitung* popover is navy carrying on-navy orange *CARA HITUNG* and white words, and its arrow (P0-8; ADR-0304 §7)',
+  },
   'components/ui/role-badge.tsx': {
     tokens: ['text-amber-deep', 'bg-navy/10', 'bg-navy-soft/[0.12]'],
     why: 'role cues: the AB is amber as a role, not as the brand (§7)',

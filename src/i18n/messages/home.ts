@@ -57,9 +57,26 @@ const en = {
     newHires: kept('New hires'),
     /** *Active Agent* on a phone, its month a chip beside it (MOB UI-167). */
     activeAgent: kept('Active Agent'),
+    /** P19.36-T1 AC-2 (UI-240 (24 Nov)): a new agent's fourth tile, its done *14* and *of* *15*. */
+    ninetyDays: '90 days',
+    outOf: ({ n }: { n: string }) => `/ ${n}`,
+    /** … and a senior agent's: *42%* *dari target*, *–* with no goal. */
+    goalYear: 'Goal this year',
+    ofTarget: 'of target',
+    /** *2 meeting · 3 tugas*: today's open tasks after the meetings, small. */
+    tasksSmall: ({ n }: { n: string }) => `· ${n} tasks`,
+    /** Active Agent's month after its *dari 14*: *· Nov*. */
+    monthSmall: ({ month }: { month: string }) => `· ${month}`,
+    /**
+     * *dari Rp 612,3 Jt*, *dari 14*: `of` the figure, written by the caller — the Unit Dashboard's words (`unit-dashboard.ts`'s
+     * `v1.of`), here since 2026-11-30 (the bundle) so that Home does not load that catalogue for them.
+     */
+    of: ({ of }: { of: string }) => `of ${of}`,
   },
-  /** The button row above the tiles (P19.8-T2 AC-3; MOB UI-164, OD-277). *Buat proposal* is the proposal catalogue's. */
+  /** The button row above the tiles (P19.8-T2 AC-3; MOB UI-164, OD-277). */
   buttons: {
+    /** *Buat proposal*, Home's quick action (ADR-0221 §8): `proposal.ts`'s `home.make` until 2026-11-30 (the bundle). */
+    proposal: 'Make a proposal',
     addUser: 'Add user',
   },
   actions: {
@@ -118,6 +135,21 @@ const en = {
     label: 'Your activity per day, last 7 days',
     day: ({ day, n }: { day: string; n: number }) => `${day}: ${n}`,
     empty: 'No activity in the last 7 days',
+    /** P19.36-T1 AC-3 (UI-240 (24 Nov)): the dashed line's key, *┄ rata-rata 2,9*. */
+    average: ({ n }: { n: string }) => `average ${n}`,
+    /** The header's link to the Activity dashboard: *20 aktivitas ›*. */
+    dashboard: ({ n }: { n: number }) => `${n === 1 ? '1 activity' : `${n} activities`}, open the Activity dashboard`,
+    /** Each day's column, a button to Log Activity on that date. */
+    logDay: ({ day, n }: { day: string; n: string }) => `${day}: ${n}. Log activity on this day`,
+    nothing: 'nothing reported',
+  },
+  /** P19.36-T1 AC-1 (UI-244 (24 Nov)): the quote card's tap, for a screen reader. */
+  nextQuote: 'Show the next quote',
+  /** P19.36-T1 AC-1 (UI-240): the leaderboard teaser's head and its *Semua ›*. */
+  leaderboard: {
+    heading: `${kept('Leaderboard')} · This month`,
+    all: 'All',
+    allLabel: `The whole ${kept('Leaderboard')}`,
   },
   /**
    * **The reminder's link preview** (UI-101): `og:title` on `/activity/log`, what WhatsApp shows under the link, in the
@@ -149,8 +181,16 @@ const id: MessagesOf<typeof en> = {
     leads: kept('Leads'),
     newHires: kept('New hires'),
     activeAgent: kept('Active Agent'),
+    ninetyDays: '90 hari',
+    outOf: ({ n }) => `/ ${n}`,
+    goalYear: 'Goal tahun ini',
+    ofTarget: 'dari target',
+    tasksSmall: ({ n }) => `· ${n} tugas`,
+    monthSmall: ({ month }) => `· ${month}`,
+    of: ({ of }) => `dari ${of}`,
   },
   buttons: {
+    proposal: 'Buat proposal',
     addUser: 'Tambah user',
   },
   actions: {
@@ -188,6 +228,16 @@ const id: MessagesOf<typeof en> = {
     label: 'Aktivitas Anda per hari, 7 hari terakhir',
     day: ({ day, n }) => `${day}: ${n}`,
     empty: 'Belum ada aktivitas 7 hari terakhir',
+    average: ({ n }) => `rata-rata ${n}`,
+    dashboard: ({ n }) => `${n} aktivitas, buka Activity Dashboard`,
+    logDay: ({ day, n }) => `${day}: ${n}. Catat aktivitas di hari ini`,
+    nothing: 'belum dilaporkan',
+  },
+  nextQuote: 'Tampilkan kutipan berikutnya',
+  leaderboard: {
+    heading: `${kept('Leaderboard')} · Bulan ini`,
+    all: 'Semua',
+    allLabel: `Seluruh ${kept('Leaderboard')}`,
   },
   linkPreview: `Lapor aktivitas hari ini · ${kept('AgencyBoost')}`,
 };

@@ -10,7 +10,7 @@ import { PersonRow } from '@/components/ui/person-row';
 import { useMessages } from '@/i18n/language-provider';
 import { samplePreviewMessages } from '@/i18n/messages/sample-preview';
 import { dayInZone, OFFICE_TIME_ZONE } from '@/lib/format';
-import { isUnder } from '@/lib/field-nav';
+import { isUnder } from '@/lib/nav-rules';
 import { SAMPLE_ID_PREFIX, SAMPLE_PEOPLE, sampleHomeView } from '@/lib/sample-data';
 
 /**

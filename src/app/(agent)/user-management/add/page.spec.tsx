@@ -122,39 +122,35 @@ describe('inviting people (P3-T4)', () => {
     expect(screen.queryByText(/Share your link, code, or QR/)).not.toBeInTheDocument();
   });
 
-  it('AC-1: shows the code and the link as one artefact, not two', async () => {
+  /** The link is drawn once, from 768px: the share block has loaded. */
+  const linkShown = () => screen.findByText('https://agencyboost.app/join?code=JOR417');
+
+  it('P19.32-T1 AC-1 the link, never the code: no Leader code, no Copy code, anywhere (OD-490)', async () => {
     stubFetch({
       '/members/my-team': { body: [] },
       '/join/my-code': { body: MY_CODE }, '/join/untagged': { body: [] } });
     renderInLayout(AgentLayout, <AddAgentsPage />, { me: LEADER });
 
-    // Once per layout: the list of what you have issued went with the lifecycle (UI-084: a phone's and a wider one).
-    await screen.findAllByText('JOR417');
-    expect(within(phoneShare()).getAllByText('JOR417')).toHaveLength(1);
-    expect(within(wideShare()).getAllByText('JOR417')).toHaveLength(1);
+    await linkShown();
     // From 768px the link is shown; a phone copies it without showing it (UI-084).
-    expect(within(wideShare()).getByText('https://agencyboost.app/join?code=JOR417')).toBeInTheDocument();
     expect(within(phoneShare()).queryByText('https://agencyboost.app/join?code=JOR417')).toBeNull();
+    // Link-only (R1): the code is inside the link and nowhere else.
+    expect(screen.queryByText('JOR417')).toBeNull();
+    expect(screen.queryByText('Leader code')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Copy code' })).toBeNull();
   });
 
-  it('AC-1: shows the whole link, and names what each button copies', async () => {
-    // `User_Management_Section.html:446` shows the full URL; `Overall.html:3580`
-    // truncates it and copies something longer. The section file supersedes for this
-    // module, and what is shown must be what is copied either way.
+  it('AC-1: shows the whole link, and a button that copies it', async () => {
     stubFetch({
       '/members/my-team': { body: [] },
       '/join/my-code': { body: MY_CODE }, '/join/untagged': { body: [] } });
     renderInLayout(AgentLayout, <AddAgentsPage />, { me: LEADER });
 
-    const link = await screen.findByText('https://agencyboost.app/join?code=JOR417');
+    const link = await linkShown();
     expect(link.textContent).toBe('https://agencyboost.app/join?code=JOR417');
     expect(link.textContent).not.toMatch(/…|\.\.\./);
-
-    // Two artefacts, two buttons that say which is which (`:447`, `:452`). A bare
-    // "Copy" twice is indistinguishable to anybody reading the buttons alone.
     for (const layout of [phoneShare(), wideShare()]) {
       expect(within(layout).getByRole('button', { name: 'Copy link' })).toBeInTheDocument();
-      expect(within(layout).getByRole('button', { name: 'Copy code' })).toBeInTheDocument();
     }
   });
 
@@ -166,14 +162,12 @@ describe('inviting people (P3-T4)', () => {
       '/join/my-code': { body: MY_CODE }, '/join/untagged': { body: [] } });
     renderInLayout(AgentLayout, <AddAgentsPage />, { me: LEADER });
 
-    await screen.findAllByText('JOR417');
+    await linkShown();
     await userEvent.click(within(phoneShare()).getByRole('button', { name: 'Copy link' }));
     expect(writeText).toHaveBeenLastCalledWith('https://agencyboost.app/join?code=JOR417');
     const toast = await screen.findByText('Copied ✓', {}, { timeout: 1000 });
     expect(toast.closest('[role="status"]')).toHaveAttribute('aria-live', 'polite');
-
-    await userEvent.click(within(wideShare()).getByRole('button', { name: 'Copy code' }));
-    expect(writeText).toHaveBeenLastCalledWith('JOR417');
+    await userEvent.click(within(wideShare()).getByRole('button', { name: 'Copy link' }));
     // One region, nothing stacked.
     expect(await screen.findAllByText('Copied ✓')).toHaveLength(1);
   });
@@ -185,42 +179,37 @@ describe('inviting people (P3-T4)', () => {
       '/join/my-code': { body: MY_CODE }, '/join/untagged': { body: [] } });
     renderInLayout(AgentLayout, <AddAgentsPage />, { me: LEADER });
 
-    await screen.findAllByText('JOR417');
+    await linkShown();
     await userEvent.click(within(phoneShare()).getByRole('button', { name: 'Copy link' }));
 
     const failed = await screen.findByText('Could not copy — select the text above and copy it yourself.');
-    // On a phone the link is not otherwise on the screen: the fallback shows it, selectable.
     expect(failed.previousElementSibling).toHaveTextContent('https://agencyboost.app/join?code=JOR417');
     expect(failed.previousElementSibling!.className).toContain('select-all');
     expect(screen.queryByText('Copied ✓')).not.toBeInTheDocument();
   });
 
-  it('UI-084: a phone’s card is the code, three pills and a round WhatsApp — all 44px — and QR opens a sheet', async () => {
+  it('UI-084: a phone’s card is two pills and a round WhatsApp — all 44px — and QR opens a sheet', async () => {
     stubFetch({
       '/members/my-team': { body: [] },
       '/join/my-code': { body: MY_CODE }, '/join/untagged': { body: [] } });
     renderInLayout(AgentLayout, <AddAgentsPage />, { me: LEADER });
 
-    await screen.findAllByText('JOR417');
+    await linkShown();
     const phone = phoneShare();
     expect(phone.className).toContain('md:hidden');
     expect(wideShare().className).toContain('max-md:hidden');
-    for (const name of ['Copy link', 'Copy code', 'Show the QR code']) {
+    for (const name of ['Copy link', 'Show the QR code']) {
       expect(within(phone).getByRole('button', { name }).className).toContain('h-11');
     }
-    // No underlined text link: pill buttons.
     expect(within(phone).getByRole('button', { name: 'Copy link' }).className).not.toContain('underline');
-    // WhatsApp opens with the invite link filled in.
     const whatsApp = within(phone).getByRole('link', { name: 'Share the invite on WhatsApp' });
     expect(whatsApp).toHaveAttribute('href', `https://wa.me/?text=${encodeURIComponent(MY_CODE.url)}`);
     expect(whatsApp.className).toContain('h-11 w-11');
-    // Sentence-case labels, never the uppercase eyebrows.
-    expect(within(phone).getByText('Leader code').className).not.toContain('uppercase');
     expect(within(wideShare()).getByText('Invite link').className).not.toContain('uppercase');
 
     await userEvent.click(within(phone).getByRole('button', { name: 'Show the QR code' }));
     const sheet = screen.getByRole('dialog', { name: 'Scan to join' });
-    expect(sheet).toHaveTextContent('Code JOR417');
+    expect(sheet).not.toHaveTextContent('JOR417');
     await userEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
     expect(screen.queryByRole('dialog', { name: 'Scan to join' })).not.toBeInTheDocument();
   });
@@ -359,7 +348,7 @@ describe('inviting people (P3-T4)', () => {
       '/join/my-code': { body: MY_CODE }, '/join/untagged': { body: [] } });
     renderInLayout(AgentLayout, <AddAgentsPage />, { me: LEADER });
 
-    await screen.findAllByText('JOR417');
+    await linkShown();
     expect(calls.filter((c) => c.url.includes('/join/my-code'))).toHaveLength(1);
   });
 
@@ -375,13 +364,13 @@ describe('inviting people (P3-T4)', () => {
     // accessible name from its contents, which is why this reads the text instead.
     const waiting = screen
       .getAllByRole('status')
-      .filter((el) => el.textContent?.includes('Loading your leader code…'));
+      .filter((el) => el.textContent?.includes('Loading your invite link…'));
     expect(waiting).toHaveLength(1);
 
-    await screen.findAllByText('JOR417');
+    await linkShown();
     expect(
       screen.queryAllByRole('status')
-        .filter((el) => el.textContent?.includes('Loading your leader code…')),
+        .filter((el) => el.textContent?.includes('Loading your invite link…')),
     ).toEqual([]);
   });
 
