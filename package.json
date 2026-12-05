@@ -54,6 +54,8 @@
   },
   "pnpm": {
     "overrides": {
+      "eslint>cross-spawn": "^7.1.2",
+      "jsdom>ws": "^8.23.1",
       "magicast>source-map-js": "^1.2.2",
       "minimatch@10>brace-expansion": "^5.0.12",
       "minimatch@3>brace-expansion": "^1.1.21",
