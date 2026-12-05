@@ -4,6 +4,7 @@ import { Suspense, use } from 'react';
 import { FnaLeadFlow } from '@/components/fna/fna-screens';
 import { Page } from '@/components/page';
 import { FNA_NAME } from '@/i18n/messages/proposal-flow';
+import { FLOW_EXIT } from '@/lib/flow-shell';
 import { useQuery } from '@/lib/use-query';
 
 /**
@@ -24,7 +25,7 @@ function FnaLeadAt({ leadId }: { leadId: string }) {
   const query = useQuery();
   const step = query.step === 'hasil' ? 'hasil' : 'pertanyaan';
   return (
-    <Page title={FNA_NAME} permission="fna:read">
+    <Page title={FNA_NAME} permission="fna:read" flow={{ exitHref: FLOW_EXIT.fna }}>
       <FnaLeadFlow leadId={leadId} step={step} />
     </Page>
   );

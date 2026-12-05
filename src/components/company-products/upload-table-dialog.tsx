@@ -25,7 +25,7 @@ export function isPdfFile(file: File): boolean {
 /**
  * ***Unggah* a premium table** (P19.37-T1 AC-3, T2 AC-1, AC-3; ADR-0296 §3, §4; R7; UI-251; the stop motion's C frames
  * 3–4): the file (Excel or CSV) and ***Berlaku mulai*** → ***Baca file*** → ***lama → baru*** — the two sample lines
- * (*Pria · tidak merokok · 36 th · UP 500 jt · bulan*), what was read (*Dibaca: umur 21–60 · …* and the count of prices) —
+ * (*Laki-laki · tidak merokok · 36 th · UP 500 jt · bulan*), what was read (*Dibaca: umur 21–60 · …* and the count of prices) —
  * and **a question for each thing the file does not say** (*Harga perokok = bukan perokok. Benar?*, *Masa bayar tidak ada
  * di file*, *3 bulan tidak ada di file · faktor?* …), each with its answer on the right → ***Terapkan***. Nothing applies
  * before *Terapkan*; *Batal* deletes the draft. **A PDF answers *"File belum bisa dibaca, coba Excel/CSV"*** in one line,

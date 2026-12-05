@@ -55,7 +55,12 @@ describe('/proposal, Proposal saya (P19.38-T3)', () => {
     expect(budi).toHaveAttribute('href', '/proposal/p-draft?step=produk');
     expect(budi).toHaveTextContent('PRUCinta · 28 Nov 2026');
     expect(screen.getByRole('link', { name: 'Open the proposal for Pak Surya Dharma' })).toHaveAttribute('href', '/proposal/p-data?step=data');
-    expect(screen.getByRole('link', { name: /New proposal/ })).toHaveAttribute('href', '/proposal/new');
+    // P19.43-T1 AC-9 (§1.3, *Proposal saya*): *n proposal* / *n draf · n terkirim*, *+ Proposal baru*, never full width.
+    const bar = document.querySelector('[data-proposal-bar="mine"]') as HTMLElement;
+    expect(bar).toHaveTextContent('3 proposals');
+    expect(bar).toHaveTextContent('2 drafts · 1 sent');
+    await userEvent.click(within(bar).getByRole('button', { name: /New proposal/ }));
+    expect(nav.push).toHaveBeenCalledWith('/proposal/new');
   });
 
   it('P19.38-T3 AC-1 Sent: the PDF on a tap, and the green WhatsApp button sends it again (the short link)', async () => {

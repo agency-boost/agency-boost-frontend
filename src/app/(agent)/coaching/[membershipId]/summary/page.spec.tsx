@@ -401,7 +401,7 @@ describe('a coachee’s Personal Summary tab (P11-T7 AC-4)', () => {
       expect(within(first).getByText('Rina Wijaya’s')).toBeInTheDocument();
       expect(within(second).getByText('Rina Wijaya’s')).toBeInTheDocument();
       expect(first.querySelector('[data-channel="whatsapp"]')).not.toBeNull();
-      expect(leads.querySelector('[data-make-proposal]')).toBeNull();
+      expect(leads.querySelector('[data-lead-tools-icon]')).toBeNull();
       expect(leads.querySelector('[data-proposal-pill]')).toBeNull();
     });
 

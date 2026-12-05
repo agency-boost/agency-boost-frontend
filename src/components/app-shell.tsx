@@ -14,6 +14,7 @@ import { useMessages } from '@/i18n/language-provider';
 import { useSystemName } from '@/i18n/system-name';
 import { shellMessages } from '@/i18n/messages/shell';
 import { cn } from '@/lib/cn';
+import { isFlowStep } from '@/lib/flow-shell';
 import { useMediaQuery } from '@/lib/use-media-query';
 
 /**
@@ -1131,7 +1132,12 @@ export function AppShell({
           {children}
         </FieldChromeContext.Provider>
       </main>
-      {compact && <TabBar chrome={{ ...field, compact }} />}
+      {/*
+        * P19.42-T3 AC-1 (ADR-0302 §5; §1.1 (2 Dec); P0-0): **no navbar while filling in** — a step of Proposal or the
+        * Financial Needs Analysis draws none (`isFlowStep`), so `--tab-bar-space` is nothing and the page and its compact
+        * bar run to the screen's foot; the lists and menus — `/proposal`, `/fna`, `/leads` — keep it.
+        */}
+      {compact && !isFlowStep(pathname) && <TabBar chrome={{ ...field, compact }} />}
     </div>
   );
 }

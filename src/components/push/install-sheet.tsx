@@ -24,11 +24,19 @@ const HINT_MS = 10_000;
  *   sheet and points at Safari's Share button with an animated hint (at the bottom on an iPhone, at the top on an iPad,
  *   whose Share button is there — OD-592).
  *
- * The same sheet from Home's card and from *Profil › Instal aplikasi di HP*.
+ * The same sheet from Home's card and from *Profil › Instal aplikasi di HP* — and, since P19.45 (ADR-0305; OD-617),
+ * **opening by itself** when the app is opened on a phone where it is not the installed app (`openingPopups`). Closed
+ * by its ✕, the backdrop or Escape, it is *Nanti saja*: it opens by itself again seven days on.
  */
 export function InstallSheet({
-  open, onClose, onToast,
-}: { open: boolean; onClose: () => void; onToast: (message: string) => void }) {
+  open, onClose, onToast, onInstalled,
+}: {
+  open: boolean;
+  onClose: () => void;
+  onToast: (message: string) => void;
+  /** The browser's window was answered *Instal* (P19.45: the ask then waits for the installed app's first opening). */
+  onInstalled?: () => void;
+}) {
   const t = useMessages(pushMessages).install;
   const [device] = useState(() => readThisDevice());
   const [hint, setHint] = useState(false);
@@ -58,6 +66,7 @@ export function InstallSheet({
     await offer.prompt();
     const choice = await offer.userChoice.catch(() => ({ outcome: 'dismissed' as const }));
     forgetInstallPrompt();
+    if (choice.outcome === 'accepted') onInstalled?.();
     onClose();
     if (choice.outcome === 'accepted') onToast(t.installedToast);
   };

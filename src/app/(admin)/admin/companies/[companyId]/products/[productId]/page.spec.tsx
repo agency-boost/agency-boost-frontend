@@ -111,7 +111,7 @@ describe('P19.37-T1 one product’s page', () => {
     await userEvent.upload(within(dialog).getByLabelText('File (Excel atau CSV)'), new File(['product,…'], 'prucinta.csv', { type: 'text/csv' }));
     await userEvent.type(within(dialog).getByLabelText('Berlaku mulai'), '2026-12-01');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Baca file' }));
-    expect(await within(dialog).findByText('Pria · tidak merokok · 36 th · UP Rp 500 Jt · bulan')).toBeInTheDocument();
+    expect(await within(dialog).findByText('Laki-laki · tidak merokok · 36 th · UP Rp 500 Jt · bulan')).toBeInTheDocument();
     expect(within(dialog).getByText(/Rp 550\.000/)).toBeInTheDocument();
     expect(within(dialog).getByText('1.128 harga')).toBeInTheDocument();
     const apply = within(dialog).getByRole('button', { name: 'Terapkan' });

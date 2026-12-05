@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import AgentLayout from '@/app/(agent)/layout';
 import { makeMe, renderInLayout, stubFetch } from '@test/harness';
-import { ALONE_15, ALONE_EMPTY, FNA_PERMISSIONS, PATOKAN } from '@test/fna-fixtures';
+import { ALONE_15_CALC, ALONE_EMPTY_CALC, FNA_PERMISSIONS } from '@test/fna-fixtures';
 import { SHELL } from '@test/proposal-fixtures';
 import FnaCalculatorPage from './page';
 
@@ -21,6 +21,10 @@ const RINA = makeMe({
 });
 const bodies = (calls: { url: string; init: RequestInit }[]) =>
   calls.filter((c) => c.init.method === 'POST' && c.url.includes('/fna/calculate')).map((c) => JSON.parse(String(c.init.body)));
+/** The server's whole answer — the Kalkulator, its *Cara hitung* (`why`) and `limits` — empty, or at 15 / 10 / 3 jt. */
+const alone = (call: { body: unknown }) => ({
+  body: (call.body as { plan: { allocation: { incomeMinor: number | null } } }).plan.allocation.incomeMinor ? ALONE_15_CALC : ALONE_EMPTY_CALC,
+});
 
 /**
  * **`/fna/kalkulator` — *Kalkulator alokasi* alone** (P19.39-T1 AC-1; ADR-0298 §1; R8 *(fields + entry)*): the page titled
@@ -30,10 +34,7 @@ describe('/fna/kalkulator, the allocation calculator alone (P19.39-T1)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('P19.39-T1 AC-1 starts empty, asks with answers null, and recalculates as the income is typed; never saves', async () => {
-    const { calls } = stubFetch({
-      ...SHELL,
-      'POST /fna/calculate': (call) => ({ body: { patokan: PATOKAN, analysis: null, allocation: (call.body as { plan: { allocation: { incomeMinor: number | null } } }).plan.allocation.incomeMinor ? ALONE_15 : ALONE_EMPTY } }),
-    });
+    const { calls } = stubFetch({ ...SHELL, 'POST /fna/calculate': alone });
     renderInLayout(AgentLayout, <FnaCalculatorPage />, { me: RINA });
     expect(await screen.findByRole('heading', { level: 1, name: 'Allocation calculator' })).toBeInTheDocument();
     await screen.findByText('If my income is…');
@@ -42,15 +43,13 @@ describe('/fna/kalkulator, the allocation calculator alone (P19.39-T1)', () => {
     await userEvent.clear(income);
     await userEvent.type(income, '15');
     await waitFor(() => expect(bodies(calls).some((b) => b.plan.allocation.incomeMinor === 1_500_000_000)).toBe(true));
-    expect(await screen.findByText('Rp 13 jt / mo')).toBeInTheDocument();
+    // *Kebutuhan belum tertutup*: the server's 10,9 jt (ALONE_15_CALC: 6,5 + 0 + 0 + 6,4 − 2).
+    expect(await screen.findByText('Rp 10.9 jt / mo')).toBeInTheDocument();
     expect(calls.filter((c) => c.init.method === 'PUT')).toEqual([]);
   });
 
-  it('with nothing typed claims nothing: no ✓, no budget line — it asks for the income (walk 19.41, finding 5)', async () => {
-    stubFetch({
-      ...SHELL,
-      'POST /fna/calculate': (call) => ({ body: { patokan: PATOKAN, analysis: null, allocation: (call.body as { plan: { allocation: { incomeMinor: number | null } } }).plan.allocation.incomeMinor ? ALONE_15 : ALONE_EMPTY } }),
-    });
+  it('with nothing typed claims nothing: no ✓, no note — it asks for the income (walk 19.41, finding 5)', async () => {
+    stubFetch({ ...SHELL, 'POST /fna/calculate': alone });
     renderInLayout(AgentLayout, <FnaCalculatorPage />, { me: RINA });
     expect(await screen.findByText('Enter the income to see how it divides.')).toBeInTheDocument();
     expect(document.querySelector('[data-fna-calculator-footer]')).toHaveAttribute('data-fna-calculator-footer', 'empty');
@@ -60,22 +59,25 @@ describe('/fna/kalkulator, the allocation calculator alone (P19.39-T1)', () => {
     const income = within(screen.getByRole('group', { name: 'Income' })).getByRole('textbox', { name: 'Income' });
     await userEvent.clear(income);
     await userEvent.type(income, '15');
-    // With an income, the footer speaks — and the budget line says what is missing: a client, not the company's tables.
-    expect(await screen.findByText('No client chosen: Protection uses the ±10% premium budget, not a premium table.')).toBeInTheDocument();
+    // With an income, the footer speaks — and the note says what is missing: a client's age, not the company's tables.
+    // P19.44-T2 AC-7: no ±10% premium budget stands in for the tables.
+    expect(await screen.findByText('No client chosen: premiums from the tables need the client’s age. Type the Health premium if needed.')).toBeInTheDocument();
     expect(screen.queryByText(/No premium table yet/)).toBeNull();
+    expect(screen.queryByText(/budget/i)).toBeNull();
     expect(screen.queryByText('Enter the income to see how it divides.')).toBeNull();
     expect(document.querySelector('[data-fna-calculator-footer]')).toHaveAttribute('data-fna-calculator-footer', 'uncovered');
   });
 
   it('P19.39-T2 AC-1 a tangga opens its settings (one at a time); 1 Dana darurat offers 12 · 18 · 24 months', async () => {
-    stubFetch({ ...SHELL, 'POST /fna/calculate': { body: { patokan: PATOKAN, analysis: null, allocation: ALONE_15 } } });
+    stubFetch({ ...SHELL, 'POST /fna/calculate': { body: ALONE_15_CALC } });
     renderInLayout(AgentLayout, <FnaCalculatorPage />, { me: RINA });
-    const toggle = await screen.findByRole('button', { name: /1 Emergency fund/ });
+    // The row's button, named by the row; its ⓘ (*How 1 Emergency fund is worked out*) is a button of its own beside it.
+    const toggle = await screen.findByRole('button', { name: /^1 Emergency fund/ });
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     await userEvent.click(toggle);
     expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(within(screen.getByRole('group', { name: 'Full within' })).getAllByRole('button').map((b) => b.textContent)).toEqual(['12 months', '18 months', '24 months']);
-    await userEvent.click(screen.getByRole('button', { name: /2 Protection/ }));
+    await userEvent.click(screen.getByRole('button', { name: /^2 Protection/ }));
     expect(toggle).toHaveAttribute('aria-expanded', 'false');
     expect((await axe(document.body, { rules: { 'color-contrast': { enabled: false } } })).violations).toHaveLength(0);
   });

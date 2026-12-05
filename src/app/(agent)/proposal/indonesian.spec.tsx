@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -72,13 +72,17 @@ describe('P19.38 the proposal and Simulasi premi in Indonesian, under axe', () =
     renderInIndonesian(<AgentLayout><ProposalPage /></AgentLayout>, { me: RINA_FLOW });
     expect(await screen.findByRole('tab', { name: 'Draf 1' })).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Terkirim 1' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Proposal baru/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Proposal baru/ })).toBeInTheDocument();
+    // P19.43-T1 AC-9: *n proposal* / *n draf · n terkirim*.
+    const bar = document.querySelector('[data-proposal-bar="mine"]') as HTMLElement;
+    expect(bar).toHaveTextContent('2 proposal');
+    expect(bar).toHaveTextContent('1 draf · 1 terkirim');
     await screen.findByText('Budi Contoh');
     noEnglishLeft();
     await clean();
   });
 
-  it('① Klien (id): Leads saya · Sales, Cari lead, Tambah lead baru, Lanjut', async () => {
+  it('① Klien (id): Leads saya · Sales, Cari lead, Tambah lead baru — and no bar (P19.43-T1 AC-2)', async () => {
     nav.pathname = '/proposal/new';
     nav.search = '';
     stubs();
@@ -86,21 +90,28 @@ describe('P19.38 the proposal and Simulasi premi in Indonesian, under axe', () =
     expect(await screen.findByRole('heading', { name: 'Leads saya · Sales' })).toBeInTheDocument();
     expect(screen.getByRole('searchbox', { name: 'Cari lead' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tambah lead baru' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Lanjut' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Lanjut' })).not.toBeInTheDocument();
     await screen.findByText('Budi Contoh');
     noEnglishLeft();
     await clean();
   });
 
-  it('② Data (id): Tertanggung, Umur ulang tahun berikutnya, Isi tanggal lahir, Jenis kelamin, Merokok', async () => {
+  it('② Data (id): Tertanggung, then the shared rows — Umur · Ulang tahun berikutnya, the calendar, Kelamin Laki-laki · Perempuan, Merokok Tidak · Ya (P19.42-T4)', async () => {
     nav.pathname = '/proposal/p-1';
     nav.search = 'step=data';
     stubs();
     renderInIndonesian(<AgentLayout><ProposalStepsPage params={routeParams({ proposalId: 'p-1' })} /></AgentLayout>, { me: RINA_FLOW });
     expect((await screen.findAllByText('Tertanggung')).length).toBeGreaterThan(0);
-    expect(screen.getByRole('textbox', { name: 'Umur ulang tahun berikutnya' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Isi tanggal lahir' })).toBeInTheDocument();
-    expect(screen.getByRole('radiogroup', { name: 'Merokok' })).toBeInTheDocument();
+    // P19.43-T1 AC-4: *1 Tertanggung · Siapa yang diasuransikan*.
+    expect(screen.getByRole('heading', { name: '1 Tertanggung' })).toBeInTheDocument();
+    expect(screen.getByText('Siapa yang diasuransikan')).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Umur' })).toBeInTheDocument();
+    expect(screen.getByText('Ulang tahun berikutnya')).toBeInTheDocument();
+    expect(screen.getByLabelText('Isi tanggal lahir')).toHaveAttribute('type', 'date');
+    expect(within(screen.getByRole('radiogroup', { name: 'Kelamin' })).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Laki-laki', 'Perempuan']);
+    expect(within(screen.getByRole('radiogroup', { name: 'Merokok' })).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Tidak', 'Ya']);
+    // P19.42-T3 AC-2: ‹ Proposal — the round ‹ before the title, named.
+    expect(document.querySelector('[data-title-row] [data-flow-back]')).toHaveAccessibleName('Kembali');
     noEnglishLeft();
     await clean();
   });
@@ -110,16 +121,23 @@ describe('P19.38 the proposal and Simulasi premi in Indonesian, under axe', () =
     nav.search = 'step=produk';
     stubs();
     renderInIndonesian(<AgentLayout><ProposalStepsPage params={routeParams({ proposalId: 'p-1' })} /></AgentLayout>, { me: RINA_FLOW });
-    const card = (await screen.findByRole('heading', { name: 'PRUCinta' })).closest('article')!;
+    const card = (await screen.findByRole('heading', { name: '2 PRUCinta' })).closest('article')!;
+    // P19.43-T1 AC-6 (§2.4 (2 Dec)): the small segmented control — *3 bln · 6 bln*.
     expect(within(within(card).getByRole('radiogroup', { name: 'Cara bayar' })).getAllByRole('radio').map((r) => r.textContent))
-      .toEqual(['Bulanan', '3 bulan', '6 bulan', 'Tahunan']);
+      .toEqual(['Bulanan', '3 bln', '6 bln', 'Tahunan']);
+    // P19.43-T1 AC-5: *Tentang klien* and *2 Pilih produk · Hanya produk yang sudah ada tabel premi* words.
+    expect(screen.getByRole('heading', { name: 'Tentang klien' })).toBeInTheDocument();
     expect(within(card).getByRole('radiogroup', { name: 'Masa bayar' })).toBeInTheDocument();
     expect(within(card).getByRole('radiogroup', { name: 'Uang pertanggungan' })).toBeInTheDocument();
     expect(card).toHaveTextContent('Premi per bulan');
     expect(card).toHaveTextContent('Rp 558.000');
     expect(screen.getByRole('button', { name: 'Lihat proposal' })).toBeInTheDocument();
+    expect(document.querySelector('[data-proposal-bar="produk"]')).toHaveTextContent(/per tahun · 1 produk/);
     noEnglishLeft();
     await clean();
+    await userEvent.click(screen.getByRole('button', { name: 'Tambah produk' }));
+    expect(await screen.findByText('Hanya produk yang sudah ada tabel premi')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Batal' }));
     await userEvent.click(screen.getByRole('button', { name: 'Rincian PRUCinta' }));
     const sheet = within(await screen.findByRole('dialog', { name: 'PRUCinta' }));
     expect(sheet.getByText('Manfaat')).toBeInTheDocument();
@@ -128,13 +146,16 @@ describe('P19.38 the proposal and Simulasi premi in Indonesian, under axe', () =
     await clean();
   });
 
-  it('the PDF (id): Unduh and Kirim', async () => {
+  it('the PDF (id): Unduh, PDF siap / tersimpan sebagai draf, Kirim lewat WhatsApp (P19.43-T1 AC-8)', async () => {
     nav.pathname = '/proposal/p-1';
     nav.search = 'step=pdf';
     stubs();
     renderInIndonesian(<AgentLayout><ProposalStepsPage params={routeParams({ proposalId: 'p-1' })} /></AgentLayout>, { me: RINA_FLOW });
     expect(await screen.findByRole('button', { name: 'Unduh' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Kirim' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Kirim lewat WhatsApp' })).toBeInTheDocument();
+    const bar = document.querySelector('[data-proposal-bar="pdf"]') as HTMLElement;
+    await waitFor(() => expect(bar).toHaveTextContent('PDF siap'));
+    expect(bar).toHaveTextContent('tersimpan sebagai draf');
     noEnglishLeft();
     await clean();
   });
@@ -143,7 +164,8 @@ describe('P19.38 the proposal and Simulasi premi in Indonesian, under axe', () =
     nav.pathname = '/simulasi';
     stubs();
     renderInIndonesian(<AgentLayout><SimulasiPage /></AgentLayout>, { me: RINA_FLOW });
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Umur ulang tahun berikutnya' }), '36');
+    const older = await screen.findByRole('button', { name: 'Tambah satu tahun' });
+    for (let i = 0; i < 7; i += 1) await userEvent.click(older);
     await userEvent.click(screen.getByRole('radio', { name: 'Laki-laki' }));
     expect(screen.queryByText('Tertanggung')).not.toBeInTheDocument();
     noEnglishLeft();
@@ -175,7 +197,7 @@ describe('P19.38 the proposal and Simulasi premi in Indonesian, under axe', () =
     unmount();
     nav.search = 'step=produk';
     renderInLayout(AgentLayout, <ProposalStepsPage params={routeParams({ proposalId: 'p-1' })} />, { me: RINA_FLOW });
-    await screen.findByRole('heading', { name: 'PRUCinta' });
+    await screen.findByRole('heading', { name: '2 PRUCinta' });
     await clean();
   });
 });

@@ -134,7 +134,7 @@ describe('UI-029 — the coachee’s Leads tab (P18.11-T8), writable since the s
     expect(document.querySelector('[data-lead-owner]')).toBeNull();
     expect(document.body).not.toHaveTextContent('Rina Wijaya’s');
     expect(document.querySelector('[data-lead-proposal]')).toBeNull();
-    expect(document.querySelector('[data-make-proposal]')).toBeNull();
+    expect(document.querySelector('[data-lead-tools-icon]')).toBeNull();
   });
 
   /*

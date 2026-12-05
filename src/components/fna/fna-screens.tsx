@@ -7,20 +7,20 @@ import { useEffect, useState } from 'react';
 import { StepPills } from '@/components/plan/step-pills';
 import { LeadPicker } from '@/components/proposal/lead-picker';
 import { Button, ErrorBanner } from '@/components/ui/field';
-import { FLOATING_BAR_ROOM, FloatingBar } from '@/components/ui/floating-bar';
+import { FLOW_BAR_ROOM, FlowActionBar, FlowBarButton, FlowBarIconButton } from '@/components/flow/flow-action-bar';
 import { LineIcon } from '@/components/ui/line-icon';
 import { Skeleton, SkeletonBar } from '@/components/ui/skeleton';
 import { Toast, useToast } from '@/components/ui/toast';
-import { useMessages } from '@/i18n/language-provider';
+import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { ApiRequestError, toDisplayError, type ApiError } from '@/lib/api-client';
 import { whatsappLink } from '@/lib/billing';
 import { dayInZone, OFFICE_TIME_ZONE } from '@/lib/format';
 import {
-  DEFAULT_PLAN, FNA_CLIENT_HREF, fnaLeadHref, fnaPdf, readDraft, readFna, saveFna, startingAnswers, writeDraft,
-  type FnaAnswers, type FnaPlan,
+  calculateFna, DEFAULT_PLAN, FNA_CLIENT_HREF, fnaLeadHref, fnaPdf, jtNumber, readDraft, readFna, saveFna, startingAnswers, withLeadAnswers, writeDraft,
+  type FnaAnswers, type FnaLimits, type FnaPlan,
 } from '@/lib/fna';
-import { readLead, type Lead } from '@/lib/leads';
+import { readLead, setLeadClientAnswers, type Lead } from '@/lib/leads';
 import { saveFile } from '@/lib/save-file';
 import { useCan, useSession } from '@/lib/session';
 import { useFnaCalculation } from './use-fna-calculation';
@@ -37,7 +37,6 @@ const FnaAllocationCalculator = dynamic(
   () => import('./fna-allocation').then((m) => m.FnaAllocationCalculator), { ssr: false, loading: () => <ResultWait /> },
 );
 
-const MAIN_BUTTON = 'min-h-[52px] flex-1 rounded-pill text-lg';
 
 /** The questions' cards while the lead and its analysis are read. */
 function QuestionsWait() {
@@ -69,20 +68,18 @@ function FnaSteps({ at, onStep }: { at: 0 | 1 | 2; onStep: (i: number) => void }
 
 /**
  * **① Klien** (`/fna/analisa`; R8: *"Lead first: step ① = the same lead picker as Proposal"*): the shared `LeadPicker`
- * — *Cari lead*, *Leads saya · Sales*, *Tambah lead baru* — and *Lanjut* to ② for the lead chosen.
+ * — *Cari lead*, *Leads saya · Sales*, *Tambah lead baru*. *Since P19.44 (P0-0, owner 2 Dec):* **no bar** — tapping a
+ * lead goes straight to ② (the same in Proposal step 1).
  */
 export function FnaClientStep({ leadId }: { leadId: string | null }) {
-  const t = useMessages(fnaMessages);
   const router = useRouter();
   const writes = useWrites(useCan('fna:save'));
   const [chosen, setChosen] = useState<string | null>(leadId);
   return (
-    <div className={FLOATING_BAR_ROOM} data-fna-client="">
+    <div data-fna-client="">
       <div className="mb-3"><FnaSteps at={0} onStep={() => undefined} /></div>
-      <LeadPicker selectedId={chosen} onSelect={(lead) => setChosen(lead.id)} onChange={() => setChosen(null)} readOnly={!writes} />
-      <FloatingBar wide="pill" pillClassName="justify-end">
-        <Button className={MAIN_BUTTON} disabled={!chosen} onClick={() => chosen && router.push(fnaLeadHref(chosen))}>{t.steps.next}</Button>
-      </FloatingBar>
+      <LeadPicker selectedId={chosen} onSelect={(lead) => { setChosen(lead.id); router.push(fnaLeadHref(lead.id)); }}
+        onChange={() => setChosen(null)} readOnly={!writes} />
     </div>
   );
 }
@@ -102,12 +99,15 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   const { toast, show } = useToast();
   const [lead, setLead] = useState<Lead | null>(null);
   const [draft, setDraft] = useState<{ answers: FnaAnswers; plan: FnaPlan } | null>(null);
+  const [limits, setLimits] = useState<FnaLimits | null>(null);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
   const [missing, setMissing] = useState(false);
   const [working, setWorking] = useState<'save' | 'pdf' | 'share' | null>(null);
   const [actionError, setActionError] = useState<ApiError | null>(null);
   const [needIncome, setNeedIncome] = useState(false);
   const today = dayInZone(OFFICE_TIME_ZONE, new Date());
+  const figures = useFigureLanguage();
+  const jtWords = (x: number) => (Math.round(x * 10) < 0 ? `−${jtNumber(-x, figures)} jt` : `${jtNumber(x, figures)} jt`);
 
   useEffect(() => {
     let live = true;
@@ -117,15 +117,25 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
         const read = await readLead(leadId);
         if (!live) return;
         setLead(read);
+        // The controls' bounds and starting values are the server's (`limits`, invariant §7): from the saved analysis'
+        // answer, else from one calculation with no answers (the Kalkulator's, which every reader may ask).
+        const limitsOf = async () => (await calculateFna(null, DEFAULT_PLAN)).limits;
         const held = readDraft(leadId);
-        if (held) { setDraft(held); return; }
+        if (held) {
+          const known = await limitsOf();
+          if (live) { setLimits(known); setDraft(held); }
+          return;
+        }
         try {
           const saved = await readFna(leadId);
-          if (live) setDraft({ answers: saved.answers, plan: saved.plan ?? DEFAULT_PLAN });
+          // P19.42-T4 AC-3 (OD-618): an answer Proposal ② gave since the analysis was saved wins.
+          if (live) { setLimits(saved.limits); setDraft({ answers: withLeadAnswers(saved.answers, read.clientAnswers, saved.savedAt), plan: saved.plan ?? DEFAULT_PLAN }); }
         } catch (err) {
           if (!live) return;
-          if (err instanceof ApiRequestError && err.status === 404) setDraft({ answers: startingAnswers(read), plan: DEFAULT_PLAN });
-          else setLoadError(toDisplayError(err));
+          if (err instanceof ApiRequestError && err.status === 404) {
+            const known = await limitsOf();
+            if (live) { setLimits(known); setDraft({ answers: startingAnswers(read, known), plan: DEFAULT_PLAN }); }
+          } else setLoadError(toDisplayError(err));
         }
       } catch (err) {
         if (!live) return;
@@ -159,7 +169,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   if (loadError) {
     return <div className="flex flex-col gap-3"><ErrorBanner {...loadError} /><Button variant="secondary" onClick={() => router.refresh()}>{t.states.retry}</Button></div>;
   }
-  if (!lead || !answers) return <QuestionsWait />;
+  if (!lead || !answers || !limits) return <QuestionsWait />;
 
   const fetchPdf = async () => {
     const blob = await fnaPdf(leadId, answers, plan);
@@ -199,7 +209,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   };
 
   return (
-    <div className="max-lg:pb-40 lg:pb-24" data-fna-flow={showResult ? 'hasil' : 'pertanyaan'}>
+    <div className={FLOW_BAR_ROOM} data-fna-flow={showResult ? 'hasil' : 'pertanyaan'}>
       <div className="mb-3"><FnaSteps at={showResult ? 2 : 1} onStep={goTo} /></div>
       <div className="mb-3">
         <LeadPicker selectedId={leadId} collapsed bare onSelect={() => undefined} onChange={() => router.push(FNA_CLIENT_HREF)} readOnly />
@@ -210,33 +220,42 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
       {!showResult ? (
         <>
           <FnaQuestions answers={answers} analysis={calcReady ? calc?.analysis ?? null : null} readOnly={!canSave}
-            onChange={(next) => update({ answers: next, plan })} />
+            patokan={calc?.patokan ?? null} limits={limits}
+            onChange={(next) => update({ answers: next, plan })}
+            // P19.42-T4 AC-3 (OD-618): *Tentang klien* kept on the lead, so Proposal ② starts from it. A failure keeps
+            // the analysis as typed: the lead answers next time.
+            onClientAnswered={(answered) => { void setLeadClientAnswers(leadId, answered).catch(() => undefined); }} />
           {needIncome && !calcReady && <p role="alert" className="mt-3 text-md font-semibold text-alert">{t.needIncome}</p>}
-          <FloatingBar wide="pill" pillClassName="justify-end">
-            <Button className={MAIN_BUTTON} onClick={() => { if (calcReady) router.push(fnaLeadHref(leadId, 'hasil')); else setNeedIncome(true); }}>
+          {/*
+            * P0-0 (2 Dec): *"Bisa disisihkan 2 jt / per bulan"* + *Lihat hasil* — the live sisa, the server's, red when it is
+            * minus (`tone="alert"`).
+            */}
+          <FlowActionBar
+            status={calcReady && calc?.analysis ? t.bar.spare({ amount: jtWords(calc.analysis.cashflow.spareJt) }) : undefined}
+            sub={calcReady && calc?.analysis ? t.bar.perMonth : undefined}
+            tone={calcReady && calc?.analysis && calc.analysis.cashflow.spareJt < 0 ? 'alert' : 'default'}
+            data-fna-bar="pertanyaan">
+            <FlowBarButton onClick={() => { if (calcReady) router.push(fnaLeadHref(leadId, 'hasil')); else setNeedIncome(true); }}>
               {t.showResult}
-            </Button>
-          </FloatingBar>
+            </FlowBarButton>
+          </FlowActionBar>
         </>
       ) : calc?.analysis ? (
         <>
-          <FnaResult name={lead.name} day={today} analysis={calc.analysis} patokan={calc.patokan} answers={answers} plan={plan}
+          <FnaResult name={lead.name} day={today} analysis={calc.analysis} patokan={calc.patokan} why={calc.why ?? {}} limits={limits} answers={answers} plan={plan}
             readOnly={!canSave} onPlan={(next) => update({ answers, plan: next })} />
           {actionError && <div className="mt-3"><ErrorBanner {...actionError} /></div>}
-          <div role="group" aria-label={t.actions.label} data-fna-actions=""
-            className="fixed inset-x-3 bottom-[max(calc(var(--tab-bar-space)+0.75rem),calc(env(safe-area-inset-bottom)+0.75rem))] z-[9] flex gap-1.5 rounded-lg bg-card p-1.5 shadow-modal lg:static lg:mt-4 lg:shadow-none">
-            <button type="button" disabled={!canDownload || working !== null} onClick={() => { void act('pdf'); }}
-              className="flex min-h-11 items-center gap-1.5 rounded-row bg-primary-50 px-3 text-base font-bold text-primary-ink disabled:opacity-40">
-              <LineIcon name="ti-download" className="h-[17px] w-[17px]" />{t.actions.pdf}
-            </button>
-            <button type="button" disabled={!canDownload || working !== null} onClick={() => { void act('share'); }}
-              className="flex min-h-11 items-center gap-1.5 rounded-row bg-primary-50 px-3 text-base font-bold text-primary-ink disabled:opacity-40">
-              <LineIcon name="ti-share" className="h-[17px] w-[17px]" />{t.actions.share}
-            </button>
-            <Button className="min-h-11 flex-1 rounded-row text-md" disabled={!canSave || working !== null} onClick={() => { void act('save'); }}>
+          {/*
+            * P0-0 (2 Dec): *"Laporan siap / untuk NAME"* + round *PDF* and *Bagikan* icon buttons + *Simpan di lead* — the
+            * compact bar in place of 19.39's floating action card, never full width.
+            */}
+          <FlowActionBar role="group" aria-label={t.actions.label} data-fna-actions="" status={t.bar.ready} sub={t.bar.forName({ name: lead.name })}>
+            <FlowBarIconButton icon="ti-download" label={t.actions.pdf} disabled={!canDownload || working !== null} onClick={() => { void act('pdf'); }} />
+            <FlowBarIconButton icon="ti-share" label={t.actions.share} disabled={!canDownload || working !== null} onClick={() => { void act('share'); }} />
+            <FlowBarButton disabled={!canSave || working !== null} onClick={() => { void act('save'); }}>
               {working === 'save' ? t.actions.saving : t.actions.save}
-            </Button>
-          </div>
+            </FlowBarButton>
+          </FlowActionBar>
         </>
       ) : (
         <ResultWait />
@@ -258,7 +277,7 @@ export function FnaCalculatorAlone() {
   if (!calc) return <ResultWait />;
   return (
     <div data-fna-calculator-alone="">
-      <FnaAllocationCalculator allocation={calc.allocation} input={plan.allocation} patokan={calc.patokan} readOnly={false} alone
+      <FnaAllocationCalculator allocation={calc.allocation} input={plan.allocation} patokan={calc.patokan} why={calc.why ?? {}} limits={calc.limits} readOnly={false} alone
         onChange={(allocation) => setPlan({ ...plan, allocation })} />
     </div>
   );

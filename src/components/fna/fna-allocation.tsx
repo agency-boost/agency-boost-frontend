@@ -6,12 +6,10 @@ import { useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import {
-  jtToMinor, minorToJt, type FnaAllocation, type FnaAllocationInput, type FnaPatokan, type GoalType, type Tangga,
+  jtToMinor, minorToJt, type FnaAllocation, type FnaAllocationInput, type FnaLimits, type FnaPatokan, type GoalType, type Tangga,
 } from '@/lib/fna';
 import { JtBox, ROW_COLOUR, useFnaFigures } from './fna-parts';
-
-/** *Penuh dalam 12 · 18 · 24 bln* (the server's `FNA.EMERGENCY_FILL_OPTIONS`; it refuses any other). */
-const FILL = [12, 18, 24] as const;
+import { InfoTip } from './info-tip';
 
 /**
  * **− · a box you type into · +** (R8 *5b*: *"Penghasilan and Biaya hidup step 1 jt, Cicilan step 0,5 jt; typed values
@@ -42,11 +40,23 @@ export function StepBox({
  *
  * **Every figure is the server's** (`FnaAllocation`): a box changes `input` and the screen asks again. Changing
  * penghasilan, biaya hidup or cicilan, or a setting, resets the rows to the automatic split.
+ *
+ * *Since P19.44:* **the real sisa** (P0-7) — never clamped for display: *"sisa −1 jt"* in red, *"Dibagi Rp 0 jt dari −Rp 1
+ * jt"* with a red ***Minus 1 jt***, never *Pas ✓* or *Sisa* below zero; **Proteksi's butuh is the layers needed and not yet
+ * *Sudah*** (P0-6) — one already there reads *"✓ sudah ada · tidak dihitung"* and costs 0; *Dana dibutuhkan otomatis* is
+ * *biaya hidup × 12 × 25 (maks 70% gaji)* and *Sudah ada* *dana pensiun + aset investasi*; an ⓘ on each *butuh x jt*.
  */
 export function FnaAllocationCalculator({
-  allocation, input, patokan, onChange, readOnly, alone = false,
+  allocation, input, patokan, why, limits, onChange, readOnly, alone = false,
 }: {
   allocation: FnaAllocation; input: FnaAllocationInput; patokan: FnaPatokan; onChange: (next: FnaAllocationInput) => void; readOnly: boolean;
+  /**
+   * *Penuh dalam*'s choices, a goal's years, the retirement age, *Hasil investasi*'s top, the number of goals and a new
+   * goal's starting row — the server's `limits` (invariant §7).
+   */
+  limits: FnaLimits;
+  /** The server's *Cara hitung* words (`calc.<tangga>`). */
+  why: Record<string, string>;
   /** `/fna/kalkulator`: no client, so no age or gender to read a premium table by — the note says that, not *no table*. */
   alone?: boolean;
 }) {
@@ -69,9 +79,10 @@ export function FnaAllocationCalculator({
   // **Nothing typed yet** (the walk of 19.32–19.41, finding 5): no income is nothing divided and nothing covered — the
   // footer neither says *Pas ✓* nor *Semua kebutuhan tertutup ✓*, it asks for the income.
   const empty = k.incomeJt <= 0;
-  const pill = k.leftJt < 0 ? { text: t.calc.over({ amount: f.jt(-k.leftJt) }), cls: 'bg-pill-red text-pill-red-ink' }
-    : k.leftJt > 0 ? { text: t.calc.left({ amount: f.jt(k.leftJt) }), cls: 'bg-pill-green text-pill-green-ink' }
-      : { text: t.calc.exact, cls: 'bg-pill-green text-pill-green-ink' };
+  const pill = k.minus ? { text: t.calc.minus({ amount: f.jt(-k.spareJt) }), cls: 'bg-pill-red text-pill-red-ink' }
+    : k.leftJt < 0 ? { text: t.calc.over({ amount: f.jt(-k.leftJt) }), cls: 'bg-pill-red text-pill-red-ink' }
+      : k.leftJt > 0 ? { text: t.calc.left({ amount: f.jt(k.leftJt) }), cls: 'bg-pill-green text-pill-green-ink' }
+        : { text: t.calc.exact, cls: 'bg-pill-green text-pill-green-ink' };
 
   const settings = (tangga: Tangga) => {
     if (tangga === 'emergency') {
@@ -79,7 +90,7 @@ export function FnaAllocationCalculator({
         <div className="flex flex-col gap-1.5">
           <span className="text-muted">{t.calc.fill}</span>
           <div role="group" aria-label={t.calc.fill} className="flex gap-1 rounded-row bg-card p-0.5">
-            {FILL.map((m) => (
+            {limits.emergencyFillOptions.map((m) => (
               <button key={m} type="button" aria-pressed={k.fillMonths === m} disabled={readOnly} onClick={() => reset({ emergencyFillMonths: m })}
                 className={cn('min-h-11 flex-1 rounded-md text-base font-bold', k.fillMonths === m ? 'bg-secondary text-secondary-contrast' : 'text-navy')}>
                 {t.calc.fillMonths({ n: m })}
@@ -90,10 +101,12 @@ export function FnaAllocationCalculator({
       );
     }
     if (tangga === 'protection') {
-      const status = (l: FnaAllocation['layers'][number]) => (l.status === 'full'
-        ? <span className="text-success">{t.calc.full}</span>
-        : l.status === 'part' ? <span className="text-pill-amber-ink">{t.calc.part({ paid: f.num(l.paidJt), of: f.jt(l.premiumJt ?? 0) })}</span>
-          : <span className="text-muted">{t.calc.none}</span>);
+      const status = (l: FnaAllocation['layers'][number]) => (l.status === 'covered'
+        ? <span className="text-success">{t.calc.coveredLayer}</span>
+        : l.status === 'not_needed' ? <span className="text-muted">{t.calc.notNeededLayer}</span>
+          : l.status === 'full' ? <span className="text-success">{t.calc.full}</span>
+            : l.status === 'part' ? <span className="text-pill-amber-ink">{t.calc.part({ paid: f.num(l.paidJt), of: f.jt(l.costJt) })}</span>
+              : <span className="text-muted">{t.calc.none}</span>);
       return (
         <table className="relative w-full text-md">
           <thead>
@@ -115,7 +128,12 @@ export function FnaAllocationCalculator({
                       <span><span className="block font-semibold">{name}</span><span className="block text-sm">{status(l)}</span></span>
                     </span>
                   </td>
-                  {l.key === 'health' ? (
+                  {l.state !== 'missing' ? (
+                    <>
+                      <td className="text-center text-sm text-muted">{l.key === 'health' ? t.calc.inpatient : l.coverJt === null ? '—' : f.jt(l.coverJt)}</td>
+                      <td className="text-right text-sm text-muted">{t.sheets.protection.notCounted}</td>
+                    </>
+                  ) : l.key === 'health' ? (
                     <>
                       <td className="text-center text-sm text-muted">{t.calc.inpatient}</td>
                       <td className="py-1.5 text-right">
@@ -158,12 +176,12 @@ export function FnaAllocationCalculator({
               <JtBox size="compact" label={`${goalName(g)} · ${t.calc.goalNeed}`} value={minorToJt(g.needMinor)} readOnly={readOnly}
                 onChange={(v) => reset({ goals: goals.map((x, j) => (j === i ? { ...x, needMinor: jtToMinor(v ?? 0) } : x)) })} />
               <JtBox size="compact" unit="th" decimals={false} label={`${goalName(g)} · ${t.calc.goalTime}`} value={g.years} readOnly={readOnly}
-                onChange={(v) => { const years = Math.min(40, Math.max(1, Math.round(v ?? 1))); reset({ goals: goals.map((x, j) => (j === i ? { ...x, years } : x)) }); }} />
+                onChange={(v) => { const years = Math.min(limits.goalYearsMax, Math.max(1, Math.round(v ?? 1))); reset({ goals: goals.map((x, j) => (j === i ? { ...x, years } : x)) }); }} />
               <b className="w-12 text-right text-md text-navy">{k.goals[i] ? f.num(k.goals[i].monthlyJt) : '—'}</b>
             </div>
           ))}
-          {!readOnly && goals.length < 10 && (
-            <button type="button" onClick={() => reset({ goals: [...goals, { type: 'other', label: t.calc.newGoal({ n: goals.length + 1 }), needMinor: jtToMinor(100), years: 5 }] })}
+          {!readOnly && goals.length < limits.goalsMax && (
+            <button type="button" onClick={() => reset({ goals: [...goals, { type: 'other', label: t.calc.newGoal({ n: goals.length + 1 }), needMinor: jtToMinor(limits.goalNeedDefaultJt), years: limits.goalYearsDefault }] })}
               className="mt-1.5 min-h-11 rounded-row border-[1.5px] border-dashed border-primary text-md font-bold text-primary-ink">{t.calc.addGoal}</button>
           )}
         </div>
@@ -178,11 +196,12 @@ export function FnaAllocationCalculator({
           <span className="flex w-[104px] justify-end">{control}</span>
         </div>
       );
+      if (p.retired) return <p className="text-muted">{t.calc.retiredPension}</p>;
       return (
         <div className="flex flex-col">
           {row(t.calc.retire, t.calc.retireSub({ n: p.yearsLeft }),
             <JtBox size="compact" unit="th" decimals={false} label={t.calc.retire} value={p.retireAge} readOnly={readOnly}
-              onChange={(v) => reset({ retireAge: Math.min(75, Math.max(18, Math.round(v ?? p.retireAge))) })} />)}
+              onChange={(v) => reset({ retireAge: Math.min(limits.retireAgeMax, Math.max(limits.ageMin + 1, Math.round(v ?? p.retireAge))) })} />)}
           {row(t.calc.target,
             auto ? t.calc.targetAuto({ pct: patokan.pensionIncomePct, n: patokan.pensionYears })
               : <button type="button" disabled={readOnly} onClick={() => reset({ pensionTargetMinor: null })} className="min-h-11 text-left font-bold text-primary-ink">{t.calc.useAuto({ amount: f.jt(p.autoTargetJt) })}</button>,
@@ -190,7 +209,7 @@ export function FnaAllocationCalculator({
           {row(t.calc.has, t.calc.hasSub,
             <JtBox size="compact" label={t.calc.has} value={p.fundJt} readOnly={readOnly} onChange={(v) => reset({ pensionFundMinor: jtToMinor(v ?? 0) })} />)}
           {row(t.calc.returnRate, t.calc.returnSub({ pct: f.num(patokan.inflationPct) }),
-            <JtBox size="compact" unit="%" label={t.calc.returnRate} value={p.returnPct} readOnly={readOnly} onChange={(v) => reset({ returnPct: Math.min(30, v ?? 0) })} />)}
+            <JtBox size="compact" unit="%" label={t.calc.returnRate} value={p.returnPct} readOnly={readOnly} onChange={(v) => reset({ returnPct: Math.min(limits.returnMaxPct, v ?? 0) })} />)}
           {row(t.calc.saving, t.calc.savingSub, <b className="text-row text-navy">{t.calc.savingValue({ amount: f.jt(p.monthlyJt) })}</b>, true)}
         </div>
       );
@@ -213,16 +232,14 @@ export function FnaAllocationCalculator({
       <div aria-hidden="true" className="mb-1 flex h-3.5 gap-0.5 overflow-hidden rounded-md">
         {bar.map((s, i) => <span key={i} className={ROW_COLOUR[s.key]} style={{ flex: s.jt }} />)}
       </div>
-      <p className="mb-1 mt-1.5 text-base text-muted">
+      <p className="mb-1 mt-1.5 text-base text-muted" data-fna-calc-line="">
         {t.calc.line({
-          living: f.jt(k.livingJt), lp: `${k.livingPct}%`, installment: f.jt(k.installmentJt), ip: `${k.installmentPct}%`, left: f.jt(k.spareJt),
-        })}
+          living: f.jt(k.livingJt), lp: `${k.livingPct}%`, installment: f.jt(k.installmentJt), ip: `${k.installmentPct}%`, left: '',
+        }).replace(/\s*$/, ' ')}
+        {/* P0-7: the real sisa, red below zero — never clamped to 0. */}
+        <b className={k.minus ? 'text-alert' : 'text-navy'} data-fna-calc-spare="">{k.minus ? `−${f.jt(-k.spareJt)}` : f.jt(k.spareJt)}</b>
       </p>
-      {k.protectionFromBudget && !empty && (
-        <p className="mb-1 text-sm text-muted">
-          {(alone ? t.calc.budgetNoteAlone : t.calc.budgetNote)({ pct: patokan.premiumBudgetPct })}
-        </p>
-      )}
+      {alone && !empty && <p className="mb-1 text-sm text-muted">{t.calc.aloneNote}</p>}
       <ul className="flex flex-col">
         {k.rows.map((r, i) => {
           const name = `${i + 1} ${t.tangga[r.tangga]}`;
@@ -233,11 +250,15 @@ export function FnaAllocationCalculator({
               <div className="flex items-center gap-2">
                 <i aria-hidden="true" className={cn('h-2.5 w-2.5 shrink-0 rounded-sm', ROW_COLOUR[r.tangga])} />
                 {has ? (
-                  <button type="button" aria-expanded={isOpen} aria-controls={`${ids}-${r.tangga}`} onClick={() => setOpen(isOpen ? null : r.tangga)}
-                    className="min-h-11 min-w-0 flex-1 text-left">
-                    <span className="block text-md font-semibold text-ink">{name}</span>
-                    <span className="block text-sm text-muted">{t.calc.need({ amount: f.jt(r.needJt) })}</span>
-                  </button>
+                  // The row's words open its settings; the ⓘ stands right after *butuh x jt*, over the row's button.
+                  <span className="relative min-h-11 min-w-0 flex-1">
+                    <button type="button" aria-expanded={isOpen} aria-controls={`${ids}-${r.tangga}`} aria-label={`${name} · ${t.calc.need({ amount: f.jt(r.needJt) })}`}
+                      onClick={() => setOpen(isOpen ? null : r.tangga)} className="absolute inset-0 z-0 w-full" />
+                    <span className="pointer-events-none relative block py-0.5 text-left [&_[data-info-tip]]:pointer-events-auto">
+                      <span className="block text-md font-semibold text-ink">{name}</span>
+                      <span className="flex items-center text-sm text-muted">{t.calc.need({ amount: f.jt(r.needJt) })}<InfoTip text={why[`calc.${r.tangga}`]} name={name} /></span>
+                    </span>
+                  </span>
                 ) : (
                   <span className="min-w-0 flex-1"><span className="block text-md font-semibold text-ink">{name}</span><span className="block text-sm text-muted">{t.calc.optional}</span></span>
                 )}
@@ -251,8 +272,8 @@ export function FnaAllocationCalculator({
           );
         })}
       </ul>
-      <div className="mt-1 flex items-center gap-2 border-t border-divider pt-2.5" aria-live="polite">
-        <span className="flex-1 text-md">{t.calc.divided({ amount: f.rp(k.dividedJt), of: f.rp(k.spareJt) })}</span>
+      <div className="mt-1 flex items-center gap-2 border-t border-divider pt-2.5" aria-live="polite" data-fna-calc-divided="">
+        <span className="flex-1 text-md">{t.calc.divided({ amount: f.rp(k.dividedJt), of: k.minus ? `−${f.rp(-k.spareJt)}` : f.rp(k.spareJt) })}</span>
         {!empty && <span className={cn('whitespace-nowrap rounded-pill px-2.5 py-1 text-sm font-bold', pill.cls)}>{pill.text}</span>}
       </div>
       <div data-fna-calculator-footer={empty ? 'empty' : k.uncoveredJt > 0 ? 'uncovered' : 'covered'}

@@ -253,8 +253,9 @@ const id: MessagesOf<typeof en> = {
     reading: 'Membaca…',
     pdf: 'File belum bisa dibaca, coba Excel/CSV',
     sample: ({ gender, smoker, age, up, frequency }) => [gender, smoker, `${age} th`, up, frequency].filter(Boolean).join(' · '),
-    male: 'Pria',
-    female: 'Wanita',
+    // *Laki-laki / Perempuan*, the words both flows use (P19.42-T4 AC-2; the documentation audit of 2026-12-05).
+    male: 'Laki-laki',
+    female: 'Perempuan',
     smoker: 'merokok',
     nonSmoker: 'tidak merokok',
     upOf: ({ up }) => `UP ${up}`,

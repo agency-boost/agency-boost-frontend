@@ -293,9 +293,21 @@ export interface Proposal {
   fileName: string;
   items: ProposalItem[];
   totals: ProposalTotal[];
+  /**
+   * **③'s bar, per year** (P19.43-T1 AC-8; ADR-0303 §1): every priced premium a year — monthly × 12, plus yearly — per
+   * currency, IDR first, the server's (`perYearOf`): no premium formula lives here. Absent from an older answer.
+   */
+  perYear?: ProposalYearTotal[];
   duplicatedFrom: string | null;
   createdAt: string;
   updatedAt: string;
+}
+
+/** One line of `Proposal.perYear`. */
+export interface ProposalYearTotal {
+  currency: ProposalCurrency;
+  amountMinor: number;
+  items: number;
 }
 
 /** `PATCH /proposals/:id`'s answer: the items a change of the client's age took out, by id. */
@@ -615,13 +627,11 @@ const qs = (query: Record<string, string | number | boolean | undefined>) => {
 export const listProposals = (query: ProposalQuery = {}) =>
   api<ProposalPage>('/proposals' + qs({ ...query }));
 
-/**
- * The draft, created at step 1's *Lanjut* for one of the reader's own Sales leads with step 1's client — **or the lead's
- * empty draft the reader already has**, its client taken from this call, which the server answers rather than making
- * another (P19.11-T3 AC-8; P19.14-T1).
+/*
+ * *P19.43-T3 AC-2 (ADR-0303 §4):* `createProposal(leadId, client)` — the draft made at step 1's *Lanjut* with the lead
+ * alone, or the lead's empty draft reused — is gone with the empty draft: a proposal is saved with its first product
+ * (`startProposal`).
  */
-export const createProposal = (leadId: string, client: ProposalClientInput) =>
-  api<Proposal>('/proposals', { method: 'POST', body: { leadId, client } });
 
 export const readProposal = (id: string) => api<Proposal>(`/proposals/${encodeURIComponent(id)}`);
 
@@ -632,7 +642,10 @@ export const readProposal = (id: string) => api<Proposal>(`/proposals/${encodeUR
 export const startProposal = (body: {
   leadId: string;
   insured?: ProposalInsuredInput;
-  items?: { productId: string; quote?: Partial<QuoteSelection> }[];
+  /** ② *+ Detail klien*, the policy holder's (P19.43-T1: sent with the first product, nothing saved before it). */
+  client?: { details: ProposalClientDetails };
+  /** **Exactly one** (P19.43-T3 AC-2; ADR-0303 §4): no proposal is saved without its first product. */
+  items: { productId: string; quote?: Partial<QuoteSelection> }[];
   from?: 'simulasi';
 }) => api<Proposal>('/proposals', { method: 'POST', body });
 

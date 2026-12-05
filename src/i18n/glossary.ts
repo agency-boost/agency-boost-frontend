@@ -399,6 +399,9 @@ export const SAME_IN_INDONESIAN = [
   // For approval (§B.10, P19.7-T1; the proposal spec of 3 November and the glossary's *Proposal* and *Plan*): the Super
   // Admin's *Proposal* section on a product, the spec's own word in the Indonesian UI.
   'Proposal',
+  // For approval (§B.10, P19.43; §4.1 (2 Dec): *"Accessibility label: 'Financial Needs Analysis & Proposal'"*): the lead
+  // card's document icon, named as the package names it in the Indonesian UI (the glossary's *Analysis and proposals sheet*).
+  'Financial Needs Analysis & Proposal',
   // For approval (§B.10, P19.38; the 26 Nov package's R2): Proposal's step ② *Data* and a product's *Plan* (PRUWell
   // Medical's Bronze … Diamond, *Bandingkan plan*) — the package's own words in the Indonesian UI, as the glossary's *Plan*.
   'Data', 'Plan',

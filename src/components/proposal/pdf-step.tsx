@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from 'react';
 import { Button, ErrorBanner, Switch } from '@/components/ui/field';
-import { FLOATING_BAR_ROOM, FloatingBar } from '@/components/ui/floating-bar';
+import { FLOW_BAR_ROOM, FlowActionBar, FlowBarButton, FlowBarIconButton } from '@/components/flow/flow-action-bar';
 import { useToast } from '@/components/ui/toast';
 import { useMessages } from '@/i18n/language-provider';
 import { proposalMessages } from '@/i18n/messages/proposal';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { finishProposal, patchProposal, proposalPdf, type Proposal } from '@/lib/proposals';
-import { LineIcon } from '@/components/ui/line-icon';
 import { proposalFlowMessages } from '@/i18n/messages/proposal-flow';
 import { useSendProposal } from './send-proposal';
 import { saveFile } from '@/lib/save-file';
@@ -96,7 +95,7 @@ export function PdfStep({
   const pdfFile = file && typeof File !== 'undefined' ? new File([file], proposal.fileName, { type: 'application/pdf' }) : null;
   const totalLabel = t.showTotal;
   return (
-    <section data-proposal-pdf={id} aria-labelledby="proposal-pdf" className={FLOATING_BAR_ROOM}>
+    <section data-proposal-pdf={id} aria-labelledby="proposal-pdf" className={FLOW_BAR_ROOM}>
       {/*
         * The page's own title already says *Proposal* (the 26 Nov stop motion's PDF frame draws it once): the section's name
         * stays for a screen reader only (the browser walk of 19.32–19.41, finding 4).
@@ -138,29 +137,30 @@ export function PdfStep({
       )}
 
       {sender.state.error && <div className="mt-3"><ErrorBanner {...sender.state.error} /></div>}
-      <FloatingBar wide="pill" pillClassName="justify-end gap-2">
-        <button
-          type="button"
+      {/*
+        * P19.42-T3 AC-3, P19.43-T1 AC-8 (§1.3 (2 Dec), *Proposal preview*): the compact bar — ***PDF siap*** / *tersimpan
+        * sebagai draf* (*terkirim lewat WhatsApp* once sent), *Unduh* a round icon, the green ***Kirim lewat WhatsApp***
+        * (*Kirim ulang* on one sent), never full width.
+        */}
+      <FlowActionBar data-proposal-bar="pdf" status={file ? words.ready : undefined} sub={file ? (sent ? words.sentSub : words.savedDraft) : undefined}>
+        <FlowBarIconButton
+          icon="ti-download"
+          label={saving ? t.saving : words.download}
           data-proposal-download=""
-          className="inline-flex min-h-[52px] w-2/5 items-center justify-center gap-2 rounded-pill border border-hairline bg-card px-4 text-lg font-bold text-navy disabled:opacity-50"
           disabled={viewOnly || !file || busy}
           aria-describedby={viewOnly ? 'proposal-pdf-view-only' : undefined}
           onClick={() => { void save(); }}
-        >
-          <LineIcon name="ti-download" className="h-5 w-5" />
-          {saving ? t.saving : words.download}
-        </button>
-        <button
-          type="button"
+        />
+        <FlowBarButton
+          variant="whatsapp"
+          icon="whatsapp"
           data-proposal-send=""
-          className="inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-pill bg-whatsapp px-4 text-lg font-bold text-white disabled:opacity-50"
           disabled={viewOnly || readOnly || !file || busy}
           onClick={() => { void sender.send(proposal, pdfFile); }}
         >
-          <LineIcon name="whatsapp" className="h-5 w-5" />
-          {sent ? words.resend : words.send}
-        </button>
-      </FloatingBar>
+          {sent ? words.resend : words.sendWhatsApp}
+        </FlowBarButton>
+      </FlowActionBar>
       {sender.phoneSheet}
     </section>
   );

@@ -49,6 +49,8 @@ describe('P19.41 install and notifications in Indonesian', () => {
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     window.localStorage.clear();
+    window.sessionStorage.clear();
+    (window as unknown as { __abInstallPrompt: unknown }).__abInstallPrompt = null;
   });
 
   it('/profile/notifications', async () => {
@@ -76,6 +78,28 @@ describe('P19.41 install and notifications in Indonesian', () => {
     renderInIndonesian(<PhoneAppCards ready />, { me: ME });
     expect(await screen.findByRole('dialog', { name: 'Nyalakan notifikasi?' })).toBeInTheDocument();
     expect(screen.getByText('Buka lebih cepat')).toBeInTheDocument();
+    expect(englishShown(document.body, ENGLISH)).toEqual([]);
+  });
+
+  it('P19.45 the install sheet on opening, before the ask', async () => {
+    android('default');
+    (window as unknown as { __abInstallPrompt: unknown }).__abInstallPrompt = {
+      prompt: vi.fn(async () => undefined), userChoice: Promise.resolve({ outcome: 'dismissed' }),
+    };
+    stubFetch({ 'GET /notifications/push': { body: STATE } });
+    renderInIndonesian(<PhoneAppCards ready />, { me: ME });
+    expect(await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' })).toHaveTextContent('Ketuk Instal lagi di jendela HP');
+    expect(screen.queryByRole('dialog', { name: 'Nyalakan notifikasi?' })).not.toBeInTheDocument();
+    expect(englishShown(document.body, ENGLISH)).toEqual([]);
+  });
+
+  it('P19.45 Buka di Chrome atau Safari on opening, inside WhatsApp', async () => {
+    android('default');
+    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue('Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/131.0 Mobile Safari/537.36 WhatsApp/2.24');
+    stubFetch({ 'GET /notifications/push': { body: STATE } });
+    renderInIndonesian(<PhoneAppCards ready />, { me: ME });
+    const popup = await screen.findByRole('dialog', { name: 'Buka di Chrome atau Safari' });
+    expect(popup).toHaveTextContent('Atau ⋮ › Buka di browser');
     expect(englishShown(document.body, ENGLISH)).toEqual([]);
   });
 });

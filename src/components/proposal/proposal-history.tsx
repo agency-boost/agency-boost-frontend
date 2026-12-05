@@ -6,7 +6,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ActionMenu, type ActionMenuItem } from '@/components/ui/action-menu';
 import { Dialog } from '@/components/ui/dialog';
 import { Button, ErrorBanner } from '@/components/ui/field';
-import { FLOATING_BAR_BUTTON, FLOATING_BAR_ROOM, FloatingBar } from '@/components/ui/floating-bar';
+import { FlowActionBar, FlowBarButton } from '@/components/flow/flow-action-bar';
+import { FLOATING_BAR_ROOM } from '@/components/ui/floating-bar';
 import { LineIcon } from '@/components/ui/line-icon';
 import { PlanIcon } from '@/components/plan/plan-icons';
 import { Skeleton, SkeletonBar } from '@/components/ui/skeleton';
@@ -228,7 +229,8 @@ export function ProposalHistory() {
                   { label: t.history.open, onSelect: () => router.push(proposalRowHref(row)) },
                   ...(canDownload && row.status === 'done' ? [{ label: t.history.download, onSelect: () => { void download(row); } }] : []),
                   ...(canCreate && !row.leadDeleted ? [{ label: t.history.duplicate, onSelect: () => { void duplicate(row); } }] : []),
-                  ...(canDelete ? [{ label: t.history.delete, tone: 'alert' as const, glyph: '🗑', onSelect: () => setDeleting(row) }] : []),
+                  // P19.42-T3 AC-4 (§1.4 (2 Dec): *"No emoji anywhere"*): *Hapus* in red, its waste-basket glyph gone.
+                  ...(canDelete ? [{ label: t.history.delete, tone: 'alert' as const, onSelect: () => setDeleting(row) }] : []),
                 ];
                 const product = row.products.length > 0 ? row.products.map((p) => p.name).join(', ') : f.noProduct;
                 const sent = row.status === 'done' && !!row.sentAt;
@@ -278,12 +280,17 @@ export function ProposalHistory() {
             </div>
           )}
           {canCreate && (
-            <FloatingBar wide="pill" pillClassName="justify-end">
-              <Link href={newProposalHref()} className={cn(FLOATING_BAR_BUTTON, 'flex min-h-[52px] flex-1 items-center justify-center gap-1.5 text-lg')}>
-                <LineIcon name="plus" className="h-5 w-5" />
-                {f.newProposal}
-              </Link>
-            </FloatingBar>
+            /*
+             * P19.43-T1 AC-9 (§1.3, *Proposal saya*): the compact bar — ***n proposal*** / *n draf · n terkirim* — and
+             * ***+ Proposal baru***, never full width.
+             */
+            <FlowActionBar
+              data-proposal-bar="mine"
+              status={counts ? f.count({ n: counts.draft + counts.sent }) : undefined}
+              sub={counts ? f.split({ drafts: counts.draft, sent: counts.sent }) : undefined}
+            >
+              <FlowBarButton icon="plus" onClick={() => router.push(newProposalHref())}>{f.newProposal}</FlowBarButton>
+            </FlowActionBar>
           )}
         </>
       )}

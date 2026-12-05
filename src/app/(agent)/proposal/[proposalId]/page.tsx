@@ -5,6 +5,7 @@ import { Page } from '@/components/page';
 import { ProposalFlowScreen } from '@/components/proposal/flow-screens';
 import { useMessages } from '@/i18n/language-provider';
 import { proposalMessages } from '@/i18n/messages/proposal';
+import { FLOW_EXIT } from '@/lib/flow-shell';
 import { stepOf } from '@/lib/proposals';
 import { useQuery } from '@/lib/use-query';
 
@@ -27,7 +28,7 @@ function ProposalAt({ id }: { id: string }) {
   const query = useQuery();
   const step = stepOf(typeof query.step === 'string' ? query.step : null);
   return (
-    <Page title={t.title} permission="proposal:read">
+    <Page title={t.title} permission="proposal:read" flow={{ exitHref: FLOW_EXIT.proposal }}>
       <ProposalFlowScreen key={id} id={id} step={step} />
     </Page>
   );

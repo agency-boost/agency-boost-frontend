@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useContext, type ReactNode } from 'react';
+import type { FlowTitleBack } from '@/components/flow/flow-back';
 import { PageHeader } from '@/components/page-header';
 import { RequireSession, TitledPageContext } from '@/components/require-session';
 import { useTour } from '@/components/tour/tour-state';
@@ -41,6 +42,7 @@ export function Page({
   control,
   bell,
   back,
+  flow,
   permission,
   children,
 }: {
@@ -61,6 +63,8 @@ export function Page({
   bell?: boolean;
   /** ‹ before the title on a phone, to the list this page is one item of (`PageHeader`). */
   back?: { href: string; label: string };
+  /** **A flow step's title** (P19.42-T3 AC-2): ‹ at every width, back to where the agent came from (`PageHeader`). */
+  flow?: FlowTitleBack;
   permission?: string;
   children: ReactNode;
 }) {
@@ -77,6 +81,7 @@ export function Page({
           control={control}
           bell={bell}
           back={back}
+          flow={flow}
         />
       )}
       {/*

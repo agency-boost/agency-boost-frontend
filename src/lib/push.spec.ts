@@ -2,8 +2,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
-  decide, deviceKindOf, inAppBrowserOf, isIpad, keyBytes, laterFrom, PUSH_ASK, readDeviceMemory, rememberOnDevice,
-  systemBrowserLink, type DecisionInput,
+  decide, deviceKindOf, inAppBrowserOf, isIpad, keyBytes, laterFrom, markOpened, openedThisSession, openingPopups, PUSH_ASK,
+  readDeviceMemory, rememberOnDevice, systemBrowserLink, type DecisionInput, type OpeningInput,
 } from './push';
 
 const UA = {
@@ -122,6 +122,98 @@ describe('lib/push — R12’s situations A–E, decided for Home (P19.41-T2 AC-
   });
 });
 
+/**
+ * **The two popups on opening, by device** (P19.45-T1 AC-1 to AC-3; OD-617; ADR-0305): the plan `openingPopups` makes
+ * from `decide`'s answer — install first, then the ask, each only where it may be.
+ */
+describe('lib/push — the popups when the app opens (P19.45-T1; OD-617)', () => {
+  const opening = (over: Partial<DecisionInput> = {}, extra: Partial<OpeningInput> = {}, memory: Partial<OpeningInput['memory']> = {}) => {
+    const input = base(over);
+    return openingPopups({
+      decision: decide(input),
+      device: input.device,
+      standalone: input.standalone,
+      inApp: input.inApp,
+      supportSession: input.supportSession,
+      installOffered: true,
+      memory: { installHiddenUntil: null, installPopupUntil: null, ...memory },
+      openedThisSession: false,
+      now: NOW,
+      ...extra,
+    });
+  };
+
+  it('Android in Chrome, never asked: the install sheet, then the ask — in that order (AC-3)', () => {
+    expect(opening()).toEqual(['install', 'ask']);
+  });
+
+  it('Android without the browser’s install offer — installed already, or a browser that never offers: the ask alone', () => {
+    expect(opening({}, { installOffered: false })).toEqual(['ask']);
+  });
+
+  it('an iPhone in Safari: the install sheet only — Safari cannot receive push (AC-3)', () => {
+    expect(opening({ device: 'ios', supported: false, permission: 'unsupported' }, { installOffered: false })).toEqual(['install']);
+    expect(opening({ device: 'ios' }, { installOffered: false })).toEqual(['install']);
+  });
+
+  it('an iPhone opened from its Home Screen icon: never the install sheet, and asked (situation A)', () => {
+    expect(opening({ device: 'ios', standalone: true }, { installOffered: false })).toEqual(['ask']);
+  });
+
+  it('the installed app on Android: the ask alone; allowed already (B), nothing at all', () => {
+    expect(opening({ standalone: true })).toEqual(['ask']);
+    expect(opening({ standalone: true, permission: 'granted' })).toEqual([]);
+  });
+
+  it('inside WhatsApp, Instagram or Facebook: Buka di Chrome atau Safari, never the ask (AC-1)', () => {
+    expect(opening({ inApp: true })).toEqual(['open-in-browser']);
+    expect(opening({ inApp: true, device: 'ios' }, { installOffered: false })).toEqual(['open-in-browser']);
+  });
+
+  it('a laptop: no install sheet (OD-590) — the ask, in its tab (AC-3)', () => {
+    expect(opening({ device: 'desktop' })).toEqual(['ask']);
+    expect(opening({ device: 'desktop', permission: 'granted' })).toEqual([]);
+  });
+
+  it('push off: the install sheet still opens on a phone; nothing on a laptop', () => {
+    expect(opening({ pushOn: false })).toEqual(['install']);
+    expect(opening({ pushOn: false, device: 'desktop' })).toEqual([]);
+  });
+
+  it('seven days after the install sheet opened by itself, or after the card’s Nanti saja — the card’s own wait (AC-1)', () => {
+    const wait = day(PUSH_ASK.INSTALL_LATER_DAYS);
+    expect(opening({}, {}, { installPopupUntil: wait })).toEqual(['ask']);
+    expect(opening({}, {}, { installHiddenUntil: wait })).toEqual(['ask']);
+    expect(opening({}, { now: new Date(wait) }, { installPopupUntil: wait })).toEqual(['install', 'ask']);
+  });
+
+  it('each under 19.41’s caps: the ask after Nanti saja waits seven days, three times in all; D and E never (AC-2)', () => {
+    expect(opening({}, {}, {})).toContain('ask');
+    expect(opening({ memory: { askedCount: 1, nextAskAt: day(3), neverAsk: false, blockedHiddenUntil: null, installHiddenUntil: null } })).toEqual(['install']);
+    expect(opening({ memory: { askedCount: PUSH_ASK.MAX_ASKS, nextAskAt: null, neverAsk: false, blockedHiddenUntil: null, installHiddenUntil: null } })).toEqual(['install']);
+    expect(opening({ memory: { askedCount: 1, nextAskAt: null, neverAsk: true, blockedHiddenUntil: null, installHiddenUntil: null } })).toEqual(['install']);
+    expect(opening({ permission: 'denied' })).toEqual(['install']);
+  });
+
+  it('once a session: a later Home in the same session opens nothing by itself; a support session never', () => {
+    expect(opening({}, { openedThisSession: true })).toEqual([]);
+    expect(opening({ supportSession: true })).toEqual([]);
+  });
+
+  it('remembers the session’s opening in sessionStorage, and a storage that throws reads as not opened', () => {
+    window.sessionStorage.clear();
+    expect(openedThisSession()).toBe(false);
+    markOpened();
+    expect(openedThisSession()).toBe(true);
+    window.sessionStorage.clear();
+    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => { throw new Error('SecurityError'); });
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('SecurityError'); });
+    expect(() => markOpened()).not.toThrow();
+    expect(openedThisSession()).toBe(false);
+    vi.restoreAllMocks();
+  });
+});
+
 describe('lib/push — what the device remembers', () => {
   afterEach(() => {
     vi.restoreAllMocks();
@@ -134,6 +226,14 @@ describe('lib/push — what the device remembers', () => {
     expect(readDeviceMemory().deviceId).toBe(first.deviceId);
     rememberOnDevice({ askedCount: 2, nextAskAt: laterFrom(NOW, 7), neverAsk: true });
     expect(readDeviceMemory()).toMatchObject({ askedCount: 2, nextAskAt: day(7), neverAsk: true, deviceId: first.deviceId });
+  });
+
+  it('P19.45 keeps when the install sheet may open by itself again', () => {
+    expect(readDeviceMemory().installPopupUntil).toBeNull();
+    rememberOnDevice({ installPopupUntil: laterFrom(NOW, PUSH_ASK.INSTALL_LATER_DAYS) });
+    expect(readDeviceMemory().installPopupUntil).toBe(day(7));
+    window.localStorage.setItem('ab.push.device', JSON.stringify({ deviceId: 'abcdef0123456789', installPopupUntil: 7 }));
+    expect(readDeviceMemory().installPopupUntil).toBeNull();
   });
 
   it('storage that throws reads as a device never asked, and a write that fails is forgotten (try/catch)', () => {

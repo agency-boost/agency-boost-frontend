@@ -1,24 +1,25 @@
 'use client';
 
 import { useId } from 'react';
-import { AgeStepper, GenderButtons } from '@/components/client-age-gender';
-import { DateField } from '@/components/ui/date-field';
-import { Field, TextInput } from '@/components/ui/field';
-import { LineIcon } from '@/components/ui/line-icon';
+import { ClientRow, KelaminRow, MerokokRow, UmurRow } from '@/components/flow/client-rows';
+import { SectionCard } from '@/components/flow/section-card';
+import { TextInput } from '@/components/ui/field';
 import { PickerMenu } from '@/components/ui/picker-menu';
 import { useMessages } from '@/i18n/language-provider';
 import { proposalFlowMessages } from '@/i18n/messages/proposal-flow';
-import { cn } from '@/lib/cn';
 import { LEAD_AGE_MAX, LEAD_AGE_MIN, type LeadGender } from '@/lib/leads';
 import type { InsuredRelation, ProposalInsuredData, ProposalInsuredInput } from '@/lib/proposals';
 
 /**
- * **② *Data*: who is insured, and what prices them** (P19.38-T2 AC-2; ADR-0297 §4; UI-248 (26 Nov), R2 ②). One card:
- * ***Tertanggung*** (a custom menu under the field, D-38: *Diri sendiri · Pasangan · Anak · Lainnya*; anyone but *Diri
- * sendiri* with *Nama pasangan / anak / tertanggung*), ***Umur ulang tahun berikutnya*** (− n +) **or** ***Tanggal
- * lahir*** behind *Isi tanggal lahir* — fill one, the other is worked out on the office's day — ***Jenis kelamin*** and
- * ***Merokok*** (*Tidak · Ya*, always shown). The lead is the policy holder; these belong to the insured, and **are never
- * stored on the lead**. Prefilled from the lead's last proposal (`proposal.prefill`).
+ * **② *Data*: who is insured, and what prices them** (P19.38-T2 AC-2; ADR-0297 §4; UI-248 (26 Nov), R2 ②). *Since
+ * P19.43-T1 AC-4 (ADR-0303 §1):* one numbered section card, ***1 Tertanggung · Siapa yang diasuransikan***, its rows label
+ * left and control right: ***Tertanggung*** (a small custom menu, D-38: *Diri sendiri · Pasangan · Anak · Lainnya*; anyone
+ * but *Diri sendiri* adds a ***Nama*** row), then **the rows both flows share** (*since P19.42-T4*): ***Umur***
+ * with *Ulang tahun berikutnya* — the calendar fills it from a date of birth on the office's day, − n + steps it, never a
+ * typed box — ***Kelamin*** *Laki-laki · Perempuan* and ***Merokok*** *Tidak · Ya*. The lead is the policy holder; these
+ * belong to the insured. *Since P19.42-T4 AC-3 (OD-618, superseding ADR-0297 §4's "never stored on the lead"):* when the
+ * insured is *Diri sendiri*, the server keeps them on the lead for the Financial Needs Analysis, and ② starts from the
+ * lead's latest answers (`proposal.prefill`), else from its last proposal.
  *
  * **Shared with Simulasi premi** (R5), which has no lead and so no *Tertanggung* (`withInsured={false}`).
  */
@@ -97,17 +98,16 @@ export function DataStep({
   const t = useMessages(proposalFlowMessages).data;
   const id = useId();
   const set = (patch: Partial<InsuredDraft>) => onChange({ ...value, ...patch });
-  const fromBirth = value.byBirthDate ? ageFromBirthDate(value.birthDate, today) : null;
-  const seg = (chosen: boolean) => cn(
-    'min-h-12 flex-1 rounded-pill px-4 text-md font-semibold disabled:cursor-not-allowed disabled:opacity-40',
-    chosen ? 'bg-secondary text-secondary-contrast' : 'bg-hover-row text-muted hover:text-navy',
-  );
 
-  return (
-    <div data-data-step="" className="flex flex-col gap-5 rounded-lg bg-card p-4">
+  /*
+   * P19.43-T1 AC-4 (ADR-0303 §1; §2.3 (2 Dec); input D4): label left, control right, the rows of the Financial Needs
+   * Analysis' *Tentang klien* — *Tertanggung* a small dropdown, *Nama* under it for anyone but *Diri sendiri*, then the
+   * rows both flows share (*Umur*, *Kelamin*, *Merokok*; 19.42). The separate *Isi tanggal lahir* row is gone.
+   */
+  const rows = (
+    <>
       {withInsured && (
-        <div className="flex flex-col gap-2">
-          <span id={`${id}-relation`} className="text-sm font-semibold text-muted">{t.insured}</span>
+        <ClientRow first label={t.insured} labelId={`${id}-relation`}>
           <PickerMenu<InsuredRelation>
             id={`${id}-relation-button`}
             label={t.insured}
@@ -115,85 +115,42 @@ export function DataStep({
             options={RELATIONS.map((relation) => ({ value: relation, label: t.relations[relation] }))}
             onChange={(relation) => set({ relation, name: relation === value.relation ? value.name : '' })}
             disabled={readOnly}
-            className="min-h-12 w-full"
+            className="min-h-11 w-[11.5rem]"
           />
-          {value.relation !== 'client' && (
-            <Field label={t.insuredName[value.relation]} htmlFor={`${id}-name`}>
-              <TextInput
-                id={`${id}-name`}
-                value={value.name}
-                disabled={readOnly}
-                autoCapitalize="characters"
-                className="min-h-12 w-full text-md uppercase"
-                onChange={(e) => set({ name: e.target.value })}
-              />
-            </Field>
-          )}
-        </div>
+        </ClientRow>
       )}
-
-      <div className="flex flex-col gap-2">
-        {value.byBirthDate ? (
-          <>
-            <label htmlFor={`${id}-birth`} className="text-sm font-semibold text-muted">{t.birthDate}</label>
-            <DateField
-              id={`${id}-birth`}
-              value={value.birthDate}
-              max={today}
-              disabled={readOnly}
-              onChange={(birthDate) => set({ birthDate })}
-              className="min-h-12"
-            />
-            {fromBirth !== null && <p data-age-from-birth="" className="text-md font-semibold text-navy">{t.ageFromBirth({ n: fromBirth })}</p>}
-            <button
-              type="button"
-              disabled={readOnly}
-              onClick={() => set({ byBirthDate: false, age: fromBirth !== null ? String(fromBirth) : value.age })}
-              className="min-h-11 self-center rounded-pill px-3 text-md font-semibold text-primary-ink"
-            >
-              {t.ageOpen}
-            </button>
-          </>
-        ) : (
-          <>
-            <label id={`${id}-age-label`} htmlFor={`${id}-age`} className="text-sm font-semibold text-muted">{t.age}</label>
-            <AgeStepper id={`${id}-age`} value={value.age} onChange={(age) => set({ age })} disabled={readOnly} start={30} />
-            <button
-              type="button"
-              disabled={readOnly}
-              onClick={() => set({ byBirthDate: true })}
-              className="inline-flex min-h-11 items-center gap-1.5 self-center rounded-pill px-3 text-md font-semibold text-primary-ink"
-            >
-              <LineIcon name="calendar" className="h-4 w-4" />
-              {t.birthDateOpen}
-            </button>
-          </>
-        )}
+      {withInsured && value.relation !== 'client' && (
+        <ClientRow label={t.name} labelId={`${id}-name-label`}>
+          <TextInput
+            id={`${id}-name`}
+            aria-labelledby={`${id}-name-label`}
+            placeholder={t.insuredName[value.relation]}
+            value={value.name}
+            disabled={readOnly}
+            autoCapitalize="characters"
+            className="min-h-11 w-[11.5rem] text-md uppercase"
+            onChange={(e) => set({ name: e.target.value })}
+          />
+        </ClientRow>
+      )}
+      <div data-client-rows="">
+        <UmurRow
+          first={!withInsured}
+          age={draftAge(value, today)}
+          today={today}
+          readOnly={readOnly}
+          onChange={({ age, birthDate }) => set({ age: String(age), birthDate: birthDate ?? '', byBirthDate: birthDate !== null })}
+        />
+        <KelaminRow value={value.gender} onChange={(gender) => set({ gender })} readOnly={readOnly} />
+        <MerokokRow value={value.smoker} onChange={(smoker) => set({ smoker })} readOnly={readOnly} />
       </div>
+    </>
+  );
 
-      <div className="flex flex-col gap-2">
-        <span id={`${id}-gender`} className="text-sm font-semibold text-muted">{t.gender}</span>
-        <GenderButtons value={value.gender} onChange={(gender) => set({ gender })} disabled={readOnly} labelledBy={`${id}-gender`} />
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <span id={`${id}-smoker`} className="text-sm font-semibold text-muted">{t.smoker}</span>
-        <div role="radiogroup" aria-labelledby={`${id}-smoker`} className="flex gap-2">
-          {([false, true] as const).map((smoker) => (
-            <button
-              key={String(smoker)}
-              type="button"
-              role="radio"
-              aria-checked={value.smoker === smoker}
-              disabled={readOnly}
-              onClick={() => set({ smoker })}
-              className={seg(value.smoker === smoker)}
-            >
-              {smoker ? t.yes : t.no}
-            </button>
-          ))}
-        </div>
-      </div>
-    </div>
+  // Proposal's ②: one numbered section card, *1 Tertanggung · Siapa yang diasuransikan*. Simulasi premi's: the rows alone.
+  return withInsured ? (
+    <SectionCard badge={1} title={t.section.title} sub={t.section.sub} data-data-step="">{rows}</SectionCard>
+  ) : (
+    <div data-data-step="" className="rounded-lg bg-card px-3.5 py-3">{rows}</div>
   );
 }

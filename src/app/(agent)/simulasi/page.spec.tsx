@@ -40,7 +40,9 @@ describe('/simulasi, Simulasi premi (P19.38-T3 AC-3)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   async function toProducts() {
-    await userEvent.type(await screen.findByRole('textbox', { name: 'Age at next birthday' }), '36');
+    // P19.42-T4 AC-1: the shared Umur row — never a typed box. From no age + gives 30, then a year a tap: 36.
+    const older = await screen.findByRole('button', { name: 'One year older' });
+    for (let i = 0; i < 7; i += 1) await userEvent.click(older);
     await userEvent.click(screen.getByRole('radio', { name: 'Male' }));
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }));
   }

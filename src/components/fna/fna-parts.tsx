@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { SectionCard } from '@/components/flow/section-card';
 import { LineIcon, type LineIconName } from '@/components/ui/line-icon';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
@@ -17,41 +18,51 @@ import { jtNumber, jtOrM, readJt, TANGGA, type Tone } from '@/lib/fna';
 /** **The figures, in the reader's figure language** — every amount a message carries is written here. */
 export function useFnaFigures() {
   const language = useFigureLanguage();
-  const jt = (x: number) => `${jtNumber(x, language)} jt`;
-  const rp = (x: number) => `Rp ${jt(x)}`;
+  // A true minus (U+2212) before a negative figure, as the server's words write it: *−1 jt*, *−Rp 1 jt*.
+  const jt = (x: number) => (Math.round(x * 10) < 0 ? `−${jtNumber(-x, language)} jt` : `${jtNumber(x, language)} jt`);
+  const rp = (x: number) => (Math.round(x * 10) < 0 ? `−Rp ${jtNumber(-x, language)} jt` : `Rp ${jt(x)}`);
   const rpM = (x: number) => { const v = jtOrM(x, language); return `Rp ${v.value} ${v.unit}`; };
   const num = (x: number) => jtNumber(x, language);
   return { language, jt, rp, rpM, num };
 }
 
-/** A card of ② (R8 *Update 27 Nov (4)*): the badge (0, 1, 2, 3a, 3b, 4, 5), the title, one grey line, an optional +. */
+/**
+ * A card of ② (R8 *Update 27 Nov (4)*): the badge (0, 1, 2, 3a, 3b, 4, 5), the title, one grey line, an optional +.
+ * *Since P19.44 (19.43-T1 AC-10):* drawn by the flows' shared **`SectionCard`**, so Proposal and the analysis have one card.
+ */
 export function QuestionCard({
   badge, title, sub, onAdd, addLabel, children, id,
 }: { badge: string; title: string; sub: string; onAdd?: () => void; addLabel?: string; children: ReactNode; id?: string }) {
-  const heading = useId();
   return (
-    <section id={id} aria-labelledby={heading} data-fna-card={badge} className="rounded-lg bg-card px-3.5 py-3">
-      <div className="mb-1.5 flex items-center gap-2.5">
-        <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary text-base font-extrabold text-secondary-contrast">{badge}</span>
-        <div className="min-w-0 flex-1">
-          <h2 id={heading} className="truncate text-row font-extrabold text-navy">
-            <span className="sr-only">{badge} </span>{title}
-          </h2>
-          <p className="truncate text-sm text-muted">{sub}</p>
-        </div>
-        {onAdd && (
-          <button
-            type="button"
-            onClick={onAdd}
-            aria-label={addLabel}
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-modal"
-          >
-            <LineIcon name="plus" className="h-5 w-5" />
-          </button>
-        )}
-      </div>
-      <div className="flex flex-col">{children}</div>
-    </section>
+    <SectionCard id={id} badge={badge} title={title} sub={sub} data-fna-card={badge}
+      actions={onAdd ? (
+        <button
+          type="button"
+          onClick={onAdd}
+          aria-label={addLabel}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-modal"
+        >
+          <LineIcon name="plus" className="h-5 w-5" />
+        </button>
+      ) : undefined}>
+      {children}
+    </SectionCard>
+  );
+}
+
+/**
+ * **A whole row that opens something, with an ⓘ inside it** (P0-8): the row's words are not inside a button — an ⓘ in a
+ * button would be a button in a button — so one transparent button covers the row (its name the row's), and the ⓘ stands
+ * above it, right after its number.
+ */
+export function RowButton({ label, onClick, children, className, data }: {
+  label: string; onClick: () => void; children: ReactNode; className?: string; data?: Record<string, string>;
+}) {
+  return (
+    <div className={cn('relative', className)}>
+      <button type="button" onClick={onClick} aria-label={label} className="absolute inset-0 z-0 w-full rounded-row" {...data} />
+      <div className="pointer-events-none relative flex w-full items-center [&_[data-info-tip]]:pointer-events-auto">{children}</div>
+    </div>
   );
 }
 
@@ -82,20 +93,29 @@ export function QuestionRow({
  * can be deleted — an empty amount reads 0, or `null` where it is *opsional*.
  */
 export function JtBox({
-  value, onChange, label, unit = 'jt', optional = false, size = 'question', id, readOnly = false, decimals = true,
+  value, onChange, label, unit = 'jt', optional = false, size = 'question', id, readOnly = false, decimals = true, confirmAbove = null,
+  placeholder,
 }: {
   value: number | null;
   onChange: (value: number | null) => void;
   label: string;
   unit?: 'jt' | 'th' | '%';
   optional?: boolean;
-  size?: 'question' | 'compact';
+  /** `tiny`: a cicilan's *sisa __ th*, two digits. */
+  size?: 'question' | 'compact' | 'tiny';
   id?: string;
   readOnly?: boolean;
   decimals?: boolean;
+  /**
+   * ***"Maksud Anda Rp 1,4 M?"*** (P0-10 point 7; E5's threshold): above this many jt the box asks — nothing is refused
+   * or capped. The server's `limits.confirmAboveJt`; `null` asks nothing.
+   */
+  confirmAbove?: number | null;
+  /** The grey word in an empty optional box: *opsional* by default. */
+  placeholder?: string;
 }) {
   const t = useMessages(fnaMessages);
-  const { language } = useFnaFigures();
+  const { language, rpM } = useFnaFigures();
   const shown = (v: number | null) => (v === null ? '' : jtNumber(v, language));
   const [typed, setTyped] = useState(() => shown(value));
   const focused = useRef(false);
@@ -103,11 +123,12 @@ export function JtBox({
     if (!focused.current) setTyped(shown(value));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [value, language]);
-  return (
+  const ask = confirmAbove !== null && value !== null && unit === 'jt' && value > confirmAbove;
+  const box = (
     <span
       className={cn(
         'flex shrink-0 items-center justify-end gap-1 rounded-row border border-hairline bg-card px-2.5 focus-within:border-input-focus',
-        size === 'question' ? 'h-11 w-24' : 'h-11 w-[88px]',
+        size === 'question' ? 'h-11 w-24' : size === 'tiny' ? 'h-11 w-14 px-1.5' : 'h-11 w-[88px]',
         readOnly && 'bg-hover-row',
       )}
     >
@@ -119,7 +140,7 @@ export function JtBox({
         autoComplete="off"
         readOnly={readOnly}
         value={typed}
-        placeholder={optional ? t.q3b.optional : undefined}
+        placeholder={optional ? placeholder ?? t.q3b.optional : undefined}
         onFocus={(e) => {
           focused.current = true;
           const el = e.currentTarget;
@@ -140,6 +161,14 @@ export function JtBox({
         )}
       />
       {(!optional || typed !== '') && <span aria-hidden="true" className="text-sm font-semibold text-muted">{unit}</span>}
+    </span>
+  );
+  // One wrapper whether or not the guard is on, so the input is never remounted when the first answer brings it (a
+  // remount would drop the focus, and close the phone's keyboard, mid-number).
+  return (
+    <span className="flex shrink-0 flex-col items-end">
+      {box}
+      {ask && <span role="status" data-jt-guard="" className="mt-0.5 whitespace-nowrap text-sm font-semibold text-pill-amber-ink">{t.guard.confirm({ amount: rpM(value) })}</span>}
     </span>
   );
 }
@@ -209,9 +238,18 @@ export function ToneBadge({ n, tone }: { n: string; tone: Tone }) {
  * Growth (orange tint) · Freedom (green tint) — five steps rising, done navy with ✓, the focus orange with *di sini*,
  * the rest dashed; under them the base strip *0 · Alur uang* with only its status.
  */
-export function Staircase({ done, focus, safe }: { done: boolean[]; focus: number | null; safe: boolean }) {
+export function Staircase({ done, focus, strip }: {
+  done: boolean[]; focus: number | null;
+  /**
+   * **The base strip** (P0-4): green *✓ Aman*; red *Minus Rp x jt / bln* below zero (or *Sisa Rp 0 / bln* at zero); amber
+   * *Cicilan x% — maks 30%* when only the cicilan is too high — never *Perlu dicek*.
+   */
+  strip: { kind: 'safe' } | { kind: 'minus' | 'zero'; words: string } | { kind: 'installment'; words: string };
+}) {
   const t = useMessages(fnaMessages);
   const heights = ['h-[54px]', 'h-[74px]', 'h-[94px]', 'h-[114px]', 'h-[134px]'];
+  const safe = strip.kind === 'safe';
+  const red = strip.kind === 'minus' || strip.kind === 'zero';
   return (
     <figure aria-label={t.result.ladderLabel} className="m-0">
       <div aria-hidden="true" className="flex gap-1.5">
@@ -241,11 +279,13 @@ export function Staircase({ done, focus, safe }: { done: boolean[]; focus: numbe
           );
         })}
       </ol>
-      <div className={cn('mt-2 flex items-center gap-2 rounded-row px-2.5 py-1.5 text-base font-extrabold', safe ? 'bg-pill-green text-pill-green-ink' : 'bg-pill-amber text-pill-amber-ink')}>
-        <span aria-hidden="true" className={cn('flex h-[22px] w-[22px] items-center justify-center rounded-md text-sm text-card', safe ? 'bg-success' : 'bg-signal-amber')}>0</span>
+      <div data-fna-strip={strip.kind}
+        className={cn('mt-2 flex items-center gap-2 rounded-row px-2.5 py-1.5 text-base font-extrabold',
+          safe ? 'bg-pill-green text-pill-green-ink' : red ? 'bg-pill-red text-pill-red-ink' : 'bg-pill-amber text-pill-amber-ink')}>
+        <span aria-hidden="true" className={cn('flex h-[22px] w-[22px] items-center justify-center rounded-md text-sm text-card', safe ? 'bg-success' : red ? 'bg-alert' : 'bg-signal-amber')}>0</span>
         <span className="flex-1">{t.result.base}</span>
         {safe && <LineIcon name="check" className="h-4 w-4" />}
-        <span>{safe ? t.result.safe : t.result.check}</span>
+        <span>{safe ? t.result.safe : strip.words}</span>
       </div>
     </figure>
   );

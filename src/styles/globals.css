@@ -160,6 +160,19 @@
    * 8.3:1 on navy.
    */
   --color-on-navy-orange: #f5b67a;
+  /*
+   * **The segitiga asuransi's layer states** (P19.44-T5 AC-4; P0-9 (2 Dec); ADR-0304 §8): one triangle, each layer's fill,
+   * its stroke and its words by state — covered (the label ends ✓), missing, not needed (*· belum perlu*), partial (L8, P1).
+   */
+  --color-segitiga-covered: #e6f2da;
+  --color-segitiga-covered-ink: #3b6d11;
+  --color-segitiga-missing: #fcebeb;
+  --color-segitiga-missing-ink: #a32d2d;
+  --color-segitiga-none: #f1f2f4;
+  --color-segitiga-none-line: #b5b9c2;
+  --color-segitiga-none-ink: #8a887f;
+  --color-segitiga-partial: #fdf1dc;
+  --color-segitiga-partial-ink: #b7791f;
   --color-on-navy-green: #97c459;
   --color-on-navy-lavender: #9aa6e0;
   --color-ink: #1c1c1a;

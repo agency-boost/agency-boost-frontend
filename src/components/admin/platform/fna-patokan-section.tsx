@@ -13,10 +13,10 @@ import { PATOKAN_KEYS, readFnaPatokan, saveFnaPatokan, type FnaPatokan, type Fna
 
 /** Each patokan's unit, as the form writes it beside the box. */
 const UNIT: Record<PatokanKey, 'pct' | 'months' | 'years' | 'times'> = {
-  livingMaxPct: 'pct', installmentMaxPct: 'pct', savingMinPct: 'pct', savingMaxPct: 'pct', premiumBudgetPct: 'pct',
-  emergencyFillMonths: 'months', emergencyMonthsSingle: 'times', emergencyMonthsFamily: 'times', emergencyMonthsSelfEmployed: 'times',
-  emergencyMonthsSelfEmployedMax: 'times', ciCoverYears: 'times', ciCoverYearsMax: 'times', lifeCoverYears: 'times',
-  pensionIncomePct: 'pct', pensionYears: 'years', investReturnPct: 'pct', inflationPct: 'pct',
+  livingMaxPct: 'pct', installmentMaxPct: 'pct', savingMinPct: 'pct', savingMaxPct: 'pct', emergencyFillMonths: 'months',
+  emergencyMonthsSingle: 'times', emergencyMonthsFamily: 'times', emergencyMonthsSelfEmployed: 'times', emergencyMonthsRetired: 'times',
+  emergencyStarterMonths: 'months', ciCoverYears: 'times', ciCoverYearsMax: 'times', lifeCoverYears: 'times',
+  pensionIncomePct: 'pct', pensionYears: 'years', investReturnPct: 'pct', inflationPct: 'pct', mortgageRatePct: 'pct',
 };
 
 /**

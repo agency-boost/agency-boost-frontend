@@ -356,6 +356,9 @@ const en = {
     newProposal: 'Make a proposal',
     proposalStatus: { draft: 'Draft', done: 'Done' },
     proposalMade: ({ products }: { products: string }) => `Proposal made · ${products}`,
+    /** P19.43-T3 AC-4 (ADR-0303 §5): *Riwayat*'s lines for an analysis saved and a proposal sent. */
+    fnaSaved: `${kept('Financial Needs Analysis')} saved`,
+    proposalSent: 'Proposal sent on WhatsApp',
   },
 };
 
@@ -613,6 +616,8 @@ const id: MessagesOf<typeof en> = {
     newProposal: 'Buat proposal',
     proposalStatus: { draft: 'Draf', done: 'Selesai' },
     proposalMade: ({ products }) => `Proposal dibuat · ${products}`,
+    fnaSaved: `${kept('Financial Needs Analysis')} disimpan`,
+    proposalSent: 'Proposal dikirim lewat WhatsApp',
   },
 };
 

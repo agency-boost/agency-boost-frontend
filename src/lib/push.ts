@@ -182,6 +182,11 @@ export interface DeviceMemory extends AskState {
   blockedHiddenUntil: string | null;
   /** *Nanti saja* on *Instal aplikasi di HP* (R11: 7 days). */
   installHiddenUntil: string | null;
+  /**
+   * **The install sheet that opened by itself on opening** (P19.45-T1 AC-1; ADR-0305): not again by itself until then —
+   * seven days from when it was shown, the card's own wait (`INSTALL_LATER_DAYS`). The card and *Profil*'s row stay.
+   */
+  installPopupUntil: string | null;
 }
 
 const STORAGE_KEY = 'ab.push.device';
@@ -200,7 +205,13 @@ function newDeviceId(): string {
  */
 export function readDeviceMemory(): DeviceMemory {
   const fresh: DeviceMemory = {
-    deviceId: newDeviceId(), askedCount: 0, nextAskAt: null, neverAsk: false, blockedHiddenUntil: null, installHiddenUntil: null,
+    deviceId: newDeviceId(),
+    askedCount: 0,
+    nextAskAt: null,
+    neverAsk: false,
+    blockedHiddenUntil: null,
+    installHiddenUntil: null,
+    installPopupUntil: null,
   };
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
@@ -216,6 +227,7 @@ export function readDeviceMemory(): DeviceMemory {
       neverAsk: stored.neverAsk === true,
       blockedHiddenUntil: typeof stored.blockedHiddenUntil === 'string' ? stored.blockedHiddenUntil : null,
       installHiddenUntil: typeof stored.installHiddenUntil === 'string' ? stored.installHiddenUntil : null,
+      installPopupUntil: typeof stored.installPopupUntil === 'string' ? stored.installPopupUntil : null,
     };
   } catch {
     return fresh;
@@ -301,6 +313,78 @@ export function decide(input: DecisionInput): Decision {
   if (memory.neverAsk) return { situation: 'D', sheet: null, cards };
   if (memory.askedCount >= PUSH_ASK.MAX_ASKS || !passed(memory.nextAskAt, now)) return { situation: 'C', sheet: null, cards };
   return { situation: memory.askedCount === 0 ? 'A' : 'C', sheet: { offerNever: memory.askedCount >= 1 }, cards };
+}
+
+// --- On opening (P19.45-T1; ADR-0305; OD-617) ---------------------------------------------------------------------
+
+/**
+ * A popup that opens by itself when the app is opened: ***Instal aplikasi di HP*** (the install sheet), its form inside
+ * an app's own browser ***Buka di Chrome atau Safari***, and the ask ***Nyalakan notifikasi?***.
+ */
+export type OpeningPopup = 'install' | 'open-in-browser' | 'ask';
+
+export interface OpeningInput {
+  /** `decide`'s answer for this device: the ask is its `sheet`. */
+  decision: Decision;
+  device: DeviceKind;
+  standalone: boolean;
+  inApp: boolean;
+  supportSession: boolean;
+  /**
+   * The browser has offered its own install window (`beforeinstallprompt`, kept by `public/install-prompt.js`) — on
+   * Android, the sign the app can be installed and is not yet: no offer, no install popup (the card stays).
+   */
+  installOffered: boolean;
+  memory: Pick<DeviceMemory, 'installHiddenUntil' | 'installPopupUntil'>;
+  /** A popup already opened by itself in this browser session: the app's opening has had its popups. */
+  openedThisSession: boolean;
+  now: Date;
+}
+
+/**
+ * **The popups that open by themselves when the app is opened, in their order** (P19.45-T1; OD-617, ADR-0305) — a pure
+ * function, so each device is a unit test. *"Opening"* is the first Home of a browser session that has anything to
+ * show; the component shows them **one at a time** — the next only once the one before has closed:
+ *
+ * 1. **The install sheet**, on a phone where AgencyBoost is not the installed app: an iPhone's or an iPad's browser; an
+ *    Android browser that has offered its install window; *Buka di Chrome atau Safari* in WhatsApp, Instagram or Facebook.
+ *    Not while the card was put away (*Nanti saja*), nor within seven days of the last time it opened by itself. Never
+ *    on a laptop (OD-590), never from the Home Screen, never in a support session.
+ * 2. **The ask**, wherever `decide` gives a sheet (situations A and C) — never on an iPhone in Safari, never in an app's
+ *    own browser, under 19.41's caps.
+ */
+export function openingPopups(input: OpeningInput): OpeningPopup[] {
+  if (input.openedThisSession || input.supportSession) return [];
+  const { memory, now } = input;
+  const popups: OpeningPopup[] = [];
+  const phone = input.device === 'android' || input.device === 'ios';
+  const waiting = !passed(memory.installHiddenUntil, now) || !passed(memory.installPopupUntil, now);
+  if (phone && !input.standalone && !waiting) {
+    if (input.inApp) popups.push('open-in-browser');
+    else if (input.device === 'ios' || input.installOffered) popups.push('install');
+  }
+  if (input.decision.sheet) popups.push('ask');
+  return popups;
+}
+
+const OPENING_KEY = 'ab.push.opening';
+
+/** Whether this browser session's opening has had its popups: `sessionStorage`, so a new tab or a new launch is a new opening. */
+export function openedThisSession(): boolean {
+  try {
+    return window.sessionStorage.getItem(OPENING_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+/** This session's opening has shown a popup: none opens by itself again until the app is opened anew. */
+export function markOpened(): void {
+  try {
+    window.sessionStorage.setItem(OPENING_KEY, '1');
+  } catch {
+    // A browser that cannot remember asks within the caps of each popup, which is the honest fallback.
+  }
 }
 
 // --- Subscribing ---------------------------------------------------------------------------------------------------

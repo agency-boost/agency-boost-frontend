@@ -119,6 +119,21 @@ describe('P19.1-T2 AC-13 the phone as it was', () => {
      * the stage put back as it was — the pill straight in the line, its own classes, no *›* — and still matches the
      * baseline: nothing else on the phone's list moved.
      */
+    /*
+     * *Amended 2026-12-05 (P19.43-T2 AC-1; ADR-0303 §2; §4.1 (2 Dec): "Sales › stage, on one line"):* the card's type and
+     * stage line never wraps — `flex-nowrap`, the type pill `shrink-0`, the line marked `data-lead-pills`. The digest is
+     * taken with the line put back as it was, and still matches: nothing else on the phone's list moved.
+     */
+    const lines = before.querySelectorAll('[data-lead-pills="one-line"]');
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) {
+      expect(line).toHaveClass('flex-nowrap');
+      line.removeAttribute('data-lead-pills');
+      line.setAttribute('class', line.getAttribute('class')!
+        .replace('flex min-w-0 items-center gap-1.5 flex-nowrap overflow-hidden', 'flex flex-wrap items-center gap-1.5'));
+      const type = line.firstElementChild!;
+      type.setAttribute('class', type.getAttribute('class')!.replace('inline-flex shrink-0 items-center', 'inline-flex items-center'));
+    }
     const units = before.querySelectorAll('[data-lead-stage]');
     expect(units.length).toBeGreaterThan(0);
     for (const unit of units) {

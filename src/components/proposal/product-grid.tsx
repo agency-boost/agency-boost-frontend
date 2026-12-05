@@ -9,9 +9,13 @@ import { PROPOSAL_ITEMS_MAX, type CatalogProduct } from '@/lib/proposals';
 
 /**
  * **③'s product cards, no dropdown** (P19.38-T2 AC-3; R2 ③): the company's offered products (*Aktif*), two a row —
- * category, name, one short benefit line (*Ilustrasi & manfaat*'s first bullet). A product with no premium table says
- * *Belum ada tabel premi* and is still chosen: its premium is typed (R3; Case 6). The product being swapped (⇄ *Ganti*) is
- * outlined; one already in the proposal, or out of the insured's entry ages, is greyed.
+ * category, name, one short benefit line (*Ilustrasi & manfaat*'s first bullet). The product being swapped (⇄ *Ganti*) is
+ * outlined; one out of the insured's entry ages is greyed.
+ *
+ * *Since P19.43-T1 AC-5, AC-7, AC-11 (ADR-0303 §1; §2.4 (2 Dec)):* **only products with a package table in force** — the
+ * catalogue lists no other since 19.42 (OD-616), and the grid draws none either, so no product without a table can be
+ * picked — and **without the products already added** (*"Products already added are not shown again"*). Its heading is
+ * the page's numbered *Pilih produk* head (`proposal-choose`).
  */
 export function ProductGrid({ products, current, taken, full, readOnly, onPick, age }: {
   /** `null` while the catalogue is on its way. */
@@ -36,15 +40,16 @@ export function ProductGrid({ products, current, taken, full, readOnly, onPick, 
       </Skeleton>
     );
   }
+  const shown = products.filter((product) => product.table?.format === 'package'
+    && (product.productId === current || !taken.includes(product.productId)));
   return (
     <section data-product-grid="" aria-labelledby="proposal-choose" className="flex flex-col gap-2">
-      <h2 id="proposal-choose" className="text-xs font-bold uppercase tracking-wide text-muted">{t.choose}</h2>
       {full && <p role="status" className="text-md text-muted">{t.max({ n: PROPOSAL_ITEMS_MAX })}</p>}
-      {products.length === 0 ? (
+      {shown.length === 0 ? (
         <p className="rounded-lg bg-card p-4 text-md text-muted">{t.none}</p>
       ) : (
         <ul className="grid grid-cols-2 gap-2.5">
-          {products.map((product) => {
+          {shown.map((product) => {
             const isCurrent = product.productId === current;
             const blocked = readOnly || product.outOfAge || (!isCurrent && taken.includes(product.productId)) || (full && !isCurrent);
             return (
@@ -64,7 +69,6 @@ export function ProductGrid({ products, current, taken, full, readOnly, onPick, 
                   <span className="text-2xs font-bold uppercase tracking-wide text-muted">{product.typeLabel}</span>
                   <span className="text-md font-extrabold text-navy">{product.name}</span>
                   {product.keyBenefits[0] && <span className="line-clamp-2 text-sm text-ink">{product.keyBenefits[0]}</span>}
-                  {!product.table && <span className="mt-auto pt-1 text-xs font-semibold text-pill-amber-ink">{t.noTable}</span>}
                   {product.outOfAge && product.entryAge && age !== null && (
                     <span className="text-xs text-muted">{old.outOfAge({ age, min: product.entryAge.min, max: product.entryAge.max })}</span>
                   )}

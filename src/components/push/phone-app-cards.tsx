@@ -10,7 +10,8 @@ import { clockIn, pushMessages } from '@/i18n/messages/push';
 import { cn } from '@/lib/cn';
 import { APPLE_TOUCH_ICON } from '@/lib/pwa';
 import {
-  decide, laterFrom, PUSH_ASK, systemBrowserLink, type Decision, type PhoneCard,
+  decide, installPrompt, laterFrom, markOpened, openedThisSession, openingPopups, PUSH_ASK, systemBrowserLink,
+  type Decision, type OpeningPopup, type PhoneCard,
 } from '@/lib/push';
 import { InstallSheet } from './install-sheet';
 import { PushIcon } from './push-icons';
@@ -31,6 +32,13 @@ import { usePush } from './use-push';
  *   **Langsung**; *Izinkan notifikasi* → the browser's prompt → the confirmation push (A, Cases 16, 18); *Nanti saja* →
  *   seven days, three times in all, *Jangan tanya lagi* from the second (C, Case 20); *Jangan tanya lagi* (D); a refusal
  *   in the prompt → *Notifikasi mati · nyalakan di Profil* (E).
+ *
+ * ***The two popups when the app opens*** (P19.45-T1; ADR-0305; OD-617; the owner, 1 Dec: *"Two popups should appear
+ * when the app opens: Add to home screen and Allow notifications"*): on the first Home of a browser session, once Home is
+ * `ready` and **no other dialog is up** (the welcome tour, the tier celebration), the popups `openingPopups` gives —
+ * ***Instal aplikasi di HP*** (or *Buka di Chrome atau Safari* in an app's own browser), then ***Nyalakan notifikasi?***
+ * — **one at a time**: the second opens only once the first has closed, and not at all when the first ended in an
+ * install (the installed app's own first opening asks, as the stop motion's F hands over to A).
  */
 export function PhoneAppCards({ ready, className }: { ready: boolean; className?: string }) {
   const t = useMessages(pushMessages);
@@ -40,9 +48,14 @@ export function PhoneAppCards({ ready, className }: { ready: boolean; className?
   const [decision, setDecision] = useState<Decision | null>(null);
   const [hidden, setHidden] = useState<PhoneCard[]>([]);
   const [installOpen, setInstallOpen] = useState(false);
-  const [asking, setAsking] = useState(false);
   const [busy, setBusy] = useState(false);
-  const asked = useRef(false);
+  /** What is still to open by itself on this opening — `null` until planned (P19.45). */
+  const [queue, setQueue] = useState<OpeningPopup[] | null>(null);
+  /** The popup that opened by itself and is up now. */
+  const [popup, setPopup] = useState<OpeningPopup | null>(null);
+  /** Installed from the popup on this visit: the ask waits for the installed app's first opening. */
+  const installedNow = useRef(false);
+  const asking = popup === 'ask';
 
   // **Decided once**, when the device, its memory and the API's answer are all in: what this visit shows does not move
   // under the reader as the device remembers what it showed.
@@ -78,25 +91,52 @@ export function PhoneAppCards({ ready, className }: { ready: boolean; className?
 
   // Installed while this page is open: the install cards go.
   useEffect(() => {
-    const gone = () => setHidden((now) => [...now, 'install', 'ios-install-first']);
+    const gone = () => {
+      installedNow.current = true;
+      setHidden((now) => [...now, 'install', 'ios-install-first']);
+    };
     window.addEventListener('ab-installed', gone);
     return () => window.removeEventListener('ab-installed', gone);
   }, []);
 
-  // The sheet: once, after Home has loaded; shown counts as asked (R12's `asked_count`).
+  // **On opening** (P19.45-T1; OD-617): planned once Home has loaded and nothing else is up, then one popup at a time,
+  // each the moment the page is clear again. A popup shown is a popup had: the install sheet's seven days start, and the
+  // ask counts as asked (R12's `asked_count`) — whether it is answered or left.
+  const due = ready && decision !== null && popup === null && !installOpen && (queue === null || queue.length > 0);
+  const clear = useNoOtherDialog(due);
   useEffect(() => {
-    if (!ready || !decision?.sheet || asked.current || !push.memory) return;
-    asked.current = true;
-    remember({ askedCount: push.memory.askedCount + 1 });
-    setAsking(true);
-  }, [ready, decision, push.memory, remember]);
+    // `clear` is read again here: it may date from before the last popup, and another part's dialog may have come since.
+    if (!due || !clear || dialogUp() || !decision || !push.device || !push.memory) return;
+    let next = queue;
+    if (next === null) {
+      next = openingPopups({
+        decision,
+        device: push.device.device,
+        standalone: push.device.standalone,
+        inApp: push.device.inApp,
+        supportSession: push.supportSession,
+        installOffered: installPrompt() !== null,
+        memory: push.memory,
+        openedThisSession: openedThisSession(),
+        now: new Date(),
+      });
+      if (next.length > 0) markOpened();
+    }
+    const [first, ...rest] = next;
+    setQueue(rest);
+    if (!first || (first === 'ask' && installedNow.current)) return;
+    if (first === 'ask') remember({ askedCount: push.memory.askedCount + 1 });
+    else remember({ installPopupUntil: laterFrom(new Date(), PUSH_ASK.INSTALL_LATER_DAYS) });
+    setPopup(first);
+    if (first === 'install') setInstallOpen(true);
+  }, [due, clear, decision, queue, push.device, push.memory, push.supportSession, remember]);
 
   if (!decision) return null;
   const cards = decision.cards.filter((card) => !hidden.includes(card));
   const hide = (card: PhoneCard) => setHidden((now) => [...now, card]);
 
   const later = () => {
-    setAsking(false);
+    setPopup(null);
     const shown = push.memory?.askedCount ?? PUSH_ASK.MAX_ASKS;
     if (shown >= PUSH_ASK.MAX_ASKS) {
       show(t.ask.neverToast);
@@ -106,7 +146,7 @@ export function PhoneAppCards({ ready, className }: { ready: boolean; className?
     show(t.ask.laterToast({ days: PUSH_ASK.LATER_DAYS }));
   };
   const never = () => {
-    setAsking(false);
+    setPopup(null);
     remember({ neverAsk: true });
     show(t.ask.neverToast);
   };
@@ -118,7 +158,7 @@ export function PhoneAppCards({ ready, className }: { ready: boolean; className?
       later();
       return;
     }
-    setAsking(false);
+    setPopup(null);
     if (outcome === 'on') show(t.ask.onToast);
     else if (outcome === 'denied') {
       remember({ blockedHiddenUntil: laterFrom(new Date(), PUSH_ASK.BLOCKED_CARD_DAYS) });
@@ -206,7 +246,20 @@ export function PhoneAppCards({ ready, className }: { ready: boolean; className?
           })}
         </div>
       )}
-      <InstallSheet open={installOpen} onClose={() => setInstallOpen(false)} onToast={show} />
+      <InstallSheet
+        open={installOpen}
+        onClose={() => {
+          setInstallOpen(false);
+          if (popup === 'install') setPopup(null);
+        }}
+        onToast={show}
+        onInstalled={() => { installedNow.current = true; }}
+      />
+      <OpenInBrowserSheet
+        open={popup === 'open-in-browser'}
+        href={typeof window === 'undefined' ? null : systemBrowserLink(window.location.href, push.device?.device ?? 'other')}
+        onClose={() => setPopup(null)}
+      />
       <AskSheet
         open={asking}
         offerNever={decision.sheet?.offerNever ?? false}
@@ -219,6 +272,46 @@ export function PhoneAppCards({ ready, className }: { ready: boolean; className?
       />
       <Toast toast={toast} />
     </>
+  );
+}
+
+/** A modal dialog is up: the page's own sheets, the welcome tour's popup, the tier celebration. */
+const dialogUp = () => document.querySelector('[role="dialog"][aria-modal="true"]') !== null;
+
+/**
+ * **Whether no dialog is up** — none of the page's own, nor another part's (the welcome tour, the tier celebration) —
+ * watched while `watch` holds, so a popup that waits for the page to be clear opens the moment it is. A popup never
+ * stands over another (OD-617; as the survey popup's C-R5).
+ */
+function useNoOtherDialog(watch: boolean): boolean {
+  const [clear, setClear] = useState(false);
+  useEffect(() => {
+    if (!watch) return undefined;
+    const check = () => setClear(!dialogUp());
+    check();
+    const observer = new MutationObserver(check);
+    observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['role', 'aria-modal'] });
+    return () => observer.disconnect();
+  }, [watch]);
+  return watch && clear;
+}
+
+/**
+ * ***Buka di Chrome atau Safari*, the popup** (P19.45-T1 AC-1; ADR-0305): the install sheet's form inside WhatsApp,
+ * Instagram or Facebook, which can neither install nor notify — the Home card's own words and button in the stop
+ * motion's H order: the line *untuk instal aplikasi di HP*, **Buka di browser** (Chrome's intent, Safari's scheme, where
+ * there is one), *Atau ⋮ › Buka di browser*. Closing it is *Nanti saja*: seven days, as the install sheet.
+ */
+export function OpenInBrowserSheet({ open, href, onClose }: { open: boolean; href: string | null; onClose: () => void }) {
+  const t = useMessages(pushMessages).install;
+  return (
+    <ResponsiveSheet open={open} title={t.openInBrowserTitle} onClose={onClose}>
+      <div className="text-center" data-open-in-browser-sheet="">
+        <p className="mb-4 text-md text-muted">{t.openInBrowserLine}</p>
+        {href && <a href={href} className={buttonClass('primary', 'min-h-[52px] w-full')}>{t.openInBrowserButton}</a>}
+        <p className="mt-3 text-sm text-muted">{t.openInBrowserManual}</p>
+      </div>
+    </ResponsiveSheet>
   );
 }
 

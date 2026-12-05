@@ -30,7 +30,8 @@ export function TypedProductCard({
   noTable: boolean;
   onDetails: () => void;
   onSwap: () => void;
-  onRemove: () => void;
+  /** Absent on a proposal's only product (P19.43-T3 AC-2): ⇄ swaps it, ✕ is not drawn. */
+  onRemove?: () => void;
 }) {
   const t = useMessages(proposalFlowMessages);
   const language = useFigureLanguage();
@@ -49,7 +50,7 @@ export function TypedProductCard({
         <h2 id={`${id}-name`} className="min-w-0 flex-1 font-display text-xl font-extrabold text-navy">{item.name}</h2>
         <RoundIcon icon="info" tone="primary" label={t.card.details({ product: item.name })} onClick={onDetails} />
         <RoundIcon icon="arrowsRight" tone="navy" label={t.card.swap({ product: item.name })} onClick={onSwap} disabled={readOnly} />
-        <RoundIcon icon="close" tone="alert" label={t.card.remove({ product: item.name })} onClick={onRemove} disabled={readOnly} />
+        {onRemove && <RoundIcon icon="close" tone="alert" label={t.card.remove({ product: item.name })} onClick={onRemove} disabled={readOnly} />}
       </header>
       {noTable && (
         <p data-no-table="" className="w-fit rounded-pill bg-pill-amber px-3 py-1 text-sm font-semibold text-pill-amber-ink">{t.product.noTable}</p>

@@ -37,6 +37,9 @@ const en = {
     searchPlaceholder: 'Client or product…',
     noMatch: ({ term }: { term: string }) => `No proposals match “${term}”.`,
     more: 'Show more',
+    /** P19.43-T1 AC-9 (§1.3 (2 Dec)): the bar — *n proposal* / *n draf · n terkirim*. */
+    count: ({ n }: { n: number }) => `${n} ${n === 1 ? 'proposal' : 'proposals'}`,
+    split: ({ drafts, sent }: { drafts: number; sent: number }) => `${drafts} ${drafts === 1 ? 'draft' : 'drafts'} · ${sent} sent`,
   },
   /** The step bar (R2). */
   steps: {
@@ -91,6 +94,13 @@ const en = {
     editAria: 'Edit the data',
     notSmoking: 'Non-smoker',
     smoking: 'Smoker',
+    /** P19.43-T1 AC-4 (§2.3 (2 Dec)): the numbered section card, its *Nama* row, the bar's bold line. */
+    section: { title: 'Insured', sub: 'Who is insured' },
+    name: 'Name',
+    bar: ({ age, gender }: { age: number; gender: string }) => `${age} y · ${gender}`,
+    /** P19.43-T1 AC-5 (input D3): ③'s *Tentang klien* card. */
+    about: 'About the client',
+    aboutLine: ({ relation, age, gender }: { relation: string; age: number; gender: string }) => `${relation} · ${age} y · ${gender}`,
   },
   /** ③ *Produk* (UI-247). */
   product: {
@@ -105,12 +115,22 @@ const en = {
     max: ({ n }: { n: number }) => `At most ${n} products in one proposal.`,
     current: 'Current product',
     noTable: 'No premium table yet',
+    /** P19.43-T1 AC-5, AC-7, AC-8 (§2.4, §1.3 (2 Dec)): the numbered heading, *Batal*, and the bar's words. */
+    section: { pick: 'Choose a product', add: 'Add a product', sub: 'Only products with a premium table' },
+    cancel: 'Cancel',
+    empty: 'No product yet',
+    emptySub: 'choose at least 1',
+    perYear: ({ n }: { n: number }) => `per year · ${n} ${n === 1 ? 'product' : 'products'}`,
   },
   /** The one product card (R2, R3; Proposal and Simulasi premi). */
   card: {
     frequency: 'Payment frequency',
     frequencies: { monthly: 'Monthly', quarterly: '3 months', semiannual: '6 months', annual: 'Yearly' },
+    /** P19.43-T1 AC-6 (§2.4 (2 Dec)): the compact segmented control's words. */
+    frequenciesShort: { monthly: 'Monthly', quarterly: '3 mo', semiannual: '6 mo', annual: 'Yearly' },
     term: 'Payment term',
+    /** P19.42-T2 AC-4 (`To fix 3 (2 Dec)`): the empty dropdown's value, never its own label again. */
+    termPick: 'Choose the payment term',
     termYears: ({ n }: { n: number }) => `${n} y`,
     termToAge: ({ n }: { n: number }) => `to age ${n}`,
     variant: 'Type',
@@ -179,6 +199,11 @@ const en = {
     resend: 'Send again',
     sent: ({ who }: { who: string }) => `Sent to ${who}`,
     downloaded: 'PDF downloaded',
+    /** P19.43-T1 AC-8 (§1.3 (2 Dec)): the preview's bar. */
+    ready: 'PDF ready',
+    savedDraft: 'saved as a draft',
+    sentSub: 'sent on WhatsApp',
+    sendWhatsApp: 'Send on WhatsApp',
     message: ({ greeting, products, agent }: { greeting: string; products: string; agent: string }) =>
       `${greeting}, ini proposal ${products} yang kita bahas. Ada pertanyaan, kabari saya ya.${agent ? ` – ${agent}` : ''}`,
     greeting: ({ name }: { name: string }) => `Halo ${name}`,
@@ -228,6 +253,8 @@ const id = {
     search: 'Cari proposal',
     searchPlaceholder: 'Klien atau produk…',
     noMatch: ({ term }: { term: string }) => `Tidak ada proposal yang cocok dengan “${term}”.`,
+    count: ({ n }: { n: number }) => `${n} proposal`,
+    split: ({ drafts, sent }: { drafts: number; sent: number }) => `${drafts} draf · ${sent} terkirim`,
     more: 'Tampilkan lagi',
   },
   steps: {
@@ -280,6 +307,11 @@ const id = {
     editAria: 'Ubah data',
     notSmoking: 'Tidak merokok',
     smoking: 'Merokok',
+    section: { title: 'Tertanggung', sub: 'Siapa yang diasuransikan' },
+    name: 'Nama',
+    bar: ({ age, gender }: { age: number; gender: string }) => `${age} th · ${gender}`,
+    about: 'Tentang klien',
+    aboutLine: ({ relation, age, gender }: { relation: string; age: number; gender: string }) => `${relation} · ${age} th · ${gender}`,
   },
   product: {
     choose: 'Pilih produk',
@@ -293,13 +325,21 @@ const id = {
     max: ({ n }: { n: number }) => `Paling banyak ${n} produk dalam satu proposal.`,
     current: 'Produk sekarang',
     noTable: 'Belum ada tabel premi',
+    section: { pick: 'Pilih produk', add: 'Tambah produk', sub: 'Hanya produk yang sudah ada tabel premi' },
+    cancel: 'Batal',
+    empty: 'Belum ada produk',
+    emptySub: 'pilih minimal 1',
+    perYear: ({ n }: { n: number }) => `per tahun · ${n} produk`,
   },
   card: {
     frequency: 'Cara bayar',
     frequencies: { monthly: 'Bulanan', quarterly: '3 bulan', semiannual: '6 bulan', annual: 'Tahunan' },
+    frequenciesShort: { monthly: 'Bulanan', quarterly: '3 bln', semiannual: '6 bln', annual: 'Tahunan' },
     term: 'Masa bayar',
+    termPick: 'Pilih masa bayar',
     termYears: ({ n }: { n: number }) => `${n} th`,
-    termToAge: ({ n }: { n: number }) => `s.d. ${n}`,
+    // P19.42-T2 AC-4 (the tabel-premi README, *Notes per file*): a term to an age is an age, *s/d usia 60*.
+    termToAge: ({ n }: { n: number }) => `s/d usia ${n}`,
     variant: 'Jenis',
     plan: 'Plan',
     option: 'Ownrisk',
@@ -362,6 +402,10 @@ const id = {
     resend: 'Kirim ulang',
     sent: ({ who }: { who: string }) => `Terkirim ke ${who}`,
     downloaded: 'PDF terunduh',
+    ready: 'PDF siap',
+    savedDraft: 'tersimpan sebagai draf',
+    sentSub: 'terkirim lewat WhatsApp',
+    sendWhatsApp: 'Kirim lewat WhatsApp',
     message: ({ greeting, products, agent }: { greeting: string; products: string; agent: string }) =>
       `${greeting}, ini proposal ${products} yang kita bahas. Ada pertanyaan, kabari saya ya.${agent ? ` – ${agent}` : ''}`,
     greeting: ({ name }: { name: string }) => `Halo ${name}`,

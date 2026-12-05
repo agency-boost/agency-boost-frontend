@@ -19,16 +19,15 @@ import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { leadsMessages } from '@/i18n/messages/leads';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
-import { dayInZone, formatMoneyInFull, formatShortDay, OFFICE_TIME_ZONE } from '@/lib/format';
+import { dayInZone, formatShortDay, OFFICE_TIME_ZONE } from '@/lib/format';
 import { looksLikeEmail } from '@/lib/email-address';
 import {
-  createLead, deleteLead, finalStageOf, readLead, setLeadOutcome, setLeadStatus, updateLead, LEAD_NAME_MIN, type Lead,
-  type LeadHistoryEntry, type LeadOutcome, type LeadType,
+  createLead, deleteLead, finalStageOf, hasLeadTools, readLead, setLeadOutcome, setLeadStatus, updateLead, LEAD_NAME_MIN, type Lead,
+  type LeadHistoryEntry, type LeadOutcome, type LeadToolNote, type LeadType,
 } from '@/lib/leads';
-import { listProposals, newProposalHref, proposalHref, proposalRowHref, type ProposalRow } from '@/lib/proposals';
-import { ProposalStatusPill } from '@/components/proposal/proposal-frame';
-import { proposalMessages } from '@/i18n/messages/proposal';
+import { proposalHref } from '@/lib/proposals';
 import { LeadPills } from '@/components/lead-card';
+import { LeadToolsSections } from '@/components/lead-tools';
 import { PotensiSwitch } from '@/components/potensi-switch';
 import { normalisedPhone, phoneFieldValue, saveLeadPhone } from '@/lib/phone-number';
 import { useCan, useSession } from '@/lib/session';
@@ -72,6 +71,9 @@ const formOf = (lead: Lead | null): LeadForm => ({
   phone: phoneText(lead?.contact.phone),
 });
 
+/** *Riwayat*'s lines a sales tool wrote (P19.43-T3 AC-4): an analysis saved, a proposal sent. */
+const isToolNote = (entry: LeadHistoryEntry): entry is LeadToolNote => entry.kind === 'fna' || entry.kind === 'proposal_sent';
+
 /** A box's text as the server keeps it: trimmed, and nothing as `null`. */
 const stored = (text: string): string | null => (text.trim() === '' ? null : text.trim());
 
@@ -107,13 +109,14 @@ const shortDayOf = (iso: string, figures: Parameters<typeof formatShortDay>[2]) 
  *   the top, one field — each follows the other's save) and ***Email*** (checked only when filled). *Umur*, *Sumber
  *   lead* and — since P19.14-T1 AC-4 — *Jenis kelamin* are not shown: a lead carries no client data (ADR-0254). A new
  *   lead's *Nama* stays at the top, where the sheet opens on it.
- * - **Proposal** (P19.14-T4 AC-3; ADR-0257 §3, amending ADR-0241 §3), above *Riwayat*, on the reader's own lead alone:
- *   **one row per proposal**, newest change first, drafts included — the day, the products with their plan, the total
- *   per *Cara bayar*, *Draf* or *Selesai*; a *Selesai* row opens the PDF, a *Draf* row its products — and ***+ Buat
- *   proposal*** below them, always, on a Sales lead. A leader reading a downline's lead sees none (decision 4).
+ * - ***Financial Needs Analysis*** **and *Proposal*** (*since P19.43-T3 AC-1, ADR-0303 §3, replacing ADR-0257 §3's list
+ *   of every proposal*), above *Riwayat*, on the reader's own lead alone — a Sales lead, or one that has either: the
+ *   document icon's two sections (`LeadToolsSections`), so the analysis reopens from the lead and five drafts no longer
+ *   lengthen it. A leader reading a downline's lead sees neither (decision 4). **The sheet's top is unchanged.**
  * - **Riwayat**: the stage moves the server kept (`GET /leads/:id`'s `history`) and the day the lead was added — and,
- *   on the owner's own lead, *"Proposal dibuat · {produk}"* for each proposal first saved as a PDF (AC-11), linked
- *   while that proposal exists.
+ *   on the owner's own lead, *"Proposal dibuat · {produk}"* for each proposal first saved (AC-11; *since P19.43-T3 AC-4*,
+ *   at its first product), *"Financial Needs Analysis disimpan"* for each *Simpan di lead* and *"Proposal dikirim lewat
+ *   WhatsApp"* for each *Kirim* — a proposal's linked while it exists.
  * - **The pinned foot** (D-01): the save state above (*Belum disimpan* / *Tersimpan*), the white **Hapus** (red words,
  *   a bin, asks to confirm) left of **Simpan**. Hapus only where the reader may delete the lead — their own (`lead:delete`
  *   is `own`, roles §3.7); D-10: an action that is not available is not shown.
@@ -200,7 +203,6 @@ function LeadEditor({
 }: LeadEditorProps & { variant: 'sheet' | 'pane'; onDirtyChange?: (dirty: boolean) => void }) {
   const pane = variant === 'pane';
   const t = useMessages(leadsMessages);
-  const proposalWords = useMessages(proposalMessages);
   const figures = useFigureLanguage();
   const { config } = useTenantConfig();
   const { me } = useSession();
@@ -208,16 +210,13 @@ function LeadEditor({
   const canDelete = useCan('lead:delete');
   const canUpdate = useCan('lead:update');
   const canReadProposals = useCan('proposal:read');
-  const canCreateProposal = useCan('proposal:create');
+  const canReadFna = useCan('fna:read');
   const { show } = useToast();
   const uid = useId();
 
   /** The lead as last answered: the prop, then its own read, then each save — so every write pins the newest version. */
   const [current, setCurrent] = useState<Lead | null>(lead);
   const [history, setHistory] = useState<LeadHistoryEntry[] | null>(null);
-  /** The lead's proposals (P19.7-T2 AC-12): `null` until read; read only on the reader's own lead. */
-  const [proposals, setProposals] = useState<ProposalRow[] | null>(null);
-  const [proposalsError, setProposalsError] = useState<ApiError | null>(null);
   const [form, setForm] = useState<LeadForm>(() => formOf(lead));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -290,22 +289,6 @@ function LeadEditor({
 
   const isNew = current === null;
   const mine = current ? current.ownerMembershipId === me?.membership?.membershipId : true;
-  /*
-   * **The lead's proposals, on the reader's own lead** (P19.14-T4 AC-3; ADR-0257 §3): `GET /proposals?leadId=`, newest
-   * change first, drafts included, at most a page (50). Read when the sheet opens on it; never on somebody else's — the
-   * server answers none to a leader, and the section is not drawn.
-   */
-  const proposalLeadId = current !== null && mine && canReadProposals ? current.id : null;
-  useEffect(() => {
-    setProposals(null);
-    setProposalsError(null);
-    if (!open || proposalLeadId === null) return undefined;
-    let live = true;
-    listProposals({ leadId: proposalLeadId, pageSize: 50 })
-      .then((page) => { if (live) setProposals(page.rows); })
-      .catch((err) => { if (live) setProposalsError(toDisplayError(err)); });
-    return () => { live = false; };
-  }, [open, proposalLeadId]);
   const savedTerminal = current?.statusCode
     ? ladderFor(current.type).find((s) => s.code === current.statusCode)?.isTerminal ?? false
     : false;
@@ -558,6 +541,13 @@ function LeadEditor({
       at: entry.at,
       text: t.sheet.proposalMade({ products: entry.products.join(', ') }),
       href: entry.proposalId ? proposalHref(entry.proposalId, 'pdf') : undefined,
+    } : isToolNote(entry) ? {
+      // P19.43-T3 AC-4 (ADR-0303 §5): *Financial Needs Analysis disimpan* · *Proposal dikirim lewat WhatsApp*.
+      key: `${entry.at}-${entry.kind}-${entry.proposalId ?? ''}`,
+      day: shortDayOf(entry.at, figures),
+      at: entry.at,
+      text: entry.kind === 'fna' ? t.sheet.fnaSaved : t.sheet.proposalSent,
+      href: entry.kind === 'proposal_sent' && entry.proposalId ? proposalHref(entry.proposalId, 'pdf') : undefined,
     } : {
       key: `${entry.at}-${entry.toStatusCode}`,
       day: shortDayOf(entry.at, figures),
@@ -573,64 +563,14 @@ function LeadEditor({
   ];
 
   /**
-   * ***Proposal***, above *Riwayat* (P19.14-T4 AC-3; ADR-0257 §3): on the reader's own lead, a Sales lead or one that has
-   * a proposal. **One row per proposal**, drafts included — the day, the products with their plan, the total per *Cara
-   * bayar* and currency (never added across two), *Draf* grey or *Selesai* green in their fixed colours; a *Selesai* row
-   * opens the PDF, a *Draf* row its products. *+ Buat proposal*, always below them on a Sales lead, starts one with this
-   * lead chosen — the server answers the lead's empty draft rather than another (P19.11-T3 AC-8).
+   * ***Financial Needs Analysis*** **and *Proposal***, above *Riwayat* (P19.43-T3 AC-1; ADR-0303 §3; §4.3 (2 Dec)): on the
+   * reader's own lead — a Sales lead, or one that has either (the prototype's rule) — the document icon's two sections,
+   * in place of ADR-0257 §3's list of every proposal. A leader reading a downline's lead sees neither (decision 4).
    */
-  const proposalSection = proposalLeadId !== null && current !== null
-    && (current.type === 'sales' || (current.proposals ?? null) !== null || (proposals?.length ?? 0) > 0) ? (
-      <section aria-labelledby={`${uid}-proposals`} data-lead-proposals="" data-lead-section="proposals" className={SECTION}>
-        <h3 id={`${uid}-proposals`} className={LABEL}>{t.sheet.proposals}</h3>
-        {proposalsError ? <ErrorBanner {...proposalsError} /> : proposals === null ? (
-          <p className="text-base text-muted">{t.sheet.proposalsLoading}</p>
-        ) : proposals.length > 0 && (
-          <ul role="list" className="flex flex-col gap-1.5">
-            {proposals.map((row) => {
-              const total = row.totals
-                .map((sum) => `${formatMoneyInFull(sum.amountMinor, sum.currency, figures)} ${proposalWords.panel.pay[sum.payFrequency].toLowerCase()}`)
-                .join(' · ');
-              return (
-                <li key={row.id}>
-                  <Link
-                    href={proposalRowHref(row)}
-                    data-proposal-row={row.id}
-                    className="flex min-h-11 items-center gap-2.5 rounded-row bg-hover-row px-3 py-2 hover:bg-divider"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-md font-semibold text-ink">
-                        {row.products.map((p) => (p.plan ? `${p.name} · ${p.plan}` : p.name)).join(', ') || row.client.name}
-                      </span>
-                      <span className="block truncate text-sm text-muted">
-                        <time dateTime={row.date}>
-                          {formatShortDay(row.date, { year: row.date.slice(0, 4) !== dayInZone(OFFICE_TIME_ZONE, new Date()).slice(0, 4) }, figures)}
-                        </time>
-                        {total ? ` · ${total}` : ''}
-                      </span>
-                    </span>
-                    {/* P19.38 (R4; OD-563): *Draf* or *Terkirim*, as *Proposal saya* says it. */}
-                    <ProposalStatusPill status={row.status} sentAt={row.sentAt ?? null} />
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-        {current.type === 'sales' && canCreateProposal && (
-          <Link
-            href={newProposalHref(current.id)}
-            data-new-proposal=""
-            className={cn(
-              'inline-flex min-h-11 items-center gap-1.5 rounded-pill border-[1.5px] border-line bg-card px-4 text-md font-semibold text-navy hover:bg-hover-row',
-              // Under a row, a row's gap; alone, the label's own gap above it, as every field's.
-              (proposalsError || proposals === null || proposals.length > 0) && 'mt-2',
-            )}
-          >
-            <LineIcon name="plus" className="h-4 w-4" />
-            {t.sheet.newProposal}
-          </Link>
-        )}
+  const toolsSection = current !== null && mine && (canReadProposals || canReadFna)
+    && (current.type === 'sales' || hasLeadTools(current)) ? (
+      <section data-lead-section="tools" className={SECTION}>
+        <LeadToolsSections lead={current} />
       </section>
     ) : null;
 
@@ -913,7 +853,7 @@ function LeadEditor({
             </div>
           </fieldset>
 
-          {proposalSection}
+          {toolsSection}
 
           {!isNew && (
             <section aria-labelledby={`${uid}-history`} data-lead-section="history" className={SECTION}>

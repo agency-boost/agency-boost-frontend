@@ -71,9 +71,18 @@ function home(ready = true) {
   return renderWithSession(<InLanguage language="id"><PhoneAppCards ready={ready} /></InLanguage>, { me: asAgent });
 }
 
+/** The browser offered its install window (`public/install-prompt.js` keeps it), answered as `outcome` when shown. */
+function offerInstall(outcome: 'accepted' | 'dismissed' = 'dismissed') {
+  const prompt = vi.fn(async () => undefined);
+  (window as unknown as { __abInstallPrompt: unknown }).__abInstallPrompt = { prompt, userChoice: Promise.resolve({ outcome }) };
+  return prompt;
+}
+
 describe('P19.41 Home’s phone cards and the ask (R11, R12; Cases 15–22)', () => {
   beforeEach(() => {
     window.localStorage.clear();
+    window.sessionStorage.clear();
+    (window as unknown as { __abInstallPrompt: unknown }).__abInstallPrompt = null;
   });
   afterEach(() => {
     cleanup();
@@ -197,6 +206,10 @@ describe('P19.41 Home’s phone cards and the ask (R11, R12; Cases 15–22)', ()
     home();
     const card = await screen.findByRole('region', { name: 'Mau dapat pengingat?' });
     expect(card).toHaveTextContent('Instal aplikasi di HP dulu');
+    // P19.45: the install sheet has opened by itself; closed, it is Nanti saja, and the ask never follows in Safari.
+    const opened = await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' });
+    fireEvent.click(within(opened).getByRole('button', { name: 'Tutup' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.queryByRole('dialog', { name: 'Nyalakan notifikasi?' })).not.toBeInTheDocument();
     fireEvent.click(within(card).getByRole('button', { name: 'Instal' }));
     const sheet = await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' });
@@ -216,7 +229,14 @@ describe('P19.41 Home’s phone cards and the ask (R11, R12; Cases 15–22)', ()
     expect(within(card).getByRole('link', { name: 'Buka di browser' }).getAttribute('href')).toMatch(/^intent:\/\/.*package=com\.android\.chrome;end$/);
     expect(card).toHaveTextContent('Atau ⋮ › Buka di browser');
     expect(screen.queryByRole('region', { name: 'Instal aplikasi di HP' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    // P19.45-T1 AC-1: on opening, the install popup's form there — the same words and link — and never the ask.
+    const popup = await screen.findByRole('dialog', { name: 'Buka di Chrome atau Safari' });
+    expect(popup).toHaveTextContent('untuk instal aplikasi di HP');
+    expect(within(popup).getByRole('link', { name: 'Buka di browser' }).getAttribute('href')).toMatch(/^intent:\/\//);
+    fireEvent.click(within(popup).getByRole('button', { name: 'Tutup' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(readDeviceMemory().installPopupUntil).not.toBeNull();
+    expect(readDeviceMemory().askedCount).toBe(0);
   });
 
   it('R11 — Nanti saja on the install card hides it seven days', async () => {
@@ -277,6 +297,169 @@ describe('P19.41 Home’s phone cards and the ask (R11, R12; Cases 15–22)', ()
     const { container } = home();
     await screen.findByRole('dialog', { name: 'Nyalakan notifikasi?' });
     expect(await violations(container)).toEqual([]);
+    expect(await violations(document.body)).toEqual([]);
+  });
+});
+
+const UA_LAPTOP = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36 Edg/131.0';
+
+/**
+ * **The two popups when the app opens** (P19.45-T1 AC-1 to AC-4; OD-617; ADR-0305; the owner, 1 Dec 08.29; stop motion
+ * 4, *"Pertama buka aplikasi … setelah Home terbuka"*): install first, then the ask, never both on screen, each under its
+ * own caps — per device.
+ */
+describe('P19.45 the two popups when the app opens (OD-617)', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    window.sessionStorage.clear();
+    (window as unknown as { __abInstallPrompt: unknown }).__abInstallPrompt = null;
+  });
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    document.querySelectorAll('[data-other-dialog]').forEach((node) => node.remove());
+  });
+
+  it('Android in Chrome: Instal aplikasi di HP first, alone; closed, then Nyalakan notifikasi? — never both at once (AC-3)', async () => {
+    browser(UA.android);
+    offerInstall();
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    const install = await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' });
+    expect(within(install).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['1Ketuk Instal di bawah', '2Ketuk Instal lagi di jendela HP']);
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(readDeviceMemory()).toMatchObject({ askedCount: 0 });
+    expect(Date.parse(readDeviceMemory().installPopupUntil!) - Date.now()).toBeGreaterThan(6.9 * 24 * 3600 * 1000);
+    // The Home card stays behind it: the way back (AC-1).
+    expect(screen.getByRole('region', { name: 'Instal aplikasi di HP' })).toBeInTheDocument();
+    fireEvent.click(within(install).getByRole('button', { name: 'Tutup' }));
+    const ask = await screen.findByRole('dialog', { name: 'Nyalakan notifikasi?' });
+    expect(screen.getAllByRole('dialog')).toHaveLength(1);
+    expect(within(ask).getByText('07.30')).toBeInTheDocument();
+    expect(readDeviceMemory().askedCount).toBe(1);
+  });
+
+  it('Android: Instal in the popup → the browser’s window → installed — the ask waits for the installed app (stop motion F → A)', async () => {
+    browser(UA.android);
+    const prompt = offerInstall('accepted');
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    const install = await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' });
+    fireEvent.click(within(install).getByRole('button', { name: 'Instal' }));
+    expect(await screen.findByText('Terinstal. Buka dari ikon di layar utama HP.')).toBeInTheDocument();
+    expect(prompt).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(readDeviceMemory().askedCount).toBe(0);
+  });
+
+  it('Android: the browser’s window dismissed — the ask follows, as after Nanti saja', async () => {
+    browser(UA.android);
+    offerInstall('dismissed');
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' })).getByRole('button', { name: 'Instal' }));
+    expect(await screen.findByRole('dialog', { name: 'Nyalakan notifikasi?' })).toBeInTheDocument();
+  });
+
+  it('the iPhone opened from its icon: no install sheet, and asked — situation A (AC-3)', async () => {
+    browser(UA.iphone, 'default', true);
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    expect(await screen.findByRole('dialog', { name: 'Nyalakan notifikasi?' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Instal aplikasi di HP' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Mau dapat pengingat?' })).not.toBeInTheDocument();
+    expect(readDeviceMemory().installPopupUntil).toBeNull();
+  });
+
+  it('a laptop: no install sheet and no card (OD-590); the ask, a centred popup, once (AC-3)', async () => {
+    browser(UA_LAPTOP);
+    offerInstall();
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    const ask = await screen.findByRole('dialog', { name: 'Nyalakan notifikasi?' });
+    expect(within(ask).getByRole('button', { name: 'Izinkan notifikasi' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Instal aplikasi di HP' })).not.toBeInTheDocument();
+    expect(document.querySelector('[data-phone-card]')).toBeNull();
+  });
+
+  it('waits while another dialog is up — the welcome tour, the tier celebration — and opens once it has gone', async () => {
+    browser(UA.android);
+    offerInstall();
+    const other = document.createElement('div');
+    other.setAttribute('role', 'dialog');
+    other.setAttribute('aria-modal', 'true');
+    other.setAttribute('data-other-dialog', '');
+    document.body.appendChild(other);
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    await screen.findByRole('region', { name: 'Instal aplikasi di HP' });
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
+    expect(screen.queryByRole('dialog', { name: 'Instal aplikasi di HP' })).not.toBeInTheDocument();
+    expect(readDeviceMemory().installPopupUntil).toBeNull();
+    other.remove();
+    expect(await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' })).toBeInTheDocument();
+  });
+
+  it('once a session: Home again in the same session opens nothing by itself; the card still offers it', async () => {
+    browser(UA.android);
+    offerInstall();
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' });
+    cleanup();
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    const card = await screen.findByRole('region', { name: 'Instal aplikasi di HP' });
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    fireEvent.click(within(card).getByRole('button', { name: 'Instal' }));
+    expect(await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' })).toBeInTheDocument();
+  });
+
+  it('the next opening within seven days: no install sheet by itself — the ask, under its own caps (AC-1, AC-2)', async () => {
+    browser(UA.android);
+    offerInstall();
+    rememberOnDevice({ installPopupUntil: new Date(Date.now() + 2 * 24 * 3600 * 1000).toISOString() });
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    expect(await screen.findByRole('dialog', { name: 'Nyalakan notifikasi?' })).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'Instal aplikasi di HP' })).not.toBeInTheDocument();
+  });
+
+  it('never before Home has loaded, nor while the welcome popup is up (ready false)', async () => {
+    browser(UA.iphone, 'none');
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home(false);
+    await screen.findByRole('region', { name: 'Mau dapat pengingat?' });
+    await new Promise((resolve) => { setTimeout(resolve, 50); });
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(window.sessionStorage.getItem('ab.push.opening')).toBeNull();
+  });
+
+  it('English: Install the app on your phone, then Turn on notifications?', async () => {
+    browser(UA.android);
+    offerInstall();
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    renderWithSession(<InLanguage language="en"><PhoneAppCards ready /></InLanguage>, { me: asAgent });
+    fireEvent.click(within(await screen.findByRole('dialog', { name: 'Install the app on your phone' })).getByRole('button', { name: 'Close' }));
+    expect(await screen.findByRole('dialog', { name: 'Turn on notifications?' })).toBeInTheDocument();
+  });
+
+  it('axe: the install popup, and Buka di Chrome atau Safari', async () => {
+    browser(UA.android);
+    offerInstall();
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' });
+    expect(await violations(document.body)).toEqual([]);
+    cleanup();
+    window.sessionStorage.clear();
+    window.localStorage.clear();
+    browser(UA.whatsapp);
+    stubFetch({ 'GET /notifications/push': { body: STATE() } });
+    home();
+    await screen.findByRole('dialog', { name: 'Buka di Chrome atau Safari' });
     expect(await violations(document.body)).toEqual([]);
   });
 });

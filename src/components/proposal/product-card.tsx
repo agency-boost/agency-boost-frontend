@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useState } from 'react';
+import { ClientRow } from '@/components/flow/client-rows';
 import { LineIcon, type LineIconName } from '@/components/ui/line-icon';
 import { PickerMenu } from '@/components/ui/picker-menu';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
@@ -12,7 +13,12 @@ import type { CatalogPlan, CatalogProduct, ItemQuote, ProposalItem, QuoteChoices
 
 /**
  * **One product card, for Proposal and for Simulasi premi** (P19.38-T2 AC-3; ADR-0297 §6; UI-247 (26 Nov), R2 *"inputs
- * must be the same"*, R3). Same fields, same order, same controls for every product:
+ * must be the same"*, R3). *Since P19.43-T1 AC-6 (ADR-0303 §1; §2.4 (2 Dec); input D6):* **a numbered section card** —
+ * the badge (Proposal's 2, 3…), the name with its category under it, ⓘ ⇄ ✕ at 30px — and **compact rows**, label left
+ * and control right (`ClientRow`, the Financial Needs Analysis' measures): *Cara bayar* a small segmented control
+ * (*Bulanan · 3 bln · 6 bln · Tahunan*), the UP as chips, and ***Premi* a grey result row** in Proposal (Simulasi keeps its
+ * navy block, R5; OD-630). No ✕ where the caller gives no `onRemove` — a proposal's only product (OD-631). What follows
+ * was the 26 Nov order, kept. Same fields, same order, same controls for every product:
  *
  * 1. the header — the product's name and three round icons: ⓘ ***Rincian*** (orange) · ⇄ ***Ganti*** · ✕ ***Hapus*** (red;
  *    Proposal only — Simulasi switches product above the card);
@@ -97,10 +103,14 @@ export interface ProductCardProps {
   onRemove?: () => void;
   /** *Bandingkan plan*, under a plan product's plan. */
   onCompare?: () => void;
+  /** P19.43-T1 AC-6: the section card's number — 2 for ③'s first product, 3, … (Proposal only). */
+  badge?: number;
+  /** P19.43-T1 AC-6: the product's category, under its name (*Jiwa · Syariah*): the catalogue's `typeLabel`. */
+  category?: string | null;
 }
 
 export function ProductCard({
-  product, quote, asked, onAsk, mode, busy = false, readOnly = false, onDetails, onSwap, onRemove, onCompare,
+  product, quote, asked, onAsk, mode, busy = false, readOnly = false, onDetails, onSwap, onRemove, onCompare, badge, category = null,
 }: ProductCardProps) {
   const t = useMessages(proposalFlowMessages).card;
   const language = useFigureLanguage();
@@ -109,6 +119,11 @@ export function ProductCard({
   const frequency = quote?.frequency ?? asked.frequency;
 
   const terms = choices?.payTerms ?? [];
+  /*
+   * P19.42-T2 AC-4 (`To fix 2 (2 Dec)`): a table with no term (PRUWell Medical, PRUWell Medical Syariah) has no *Masa
+   * bayar* row at all — the calculation offers no term, or prices without one — never four greyed buttons.
+   */
+  const termless = choices !== null && (terms.length === 0 || (quote?.state === 'ok' && quote.payTerm === null));
   const termWords = (key: string) => {
     const to = /^to(\d+)$/.exec(key);
     return to ? t.termToAge({ n: Number(to[1]) }) : t.termYears({ n: Number(key) });
@@ -121,6 +136,8 @@ export function ProductCard({
   const rounded = inverted && quote?.state === 'up_not_in_table' && quote.upMinor !== null && wanted !== null && wanted !== quote.upMinor;
   const result = quote?.state === 'ok' && quote.premiumMinor !== null ? formatRupiah(quote.premiumMinor, language) : null;
   const per = inverted && quote?.frequency === null ? t.premium.none : t.premium[(frequency ?? 'monthly') as PremiumFrequency];
+  /** A state the table answers *not available* to: its line stands in the result, in place of a figure. */
+  const unavailable = !!quote && !busy && quote.state !== 'ok' && quote.state !== 'needs_choice' && quote.state !== 'no_table';
 
   const message = (() => {
     if (!quote || busy) return null;
@@ -143,67 +160,91 @@ export function ProductCard({
     if (rounded && !readOnly) onAsk({ upMinor: null });
   }, [rounded]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  return (
-    <article data-product-card={product.productId} aria-labelledby={`${id}-name`} className="flex flex-col gap-4 rounded-lg bg-card p-4">
-      <header className="flex items-center gap-1.5">
-        <h2 id={`${id}-name`} className="min-w-0 flex-1 font-display text-xl font-extrabold text-navy">{product.name}</h2>
-        <RoundIcon icon="info" tone="primary" label={t.details({ product: product.name })} onClick={onDetails} />
-        {mode === 'proposal' && onSwap && <RoundIcon icon="arrowsRight" tone="navy" label={t.swap({ product: product.name })} onClick={onSwap} disabled={readOnly} />}
-        {mode === 'proposal' && onRemove && <RoundIcon icon="close" tone="alert" label={t.remove({ product: product.name })} onClick={onRemove} disabled={readOnly} />}
-      </header>
+  /*
+   * P19.43-T1 AC-6 (ADR-0303 §1; §2.4 (2 Dec); input D6): **a numbered section card** — the badge, the name with its
+   * category under it, ⓘ ⇄ ✕ on the right — and **compact rows**, label left and control right, the Financial Needs
+   * Analysis' measures (`ClientRow`): *Cara bayar* a small segmented control, *Masa bayar* one too, *Jenis · Plan ·
+   * Ownrisk*, the UP as chips — and ***Premi* a result row**, never an input.
+   */
+  const head = (
+    <div className="mb-1.5 flex items-center gap-2.5">
+      {badge !== undefined && (
+        <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-secondary text-base font-extrabold text-secondary-contrast">
+          {badge}
+        </span>
+      )}
+      <div className="min-w-0 flex-1">
+        <h2 id={`${id}-name`} className="truncate text-row font-extrabold text-navy">
+          {badge !== undefined && <span className="sr-only">{badge} </span>}{product.name}
+        </h2>
+        {category && <p data-product-category="" className="truncate text-sm text-muted">{categoryWords(category)}</p>}
+      </div>
+      <RoundIcon size="sm" icon="info" tone="primary" label={t.details({ product: product.name })} onClick={onDetails} />
+      {mode === 'proposal' && onSwap && <RoundIcon size="sm" icon="arrowsRight" tone="navy" label={t.swap({ product: product.name })} onClick={onSwap} disabled={readOnly} />}
+      {mode === 'proposal' && onRemove && <RoundIcon size="sm" icon="close" tone="alert" label={t.remove({ product: product.name })} onClick={onRemove} disabled={readOnly} />}
+    </div>
+  );
 
-      <Choice label={t.frequency} id={`${id}-frequency`}>
-        <Buttons
+  return (
+    <article data-product-card={product.productId} aria-labelledby={`${id}-name`} className="rounded-lg bg-card px-3.5 py-3">
+      {head}
+
+      <ClientRow first label={t.frequency} labelId={`${id}-frequency`}>
+        <Segment
           labelledBy={`${id}-frequency`}
           options={FREQUENCIES.map((f) => ({
-            value: f, label: t.frequencies[f], available: choices ? choices.frequencies.find((c) => c.value === f)?.available === true : false,
+            value: f, label: t.frequenciesShort[f], available: choices ? choices.frequencies.find((c) => c.value === f)?.available === true : false,
           }))}
           value={frequency}
           disabled={readOnly || inverted}
           onPick={(value) => onAsk({ frequency: value as PremiumFrequency })}
         />
-      </Choice>
+      </ClientRow>
 
-      <Choice label={t.term} id={`${id}-term`}>
-        {terms.length > BUTTONS_MAX ? (
-          <PickerMenu
-            id={`${id}-term-menu`}
-            label={t.term}
-            value={quote?.payTerm ?? asked.payTerm ?? ''}
-            buttonLabel={quote?.payTerm ?? asked.payTerm ? undefined : t.term}
-            options={terms.filter((term) => term.available).map((term) => ({ value: term.key, label: termWords(term.key) }))}
-            onChange={(payTerm) => onAsk({ payTerm })}
-            disabled={readOnly || terms.every((term) => !term.available)}
-            className="min-h-12 w-full"
-          />
-        ) : (
-          <Buttons
-            labelledBy={`${id}-term`}
-            options={(terms.length ? terms : ['5', '10', '15', '20'].map((key) => ({ key, available: false }))).map((term) => ({
-              value: term.key, label: termWords(term.key), available: term.available,
-            }))}
-            value={quote?.payTerm ?? asked.payTerm}
-            disabled={readOnly}
-            onPick={(payTerm) => onAsk({ payTerm })}
-          />
-        )}
-      </Choice>
+      {!termless && (
+        <ClientRow label={t.term} labelId={`${id}-term`}>
+          {terms.length > BUTTONS_MAX ? (
+            <PickerMenu
+              id={`${id}-term-menu`}
+              label={t.term}
+              value={quote?.payTerm ?? asked.payTerm ?? ''}
+              buttonLabel={quote?.payTerm ?? asked.payTerm ? undefined : t.termPick}
+              options={terms.filter((term) => term.available).map((term) => ({ value: term.key, label: termWords(term.key) }))}
+              onChange={(payTerm) => onAsk({ payTerm })}
+              disabled={readOnly || terms.every((term) => !term.available)}
+              className={MENU}
+            />
+          ) : (
+            <Segment
+              labelledBy={`${id}-term`}
+              options={(terms.length ? terms : ['5', '10', '15', '20'].map((key) => ({ key, available: false }))).map((term) => ({
+                value: term.key, label: termWords(term.key), available: term.available,
+              }))}
+              value={quote?.payTerm ?? asked.payTerm}
+              disabled={readOnly}
+              onPick={(payTerm) => onAsk({ payTerm })}
+            />
+          )}
+        </ClientRow>
+      )}
 
       {choices && choices.variants.length > 1 && (
-        <Choice label={t.variant} id={`${id}-variant`}>
+        <ClientRow label={t.variant} labelId={`${id}-variant`}>
           <Pick labelledBy={`${id}-variant`} label={t.variant} disabled={readOnly}
             options={choices.variants.map((v) => ({ value: v.value, label: v.value, available: v.available }))}
             value={quote?.variant ?? asked.variant} onPick={(variant) => onAsk({ variant })} />
-        </Choice>
+        </ClientRow>
       )}
 
       {choices && choices.plans.length > 0 && (
-        <Choice label={t.plan} id={`${id}-plan`}>
-          <Pick labelledBy={`${id}-plan`} label={t.plan} disabled={readOnly}
-            options={choices.plans.map((p) => ({ value: p.value, label: p.value, available: p.available }))}
-            value={plan} onPick={(value) => onAsk({ plan: value })} />
+        <>
+          <ClientRow label={t.plan} labelId={`${id}-plan`}>
+            <Pick labelledBy={`${id}-plan`} label={t.plan} disabled={readOnly}
+              options={choices.plans.map((p) => ({ value: p.value, label: p.value, available: p.available }))}
+              value={plan} onPick={(value) => onAsk({ plan: value })} />
+          </ClientRow>
           {planCard && (
-            <div data-plan-benefits="" className="mt-3 flex flex-col gap-1">
+            <div data-plan-benefits="" className="mb-1.5 flex flex-col gap-1 rounded-row bg-hover-row px-3 py-2">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-bold uppercase tracking-wide text-muted">{t.benefitsOf({ plan: planCard.name })}</span>
                 {onCompare && (
@@ -211,23 +252,23 @@ export function ProductCard({
                 )}
               </div>
               {planCard.highlights.map((h) => (
-                <p key={h.label} className="flex justify-between gap-3 text-md"><span className="text-muted">{h.label}</span><strong className="text-ink">{h.value}</strong></p>
+                <p key={h.label} className="flex justify-between gap-3 text-base"><span className="text-muted">{h.label}</span><strong className="text-ink">{h.value}</strong></p>
               ))}
             </div>
           )}
-        </Choice>
+        </>
       )}
 
       {choices && choices.options.length > 1 && (
-        <Choice label={t.option} id={`${id}-option`}>
+        <ClientRow label={t.option} labelId={`${id}-option`}>
           <Pick labelledBy={`${id}-option`} label={t.option} disabled={readOnly}
             options={choices.options.map((o) => ({ value: o.value, label: o.value, available: o.available }))}
             value={quote?.option ?? asked.option} onPick={(option) => onAsk({ option })} />
-        </Choice>
+        </ClientRow>
       )}
 
       {inverted ? (
-        <Choice label={t.up} id={`${id}-up`}>
+        <ClientRow label={t.up} labelId={`${id}-up`}>
           <UpBox
             id={`${id}-up-box`}
             labelledBy={`${id}-up`}
@@ -235,48 +276,90 @@ export function ProductCard({
             disabled={readOnly}
             onCommit={(upMinor) => onAsk({ upMinor })}
           />
-        </Choice>
+        </ClientRow>
       ) : ups.length === 1 && quote?.kind === 'plans' ? (
-        <p className="flex items-baseline justify-between gap-3 text-md">
-          <span className="text-sm font-semibold text-muted">{t.up} · {t.upFixed}</span>
-          <strong className="text-lg text-navy">{formatRupiahCompact(ups[0].value, { lossless: true }, language)}</strong>
-        </p>
+        <ClientRow label={`${t.up} · ${t.upFixed}`} labelId={`${id}-up`}>
+          <strong className="shrink-0 text-lg text-navy">{formatRupiahCompact(ups[0].value, { lossless: true }, language)}</strong>
+        </ClientRow>
       ) : ups.length > 0 ? (
-        <Choice label={t.up} id={`${id}-up`}>
+        <ClientRow label={t.up} labelId={`${id}-up`}>
           <Pick labelledBy={`${id}-up`} label={t.up} disabled={readOnly}
             options={ups.map((u) => ({ value: String(u.value), label: upLabel(u.value, language), available: u.available }))}
             value={quote?.upMinor != null ? String(quote.upMinor) : asked.upMinor != null ? String(asked.upMinor) : null}
             onPick={(value) => onAsk({ upMinor: Number(value) })} />
-        </Choice>
+        </ClientRow>
       ) : null}
 
-      {message && <p role="status" data-card-message="" className="text-md font-semibold text-pill-amber-ink">{message}</p>}
-      {inverted && <p data-fixed-note="" className="rounded-lg bg-pill-amber px-3 py-2.5 text-md text-pill-amber-ink">{t.fixedNote}</p>}
+      {/*
+        * P19.42-T1 AC-4 (*Check after loading* box 5): outside the table — an age, UP, plan, term or *Cara bayar* it does
+        * not price — reads its one line **where the premium would be**, never an error, a blank or Rp 0. A choice still to
+        * make keeps its line here.
+        */}
+      {message && !unavailable && <p role="status" data-card-message="" className="py-1 text-md font-semibold text-pill-amber-ink">{message}</p>}
+      {inverted && <p data-fixed-note="" className="mb-1.5 rounded-row bg-pill-amber px-3 py-2.5 text-base text-pill-amber-ink">{t.fixedNote}</p>}
 
       {mode === 'simulasi' ? (
-        <div data-card-result="navy" aria-live="polite" className="rounded-lg bg-secondary p-4 text-secondary-contrast">
+        <div data-card-result="navy" aria-live="polite" className="mt-1.5 rounded-lg bg-secondary p-4 text-secondary-contrast">
           <p className="text-md">{per}</p>
-          <p className="font-display text-[28px] font-extrabold leading-tight">{busy ? t.saving : result ?? '—'}</p>
+          {unavailable && message
+            ? <p data-card-unavailable="" className="text-lg font-bold">{message}</p>
+            : <p className="font-display text-[28px] font-extrabold leading-tight">{busy ? t.saving : result ?? '—'}</p>}
           {quote?.table && <p className="mt-1 text-sm opacity-90">{t.tableDate({ date: formatCalendarDay(quote.table.effectiveFrom, language) })}</p>}
         </div>
       ) : (
-        <div data-card-result="" aria-live="polite" className="border-t border-hairline pt-3">
-          <p className="text-md text-muted">{per}</p>
-          <p className="font-display text-[26px] font-extrabold leading-tight text-navy">{busy ? t.saving : result ?? '—'}</p>
-          {quote?.table && <p className="text-sm text-muted">{t.tableDate({ date: formatCalendarDay(quote.table.effectiveFrom, language) })}</p>}
-        </div>
+        <>
+          {/* P19.43-T1 AC-6: *Premi per tahun · Rp 6.138.000* — a grey result row, never an input (agreed 26 Nov). */}
+          <div data-card-result="" aria-live="polite" className="mt-1.5 flex min-h-12 items-center justify-between gap-3 rounded-row bg-hover-row px-3 py-2.5">
+            <span className="text-base font-semibold text-muted">{per}</span>
+            {unavailable && message
+              ? <span data-card-unavailable="" className="text-right text-md font-bold text-pill-amber-ink">{message}</span>
+              : <strong className="shrink-0 text-lg font-extrabold text-navy">{busy ? t.saving : result ?? '—'}</strong>}
+          </div>
+          {quote?.table && <p className="mt-1 text-sm text-muted">{t.tableDate({ date: formatCalendarDay(quote.table.effectiveFrom, language) })}</p>}
+        </>
       )}
     </article>
   );
 }
 
-/** A field's label over its control. */
-function Choice({ label, id, children }: { label: string; id: string; children: ReactNode }) {
+/** *KESEHATAN*, *JIWA · SYARIAH* as the card's grey line writes them: *Kesehatan*, *Jiwa · Syariah*. */
+export function categoryWords(label: string): string {
+  return label.toLowerCase().replace(/(^|·\s*)(\p{L})/gu, (_m, lead: string, letter: string) => `${lead}${letter.toUpperCase()}`);
+}
+
+/** A compact row's dropdown, where a choice has more than four answers (R3; D-38). */
+const MENU = 'min-h-11 w-[11.5rem]';
+
+/**
+ * **A small segmented control** (P19.43-T1 AC-6; §2.4 (2 Dec): *"segmented control, small"*): a radio group, 44px tall, the
+ * chosen one navy; a greyed one not tappable and said so to a screen reader.
+ */
+export function Segment({ labelledBy, options, value, onPick, disabled }: {
+  labelledBy: string; options: Option[]; value: string | null; onPick: (value: string) => void; disabled: boolean;
+}) {
   return (
-    <div className="flex flex-col gap-2">
-      <span id={id} className="text-sm font-semibold text-muted">{label}</span>
-      {children}
-    </div>
+    <span role="radiogroup" aria-labelledby={labelledBy} data-segment="" className="flex shrink-0 rounded-row bg-hover-row p-0.5">
+      {options.map((o) => {
+        const chosen = value === o.value;
+        return (
+          <button
+            key={o.value}
+            type="button"
+            role="radio"
+            aria-checked={chosen}
+            aria-disabled={!o.available || disabled || undefined}
+            onClick={() => { if (o.available && !disabled && !chosen) onPick(o.value); }}
+            className={cn(
+              'min-h-11 whitespace-nowrap rounded-md px-1.5 text-[13px] font-semibold',
+              chosen && o.available ? 'bg-secondary text-secondary-contrast' : 'text-navy',
+              !o.available && 'cursor-not-allowed text-muted opacity-40',
+            )}
+          >
+            {o.label}
+          </button>
+        );
+      })}
+    </span>
   );
 }
 
@@ -316,7 +399,7 @@ export function Buttons({ labelledBy, options, value, onPick, disabled }: {
 function Pick({ labelledBy, label, options, value, onPick, disabled }: {
   labelledBy: string; label: string; options: Option[]; value: string | null; onPick: (value: string) => void; disabled: boolean;
 }) {
-  if (options.length <= BUTTONS_MAX) return <Buttons labelledBy={labelledBy} options={options} value={value} onPick={onPick} disabled={disabled} />;
+  if (options.length <= BUTTONS_MAX) return <Segment labelledBy={labelledBy} options={options} value={value} onPick={onPick} disabled={disabled} />;
   const open = options.filter((o) => o.available);
   return (
     <PickerMenu
@@ -326,23 +409,26 @@ function Pick({ labelledBy, label, options, value, onPick, disabled }: {
       options={open.map((o) => ({ value: o.value, label: o.label }))}
       onChange={onPick}
       disabled={disabled || open.length === 0}
-      className="min-h-12 w-full"
+      className={MENU}
     />
   );
 }
 
 /** A round header icon, 40px drawn in a 44px target. */
-export function RoundIcon({ icon, tone, label, onClick, disabled = false }: {
+export function RoundIcon({ icon, tone, label, onClick, disabled = false, size = 'md' }: {
   icon: LineIconName; tone: 'primary' | 'navy' | 'alert'; label: string; onClick: () => void; disabled?: boolean;
+  /** `sm` (P19.43-T1 AC-6): the section card's 30px circle, still in a 44px target; the targets overlap by 12px. */
+  size?: 'md' | 'sm';
 }) {
   return (
     <button type="button" aria-label={label} title={label} onClick={onClick} disabled={disabled}
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full disabled:opacity-40">
+      className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-full disabled:opacity-40', size === 'sm' && '-mx-1.5')}>
       <span className={cn(
-        'flex h-10 w-10 items-center justify-center rounded-full bg-hover-row',
+        'flex items-center justify-center rounded-full bg-hover-row',
+        size === 'sm' ? 'h-[30px] w-[30px]' : 'h-10 w-10',
         tone === 'primary' ? 'text-primary-ink' : tone === 'alert' ? 'text-signal-red' : 'text-navy',
       )}>
-        <LineIcon name={icon} className="h-5 w-5" />
+        <LineIcon name={icon} className={size === 'sm' ? 'h-4 w-4' : 'h-5 w-5'} />
       </span>
     </button>
   );
@@ -370,7 +456,7 @@ function UpBox({ id, labelledBy, valueMinor, disabled, onCommit }: {
       onChange={(e) => setText(e.target.value.replace(/\D/g, ''))}
       onBlur={commit}
       onKeyDown={(e) => { if (e.key === 'Enter') commit(); }}
-      className="min-h-12 w-full rounded-pill border border-hairline bg-card px-4 text-lg font-bold text-navy"
+      className="min-h-11 w-[11.5rem] rounded-pill border border-hairline bg-card px-4 text-lg font-bold text-navy"
     />
   );
 }

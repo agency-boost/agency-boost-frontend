@@ -114,6 +114,13 @@ const config: Config = {
         },
         // WhatsApp's round button (UI-081; W1-B's `ContactButtons`).
         whatsapp: token('whatsapp'),
+        // P19.44-T5 AC-4 (P0-9): the segitiga asuransi's layer states — fill, stroke and words.
+        segitiga: {
+          covered: token('segitiga-covered'), 'covered-ink': token('segitiga-covered-ink'),
+          missing: token('segitiga-missing'), 'missing-ink': token('segitiga-missing-ink'),
+          none: token('segitiga-none'), 'none-line': token('segitiga-none-line'), 'none-ink': token('segitiga-none-ink'),
+          partial: token('segitiga-partial'), 'partial-ink': token('segitiga-partial-ink'),
+        },
         // The one ink, the desktop's row under the pointer, a divider between rows, the tree's lines, the Recruitment bar.
         ink: token('ink'),
         'hover-row': token('hover-row'),

@@ -165,6 +165,8 @@ const HELD_BACK: readonly [page: string, modules: readonly string[]][] = [
    */
   ['components/page.tsx', ['components/tour/tour-parts.tsx', 'components/tour/tour-context.tsx', 'lib/field-nav.ts']],
   ['components/lead-card.tsx', ['i18n/messages/fna.ts', 'lib/fna.ts', 'lib/proposals.ts']],
+  // P19.43-T2 (ADR-0303 §2): the card draws the document icon; its sheet — both sections, their reads — loads on the tap.
+  ['components/lead-card.tsx', ['components/lead-tools.tsx', 'components/ui/responsive-sheet.tsx']],
   ['app/(agent)/home/page.tsx', [
     'i18n/messages/unit-dashboard.ts', 'i18n/messages/proposal.ts', 'lib/proposals.ts', 'components/push/phone-app-cards.tsx',
     'components/gamification/streak-sheet.tsx', 'components/events/check-in-scan.tsx', 'components/home/event-now-card.tsx',
@@ -211,7 +213,8 @@ describe('a route loads at first only what its first paint draws (P18.11-T16, th
     const allowed: Record<string, readonly string[]> = {
       'components/tour/tour-state.ts': [],
       'lib/nav-rules.ts': [],
-      'i18n/messages/fna-pill.ts': ['i18n/catalogue.ts', 'i18n/kept.ts'],
+      // P19.43 (ADR-0303 §2): the card's icon words — `fna-pill.ts`'s place, the pill gone with it.
+      'i18n/messages/lead-tools.ts': ['i18n/catalogue.ts', 'i18n/kept.ts'],
       'components/events/check-in-toast.ts': ['i18n/catalogue.ts', 'i18n/messages/check-in.ts', 'lib/format.ts'],
     };
     for (const [module, may] of Object.entries(allowed)) {

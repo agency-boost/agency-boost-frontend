@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { atWidth, renderWithSession, stubFetch } from '@test/harness';
+import { formatMonthLong } from '@/lib/format';
 import { reportMonths } from '@/lib/kpm-report';
 import { KpmReportDialog } from './kpm-report-dialog';
 import { KpmReportSlot } from './kpm-report-slot';
@@ -15,15 +16,19 @@ vi.mock('@/lib/save-file', () => ({ saveFile: (...args: unknown[]) => saveFile(.
  * twelve before it, last month first — *Kirim ke owner* (the Super Admin's own WhatsApp with the link, nothing sent by the
  * app) and *Unduh PDF* (the file, saved). English is this spec's; the console reads in Indonesian by default.
  */
+/**
+ * The months as the dialog offers them today; the server's answer is for the chosen one, so the fixture follows the
+ * clock (it named 2026-10 and stopped matching once November was the last whole month, 2026-12-01).
+ */
+const { months, initial } = reportMonths();
 const KPM = { kpmId: 'kpm-0417', kpmName: 'BSD City Branch', companyName: 'Prudential' };
 const LINK = {
-  link: 'https://agencyboost.id/laporan-kpm/eyJ2IjoxLCJtIjoiMjAyNi0xMCJ9.c2ln', month: '2026-10', expiresAt: '2026-11-27T03:00:00.000Z',
+  link: 'https://agencyboost.id/laporan-kpm/eyJ2IjoxLCJtIjoiMjAyNi0xMCJ9.c2ln', month: initial, expiresAt: '2099-01-01T03:00:00.000Z',
   kpmName: 'BSD City Branch', kpmCode: '0417', companyName: 'Prudential', ownerName: 'Wilson Tanoto', ownerPhone: '0811 2000 300',
   owners: [{ userId: 'u-wilson', name: 'Wilson Tanoto', phone: '0811 2000 300' }],
 };
 /** The KPM page and the Dashboard know how many owners the KPM has: one, here, unless a case says otherwise. */
 const dialog = (onClose = vi.fn(), ownerCount: number | undefined = 1) => <KpmReportDialog {...KPM} ownerCount={ownerCount} onClose={onClose} />;
-const { months, initial } = reportMonths();
 
 beforeEach(() => saveFile.mockReset());
 afterEach(() => vi.unstubAllGlobals());
@@ -62,7 +67,7 @@ describe('P19.24-T2 the KPM report dialog', () => {
     const text = decodeURIComponent(opened.location.href.split('?text=')[1]);
     expect(text).toContain('Wilson Tanoto');
     expect(text).toContain(LINK.link);
-    expect(text).toContain('Oktober 2026');
+    expect(text).toContain(`${formatMonthLong(initial, 'id')} ${initial.slice(0, 4)}`);
     expect(opened.opener).toBeNull();
     expect(JSON.parse(String(calls[0].init.body))).toEqual({ month: initial });
     expect(await screen.findByText('WhatsApp is open for Wilson Tanoto. Send the message there.')).toBeInTheDocument();
