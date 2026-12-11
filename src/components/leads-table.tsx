@@ -43,7 +43,7 @@ type LeadsWords = MessagesOf<typeof leadsMessages.en>;
 
 /**
  * The order the table can be in, as `GET /leads` names it: the three headings that sort
- * (`Overall.html:2805-2813`), and registration, which the closed cards are asked for in.
+ * (the agent-app prototype at `:2805-2813`), and registration, which the closed cards are asked for in.
  */
 export type SortKey = Extract<NonNullable<LeadQuery['sort']>, 'name' | 'type' | 'status' | 'dateRegistered'>;
 
@@ -52,7 +52,7 @@ export type SortKey = Extract<NonNullable<LeadQuery['sort']>, 'name' | 'type' | 
  *
  * `null` asks `GET /leads` for no sort, and the server answers in the order the owner dragged their
  * leads into, a new one on top. It was the newest registration until then, which is where the prototype
- * opens (`Overall.html:5432`) and the order migration 0031 filled every list in, so nobody's list moved.
+ * opens (the agent-app prototype at `:5432`) and the order migration 0031 filled every list in, so nobody's list moved.
  * **A heading's third press comes back here**, and the card layout's sort offers it by name — and a sort
  * is for the visit: it is component state, so leaving the screen and coming back shows the saved order.
  */
@@ -72,7 +72,7 @@ export type Sort = { key: SortKey; dir: 'asc' | 'desc' } | null;
 const TABLE_MIN_REM = 58;
 
 /**
- * Eight widths and a fixed layout (`Overall.html:412`, `:426-435`). Without them a long remark
+ * Eight widths and a fixed layout (the agent-app prototype at `:412`, `:426-435`). Without them a long remark
  * widens its own column and every other cell moves. *Remarks* and *Next action* take what the other
  * six leave, so the table fills its box at every width it is drawn at and never asks for more — the
  * horizontal scroll the client asked to be rid of (2026-10-07).
@@ -122,13 +122,13 @@ export const SORT_CHOICES: readonly { sort: Sort; words: Exclude<keyof LeadsWord
 ];
 const sortValue = (sort: Sort) => (sort ? `${sort.key}:${sort.dir}` : 'saved');
 
-/** The table heading's look, on the card's two labels (`Overall.html:413-418`). */
+/** The table heading's look, on the card's two labels (the agent-app prototype at `:413-418`). */
 const CARD_LABEL = 'text-2xs font-semibold uppercase tracking-[0.03em] text-muted';
 
 /** In their own module since P19.16-T4 (`closed-leads.tsx`), for the coachee's *Leads* tab; re-exported for `/leads`. */
 export { ClosedLeads, type ClosedCard, type List } from '@/components/closed-leads';
 
-/** The row `+ Add lead` puts at the top, before it is a lead (`Overall.html:5689-5692`). */
+/** The row `+ Add lead` puts at the top, before it is a lead (the agent-app prototype at `:5689-5692`). */
 interface Draft {
   key: string;
   name: string;
@@ -153,9 +153,9 @@ const shortName = (t: LeadsWords): ApiError => ({
 });
 
 /**
- * The coaching card's own words for a name not given at all (`Overall.html:10894`), said where the
+ * The coaching card's own words for a name not given at all (the agent-app prototype at `:10894`), said where the
  * name is rather than in a toast: a refusal the reader has to act on stays beside what caused it
- * (`components-and-patterns.md`, *Toast*).
+ * (*Toast*).
  */
 const noName = (t: LeadsWords): ApiError => ({
   code: 'VALIDATION_FAILED',
@@ -164,7 +164,7 @@ const noName = (t: LeadsWords): ApiError => ({
 });
 
 /*
- * The coaching card's words for the two outcomes (`Overall.html:10867-10881`) are `t.outcomes`, and a lead's type is
+ * The coaching card's words for the two outcomes (the agent-app prototype at `:10867-10881`) are `t.outcomes`, and a lead's type is
  * named *Recruit*, not *Recruitment* (ADR-0161 §2), `t.types` — the stored value stays `recruitment`.
  */
 
@@ -220,7 +220,7 @@ const byRegisteredDesc = (a: Lead, b: Lead) =>
 /**
  * The leads table — `/leads`, and the coaching session's *Leads* card (P10.1-T4, P11-T8).
  *
- * **The prototype's table, as the client revised it on 2026-10-07** (`Overall.html:2787-2846`,
+ * **The prototype's table, as the client revised it on 2026-10-07** (the agent-app prototype at `:2787-2846`,
  * ADR-0108). No counts strip, no filter card and nothing under a lead's name (ADR-0062). What used to
  * be four glyphs and a *Registered* column is one ⋮ per lead, opening a menu: *Lead details*, the two
  * outcomes, and *Delete*. The details — phone, email, where they came from, when the lead was
@@ -269,14 +269,14 @@ export function LeadsTable({
   onWrite,
 }: {
   /**
-   * The coaching card's search box and type filter in place of the count (`Overall.html:4258-4266`).
+   * The coaching card's search box and type filter in place of the count (the agent-app prototype at `:4258-4266`).
    * `/leads` keeps its count and has its own filter bar above it since P18.7-T4 — search, *Type* and
    * *Status* (AC-2) — so this is the coaching card's toolbar, and nothing more.
    */
   filters?: boolean;
   /**
    * Whether *Delete* is in the ⋮ menu at all. The coaching card has none — its rows end in Won and
-   * Lost (`Overall.html:10809-10812`) — and `lead:delete` is the owner's alone, never the coach's
+   * Lost (the agent-app prototype at `:10809-10812`) — and `lead:delete` is the owner's alone, never the coach's
    * (roles-and-permissions §3.7), so P11-T8 turns it off. `/leads` keeps it.
    */
   offerDelete?: boolean;
@@ -292,12 +292,12 @@ export function LeadsTable({
    */
   owner?: string;
   /**
-   * A finalized session's lock (`Overall.html:1389-1417`): nothing on the card writes. The cells hold
+   * A finalized session's lock (the agent-app prototype at `:1389-1417`): nothing on the card writes. The cells hold
    * still, *+ Add lead* goes, the ⋮ menu offers *Lead details* alone and the dialog reads, the search
    * and the filter rest, and a closed lead cannot be moved back. The closed lists still read.
    */
   readOnly?: boolean;
-  /** The prototype's toast after a write lands (`Overall.html:10835-10901`): a stage, a type, an outcome, an add. */
+  /** The prototype's toast after a write lands (the agent-app prototype at `:10835-10901`): a stage, a type, an outcome, an add. */
   onNotice?: (message: string) => void;
   /** After any write lands — the session re-reads what it derives from the leads. */
   onWrite?: (lead: Lead) => void;
@@ -491,7 +491,7 @@ export function LeadsTable({
    * The two closed cards, loaded the same way (AC-4), once — **each on its own.**
    *
    * **Every closed lead, and *See all n* gone.** The prototype prints both lists whole
-   * (`Overall.html:5568-5592`); they were five each with a link into a filter this screen no longer
+   * (the agent-app prototype at `:5568-5592`); they were five each with a link into a filter this screen no longer
    * has. A lead closed or reopened here moves between the lists without asking again. A card that
    * fails says so in its own place, and the other stands: one list the server could not answer is
    * no reason to hide the one it did.
@@ -745,7 +745,7 @@ export function LeadsTable({
    * Changing the ladder clears the rung and the commitment, so it asks first (I-105).
    *
    * The two pipelines share no stage and the server clears both — the prototype does the same
-   * (`Overall.html:5604-5609`) and does it silently, which is the part not reproduced. Only worth
+   * (the agent-app prototype at `:5604-5609`) and does it silently, which is the part not reproduced. Only worth
    * asking when there is something to lose.
    */
   function changeType(row: Lead, next: '' | LeadType) {
@@ -758,14 +758,14 @@ export function LeadsTable({
     void writeType(row, type);
   }
 
-  /** The type, and the prototype's *"{name} moved to Sales."* once it lands (`Overall.html:10837`). */
+  /** The type, and the prototype's *"{name} moved to Sales."* once it lands (the agent-app prototype at `:10837`). */
   async function writeType(row: Lead, type: LeadType | null) {
     await saveField(row, 'type', (version) => updateLead(row.id, { type }, version), { moves: ['type', 'status'] }, (saved) => {
       if (saved.type) onNotice?.(t.notices.movedTo({ name: saved.name, type: t.types[saved.type] }));
     });
   }
 
-  /** The stage, and *"{name}'s status updated to "{stage}"."* once it lands (`Overall.html:10835`). */
+  /** The stage, and *"{name}'s status updated to "{stage}"."* once it lands (the agent-app prototype at `:10835`). */
   async function writeStatus(row: Lead, code: string) {
     await saveField(row, 'status', (version) => setLeadStatus(row.id, code, version), { moves: ['status'] }, (saved) => {
       const label = ladderFor(saved.type).find((s) => s.code === saved.statusCode)?.label;
@@ -873,7 +873,7 @@ export function LeadsTable({
   /**
    * A heading sorts ascending, then descending, then **back to the saved order** — the order the table
    * opens on, which no heading names (P18.5-T7; the newest registration until then, ADR-0108 §4). A new
-   * column starts ascending, as the prototype does (`Overall.html:5694-5707`). Nothing a heading does
+   * column starts ascending, as the prototype does (the agent-app prototype at `:5694-5707`). Nothing a heading does
    * is saved.
    */
   const sortable = (label: string, key: SortKey): Column => ({
@@ -1036,7 +1036,7 @@ export function LeadsTable({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [expandedFor]);
 
-  /** Enter finishes a remark or a note rather than starting a second line (`Overall.html:5642-5650`). */
+  /** Enter finishes a remark or a note rather than starting a second line (the agent-app prototype at `:5642-5650`). */
   const finishOnEnter = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -1162,7 +1162,7 @@ export function LeadsTable({
       ) : null,
 
       /*
-       * **The name, and nothing else** (P10.1-T4 AC-1, `Overall.html:5510-5512`). The prototype gives
+       * **The name, and nothing else** (P10.1-T4 AC-1, the agent-app prototype at `:5510-5512`). The prototype gives
        * the box no label; it gets a name a screen reader can say and nothing a reader can see.
        */
       name: (heading = false) => (
@@ -1195,7 +1195,7 @@ export function LeadsTable({
 
       /*
        * **The word is coloured and the cell is not** (F-73). `.type-badge-select` colours the words on
-       * the cell's transparent ground (`Overall.html:476-477`), and an unchosen type is the grey,
+       * the cell's transparent ground (the agent-app prototype at `:476-477`), and an unchosen type is the grey,
        * normal-weight placeholder (`:473`) — so Type reads as a word and Status, beside it, as a box.
        * Client, 2026-10-01: Type must not look like Status.
        *
@@ -1238,9 +1238,9 @@ export function LeadsTable({
 
       /*
        * **Tinted by where the stage sits on its own ladder** (`statusStyle()`,
-       * `Overall.html:5463-5478`), with navy words: not even amber-ink clears 4.5:1 on the mid-rung's
+       * the agent-app prototype at `:5463-5478`), with navy words: not even amber-ink clears 4.5:1 on the mid-rung's
        * 13% amber tint (F-71). Until there is a ladder there is nothing to choose from, and the one
-       * option says why (`Overall.html:5447-5455`); the server refuses a stage without one either way.
+       * option says why (the agent-app prototype at `:5447-5455`); the server refuses a stage without one either way.
        */
       status: (
         <InlineSaveField status={inline.statusOf(saveKey(row, 'status'))} label={saveLabel(t.columns.status)}>
@@ -1441,7 +1441,7 @@ export function LeadsTable({
     return (
       <Fragment key={keyFor[entry.lead.id] ?? entry.lead.id}>
         <Row {...dropTarget(entry.lead.id, entry.isDraft)} className={dropLook(entry.lead.id)}>
-          {/* `.row-num` is grey and semibold (`Overall.html:451`) — a quiet ordinal, its handle before it. */}
+          {/* `.row-num` is grey and semibold (the agent-app prototype at `:451`) — a quiet ordinal, its handle before it. */}
           <Cell className="font-semibold text-muted">
             {c.handle ? <span className="flex items-center gap-0.5">{c.handle}{n}</span> : n}
           </Cell>
@@ -1481,7 +1481,7 @@ export function LeadsTable({
    * One lead as a card, where the table does not fit (P13.1-T4 AC-7, ADR-0108 §6).
    *
    * **The table's row, stacked, in the prototype's own idiom**: the closed card's row padding and
-   * hairline (`Overall.html:516-519`), the name as its title, the two pipeline words side by side, and
+   * hairline (the agent-app prototype at `:516-519`), the name as its title, the two pipeline words side by side, and
    * the table's own heading style over the two boxes a reader writes in. Those two labels are the
    * column headings the card has no row for; each control's accessible name already carries them, so
    * they are hidden from a screen reader rather than said twice.
@@ -1673,7 +1673,7 @@ export function LeadsTable({
   }
 
   const empty = (
-    /* The coaching card has one empty line whatever narrowed it (`Overall.html:10815`). */
+    /* The coaching card has one empty line whatever narrowed it (the agent-app prototype at `:10815`). */
     <EmptyState
       variant={narrowed ? 'filtered' : 'empty'}
       title={narrowed || owner ? t.noneMatch : t.noneYet}
@@ -1704,7 +1704,7 @@ export function LeadsTable({
   /**
    * **`/leads`' search and its two filters, above the list at every size** (P18.7-T4 AC-2, AC-5; ADR-0167 §4).
    *
-   * The coaching card's own controls and words (`Overall.html:4258-4266`) — *Search leads…*, *All types* —
+   * The coaching card's own controls and words (the agent-app prototype at `:4258-4266`) — *Search leads…*, *All types* —
    * with a *Status* filter beside them, and nothing else: the search is sent once the typing settles, each
    * filter as it is chosen, and the server answers them (`GET /leads` `search`, `type`, `statusCode`), so the
    * count and *Show more* are the narrowed list's. *Status* offers the ladder of the type chosen, or both
@@ -1765,7 +1765,7 @@ export function LeadsTable({
       <>
         {filters ? (
           <div className="mb-3 flex flex-wrap items-center gap-2.5">
-            {/* A finalized session rests them at 0.6, as the prototype's lock does (`Overall.html:1416-1417`). */}
+            {/* A finalized session rests them at 0.6, as the prototype's lock does (the agent-app prototype at `:1416-1417`). */}
             <TextInput
               type="search"
               aria-label={t.search}
@@ -1790,7 +1790,7 @@ export function LeadsTable({
             {!readOnly && <Button ref={addButton} onClick={addLead}>{t.add}</Button>}
           </div>
         ) : (
-          /* The prototype's toolbar: the count, and the screen's one action (`Overall.html:2791-2794`). */
+          /* The prototype's toolbar: the count, and the screen's one action (the agent-app prototype at `:2791-2794`). */
           <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             {/* Narrowed, the count is what matched — the whole list is not on the screen (P18.7-T4 AC-2). */}
             <p className="text-sm text-muted">{t.count({ n: open.total, narrowed })}</p>
@@ -1822,7 +1822,7 @@ export function LeadsTable({
           <DataTable caption={caption} columns={columns} density="compact" widths={owner ? WIDTHS : WIDTHS_WITH_HANDLES}>
             {rows.length === 0 ? (
               <Row>
-                {/* Inside the table card, under its headings, as `.empty-state` is (`Overall.html:2818`). */}
+                {/* Inside the table card, under its headings, as `.empty-state` is (the agent-app prototype at `:2818`). */}
                 <Cell colSpan={columns.length}>{empty}</Cell>
               </Row>
             ) : rows.map(renderRow)}
@@ -1878,9 +1878,9 @@ export function LeadsTable({
           />
         )}
 
-        {/* The prototype's own questions (`Overall.html:5666-5675`), each naming what its button does (F-72). */}
+        {/* The prototype's own questions (the agent-app prototype at `:5666-5675`), each naming what its button does (F-72). */}
         {/*
-          * In a session, the coaching card's own question and sentence (`Overall.html:10867-10870`):
+          * In a session, the coaching card's own question and sentence (the agent-app prototype at `:10867-10870`):
           * *Mark as Won?*, and where the lead goes. Its button says what it does, as every `Dialog`'s does,
           * where the prototype's says *Confirm*.
           */}
@@ -1907,7 +1907,7 @@ export function LeadsTable({
 
         {/*
           * *Delete {name}?* — the prototype's question without *permanently* and *can't be undone*
-          * (`Overall.html:5661`), which would both be false: deleting is soft and audited (I-101).
+          * (the agent-app prototype at `:5661`), which would both be false: deleting is soft and audited (I-101).
           */}
         <Dialog
           open={confirmDelete !== null}
@@ -2005,7 +2005,7 @@ export async function loadClosed(
 /**
  * Where this stage sits on **its own** ladder, as a tint.
  *
- * `statusStyle()` (`Overall.html:5463-5478`): the first rung is alert, the last is success, and a rung
+ * `statusStyle()` (the agent-app prototype at `:5463-5478`): the first rung is alert, the last is success, and a rung
  * in between wears its ladder's colour, amber for sales and navy-soft for recruitment. The text stays
  * navy and only the ground changes (F-71); the stage name is in the box either way.
  */

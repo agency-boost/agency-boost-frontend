@@ -10,7 +10,7 @@ const PILL: Record<PillTone, { box: string; dot: string }> = {
 };
 
 /**
- * **The fit pill** (`.fit-pill`, `Overall.html:2442-2450`): a dot and a word. **The verdict is the word**
+ * **The fit pill** (`.fit-pill`, the agent-app prototype at `:2442-2450`): a dot and a word. **The verdict is the word**
  * — *Good fit*, *Check fit*, *In run-off*, *From catalog* — and the tint repeats it, never replaces it
  * (P14-T8 AC-11). Each tone clears 4.5:1 on its own wash (`product-catalog.spec.ts`).
  */
@@ -30,7 +30,7 @@ export function FitPill({ label, tone }: { label: string; tone: PillTone }) {
 }
 
 /**
- * **The result's head** (D-components; `.match-head`, `Overall.html:9678-9686`, styles `:2433-2441`): the
+ * **The result's head** (D-components; `.match-head`, the agent-app prototype at `:9678-9686`, styles `:2433-2441`): the
  * tag above, the title, the tagline, and the pill to the right.
  *
  * Props only, so the Recruitment Attack Plan (**P17-T3**, its second user) heads a candidate's result with

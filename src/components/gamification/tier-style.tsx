@@ -4,7 +4,7 @@ import type { TierCode } from '@/lib/gamification';
 /**
  * **A tier's look** (P19.35; R6): Bronze flat beige; Silver and Gold a simple two-colour gradient with black words;
  * **Platinum dark graphite** and **Diamond deep blue** with white words — the two with a soft diagonal sheen, Diamond's
- * with a light sparkle. Tokens only (`tokens.md`, *Gamification tokens*); whole class names, for the compiler.
+ * with a light sparkle. Tokens only (*Gamification tokens*); whole class names, for the compiler.
  */
 export const TIER_CARD: Record<TierCode, string> = {
   BRONZE: 'bg-gradient-to-br from-tier-bronze-from to-tier-bronze-to text-ink',

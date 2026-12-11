@@ -11,7 +11,7 @@ import { isSectionSlug } from '@/lib/advanced-analytics-page';
  * target field, no *Mulai survei*, no *Unggah data* — and the survey sections as summaries (A-R9).
  *
  * *Lihat sebagai KPM*'s third tab (`/admin/tenants/[kpmId]/analytics?tab=advanced`), in a module of its own so the page
- * loads it only when the tab is chosen (the bundle, 2026-11-06; `performance-and-scale.md`).
+ * loads it only when the tab is chosen (the bundle, 2026-11-06).
  */
 export function LookAsAdvancedTab({ kpmId, section }: { kpmId: string; section: string | undefined }) {
   const { shell, error } = useAdvancedAnalyticsShell(kpmId);

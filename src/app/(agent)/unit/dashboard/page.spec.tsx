@@ -549,7 +549,7 @@ describe('the Unit Dashboard (P15-T2; UI V1, Phase 18.11 T4)', () => {
 
 /*
  * **P19.8-T4 — the owner's mobile review, the Overview's period and the three tabs through axe** (AC-12, AC-13, AC-15;
- * MOB UI-171; ADR-0227 §2; `unit-mobile-stopmotion-2026-11-07.html`, each `?tab=`).
+ * MOB UI-171; ADR-0227 §2; the 7 November unit mobile stop motion, each `?tab=`).
  */
 describe('P19.8-T4 the three tabs on a phone', () => {
   afterEach(() => vi.unstubAllGlobals());

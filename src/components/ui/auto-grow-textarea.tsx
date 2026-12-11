@@ -7,7 +7,7 @@ import { Textarea } from './field';
  * A text cell that starts one line tall and grows to what is in it.
  *
  * The prototype's remarks cell is `<textarea rows="1">` resized to its own `scrollHeight` on every
- * input (`Overall.html:5556-5559`), with `resize:none;overflow:hidden` so the handle and the scrollbar
+ * input (the agent-app prototype at `:5556-5559`), with `resize:none;overflow:hidden` so the handle and the scrollbar
  * never appear. In a table that matters: a fixed two-row box wastes a row on every lead with no
  * remark and hides the second half of every long one.
  *

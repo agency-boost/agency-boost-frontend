@@ -50,7 +50,7 @@ type CampaignType = 'seasonal' | 'structural';
 const TYPES: readonly CampaignType[] = ['seasonal', 'structural'];
 
 /**
- * **Campaigns** (`/campaigns`, and its dialog at `/campaigns/[campaignCode]`; `Overall.html:3664-3702`, CSS
+ * **Campaigns** (`/campaigns`, and its dialog at `/campaigns/[campaignCode]`; the agent-app prototype at `:3664-3702`, CSS
  * `:1857-1975`, logic `:7920-8243`; P18.2-T7).
  *
  * **It lives in the route's layout**, so it stays mounted while a campaign's dialog opens and closes at its

@@ -7,7 +7,7 @@ import { useMessages } from '@/i18n/language-provider';
 import { eventsMessages } from '@/i18n/messages/events';
 
 /**
- * **KPM Events** (`/events`, and an event's modal at `/events/[eventId]`; `Overall.html:3423-3448`, title
+ * **KPM Events** (`/events`, and an event's modal at `/events/[eventId]`; the agent-app prototype at `:3423-3448`, title
  * `:10413`; P18.2-T5).
  *
  * **A layout, so the list is mounted once** for both addresses: opening an event pushes the modal's

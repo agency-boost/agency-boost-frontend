@@ -25,7 +25,7 @@ export const TitledPageContext = createContext(false);
 /**
  * A client-side gate. It decides what to *render*, and nothing more — every API call it
  * wraps is authorized again on the server. A screen protected only here is a blocking
- * defect (docs/00-product/roles-and-permissions.md).
+ * defect.
  *
  * `permission` is checked against the permissions the server resolved for this request,
  * so a revoked grant disappears on the next /auth/me rather than at token refresh.

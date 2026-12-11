@@ -57,7 +57,7 @@ type Chosen = { kind: 'kpm'; kpm: SheetKpm } | { kind: 'new' } | null;
 type Words = MessagesOf<AddUserWords>;
 
 /*
- * **The sheet's own type scale** (P19.28-T2 AC-7; ADR-0283 §4; `tokens.md`, *The phone type scale*): title 18/800 ·
+ * **The sheet's own type scale** (P19.28-T2 AC-7; ADR-0283 §4; *The phone type scale*): title 18/800 ·
  * field label 13/600 · field value 16/500 · name 15/700 caps · meta 13/400 grey · chips 14/600 · main button 15/700 ·
  * initials 12/700. Written once, here, and nowhere else in the sheet.
  */

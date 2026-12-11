@@ -487,7 +487,7 @@ export const removeMember = (
 /**
  * What a role change means for the person.
  *
- * Taken from the prototype verbatim (`Overall.html:9043-9045`) — including the part that
+ * Taken from the prototype verbatim (the agent-app prototype at `:9043-9045`) — including the part that
  * matters most, that nobody moves.
  *
  * **`viewer` is required, not defaulted**, because two of the prototype's three sentences

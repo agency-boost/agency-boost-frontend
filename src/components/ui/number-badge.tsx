@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
  * The small outlined circle carrying an activity's display number, or a goal step's.
  *
  * **Outlined, not filled.** The prototype draws it as `1.5px solid var(--navy)` over the card
- * (`Overall.html:637-640` for a step head, `:121-124` for an activity row) — a quiet ordinal beside
+ * (the agent-app prototype at `:637-640` for a step head, `:121-124` for an activity row) — a quiet ordinal beside
  * the thing it numbers. Two screens had hand-rolled it and the second one inverted it to a filled
  * navy disc with white 10px text, which reads as a badge announcing something rather than a number.
  *

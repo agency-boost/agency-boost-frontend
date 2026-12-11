@@ -23,8 +23,8 @@ afterEach(() => {
 });
 
 /**
- * **P19.8-T2 — Home, as the owner approved it on 7 November** (`revisions/2026-11-09/`; ADR-0228; MOB UI-163 to UI-170;
- * `home-mobile-stopmotion-2026-11-07.html`): the order, *Tim saya* gone, the button row, six tiles by role, the event's
+ * **P19.8-T2 — Home, as the owner approved it on 7 November** (the 9 Nov revision; ADR-0228; MOB UI-163 to UI-170;
+ * the 7 November home mobile stop motion): the order, *Tim saya* gone, the button row, six tiles by role, the event's
  * detail over Home, *Laporan aktivitas tim*. A phone at 375 and 360 unless a test says otherwise.
  */
 

@@ -2560,7 +2560,7 @@ describe('P18.10-T3 AC-5 the calendar in Indonesian', () => {
 });
 
 /**
- * **UI V1, 2026-10-30 — UI-104, Calendar** (the owner's brief; `functional/calendar.md`, *UI V1*): each *Done when*,
+ * **UI V1, 2026-10-30 — UI-104, Calendar** (the owner's brief; *UI V1*): each *Done when*,
  * named with the ticket. Today is Monday 28 Sep 2026 in these doubles; a lead's next action and a coaching action item
  * are due that day, an event joined on Wednesday 13:00–15:00.
  */
@@ -3051,7 +3051,7 @@ describe('UI-104 — Calendar: auto items, Tugas, 3 Hari, the coaching button, t
 
 /**
  * **Phase 19.1 — P19.1-T3, Calendar** (UI-117 to UI-120, UI-144; the 6 Nov handover's UI-154 and UI-156;
- * `functional/calendar.md`, *November 2026*): one toolbar in every view and at every size, one time grid for 3 Hari and
+ * *November 2026*): one toolbar in every view and at every size, one time grid for 3 Hari and
  * Week, *Tugas* blue, today shaded on a phone and circled from 768px (OD-252), the default view by size and the last
  * one remembered, the merged empty days, and *+ Event baru*'s layout. jsdom is a laptop unless `atWidth` says otherwise.
  * Today is Monday 28 Sep 2026, 09:45 in the office, in these doubles.
@@ -3444,8 +3444,8 @@ describe('P19.1-T3 — Calendar: one toolbar, one time grid, Tugas blue, today',
 });
 
 /**
- * **P19.8-T3 — the Calendar on a phone, as the owner approved it on 7 November** (`revisions/2026-11-09/`, the brief's
- * *Calendar*, MOB UI-171 to UI-175, `calendar-mobile-stopmotion-2026-11-07.html`; ADR-0226, ADR-0227). Each AC at 375px
+ * **P19.8-T3 — the Calendar on a phone, as the owner approved it on 7 November** (the 9 Nov revision, the brief's
+ * *Calendar*, MOB UI-171 to UI-175, the 7 November calendar mobile stop motion; ADR-0226, ADR-0227). Each AC at 375px
  * and 360px, the two widths the review walked.
  */
 describe('P19.8-T3 — Calendar: the header controls, 3 Hari at the top, today one stripe, the 46px column, one way to compare', () => {

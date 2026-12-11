@@ -27,7 +27,7 @@ import {
 } from '@/lib/join';
 
 /**
- * Register KPM (`Overall.html:3480-3509`).
+ * Register KPM (the agent-app prototype at `:3480-3509`).
  *
  * Two prototype defects are not reproduced. Selecting an office there only hides the
  * search card and never updates the summary band, so the screen keeps claiming the old

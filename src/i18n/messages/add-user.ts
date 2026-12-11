@@ -6,7 +6,7 @@ import { kept } from '@/i18n/kept';
  * (`components/admin/add-user-sheet.tsx`) with *Pilih KPM* and *＋ KPM baru* inside it, the messages WhatsApp opens with
  * (`lib/add-user.ts`), the page the invitation link opens (`app/user-invite/[token]`), and *KPM baru*'s owner picker.
  *
- * **The Indonesian is the stop motion's, verbatim** (`superadmin-flows-stopmotion-2026-11-22.html`, `tambahSheet`,
+ * **The Indonesian is the stop motion's, verbatim** (the 22 November superadmin flows stop motion, `tambahSheet`,
  * `pilihKPM`, `masukkan`; side-by-side screens 2, 4, 4b, 4c): *Nama lengkap*, *Nomor WhatsApp*, *Email · opsional*,
  * *Pilih KPM*, *Peran*, *Leader*, *Jadikan KPM Owner*, *Tambah & kirim undangan WhatsApp*, *Cari nama KPM atau kode*,
  * *KPM baru* · *Belum ada KPM untuk orang ini*, *Ganti*, *Nama KPM* · *Contoh: Bintaro Branch*, *Perusahaan* · *Pilih

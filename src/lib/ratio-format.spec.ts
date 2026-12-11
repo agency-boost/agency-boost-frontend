@@ -5,7 +5,7 @@ import {
 } from '@/lib/ratio-format';
 
 /*
- * P4-T25. Each of the five seeded benchmarks written the way `metrics-and-definitions.md`
+ * P4-T25. Each of the five seeded benchmarks written the way the metric registry
  * states it — the defect was that the screens printed `0.15` for a success rate. The client's
  * benchmarks since ADR-0160 §2, and *Set appointment to meeting* a percent. **As typed since
  * ADR-0174 §2** (P18.9-T3 AC-2): *30%*, never *30,0%*; a number keeps its two places.

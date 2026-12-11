@@ -7,7 +7,7 @@ import { makeMe } from './harness';
 /**
  * The calendar's doubles, shared by its page spec and the screens' axe pass. The week is the
  * prototype's own — Monday, 28 Sep to Minggu, 4 Okt 2026, today the Monday — and the people are the
- * seed's (`functional/calendar.md`, *Seed*): Agus the AB, Sari the AAB, Rina and Indah his and her
+ * seed's (*Seed*): Agus the AB, Sari the AAB, Rina and Indah his and her
  * agents.
  */
 

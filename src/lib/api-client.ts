@@ -90,7 +90,7 @@ export class ApiRequestError extends Error {
 }
 
 /*
- * **A busy minute is not a signed-out one** (P19-T5 AC-1; UI-125, `revisions/2026-11-03/…ui-report-full…`): a `429`, a
+ * **A busy minute is not a signed-out one** (P19-T5 AC-1; UI-125, the full UI report): a `429`, a
  * proxy or server briefly unavailable (`502`, `503`, `504`), or a request that never arrived, says *not now* — never
  * *not you*. The refresh (`refreshOnce`) and the session's read (`SessionProvider`) try again on these, waiting the
  * server's `retryAfterSeconds` where it says one (the API's `429`) and backing off otherwise, before they give up; and

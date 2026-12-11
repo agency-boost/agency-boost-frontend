@@ -3,13 +3,13 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Settings › Events, in words** (P18.10-T4, events, campaigns and the calendar; `functional/events.md`,
- * `functional/tenant-config.md`): the screen's line, its two tabs, an event's row and its phase, the add-and-edit panel,
+ * **Settings › Events, in words** (P18.10-T4, events, campaigns and the calendar):
+ * the screen's line, its two tabs, an event's row and its phase, the add-and-edit panel,
  * the event types' list and form, and the toolbar. The frame every settings screen draws, and its shared controls —
  * *Save*, *Cancel*, *Edit*, *Archive*, *Restore*, *Show archived*, *Code*, *Name* — are `settings.ts`'; *View feedback*
  * and what it opens are `events-office.ts`'.
  *
- * **English is the source**, as built (the prototype's *Events* settings is a table of `alert()`s, `KPM_Owner.html:1647-1662`).
+ * **English is the source**, as built (the prototype's *Events* settings is a table of `alert()`s, the KPM Owner prototype at `:1647-1662`).
  * The Indonesian is the approved glossary's — *Judul · Jenis · Deskripsi* (§B.4), *Akan datang · Sudah lewat* (§B.3),
  * *KPM ini* and *KPM* for *office* (§B.9) — with what it lacked proposed in the glossary for approval's §B.10. **Kept**
  * (§A): the title and its two tabs, *event* (§A.6), *leader*. **Typed content stays as typed**: an event's title, blurb

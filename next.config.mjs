@@ -6,7 +6,7 @@ const BUCKET_NAME = /^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$/;
 /**
  * **The bucket whose files the app may frame** (P19.6-T2, ADR-0217 §6): the deployment's own — production's or
  * staging's, by `NEXT_PUBLIC_APP_ENV`, from `DEPLOY_TARGETS` — and elsewhere `NEXT_PUBLIC_STORAGE_BUCKET`, a developer's
- * own bucket (`local-development.md`). `null` with neither, or with a value that is no bucket's name: local development
+ * own bucket. `null` with neither, or with a value that is no bucket's name: local development
  * without storage (ADR-0153 §6), where nothing is framed.
  *
  * @param {Record<string, string | undefined>} env
@@ -20,7 +20,7 @@ export function storageBucketFor(env) {
 }
 
 /**
- * **The app's Content-Security-Policy** (P19.6-T2, ADR-0217 §6; `security-and-privacy.md`), on every path:
+ * **The app's Content-Security-Policy** (P19.6-T2, ADR-0217 §6), on every path:
  *
  * - `frame-src` admits **this environment's bucket's path, not the bare host**, so a page frames this bucket's files —
  *   an HTML lesson or page, inside `SandboxedDocument`'s `sandbox="allow-scripts"` — and no other bucket on Google's

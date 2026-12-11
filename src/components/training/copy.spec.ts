@@ -8,7 +8,7 @@ import { catalogueTexts, parse, renderable, sourceFiles, SRC } from '@test/copy-
  * **Training's own strings** (P18.2-T1 AC-10, T4 AC-2; the contract's *Module strings*): none of OD-39's
  * six words — *office*, *KPM*, *reports to*, *tagged to*, *untagged*, *unassigned* — no phase, and, per
  * OD-150 (ADR-0140), no promise of the reader's *Skill Tracker*, which the prototype's two footers made
- * (`Overall.html:3730`, `:3763`) and nothing keeps. The office's own words (a category's label and
+ * (the agent-app prototype at `:3730`, `:3763`) and nothing keeps. The office's own words (a category's label and
  * description) arrive as data and are the office's.
  *
  * Read from the syntax tree, as the phase and permission scans are, so a comment never counts. A literal

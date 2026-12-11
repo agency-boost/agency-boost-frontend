@@ -8,7 +8,7 @@ import type {
  * **The proposal's fixtures** (P19.7-T2; *P19.14*): Rina, an Agent of 0417, with the proposal grants; her leads — one
  * with an earlier proposal's client to start from; a catalogue of Prudential products as `GET /proposals/catalog`
  * answers them, a syariah one, an `up_premium` one with pay terms and one out of the client's age (demo figures, not
- * Prudential's); and a proposal as every route answers it — shaped as `functional/proposal.md`'s *Data contract*.
+ * Prudential's); and a proposal as every route answers it — shaped as the API's *Data contract*.
  */
 
 export const PROPOSAL_PERMISSIONS = [

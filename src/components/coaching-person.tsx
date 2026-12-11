@@ -22,7 +22,7 @@ import {
 import { useSession } from '@/lib/session';
 
 /**
- * The person shell (`Overall.html:3969-3995`, P11-T7): one coachee's page — the way back, who they are, and the tabs.
+ * The person shell (the agent-app prototype at `:3969-3995`, P11-T7): one coachee's page — the way back, who they are, and the tabs.
  *
  * **UI V1 (UI-029, UI-030, UI-031, UI-041)**: one header — below 1024px a 48px row, *‹*, the 36px avatar and the name
  * with its line *directly under it*, never beside it; from 1024px the way back, the avatar, the name and *ID | EN* as
@@ -233,7 +233,7 @@ function isArchivePath(pathname: string | null, membershipId: string): boolean {
 }
 
 /**
- * `.back-link` (`Overall.html:1080`, `:3970`, `:4385`): back to the roster, *Coaching Session*, or to where `href`
+ * `.back-link` (the agent-app prototype at `:1080`, `:3970`, `:4385`): back to the roster, *Coaching Session*, or to where `href`
  * names, called `to`.
  */
 export function BackLink({ href = '/coaching', to }: { href?: string; to?: string }) {
@@ -260,7 +260,7 @@ export function useLeadsSomebody(): boolean {
 /**
  * The way back from a coaching page that is not a person's tabs (F4 of P11's final walk): the roster,
  * for a reader who leads somebody; for anybody else, whose roster is empty, their own coaching, under
- * the name the prototype gives the way there, *My Coaching Notes* (`Overall.html:3958`).
+ * the name the prototype gives the way there, *My Coaching Notes* (the agent-app prototype at `:3958`).
  */
 function WayBack() {
   const t = useMessages(coachingMessages).roster;
@@ -324,7 +324,7 @@ export function backFrom(search: string): string | null {
 }
 
 /**
- * The avatar, the name and the line under it (`.person-header`, `Overall.html:3972-3979`, `:4387-4394`),
+ * The avatar, the name and the line under it (`.person-header`, the agent-app prototype at `:3972-3979`, `:4387-4394`),
  * with whatever goes on the right. The name is an `<h2>` under the page's own title, or with `title` **the page's
  * title**, its `<h1>` (the person shell's, P18.7-T7 AC-2) — drawn the same either way. `line` is `null`
  * for a person whose rung the reader is not told: the archive a former coach reads (ADR-0082).
@@ -395,7 +395,7 @@ export interface CoachingTabItem {
 }
 
 /**
- * The tab bar (`.toptabbar`, `Overall.html:1095-1103`): the person shell's, and `/coaching/me`'s, whose
+ * The tab bar (`.toptabbar`, the agent-app prototype at `:1095-1103`): the person shell's, and `/coaching/me`'s, whose
  * first two tabs open the reader's own screens (P11-T10). `RouteTabs`' underline idiom, because each tab
  * is an address — links in a `nav`, the current one carrying `aria-current`.
  *

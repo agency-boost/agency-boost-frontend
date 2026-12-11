@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Changing who somebody reports to** (P19.12-T4; ADR-0247; `functional/org-hierarchy.md`, *Changing a leader*): the
+ * **Changing who somebody reports to** (P19.12-T4; ADR-0247; *Changing a leader*): the
  * shared leader picker (`components/leader-picker.tsx`) — *Pindahkan ke leader lain* on *Tim Anda*, *Ganti* on the member
  * page's *Melapor ke* — and the line a waiting move leaves on a *Tim Anda* row.
  *

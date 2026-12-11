@@ -46,7 +46,7 @@ const lastRead = (calls: { url: string }[]) => new URL(calls
 
 /**
  * The coaching card's toolbar (P10.1-T4 AC-12): the same table, with the prototype card's own search
- * box, type filter and *+ Add lead* (`Overall.html:4258-4266`), and no 🗑 (`:10809-10812`). `/leads`
+ * box, type filter and *+ Add lead* (the agent-app prototype at `:4258-4266`), and no 🗑 (`:10809-10812`). `/leads`
  * never turns either on — its own spec pins that — so this is where the mode P11-T8 mounts is
  * exercised.
  */

@@ -16,7 +16,7 @@ afterEach(() => vi.unstubAllGlobals());
 
 const ok = { body: {} };
 
-describe('the calendar’s calls (functional/calendar.md, Data contract)', () => {
+describe('the calendar’s calls (Data contract)', () => {
   it('reads the reader’s own week with no date, so the server says which week is the office’s', async () => {
     const { calls } = stubFetch({ '/calendar/entries': ok });
     await readCalendar({ view: 'week' });

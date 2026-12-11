@@ -6,7 +6,7 @@ import { api } from './api-client';
 import type { StandingOverride } from './standing-override';
 
 /**
- * **The KPM Overview, second version** (Phase 19.19; ADR-0272; `functional/kpm-overview.md`; the brief of 19 November,
+ * **The KPM Overview, second version** (Phase 19.19; ADR-0272; the brief of 19 November,
  * *KPM Overview, new content* and *KPM Analytics: remove the page*): **usage first, then compliance, then results**, over
  * the KPM or one informal group, in six sections — **1** *Pemakaian AgencyBoost*, **2** *Pemakaian per orang*, **3**
  * *Coaching*, **4** *Compliance*, **5** *Performa vs target*, **6** *Produksi 6 bulan* — over three reads:
@@ -352,7 +352,7 @@ const query = (params: Record<string, string | null | undefined>) =>
   new URLSearchParams(Object.entries(params).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '')).toString();
 
 /*
- * The paths are written out in each call: `scripts/check-api-consumers.py` finds a route by the literal inside `api(…)`.
+ * The paths are written out in each call: the API consumer gate finds a route by the literal inside `api(…)`.
  */
 
 /** Sections 1, 2, 3 and 6. */

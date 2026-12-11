@@ -1,7 +1,7 @@
 import { api } from './api-client';
 
 /**
- * **Advanced analytics › *Event*, as the API answers it** (P19.25-T1, T2; ADR-0281; `functional/advanced-analytics.md`,
+ * **Advanced analytics › *Event*, as the API answers it** (P19.25-T1, T2; ADR-0281;
  * *Event*): *Kehadiran* and *Feedback*. **Every figure is the server's** — the averages, the shares, the colours, who is
  * stale and who is under half — so nothing on the screen re-counts or re-rounds a number (invariant §7); the screen
  * picks which of the served figures to draw and sorts the rows it lists.
@@ -188,7 +188,7 @@ export interface EventFeedback {
 }
 
 /*
- * Each path written out in its call, where `scripts/check-api-consumers.py` reads it.
+ * Each path written out in its call, where the API consumer gate reads it.
  */
 const monthQuery = (month: string | undefined) => (month ? `month=${encodeURIComponent(month)}` : '');
 

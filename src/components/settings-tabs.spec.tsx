@@ -10,7 +10,7 @@ describe('Settings sub-tabs', () => {
     /*
      * The Owner prototype's Settings group has seven items and `Ratio benchmarks` is not
      * among them — the benchmarks live inside the Activity types screen
-     * (`KPM_Owner.html:894-904`, `:1451-1490`). `shell-nav.spec.tsx` holds that as a
+     * (the KPM Owner prototype at `:894-904`, `:1451-1490`). `shell-nav.spec.tsx` holds that as a
      * parity assertion, and it caught this being added to the sidebar.
      */
     render(<SettingsTabs tabs={ACTIVITY_SETTINGS_TABS} />);

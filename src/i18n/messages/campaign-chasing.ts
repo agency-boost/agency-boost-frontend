@@ -2,13 +2,13 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **What a person is chasing, in words** (P18.10-T4, events, campaigns and the calendar; `functional/campaigns.md`):
+ * **What a person is chasing, in words** (P18.10-T4, events, campaigns and the calendar):
  * the Summary's chased rows and their empty line (`components/campaigns/chasing-card.tsx`), the coachee's and the Unit
  * Dashboard's *Campaigns they're chasing* with its empty line, and the Unit Dashboard roster's *Chasing MDRT* and its
  * cells' sentences. **Apart from `campaigns.ts`** so the Summary's and the Unit Dashboard's routes, which draw these and
  * nothing else of the campaigns' own, carry these alone (as `goal-words.ts` is apart from `goals.tsx`).
  *
- * **English is the source**, the prototype's words (`Overall.html:3225-3232`, `:6221-6253`, `:7280-7283`, `:7396`).
+ * **English is the source**, the prototype's words (the agent-app prototype at `:3225-3232`, `:6221-6253`, `:7280-7283`, `:7396`).
  * The Indonesian is the approved glossary's: *Mengejar* for *chasing* (§B.10), *MDRT* kept with the sentence around it
  * translated (§C6) — as the API's tooltip, *Mengejar MDRT … tahun ini*. **Kept** (§A): *Campaign list*, *Campaigns*,
  * *campaign*, *MDRT*. **Typed content stays as typed**: a campaign's title and emoji, a person's name, and the months it

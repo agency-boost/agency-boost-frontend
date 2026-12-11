@@ -12,7 +12,7 @@ import {
 } from '@/lib/training';
 
 /**
- * **The parts the learner's list and a person's *Training* tab share** (`Overall.html:7768-7810`; redrawn by Phase 18.11
+ * **The parts the learner's list and a person's *Training* tab share** (the agent-app prototype at `:7768-7810`; redrawn by Phase 18.11
  * T10 after the UI V1 report, UI-064 to UI-066): the skill list, its rows, the status pill and the *Format* labels. One
  * component per part, so the coach's tab and the learner's list cannot draw the same module two ways (P18.2-T4 AC-4).
  *

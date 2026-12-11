@@ -5,7 +5,7 @@ import { kept } from '@/i18n/kept';
  * **The recruitment pitch's documents** (P17-T4 to T6, ADR-0177; P18.10-T4): the banner and the six cards, drawn the
  * same on the office's *Settings › Recruitment pitch* and the agents' *Recruitment › Pitch Materials*
  * (`components/recruitment/`), and the PDF upload the pitch and the products page share (`pdf-upload.tsx`). The
- * prototype's words verbatim in English (`Recruitment_Section.html:681-818`, D-copy), but where a dated line said
+ * prototype's words verbatim in English (the Recruitment prototype at `:681-818`, D-copy), but where a dated line said
  * otherwise; none of OD-39's six words in either language (`components/recruitment/copy.spec.ts`).
  *
  * **Content, shown as typed** (ADR-0179 §5): a slot's title, its checklist's labels and a file's name — the server's

@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * **The KPM a Super Admin is working inside** (ADR-0268 §3; P19.17 F2; the client's `PERMISSIONS.md` of 19 November and
+ * **The KPM a Super Admin is working inside** (ADR-0268 §3; P19.17 F2; the client's the client permissions table of 19 November and
  * the Super Admin spec of 20 November, §5 *Inside a KPM*).
  *
  * A Super Admin is the KPM Owner in every KPM, with no limits and no approval. While they are inside one, every request

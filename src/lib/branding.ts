@@ -155,7 +155,7 @@ export function applySessionBranding(branding: NamedBranding | null | undefined)
   setSystemName(branding?.systemName ?? null);
 }
 
-// ----------------------------------------------------------------- the API (`functional/branding.md`, Data contract)
+// ----------------------------------------------------------------- the API (Data contract)
 
 export interface BrandingImage { key: string; url: string }
 export interface BrandingView {

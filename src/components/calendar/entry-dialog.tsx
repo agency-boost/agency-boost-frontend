@@ -46,7 +46,7 @@ function initial(state: EditorState, language: Language): EntryForm {
 }
 
 /**
- * The entry dialog: *New event*, *Edit event* and *Block time — {name}* (`Calendar_Section.html:354-420`,
+ * The entry dialog: *New event*, *Edit event* and *Block time — {name}* (the Calendar prototype at `:354-420`,
  * `:686-815`; P12-T2 AC-4, AC-5, AC-8; P12-T4; P12-T5 AC-6).
  *
  * **Mounted afresh for every open**, so every field starts from its seed (contradiction 18). The

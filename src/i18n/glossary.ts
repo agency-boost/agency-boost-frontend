@@ -1,7 +1,7 @@
 /**
  * **The approved glossary's lists, as code reads them** (P18.10-T1 AC-7; OD-237, approved as proposed 2026-10-28).
  *
- * The words themselves are [the glossary approved 2026-10-29](../../../docs/05-delivery/phases/phase-18.10-glossary-for-approval.md):
+ * The words themselves are the glossary approved 2026-10-29:
  * this file holds the two lists a program has to check against, each section citing its part of that document.
  *
  * - **`KEPT_ENGLISH` — §A, the terms that read in English in both languages** (UI-041's five groups, made concrete).
@@ -49,7 +49,7 @@ export const KEPT_ENGLISH = {
     'Companies', 'KPMs', 'Platform admin',
     'Manage companies', 'Org role ladder', 'All KPMs', 'Pending KPM requests', 'Leaders past the limit',
     'Billing & subscription', 'KPM Owners & Admins', 'Audit / role change log', 'Cross-platform analytics',
-    // P19.13-T3 (UI-199, ADR-0253 §8; `glossary.md`): People's fifth item, and the page's title — the report's own words,
+    // P19.13-T3 (UI-199, ADR-0253 §8): People's fifth item, and the page's title — the report's own words,
     // the same in the Indonesian UI (Appendix A: *Menu/title "Core leaders & groups"*).
     'Core leaders & groups',
     // The Super Admin's bottom bar (P19.2-T1 AC-9; UI-127, the owner's of 2026-11-02, *Overview · KPMs · Perusahaan ·
@@ -80,7 +80,7 @@ export const KEPT_ENGLISH = {
     // record's card and a sentence name it — *Menu 90-Day Activation akan dihapus*.
     '90-Day Activation',
     // For approval (§B.10, P18.10-T4, coaching and unit): the Leader Notes tab's card, §A.1's *Capability Mapping* in the
-    // prototype's sentence case (`Overall.html:4346`) — *Capability mapping diperbarui.*
+    // prototype's sentence case (the agent-app prototype at `:4346`) — *Capability mapping diperbarui.*
     'Capability mapping',
     // UI V1 (UI-006, UI-036; Phase 18.11 T10): the *Capability mapping* tab's second card, kept English in both
     // languages by the report's list — it was *Pelacak skill* in ID mode.
@@ -142,14 +142,14 @@ export const KEPT_ENGLISH = {
     'Activity target for the last 7 days, pro-rated', 'Activation completion', 'Activation day', 'Training completion',
     // P19.25-T4 (ADR-0282 §2): `TRAINING_MODULE_DONE_COUNT`.
     'Members who finished a module',
-    // P19.26-T1 (ADR-0284 §1; `metrics-and-definitions.md`, `COUNTED_MEMBERS`): the console's one count of members.
+    // P19.26-T1 (ADR-0284 §1; `COUNTED_MEMBERS`): the console's one count of members.
     'Anggota (counted member)',
-    // P19.33 (ADR-0292 §1, §5; `metrics-and-definitions.md` §A.22): `ACHIEVED_APE` and `NEW_HIRES_ACTIVATED`.
+    // P19.33 (ADR-0292 §1, §5; the metric registry §A.22): `ACHIEVED_APE` and `NEW_HIRES_ACTIVATED`.
     'Achieved APE (Angka Anda / Diunggah)', 'New hires activated (Teraktivasi)',
-    // P19.35 (ADR-0294; `metrics-and-definitions.md` §A.23): points, the streak, tiers and the recognitions.
+    // P19.35 (ADR-0294; the metric registry §A.23): points, the streak, tiers and the recognitions.
     'Points this year (Poin)', 'Points this month or week (Leaderboard)', 'Current streak', 'Longest streak (Rekor)',
     'Tier this year', 'Moved up a tier this month (Naik tier)', 'Bintang KPM recognition',
-    // P19.25 (ADR-0281; `metrics-and-definitions.md`, `EVENT_KEHADIRAN`): an event's roll call, hadir or tidak hadir.
+    // P19.25 (ADR-0281; `EVENT_KEHADIRAN`): an event's roll call, hadir or tidak hadir.
     'Kehadiran — hadir or tidak hadir',
     'Event attendance status', 'Event attendance rate', 'Event NPS', 'Campaign qualification',
     'Maintenance of Contract', 'Production club tier', 'Recruitment pipeline now', 'Expected to close',
@@ -170,26 +170,26 @@ export const KEPT_ENGLISH = {
     'Potensi',
     // P19.3-T1 (ADR-0201 to ADR-0203): a leader row's uploaded unit persistency, and the forum's D7 and recruitment rows.
     'Unit persistency', '3M new agent %', 'Recruitment, avg. monthly',
-    // P19.5-T4 (ADR-0216 §4): the surveys' six (`metrics-and-definitions.md` §A.15).
+    // P19.5-T4 (ADR-0216 §4): the surveys' six (the metric registry §A.15).
     'Survey NPS', 'Survey responses', 'Item with an issue', 'Items with an issue, per person', 'Leader support',
     'Coaching downline',
     // P19.22-T6, T7 (ADR-0276 §1, §5): NPS's headline and *Per orang*'s *n item*.
     'Survey NPS, whole KPM', 'Problem items, per person',
-    // P19.5-T2 (ADR-0214 §10, §11): the Data upload's two (`metrics-and-definitions.md`, *Month complete*, *Year to date
+    // P19.5-T2 (ADR-0214 §10, §11): the Data upload's two (*Month complete*, *Year to date
     // (calculated)*).
     'Month complete', 'Year to date (calculated)',
-    // P19.7-T2 (ADR-0221 §6): the leaders' count of proposals (`metrics-and-definitions.md` §A.16).
+    // P19.7-T2 (ADR-0221 §6): the leaders' count of proposals (the metric registry §A.16).
     'Proposals made',
-    // P19.8-T2 (ADR-0228 §4, OD-283): Home's *Leads* tile (`metrics-and-definitions.md` §A.17).
+    // P19.8-T2 (ADR-0228 §4, OD-283): Home's *Leads* tile (the metric registry §A.17).
     'Your open leads',
-    // P19.12-T6 (ADR-0249 §4): *Grup informal*'s line (`metrics-and-definitions.md` §A.18).
+    // P19.12-T6 (ADR-0249 §4): *Grup informal*'s line (the metric registry §A.18).
     'ABs not in your group',
-    // P19.17-T1 (ADR-0267): the owner's 19 November definitions (`metrics-and-definitions.md` §A.20, §A.3) — three of them
+    // P19.17-T1 (ADR-0267): the owner's 19 November definitions (the metric registry §A.20, §A.3) — three of them
     // the owner's own Indonesian words, the same in both languages.
     'Recruitment', 'Pakai', 'Pernah pakai', 'Pakai 14 hari terakhir', 'Power user', 'Coaching status',
-    // P19.19-T3 (ADR-0272 §6): the KPM Overview's *Leads Mgmt* card (`metrics-and-definitions.md` §A.21).
+    // P19.19-T3 (ADR-0272 §6): the KPM Overview's *Leads Mgmt* card (the metric registry §A.21).
     'Leads managed',
-    // P19.5-T3 (ADR-0215): the *Advanced analytics* page's nineteen (`metrics-and-definitions.md` §A.15) — Demographics, the
+    // P19.5-T3 (ADR-0215): the *Advanced analytics* page's nineteen (the metric registry §A.15) — Demographics, the
     // events' NPS for a period, Quant's seven, the peers' two and Sub-group's eight.
     'Demographics', 'Event NPS, for a period', 'A1 Recruitment per leader', 'A2 Net growth in annual active agents',
     'A3 Active agents per leader', 'B2 Activation within 12 months', 'B3 Tenured agents active',
@@ -264,7 +264,7 @@ export const KEPT_ENGLISH = {
     'Agents',
     // For approval (§B.10, P18.10-T4): *New hire* as a sentence writes it — *untuk new hire* — as §A.6's jargon is listed.
     'new hire',
-    // For approval (§B.10, P18.10-T4): a forum meeting's name, *Strategic Check-in — #15*, the programme's (glossary.md).
+    // For approval (§B.10, P18.10-T4): a forum meeting's name, *Strategic Check-in — #15*, the programme's (the glossary).
     'Strategic Check-in',
     // For approval (§B.10, P18.10-T4): *Core Leader* and *KPM Admin* counted, in their English plural, §B.0 rule 8.
     'Core Leaders', 'KPM Admins',
@@ -311,7 +311,7 @@ export const KEPT_ENGLISH = {
     // Goal Settings' *Rata-rata case size (APE per polis)*.
     'case size',
     // For approval (§B.10, Phase 18.11 T12, UI-105): the pipeline strip's short words for three stages, as the trade
-    // writes them in Indonesian — *SPAJ* (the report's), *AAJI* and *JFW* (`glossary.md`).
+    // writes them in Indonesian — *SPAJ* (the report's), *AAJI* and *JFW*.
     'SPAJ', 'AAJI', 'JFW',
     // UI V1 (Phase 18.11 T4; UI-006's list, ADR-0180 §4): *Last updated* (UI-028's date line) and *Group*, D-16's *Unit /
     // Group* — the Activities tab's switch, *Produksi Group* — kept in both languages as the report writes them.
@@ -322,11 +322,11 @@ export const KEPT_ENGLISH = {
     // P19.5-T1 (the glossary's *MAPA driver*, OD-266 Q1: never expanded): a section of *Advanced analytics*, the same in
     // both languages as the template mockup writes it. *Sub-group* and *Power user*, the spec's own words in the ID UI.
     'MAPA driver', 'Sub-group', 'Power user',
-    // P19.13-T3 (UI-199, Appendix A; ADR-0253; `glossary.md`): *Core leaders & groups*' words that the report writes in
+    // P19.13-T3 (UI-199, Appendix A; ADR-0253): *Core leaders & groups*' words that the report writes in
     // English inside the Indonesian UI — a group's ★ *Group leader*, the row's ★ *Core* button, and Perbaikan sub-group's
     // *Grouping* entry.
     'Group leader', 'Core', 'Grouping',
-    // P19.17-T4 (ADR-0270; `glossary.md`, *Group Leader*): the owner's 19 November words — the plain orange tag under an
+    // P19.17-T4 (ADR-0270; *Group Leader*): the owner's 19 November words — the plain orange tag under an
     // AB's group chip and in a group card's subtitle, written in English inside the Indonesian UI.
     'Group Leader',
     // P19.22-T8 (ADR-0276; `slf-*` mockups): the Strategic Leader Forum's tabs and its table's first column, as the 19
@@ -335,7 +335,7 @@ export const KEPT_ENGLISH = {
     // P19.22-T6, T7 (ADR-0276; `advanced-analytics-*` mockups): the navy panel's *Response rate*, as the 19 November screens
     // write it inside the Indonesian UI (*SURVEY_RESPONSE_RATE*).
     'Response rate',
-    // P19.39 (ADR-0298; R8 *Update 27 Nov (2)*; `glossary.md`, *Tangga*): the ladder's three layers, written in English
+    // P19.39 (ADR-0298; R8 *Update 27 Nov (2)*; *Tangga*): the ladder's three layers, written in English
     // inside the Indonesian UI as the owner's stop motion and PDF do — *Foundation · Growth · Freedom*.
     'Foundation', 'Growth', 'Freedom',
   ],
@@ -405,7 +405,7 @@ export const SAME_IN_INDONESIAN = [
   // For approval (§B.10, P19.38; the 26 Nov package's R2): Proposal's step ② *Data* and a product's *Plan* (PRUWell
   // Medical's Bronze … Diamond, *Bandingkan plan*) — the package's own words in the Indonesian UI, as the glossary's *Plan*.
   'Data', 'Plan',
-  // For approval (§B.10, P19.5-T4; `coaching-survey-results-2026-11-02.html`): the coaching *Survei* tab's bar, as the
+  // For approval (§B.10, P19.5-T4; the 2 November coaching survey results mockup): the coaching *Survei* tab's bar, as the
   // mockup writes it in the Indonesian UI — *Full-time*, *Part-time*, and the generations *Gen Z · Gen Y · Gen X*
   // (the glossary's *Demographics*).
   'Full-time', 'Part-time', 'Gen Z', 'Gen Y', 'Gen X',
@@ -416,7 +416,7 @@ export const SAME_IN_INDONESIAN = [
   // For approval (§B.10, P19.23-T5; ADR-0279 §4): *Langganan per KPM*'s *Trial* pill and *Paket & harga*'s row, as the
   // Super Admin mockups write it in the Indonesian UI (the glossary's *Trial*).
   'Trial',
-  // For approval (§B.10, P19.22-T2 to T5; `revisions/2026-11-19/files/UI/mockups/advanced-analytics-*`): Advanced
+  // For approval (§B.10, P19.22-T2 to T5; the mockups of 19 November): Advanced
   // analytics' labels as the approved mockups write them in the Indonesian UI — Demografi's *Total manpower* and its
   // *Upload data* steps, MAPA driver's and Analisa kuantitatif's letter groups, the Informal group drivers' *MAA* and *MTD*.
   'Total manpower', 'Upload data', 'Upload',

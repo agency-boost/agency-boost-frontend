@@ -26,7 +26,7 @@ import { LinkBranding } from '@/components/branding/link-branding';
  * A link that opens nothing reads *Tautan tidak berlaku · Minta tautan baru ke leader Anda.*, never a code.
  *
  * The prototype validates nothing — any non-empty string resolves to the same hardcoded office and leader
- * (`Overall.html:8846-8859`). Here the link is read before anything is written, and joining is a separate tap.
+ * (the agent-app prototype at `:8846-8859`). Here the link is read before anything is written, and joining is a separate tap.
  */
 export default function JoinPage() {
   return (

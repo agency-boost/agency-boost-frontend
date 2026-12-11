@@ -13,7 +13,7 @@
 /**
  * The two deployments, and the only values each may be built with. Domains: plan D1, ADR-0152.
  *
- * `storageBucket` is the environment's assets bucket (ADR-0153, `deployment-gcp.md` §2.1): the one bucket whose files
+ * `storageBucket` is the environment's assets bucket (ADR-0153): the one bucket whose files
  * the app may frame — an HTML lesson or page, inside its sandbox — named in the app's Content-Security-Policy
  * (`next.config.mjs`, ADR-0217 §6). Not a variable: it follows from which deployment this is, as the API origin does.
  */

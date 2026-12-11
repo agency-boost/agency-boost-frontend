@@ -44,7 +44,7 @@ export function useEventsHost(): EventsHost {
 }
 
 /**
- * **KPM Events** (`/events`; `Overall.html:3423-3448`, logic `:8425-8771`; P18.2-T5 AC-4): the events the
+ * **KPM Events** (`/events`; the agent-app prototype at `:3423-3448`, logic `:8425-8771`; P18.2-T5 AC-4): the events the
  * reader is invited to, as the server resolves the audience at each event's start (ADR-0039) — *Going*,
  * *Upcoming* and *Past*, under the filter *All* · *Upcoming* · *Past*.
  *

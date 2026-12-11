@@ -7,7 +7,7 @@ import { OFFICE_TIME_ZONE, zoneOffsetMs } from './format';
 
 /**
  * **The office's side of its events** (P18.2-T5 AC-7, AC-10; P18.2-T6 AC-5): the roll call and the *Feedback
- * Summary* that *View feedback* opens on a past row of Settings › Events (`KPM_Owner.html:1655`; D-rollcall),
+ * Summary* that *View feedback* opens on a past row of Settings › Events (the KPM Owner prototype at `:1655`; D-rollcall),
  * and the people *Chosen people* and *Chosen leaders* are picked from (D-picker).
  *
  * **The server decides everything here too**: who was in the audience as at the event's start, who may be
@@ -120,7 +120,7 @@ export interface EventInviteeList {
  * ── The calls ───────────────────────────────────────────────────────────────────────────────────
  */
 
-// Each path written out in its call, where `scripts/check-api-consumers.py` reads it.
+// Each path written out in its call, where the API consumer gate reads it.
 
 export const readRollCall = (eventId: string) =>
   api<RollCall>(`/kpm/settings/events/${encodeURIComponent(eventId)}/attendance`);
@@ -144,7 +144,7 @@ export const officeWordsIn = (language: Language = SOURCE_LANGUAGE) => messagesI
 const EN = officeWordsIn(SOURCE_LANGUAGE);
 
 /**
- * The Owner's prototype, verbatim (`KPM_Owner.html`), in English, the catalogue's source: a screen reads the reader's
+ * The Owner's prototype, verbatim (the KPM Owner prototype), in English, the catalogue's source: a screen reads the reader's
  * language, `useMessages(eventsOfficeMessages)`, and each function below takes it last.
  */
 export const OWNER_PROTOTYPE_COPY = {
@@ -163,7 +163,7 @@ export const npsFormula = (c: NpsConstants, language: Language = SOURCE_LANGUAGE
   promoterMin: String(c.promoterMin), scaleMax: String(c.scaleMax), scaleMin: String(c.scaleMin), detractorMax: String(c.detractorMax),
 });
 
-/** *"· {n} responses"* (`:3774`), and *"· 1 response"* for one (`functional/events.md`, *The module's own strings*). */
+/** *"· {n} responses"* (`:3774`), and *"· 1 response"* for one (*The module's own strings*). */
 export const responsesLine = (n: number, language: Language = SOURCE_LANGUAGE) => officeWordsIn(language).responses({ n });
 
 /** *"{s}/10"* (`:3765`): figures, in no language. */

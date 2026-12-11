@@ -68,7 +68,7 @@ function CompliancePill({ words }: { words: PillWords }) {
 const CHOICES: readonly OverrideStatus[] = ['qualified', 'not_met'];
 
 /**
- * The campaigns' *Achieved* column (`KPM_Owner.html:3886-3900`): the prototype's pill — *Achieved*, *Not
+ * The campaigns' *Achieved* column (the KPM Owner prototype at `:3886-3900`): the prototype's pill — *Achieved*, *Not
  * achieved* or *—* by the registry's labels — and the override of a final standing (P18.3-T2 AC-8; ADR-0144 §4;
  * D-override), which the prototype does not draw (contradiction 11).
  *

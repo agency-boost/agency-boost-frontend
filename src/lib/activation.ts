@@ -6,7 +6,7 @@ import { api } from './api-client';
 import { formatOfficeDay, formatPercent, formatShortDay, OFFICE_TIME_ZONE } from './format';
 
 /**
- * The 90-day activation (Phase 13, `docs/02-specs/functional/activation.md`): the shapes the API
+ * The 90-day activation (Phase 13): the shapes the API
  * answers, the calls that ask for them, and the words the four screens draw them with — the hire's
  * `/activation`, the leader's `/new-hires` and `/new-hires/[membershipId]`, and the coaching
  * *Activation* tab, the person shell's and `/coaching/me`'s.
@@ -23,7 +23,7 @@ import { formatOfficeDay, formatPercent, formatShortDay, OFFICE_TIME_ZONE } from
 /** An activation's life (OD-28, OD-120): open until the hire graduates, or until six months have run. */
 export type ActivationState = 'open' | 'graduated' | 'expired';
 
-/** An aspect's verdict, the prototype's three (`Overall.html:6537-6551`). */
+/** An aspect's verdict, the prototype's three (the agent-app prototype at `:6537-6551`). */
 export type AspectStatus = 'done' | 'in_progress' | 'not_started';
 
 /** Who or what ticked an item (OD-121): the hire, a leader above them, or the item's link. */
@@ -374,7 +374,7 @@ export interface MyItemInput {
  */
 
 /*
- * Every path is written out in full, so `scripts/check-api-consumers.py` — which reads the literal passed
+ * Every path is written out in full, so the API consumer gate — which reads the literal passed
  * to `api(...)` — sees each route this module calls.
  */
 
@@ -466,7 +466,7 @@ const HIRES = hiresIn(SOURCE_LANGUAGE);
  * Two are rewritten as D-copy and OD-28 say: the graduation confirm speaks to the hire, without the demo's *"same as
  * when a real agent finishes"*. **Both titles are the nav items' words** since P18.7-T9 AC-2 (ADR-0167 §10, OD-205;
  * UI-027, *menu labels = page titles*): the prototype titled them *90-Day Activation* and *Your New Hires* under nav
- * items reading *Your 90-day activation* and *New hires* (`Overall.html:2638-2647`, `:10408-10409`). **Join date** is
+ * items reading *Your 90-day activation* and *New hires* (the agent-app prototype at `:2638-2647`, `:10408-10409`). **Join date** is
  * one name for the one date (P18.8-T2 AC-5, ADR-0169 §7; UI-009; parity I-454), where the prototype said *Start date*
  * (`:3284`) and *Joined* (`:6734`). **Mark checklist complete** (P18.8-T6 AC-5, ADR-0173 §4; parity I-475) is the
  * prototype's *Mark activation complete →* (`:3285`), renamed so it cannot be read as the 3M result. A placeholder
@@ -626,7 +626,7 @@ export const fromDataWords = (label: string, language: Language = SOURCE_LANGUAG
  * An aspect's name as these screens draw it, beside its number: *Introduction*, under ①.
  *
  * The office's checklist names its aspects as the Owner's prototype does, with the number in the label
- * — *1. Introduction* (`KPM_Owner.html:1525-1560`, P5-T3) — while `Overall.html` draws the number in
+ * — *1. Introduction* (the KPM Owner prototype at `:1525-1560`, P5-T3) — while the agent-app prototype draws the number in
  * its own circle and the name alone (`:3319-3347`, `:6533`). The circle is the position, which an office
  * may reorder (invariant §4), so the label's own leading number is the one dropped.
  */

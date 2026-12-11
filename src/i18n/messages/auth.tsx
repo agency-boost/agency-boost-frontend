@@ -3,7 +3,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The pages somebody meets before they are anybody** (P18.10-T4, public and account; `api/auth-and-sessions.md`, *The
+ * **The pages somebody meets before they are anybody** (P18.10-T4, public and account; *The
  * screens' own strings*): sign-in (`/login`) with the development accounts panel's own words, registration
  * (`/register`, on a leader's invite too), *Reset your password* (`/forgot-password`), *Choose a new password*
  * (`/reset-password/[token]`), *Verify your email* (`/verify-email/[token]`), and *Choose your own password*

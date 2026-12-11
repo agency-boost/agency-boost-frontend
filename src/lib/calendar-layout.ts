@@ -5,7 +5,7 @@ import { daysInclusive, hhmm, isBusy, type CalendarItem } from './calendar';
  * Where the calendar's things go on the page — pure arithmetic on what the read served, so each rule
  * is pinned by a unit test rather than by eye.
  *
- * The grid is the prototype's (`Calendar_Section.html:452-458`): 56px an hour, the whole 24 hours,
+ * The grid is the prototype's (the Calendar prototype at `:452-458`): 56px an hour, the whole 24 hours,
  * opened scrolled to 7 AM. Its two layout defects are fixed here (contradiction 7): entries that
  * overlap shared one full-width box and drew one over the other (`left:3px;right:3px`, `:136`), and
  * every travel bar sat at `top:3px` (`:122`). Now overlapping entries share their column side by side,

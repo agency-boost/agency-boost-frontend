@@ -6,7 +6,7 @@ import { useMessages } from '@/i18n/language-provider';
 import { goalsMessages } from '@/i18n/messages/goals';
 
 /**
- * Goal Settings (P8-T3) — `Overall.html:2860-3030`: the reader's own plan.
+ * Goal Settings (P8-T3) — the agent-app prototype at `:2860-3030`: the reader's own plan.
  *
  * **The calculator is `GoalCalculator`** (P11-T7 AC-5): the same five cards and commitment are a
  * coachee's *Goal Setting* tab, with that person as their subject. This page renders it with none, so
@@ -22,7 +22,7 @@ import { goalsMessages } from '@/i18n/messages/goals';
  * `goals-desktop-2026-11-02` mockup draws none). The calculator's layout is its own (UI-014 to UI-022, UI-122).
  *
  * **Its words are the catalogue's** (P18.10-T4; `i18n/messages/goals.tsx`): the title, kept English (§A.2), and the
- * prototype's line (`Overall.html:10405`, verbatim in English), in the reader's language.
+ * prototype's line (the agent-app prototype at `:10405`, verbatim in English), in the reader's language.
  */
 export default function GoalSettingsPage() {
   const t = useMessages(goalsMessages);

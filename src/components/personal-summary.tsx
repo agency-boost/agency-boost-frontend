@@ -55,7 +55,7 @@ const SummaryLeads = dynamic(() => import('@/components/summary-leads').then((m)
  *
  * **Two pages draw them** (P11-T7 AC-4, AC-9). `/summary` is the reader's own, in the second person,
  * with its links to the screens each figure comes from. A coaching tab's *Personal Summary* is the
- * same cards about a coachee (`Overall.html:3998-4162`, *"exact copy of the agent's own screen"*), in
+ * same cards about a coachee (the agent-app prototype at `:3998-4162`, *"exact copy of the agent's own screen"*), in
  * that person's pronoun — *Her sales activity targets*, *Leads that need her*, *How she can improve* —
  * with the prototype's coaching words where it has its own (*All active leads, nearest date first*,
  * *No active leads.*). On a coachee's page a link to the reader's own screens would land on the wrong
@@ -67,7 +67,7 @@ const SummaryLeads = dynamic(() => import('@/components/summary-leads').then((m)
  * *untagged*, *unassigned*.
  *
  * **Read from what other screens own, and editing none of it** (ADR-0058). The prototype's *produced*
- * figure is an input on both pages (`Overall.html:4021`, contradiction #7); here it is read-only, with
+ * figure is an input on both pages (the agent-app prototype at `:4021`, contradiction #7); here it is read-only, with
  * a marker beside it saying where it came from and for which month (ADR-0063 §5).
  *
  * **Its words are the catalogue's** (P18.10-T4, field selling; ADR-0179 §4): `i18n/messages/summary.tsx`, in the
@@ -1053,7 +1053,7 @@ function insightText(card: Insight, voice: PageVoice, t: Words, figures: Languag
 }
 
 /**
- * *What to do next* and *How you can improve your performance* (`Overall.html:3233-3262`, P10-T7) —
+ * *What to do next* and *How you can improve your performance* (the agent-app prototype at `:3233-3262`, P10-T7) —
  * *How she can improve* about a coachee (`:4149`): **named rules over the member's own numbers**
  * (ADR-0060, D-02), **badged as the prototype badges them**.
  *

@@ -6,7 +6,7 @@ import type {
 /**
  * **Campaigns, as the field reads answer them** (P18.2-T7 to T9): the list, one campaign, the chases —
  * shaped as `scratchpad/p185/contract-campaigns.md` and the campaigns module's response DTOs document them,
- * with the seed's campaigns (`phase-18.2-agent-enablement.md`, *Seed*) on a run in October 2026.
+ * with the seed's campaigns (*Seed*) on a run in October 2026.
  */
 
 export const CAMPAIGN_PERMISSIONS = ['campaign:read_list', 'campaign:chase', 'campaign_qualification:read', 'personal_summary:read'];

@@ -328,7 +328,7 @@ describe('/training/[categoryCode]/[moduleCode], a module’s page (P18.2-T1)', 
       await waitFor(() => expect(sent(calls, '/training/progress', 'GET')).toHaveLength(2));
     });
 
-    it('P18.2-T1 AC-7 moves freely, Done back to Not started included (`Overall.html:7905-7911`)', async () => {
+    it('P18.2-T1 AC-7 moves freely, Done back to Not started included (the agent-app prototype at `:7905-7911`)', async () => {
       const { calls } = show({
         [PAGE]: { body: modulePage({ status: 'done' }) },
         [PUT]: ({ body }) => ({ body: modulePage({ status: (body as { status: 'not_started' }).status }) }),

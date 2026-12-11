@@ -45,7 +45,7 @@ const AGENT_VIEW = view([
   }),
 ]);
 
-/** The same three, the last with nothing under it: `value: null` is the API's *not enough data* (`ratios.md`). */
+/** The same three, the last with nothing under it: `value: null` is the API's *not enough data*. */
 const THIN_VIEW = view([
   ...AGENT_VIEW.ratios.slice(0, 2),
   rate({

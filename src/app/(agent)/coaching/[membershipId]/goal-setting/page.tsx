@@ -5,7 +5,7 @@ import { GoalCalculator } from '@/components/goal-calculator';
 import { Page } from '@/components/page';
 
 /**
- * A coachee's *Goal Setting* tab (`Overall.html:4325-4328`, the tool `:5854-6104`; P11-T7 AC-5): the
+ * A coachee's *Goal Setting* tab (the agent-app prototype at `:4325-4328`, the tool `:5854-6104`; P11-T7 AC-5): the
  * `/goals` calculator with the coachee as its subject.
  *
  * Every read and the save go through `GET` / `PUT /goals/:period?for=`. The save is the coachee's
@@ -13,7 +13,7 @@ import { Page } from '@/components/page';
  * the coachee is told; their own `/goals` then says *Set by your leader*. The read carries no measured
  * rates for somebody else (D-rates), and nothing here draws them.
  *
- * **The period is the office's year**, not the browser's (`functional/coaching.md`, *Goal Setting*):
+ * **The period is the office's year**, not the browser's (*Goal Setting*):
  * the year the coachee's Summary measures, so the footer's *"all three stay in sync"* holds across New
  * Year's Eve in another zone too. It is the person read's `today`, the office's calendar day, which the
  * shell above already holds: no read of its own. It read the whole roster for that one date until the

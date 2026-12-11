@@ -56,7 +56,7 @@ export function ImpersonationBanner() {
     >
       <span className="min-w-0">
         {t.viewingAs}{' '}
-        {/* `DESIGN-RULES.md`, *Names*: a person's name in capitals; the primary on the navy, as the mockup draws it. */}
+        {/* the design rules, *Names*: a person's name in capitals; the primary on the navy, as the mockup draws it. */}
         <b className="font-bold uppercase text-primary-on-secondary">{displayName(me.user)}</b>
       </span>
       <span className="rounded-pill bg-secondary-contrast/[0.14] px-2.5 py-0.5 text-xs font-semibold sm:ml-auto">

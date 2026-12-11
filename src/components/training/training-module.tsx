@@ -26,7 +26,7 @@ import {
 } from '@/lib/training';
 
 /**
- * **A module's page** (`/training/[categoryCode]/[moduleCode]`; `Overall.html:3733-3766`, logic `:7812-7856`,
+ * **A module's page** (`/training/[categoryCode]/[moduleCode]`; the agent-app prototype at `:3733-3766`, logic `:7812-7856`,
  * `:7899-7914`; P18.2-T1 AC-5 to AC-7; redrawn by Phase 18.11 T10 after the UI V1 report, UI-067 to UI-069, UI-071).
  *
  * - **No subtitle, no category row, no repeated title, no *Diunggah oleh admin*** (UI-067). Below 1024px a 48px back

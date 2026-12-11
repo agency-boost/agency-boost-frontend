@@ -3,11 +3,11 @@ import { kept } from '@/i18n/kept';
 
 /**
  * **The surveys** — the reminder on Home and *Lainnya*, `/surveys`, the form, the coaching *Survei* tab and the KPM's
- * NPS and *Kualitatif* tabs (P19.5-T4; ADR-0216; `functional/surveys.md`).
+ * NPS and *Kualitatif* tabs (P19.5-T4; ADR-0216).
  *
- * **The Indonesian is the two mockups' word for word** where they give it — `survey-reminder-user-2026-11-03.html`
+ * **The Indonesian is the two mockups' word for word** where they give it — the 3 November survey reminder user mockup
  * (*Perlu diisi*, *Berakhir besok*, *Nanti saja*, *Tersimpan otomatis*, *"Tersimpan. Lanjutkan dari Lainnya."*, the two
- * notices, *Terima kasih!*, *Riwayat*) and `coaching-survey-results-2026-11-02.html` (*Item bermasalah*, *Aspirasi
+ * notices, *Terima kasih!*, *Riwayat*) and the 2 November coaching survey results mockup (*Item bermasalah*, *Aspirasi
  * jangka panjang*, *Butir · Konsistensi · Nyaman 1–5*, the two empty states). The KPM tabs have no mockup (OD-268):
  * their words are the spec's and the glossary's (*Mulai survei*, *Anonim*, *Tampilkan jawaban per orang*, *Ingatkan di
  * tengah*, *Ingatkan 1 hari sebelum berakhir*, *Terjadwal · Berjalan · Selesai*, *Masalah besar*, *Perlu perhatian*).

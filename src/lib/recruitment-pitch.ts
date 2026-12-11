@@ -11,7 +11,7 @@ import type { SignedUpload } from './tenant-config';
  * optional.
  *
  * **Every slot's title, whether it is required, its checklist and the checklist's labels are the
- * server's** (the domain constants, `Recruitment_Section.html:626-661`), so nothing here names a slot but
+ * server's** (the domain constants, the Recruitment prototype at `:626-661`), so nothing here names a slot but
  * its code's type. A slot's state is the server's too, by the one completion rule it states once, and so
  * are the banner's counts, over the required alone; this module draws them.
  */
@@ -210,7 +210,7 @@ export const pitchRing = (done: number, total: number) => `${done}/${total}`;
 const EN = recruitmentPitchMessages.en;
 
 /**
- * **The pitch's words, in English** (`Recruitment_Section.html:681-818`; D-copy) — for code with no reader to ask, as
+ * **The pitch's words, in English** (the Recruitment prototype at `:681-818`; D-copy) — for code with no reader to ask, as
  * the screens' words were before P18.10-T4 moved them into the catalogue, where they are written once. *Uploaded ·
  * needs confirmation* is the client's (UI-029; ADR-0177 §1, P18.9-T5 AC-1; parity I-519), *Optional* the tag on
  * *Company Profile* and *Agency Profile* (UI-042; ADR-0177 §2; I-520), *Not uploaded yet* and the incomplete line the

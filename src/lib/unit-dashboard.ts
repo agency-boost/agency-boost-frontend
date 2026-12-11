@@ -10,9 +10,9 @@ import { groupDigits, parseDigits, toMajor, toMinor } from './goals';
 import type { MonthState } from './production';
 
 /**
- * The Unit Dashboard (Phase 15, `docs/02-specs/functional/unit-dashboard.md`): a leader's roster —
+ * The Unit Dashboard (Phase 15): a leader's roster —
  * everybody in their unit with their goal, leads, activity, last 1:1 and status, the unit's totals and
- * four tiles over them (`Overall.html:3888-3949`, `:6906-7622`).
+ * four tiles over them (the agent-app prototype at `:3888-3949`, `:6906-7622`).
  *
  * **Every figure is the server's** (D-figures): each row's goal is the Summary's, its status and *Last
  * 1:1* coaching's, its production the month table's, and every total the sum of the rows it covers,
@@ -35,7 +35,7 @@ const wordsIn = (language: Language) => messagesIn(unitDashboardMessages, langua
 /** The catalogue's English: what the specs read, and what the old shapes below hold. */
 const EN = wordsIn(SOURCE_LANGUAGE);
 
-/** *Last 7 days · This month · This year* (`Overall.html:3895-3897`), as the address carries them. */
+/** *Last 7 days · This month · This year* (the agent-app prototype at `:3895-3897`), as the address carries them. */
 export type UnitPeriod = '7d' | 'month' | 'year';
 
 /** The three, in their order, each named in a language. */
@@ -548,7 +548,7 @@ export const updateUnitProduction = (body: ProductionUpdate) =>
  * reader's language instead: `useMessages(unitDashboardMessages)`.
  */
 
-/** The strings `Overall.html` draws, verbatim (D-copy). */
+/** The strings the agent-app prototype draws, verbatim (D-copy). */
 export const PROTOTYPE_COPY = EN.prototype;
 
 /**
@@ -900,7 +900,7 @@ function changed(cell: ProductionCell, typed: string): number | null {
 /*
  * ── UI V1 (Phase 18.11 T4, 2026-10-30) ───────────────────────────────────────────────────────────
  *
- * The owner's redesign of the page (`revisions/2026-10-30-ui-v1`, UI-001 to UI-012, UI-028): *Overview | Activities*,
+ * The owner's redesign of the page (UI V1, UI-001 to UI-012, UI-028): *Overview | Activities*,
  * the stat tiles, the roster's filter chips, its accordion on a phone and its compact tables, the row that opens the
  * person's Personal Summary, and the Activities tab's table and ratio card. Every figure is still the server's.
  */

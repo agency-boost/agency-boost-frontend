@@ -31,7 +31,7 @@ function unitsUnder(choices: RoutingChoice[], request: PendingRequest): RoutingC
 }
 
 /**
- * **The request inbox** (`Overall.html:3625-3631`): each request to join, approved — into the reader's unit or one of
+ * **The request inbox** (the agent-app prototype at `:3625-3631`): each request to join, approved — into the reader's unit or one of
  * their AABs' — or declined with a reason sent to them. One component for *Pending Requests*
  * (`/user-management/pending`) and *Review requests* on `/new-hires` (P18.8-T3 AC-5, ADR-0170 §5).
  *

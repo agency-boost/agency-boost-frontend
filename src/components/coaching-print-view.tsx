@@ -23,13 +23,13 @@ import { formatRupiahCompact } from '@/lib/goals';
 export const printTitle = (print: Pick<SessionPrint, 'coachee' | 'date'>, figures: Language = DEFAULT_LANGUAGE) =>
   `${kept('Coaching Session')} – ${print.coachee.name} – ${formatCalendarDay(print.date, figures)}`;
 
-/** A last-week item's box on paper, ticked or not, as the prototype's export draws it (`Overall.html:11160`): no words. */
+/** A last-week item's box on paper, ticked or not, as the prototype's export draws it (the agent-app prototype at `:11160`): no words. */
 const TICKED = '[x] ';
 const UNTICKED = '[ ] ';
 
 /**
- * The paper (`Overall.html:11145-11187`). Headings in the AA amber where the prototype's are its
- * amber-dark, which clears no contrast floor at that size (a Fix, `tokens.md`).
+ * The paper (the agent-app prototype at `:11145-11187`). Headings in the AA amber where the prototype's are its
+ * amber-dark, which clears no contrast floor at that size (a Fix).
  */
 export function SessionPrintView({ print, showCoach }: { print: SessionPrint; showCoach: boolean }) {
   const figures = useFigureLanguage();

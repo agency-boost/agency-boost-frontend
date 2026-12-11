@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **All members** — `/people/members`, the KPM's people (P19.20-T1; ADR-0273 §2; `functional/org-hierarchy.md`, *All
+ * **All members** — `/people/members`, the KPM's people (P19.20-T1; ADR-0273 §2; *All
  * members*): the three tabs *Anggota (n) · Menunggu · Riwayat*, *Undang anggota*, the search and the filter, the roster as
  * a table and as a phone's rows, *Menunggu*'s two sections and *Riwayat*'s list.
  *

@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Advanced analytics › *Event*, in words** (P19.25-T1, T2; ADR-0281; `functional/advanced-analytics.md`, *Event*):
+ * **Advanced analytics › *Event*, in words** (P19.25-T1, T2; ADR-0281; *Event*):
  * *Kehadiran* — the navy card, *Per event · Per group · Per orang*, the planned events and the answers to their
  * invitation — and *Feedback*.
  *

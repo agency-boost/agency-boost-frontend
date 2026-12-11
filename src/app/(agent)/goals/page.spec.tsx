@@ -983,7 +983,7 @@ describe('P18.10-T3 Goal Settings in each language', () => {
 
 /**
  * **P19.8-T5 — Goal Setting's step ②, as the draft mockup draws it** (MOB UI-190, MOB UI-191; D-36, D-21; ADR-0230;
- * `revisions/2026-11-09/files/UI/mockups/goals-mobile-stopmotion-2026-11-07.html`). The mockup's own plan: Rp 500 Jt for
+ * the mockup of 7 November). The mockup's own plan: Rp 500 Jt for
  * the year, 1,8 months left, the office's Rp 67 Jt *per Okt 2026*; the member types Rp 120 Jt.
  */
 describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)', () => {

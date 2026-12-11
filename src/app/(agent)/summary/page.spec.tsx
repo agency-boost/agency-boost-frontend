@@ -1113,7 +1113,7 @@ describe('the Personal Summary — provenance is a marker, not a sentence (P10.1
 });
 
 /*
- * *Campaign yang Anda kejar* (`Overall.html:3225-3232`, `:6221-6253`; P18.2-T7 AC-6; UI-006, UI-050, UI-057).
+ * *Campaign yang Anda kejar* (the agent-app prototype at `:3225-3232`, `:6221-6253`; P18.2-T7 AC-6; UI-006, UI-050, UI-057).
  */
 describe('Campaigns you’re chasing (P18.2-T7 AC-6; UI-050)', () => {
   afterEach(() => vi.unstubAllGlobals());

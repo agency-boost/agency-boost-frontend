@@ -40,7 +40,7 @@ const NO_KPM = makeMe({ membership: null, permissions: ['kpm:read_directory', 'p
 const TIM_SAYA = ['unit', 'coaching', 'newHires', 'userManagement', 'groupTree'];
 /** *Tim saya* for the Owner and the Admins (P19.17-T3 AC-4): one tree, Org tree, so no *Group Tree*. */
 const TIM_SAYA_OFFICE = ['unit', 'coaching', 'newHires', 'userManagement'];
-/** The extras' groups (P19.17-T3 AC-4; `PERMISSIONS.md` *Menu*), in the part E order: KPM · People · Pengaturan last. */
+/** The extras' groups (P19.17-T3 AC-4; the client permissions table *Menu*), in the part E order: KPM · People · Pengaturan last. */
 const KPM_ITEMS = ['kpmOverview', 'advancedAnalytics', 'forum', 'dataUpload'];
 const PEOPLE_OWNER = ['allMembers', 'importPeople', 'orgTree', 'kpmAdmins'];
 const PEOPLE_CORE_LEADER = ['allMembers', 'importPeople', 'orgTree'];
@@ -353,7 +353,7 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
 });
 
 /*
- * **P19.17-T3: one login, one menu, decided by the role** (AC-1, AC-4; ADR-0269 §1, §4; `PERMISSIONS.md` *Menu*; the
+ * **P19.17-T3: one login, one menu, decided by the role** (AC-1, AC-4; ADR-0269 §1, §4; the client permissions table *Menu*; the
  * brief's part B and part E). The office view (P19.2-T1 AC-6, ADR-0198 §2) is gone: whoever runs the office has their
  * field menu and the extras after it, on every page, and so has a core leader.
  */

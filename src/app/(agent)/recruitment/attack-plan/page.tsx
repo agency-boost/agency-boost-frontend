@@ -6,7 +6,7 @@ import { useQuery } from '@/lib/use-query';
 import { RecruitmentPlanScreen } from './recruitment-plan-screen';
 
 /**
- * **Recruitment › Attack Plan** (`/recruitment/attack-plan`; `AgencyBoost_Recruitment_Section.html:288-353`,
+ * **Recruitment › Attack Plan** (`/recruitment/attack-plan`; the Recruitment prototype, `:288-353`,
  * logic `:512-621`; P17-T3).
  *
  * **The address** (D-urls): `?type=&motivation=&hesitation=` is the plan for that brief, the last two

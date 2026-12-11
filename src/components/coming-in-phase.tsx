@@ -15,7 +15,7 @@ export interface ElsewhereLink {
 }
 
 /**
- * The *Upcoming* pill: the nav's `.soon-pill` (`KPM_Owner.html:59`, `:882`) moved from the sidebar's
+ * The *Upcoming* pill: the nav's `.soon-pill` (the KPM Owner prototype at `:59`, `:882`) moved from the sidebar's
  * navy to a light ground, where it takes `ConfigBadge`'s quiet navy wash. Muted words on that wash
  * clear 4.5:1 over the card and the page (`a11y.spec.tsx`). `font-body` because inside a heading it
  * would otherwise take the heading's face, and the pill is one shape wherever it sits.
@@ -32,7 +32,7 @@ function UpcomingPill({ id }: { id?: string }) {
 /**
  * A route that exists so people land somewhere sensible before the screen behind it is built.
  *
- * It is a sign, not a screen with its data missing (`.claude/rules/backend-then-frontend.md`,
+ * It is a sign, not a screen with its data missing (the project's rule,
  * *Placeholder screens, and what makes one honest*), and it keeps that rule's three promises:
  *
  * 1. **It says what will be there, in the reader's terms, and names no phase.** A phase number is
@@ -40,7 +40,7 @@ function UpcomingPill({ id }: { id?: string }) {
  *    lives in the route registry's *Placeholder routes* table, where the people who need it look —
  *    a number nothing renders is a number nothing keeps true, so there is no prop for one (P10.1-T2
  *    AC-1). The word is the prototypes' own for a thing not built yet: *Upcoming*, the Owner's nav
- *    pill (`KPM_Owner.html:882`), drawn in that pill's shape for a light ground.
+ *    pill (the KPM Owner prototype at `:882`), drawn in that pill's shape for a light ground.
  * 2. **It renders no data, fabricated or otherwise, and calls no endpoint.** The moment it has
  *    fixtures it is the defect the rule exists to prevent.
  * 3. **It links to what works for that role today**, so it is a signpost rather than a dead end.
@@ -50,9 +50,8 @@ function UpcomingPill({ id }: { id?: string }) {
  * named by the pill **and** the sentence, so a reader moving by landmarks hears *Upcoming* before what
  * will be there.
  *
- * **The name stays although the number goes.** `scripts/lib/screens.py` recognises a placeholder by
- * this component's name and import path, and a rename would make the docs and tenancy gates treat
- * every placeholder as a shipped screen.
+ * **The name stays although the number goes.** Do not rename: tooling recognises a placeholder by
+ * this component's name and import path.
  */
 export function ComingInPhase({
   what,
@@ -99,11 +98,11 @@ export function ComingInPhase({
  *
  * It follows the prototype's in-card idiom for a part not there yet: **the card is the section, and
  * the title is inside it**, as the Summary's own `.summary-card` draws *Campaigns you're chasing*
- * (`Overall.html:3227-3231`), as the coming-soon `.goal-card.empty-state` does (`:3771-3776`) and as
- * the console's `.placeholder-card` does (`Superadmin.html:138-143`). So: a dashed card whose heading
+ * (the agent-app prototype at `:3227-3231`), as the coming-soon `.goal-card.empty-state` does (`:3771-3776`) and as
+ * the console's `.placeholder-card` does (the Super Admin prototype at `:138-143`). So: a dashed card whose heading
  * carries the section's title **verbatim from the prototype**, its card icon when the page's other
  * cards have one, and the *Upcoming* pill inside the heading so a screen reader hears it with the
- * title; then one quiet sentence, centred at `.placeholder-card p`'s measure (`Superadmin.html:143`),
+ * title; then one quiet sentence, centred at `.placeholder-card p`'s measure (the Super Admin prototype at `:143`),
  * saying what the reader will see there.
  *
  * It takes no children and no data, fetches nothing and holds nothing focusable, by construction: the

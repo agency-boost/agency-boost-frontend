@@ -19,7 +19,7 @@ import { useMediaQuery } from '@/lib/use-media-query';
 
 /**
  * The layout every signed-in screen sits in: a fixed navy sidebar and a scrolling main
- * region (Overall.html:2609-2700).
+ * region (the agent-app prototype at :2609-2700).
  *
  * **One shell for every role since P19.2-T1** (UI-146, UI-147, UI-127, UI-128; ADR-0197): the field shell's chrome — no
  * app bar, the title row, the floating bar and *Lainnya* below 1024px, the sidebar from 1024px — for the Agent, the AAB,
@@ -31,7 +31,7 @@ import { useMediaQuery } from '@/lib/use-media-query';
  * window's edges, or the 64px rail in the same style; and `main` is **the page frame**, at most 1320px, centred beside
  * it, 32px each side, so every page stands on the same two edges.
  *
- * **Since P19.17-T3** (AC-5, AC-6; [ADR-0269](../../../docs/04-adr/0269-one-login-one-menu-one-title-row.md) §5; the
+ * **Since P19.17-T3** (AC-5, AC-6; ADR-0269 §5; the
  * brief's part E, `sidebar-icons-laptop`): the app icon, *Search agent*, the top section, then the groups — **every item
  * with its own Tabler outline icon, in one column**; the groups' names grey capitals with a chevron and, for the extras,
  * the orange *Owner* tag — in a part that scrolls with no scrollbar drawn; **Pengaturan pinned** under a thin line; the
@@ -50,7 +50,7 @@ export interface NavItem {
   /** A live count, rendered as the prototype's alert-red pill. Hidden at zero. */
   readonly badge?: number;
   /**
-   * The prototype's amber check at the end of the row (`Overall.html:2643`, `:6624`): *Your 90-day
+   * The prototype's amber check at the end of the row (the agent-app prototype at `:2643`, `:6624`): *Your 90-day
    * activation* at 100%. Drawn, and said: the check is a fact, so its words join the item's name.
    */
   readonly done?: boolean;
@@ -102,7 +102,7 @@ export interface NavSection {
 /**
  * **The app's icon, the sidebar's logo** (P19.13-T2 AC-2; UI-196): Boost holding a phone — the PWA's own icon, so the
  * sidebar, the Home Screen and the browser's tab show one picture. It replaced the org-chart mark of the fifteen
- * prototype files (`Overall.html:2612-2617`).
+ * prototype files (the agent-app prototype at `:2612-2617`).
  */
 const APP_ICON = '/icons/icon-192.png';
 
@@ -801,7 +801,7 @@ export function AppShell({
   user: ShellUser;
   /**
    * The amber line under the wordmark naming which app this is: `SUPERADMIN`, which `admin-desktop` still draws in every
-   * frame. The Owner's and the field's sidebars have none (`kpm-owner-desktop`, `Overall.html:2619`).
+   * frame. The Owner's and the field's sidebars have none (`kpm-owner-desktop`, the agent-app prototype at `:2619`).
    */
   brandTag?: string;
   /** The pill on a nav item with nothing behind it: the shell's own *Upcoming* when absent; *Segera hadir* in ID mode. */
@@ -951,7 +951,7 @@ export function AppShell({
         <aside
           data-sidebar={rail ? 'rail' : 'panel'}
           className={cn(
-            // `print:hidden`: a printed page is the page, not the app around it (`Overall.html:1022`, ADR-0061).
+            // `print:hidden`: a printed page is the page, not the app around it (the agent-app prototype at `:1022`, ADR-0061).
             'sticky z-10 flex shrink-0 flex-col self-start bg-secondary pb-3 pt-4 text-sidebar-text print:hidden',
             // A desktop's alone: below 1024px the pages' title rows and the tab bar stand in (UI-004).
             'max-lg:hidden',
@@ -1039,7 +1039,7 @@ export function AppShell({
 
           {/*
             * **Only the menu above *Pengaturan* scrolls** (P19.17-T3 AC-5; part E: *Pengaturan is pinned (freeze pane) …
-            * only the menu above it scrolls*; `DESIGN-RULES.md`: *no visible inner scrollbar*). One `nav` landmark: the
+            * only the menu above it scrolls*; the design rules: *no visible inner scrollbar*). One `nav` landmark: the
             * part that scrolls — every group open, no scrollbar drawn, still a scroll container a wheel, a finger and Tab
             * move — then *Pengaturan* under a thin line, then the account card, both always in sight.
             */}

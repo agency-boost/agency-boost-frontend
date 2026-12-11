@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The shared primitives' own words** (`components/ui/`; P18.10-T4, the shared pieces; `components-and-patterns.md`,
+ * **The shared primitives' own words** (`components/ui/`; P18.10-T4, the shared pieces;
  * *Words*): what a primitive says by itself, whatever screen draws it — the code field's label, the error banner's
  * client-side outcomes, a confirmation's *Cancel*, the date field's *Choose a date*, a copy button, the invite's QR,
  * the reorder controls' names, the stepper's, the pager, the password's *Show*, the progress bar, the status pill, the

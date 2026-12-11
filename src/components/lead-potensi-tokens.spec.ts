@@ -7,8 +7,8 @@ import config from '../../tailwind.config';
 
 /**
  * **The *Potensi* switch, the avatar badges, the *n potensi* pill and a kandidat's avatar** (P19.1-T2 AC-5, AC-8; P19.1-T6
- * AC-4, AC-7; UI-153, UI-155; `tokens.md`, *November 2026 tokens*): each class the screens draw compiles from its own
- * token, `globals.css` holds the values `tokens.md` gives, and each pair clears its WCAG floor — computed here, never
+ * AC-4, AC-7; UI-153, UI-155; *November 2026 tokens*): each class the screens draw compiles from its own
+ * token, `globals.css` holds the specified values, and each pair clears its WCAG floor — computed here, never
  * written down. The two corrections of the stop-motion (the yellow badge's ✓, the switch's off edge) are pinned as such.
  */
 
@@ -53,7 +53,7 @@ describe('P19.1-T2, P19.1-T6 — the Potensi tokens', () => {
     expect(css).toContain(`var(--color-${token})`);
   });
 
-  it('P19.1-T2 AC-5 globals.css holds tokens.md’s values', () => {
+  it('P19.1-T2 AC-5 globals.css holds the design tokens’ values', () => {
     expect([
       'switch-off', 'switch-off-edge', 'badge-potensi', 'badge-won', 'pill-potensi', 'pill-potensi-ink',
       'avatar-kandidat', 'avatar-kandidat-ink',

@@ -6,7 +6,7 @@ import { parse, renderable, sourceFiles, SRC } from '@test/copy-scan';
 
 /**
  * **The source gates of the 2 December package's shared rules** (P19.42-T1 AC-1, T3 AC-4, T3 AC-6;
- * [ADR-0302](../../../docs/04-adr/0302-one-premium-calculation-the-seven-tables-by-migration-and-the-flow-shell.md); README
+ * ADR-0302; README
  * *Shared rules* (2 Dec); §1.4, §1.5, §4.4 *Naming* (2 Dec); P0-0). Each reads the syntax tree or the files themselves,
  * so a rule cannot quietly come undone in a later change:
  *

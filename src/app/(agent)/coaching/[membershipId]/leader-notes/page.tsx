@@ -5,7 +5,7 @@ import { useCoachee } from '@/components/coaching-person';
 import { Page } from '@/components/page';
 
 /**
- * A coachee's *🔒 Leader Notes* tab (`Overall.html:4344-4382`, P11-T9): where they stand on the
+ * A coachee's *🔒 Leader Notes* tab (the agent-app prototype at `:4344-4382`, P11-T9): where they stand on the
  * capability ladder, the skills their coaches track, and the reader's own notes about them, which they
  * never see.
  *

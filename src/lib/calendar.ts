@@ -6,7 +6,7 @@ import { calendarMessages } from '@/i18n/messages/calendar';
 import { formatNumber } from './format';
 
 /**
- * The calendar (Phase 12, `docs/02-specs/functional/calendar.md`): the shapes the API answers, the
+ * The calendar (Phase 12): the shapes the API answers, the
  * calls that ask for them, and the words the screen draws them with.
  *
  * **Every day here is the office's, served by the read.** `GET /calendar/entries` answers the
@@ -22,7 +22,7 @@ import { formatNumber } from './format';
 /** The prototype's five, by their stable code; the legend's order is display (invariant §4). */
 export type EntryType = 'meeting' | 'coaching' | 'client' | 'task' | 'travel';
 
-/** The legend's and the type toggle's order (`Calendar_Section.html:310-314`, `:370-374`). */
+/** The legend's and the type toggle's order (the Calendar prototype at `:310-314`, `:370-374`). */
 export const ENTRY_TYPES: readonly EntryType[] = ['meeting', 'coaching', 'client', 'task', 'travel'];
 
 /**
@@ -437,7 +437,7 @@ export const placeBlock = (input: EntryInput & { membershipId: string }) =>
 /*
  * ── Limits ───────────────────────────────────────────────────────────────────────────────────────
  *
- * The domain's, as the API validates them (`functional/calendar.md`, *Its fields*); pinned against
+ * The domain's, as the API validates them (*Its fields*); pinned against
  * the OpenAPI document by `contract.spec.ts`. The screen checks them first only so that it can say
  * which field, under the field; the server refuses them whatever this does.
  */
@@ -466,7 +466,7 @@ export const calendarWordsIn = (language: Language = SOURCE_LANGUAGE) => message
 const EN = calendarWordsIn(SOURCE_LANGUAGE);
 
 /**
- * **The limits' sentences** (`functional/calendar.md`, *Its fields*): each built from its limit (m3), so a limit changed
+ * **The limits' sentences** (*Its fields*): each built from its limit (m3), so a limit changed
  * in one place changes the sentence with it — its words in `language`, its figure in `figures` (grouped *1.000* from a
  * thousand up, ADR-0167 §1).
  */
@@ -542,7 +542,7 @@ export const PEOPLE_GROUP_LABEL: Record<PeopleGroup, string> = EN.peopleGroups;
 export const DOWNLINE_GROUP_LABEL: Record<DownlineGroup, string> = EN.downlineGroups;
 
 /**
- * **The strings the calendar writes itself** (`functional/calendar.md`, *The calendar's own
+ * **The strings the calendar writes itself** (*The calendar's own
  * strings*), in English. ADR-0096: none of ADR-0084's six words — *office*, *KPM*, *reports to*, *tagged to*,
  * *untagged*, *unassigned* — and no phase, internal id or permission code. `calendar.spec.ts` holds
  * every one of them to that.

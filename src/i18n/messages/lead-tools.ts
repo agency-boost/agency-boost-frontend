@@ -2,12 +2,12 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **A lead's *Financial Needs Analysis & Proposal*** (P19.43-T2, T3; ADR-0303 §2, §3; `functional/leads.md`; §4.1–§4.3
+ * **A lead's *Financial Needs Analysis & Proposal*** (P19.43-T2, T3; ADR-0303 §2, §3; §4.1–§4.3
  * (2 Dec)): the round document icon on the lead card, the bottom sheet it opens, and the same two sections the lead sheet
- * draws above *Riwayat*. An area of its own (the bundle, `performance-and-scale.md`): the card loads only the icon's
+ * draws above *Riwayat*. An area of its own (the bundle): the card loads only the icon's
  * name, and the sheet's words arrive with the sheet, on the tap.
  *
- * The words are the package's mockups' (`leads-fna-proposal-2026-12-02.html`, `prototype-proposal-fna-leads-2026-12-02.html`).
+ * The words are the package's mockups' (the 2 December leads fna proposal mockup, the 2 December prototype proposal fna leads mockup).
  * ***Financial Needs Analysis* is always written in full and kept** (ADR-0290 §6; §4.4 (2 Dec): *"never 'FNA'"*), and so
  * are *Proposal* and the ladder's three layers. **A message never writes a figure**: the caller writes the date and the
  * premium, in the figures' language.

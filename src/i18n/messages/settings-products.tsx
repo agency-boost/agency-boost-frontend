@@ -16,7 +16,7 @@ type ScriptField = 'goodFit' | 'opening' | 'benefits' | 'fullScript' | 'objectio
  * controls (*Save*, *Cancel*, the publish bar) are `settings.ts`'; a document's PDF upload is `recruitment-pitch.ts`'; a
  * product's channel (*Conventional*, *Syariah*) is `product-catalog.ts`' (`channelLabel`), as the agents' catalog says it.
  *
- * **English is the source** of the keys, the screen's words as built (`KPM_Owner.html:1700-1800`, `:2397-2404`, and the
+ * **English is the source** of the keys, the screen's words as built (the KPM Owner prototype at `:1700-1800`, `:2397-2404`, and the
  * module's own); the Indonesian is the approved glossary's (OD-237; §B.0's voice), with what it lacked in the glossary
  * for approval's §B.10. The attack plan's seven labels are the plan's own blocks (`plan.ts`, `product-catalog.ts`), so the
  * office edits under the words its agents read. **Kept English** (§A): the title and the tabs (*Products*, *Script
@@ -106,13 +106,13 @@ const en = {
   saveName: 'Save the name',
   useCompanyName: ({ company }: { company: string }) => `Use ${company}’s name`,
   useCompanys: ({ company }: { company: string }) => `Use ${company}’s`,
-  /** The prototype's own label, guidance folded into it (`KPM_Owner.html:1781`; parity L-20). */
+  /** The prototype's own label, guidance folded into it (the KPM Owner prototype at `:1781`; parity L-20). */
   description: 'Short description (shown to agents)',
   attackPlan: 'The attack plan',
   attackPlanLine: ({ company }: { company: string }) =>
     `Starts from ${company}’s script — anything you change is saved for this office only, and your agents keep reading `
     + 'the approved words until you approve the new ones.',
-  /** The seven the override modal names, numbered as it numbers them (`KPM_Owner.html:1785-1791`). */
+  /** The seven the override modal names, numbered as it numbers them (the KPM Owner prototype at `:1785-1791`). */
   script: {
     goodFit: '0 · Good fit for',
     opening: '1 · Opening line',

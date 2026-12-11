@@ -11,7 +11,7 @@ import {
 
 
 /**
- * **The MAPA scorecard's words and figures** (`functional/leader-forum.md` before P19.22, *Overview & Stats*): how a
+ * **The MAPA scorecard's words and figures** (before P19.22, *Overview & Stats*): how a
  * figure of the forum's old scorecard is written — what Advanced analytics' *MAPA driver* reads (`rowName`, `cellText`)
  * since the forum's own *Overview & Stats* tab went (P19.22-T8; ADR-0276). The scorecard's shapes live here with them.
  *
@@ -454,7 +454,7 @@ export function asOfText(asOf: Scorecard['asOf'], language: Language = DEFAULT_L
 
 /**
  * **The places a count's rate is typed to, and its value shown to** — the backend's
- * `LEADER_MEETING_TARGET_RATE_DECIMALS` (`domain/constants/leader-forum.ts`, `metrics-and-definitions.md` §B.21), which
+ * `LEADER_MEETING_TARGET_RATE_DECIMALS` (`domain/constants/leader-forum.ts`, the metric registry §B.21), which
  * refuses a rate with more (`400 VALIDATION_FAILED`) and rounds a value to as many. Not served: `leader-meeting-tabs.spec.ts`
  * reads the backend's value, so the two cannot drift (invariant §7).
  */

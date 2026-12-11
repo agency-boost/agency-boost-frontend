@@ -72,8 +72,8 @@ const product = (over: Record<string, unknown> = {}) => ({
  * The queue is stubbed on its **own** route, not left to the shelf's prefix.
  *
  * `stubFetch` matches on `url.includes(key)`, so `/kpm/settings/products` would answer the queue
- * too — and the screen would look right while calling nothing. The gate
- * (`check-api-consumers.py`) caught exactly that, so the spec now names the route it expects.
+ * too — and the screen would look right while calling nothing. The API consumer
+ * gate caught exactly that, so the spec now names the route it expects.
  */
 function render(rows: unknown[] = [product()], me = OWNER, extra: Record<string, unknown> = {}) {
   const waiting = (rows as { reviewState?: string }[])
@@ -142,7 +142,7 @@ describe('the office’s Products screen', () => {
   it('says which shelf a product is on, which nothing did', async () => {
     // `channel` arrived from the API from the day this screen was built and nothing rendered
     // it, so an office selling both could not tell one shelf from the other. Syariah green and
-    // conventional grey, as the prototype has them (`KPM_Owner.html:1714`, `:1748`).
+    // conventional grey, as the prototype has them (the KPM Owner prototype at `:1714`, `:1748`).
     render([
       product(),
       product({
@@ -165,7 +165,7 @@ describe('the office’s Products screen', () => {
   });
 
   it('starts and stops selling with a switch, and sends null nowhere near it', async () => {
-    // The prototype's own control (`KPM_Owner.html:1715`). It replaces a *Stop selling* button
+    // The prototype's own control (the KPM Owner prototype at `:1715`). It replaces a *Stop selling* button
     // and a *"Your agents sell it"* badge, which were two things saying one thing.
     const stub = render();
     await sheet();
@@ -309,7 +309,7 @@ describe('the office’s Products screen', () => {
       render();
       await open();
 
-      // The label is the prototype's own, guidance folded in (`KPM_Owner.html:1781`).
+      // The label is the prototype's own, guidance folded in (the KPM Owner prototype at `:1781`).
       const box = screen.getByLabelText(LABEL);
       expect(box).toHaveValue('Endowment-style life with guaranteed retirement payouts.');
       expect(box).toHaveAttribute('maxLength', '300');
@@ -506,7 +506,7 @@ describe('the office’s Products screen', () => {
 
   /**
    * The upload the office's product documents lacked since Phase 5 (P17-T9, D-productdocs), with the
-   * recruitment pitch's control, in the prototype's words and place (`KPM_Owner.html:2404`).
+   * recruitment pitch's control, in the prototype's words and place (the KPM Owner prototype at `:2404`).
    */
   describe('the office’s own document upload (P17-T9)', () => {
     /** A GCS signed POST policy, as the API answers since Phase 18.4 (ADR-0153). */

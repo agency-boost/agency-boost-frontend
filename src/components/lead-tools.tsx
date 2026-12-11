@@ -31,7 +31,7 @@ export function layerOf(focus: number | null): 'foundation' | 'growth' | 'freedo
 
 /**
  * **A lead's *Financial Needs Analysis* and *Proposal*** (P19.43-T2 AC-3, AC-4, T3 AC-1; ADR-0303 §3; §4.2, §4.3 (2 Dec);
- * `leads-fna-proposal-2026-12-02.html` screen 2): the two sections the document icon's sheet draws, and the lead sheet
+ * the 2 December leads fna proposal mockup screen 2): the two sections the document icon's sheet draws, and the lead sheet
  * above *Riwayat* — one component, so the two cannot drift.
  *
  * - ***Financial Needs Analysis*** (compass, caps label): the saved analysis as a navy card — *Laporan <date>*, *Tangga n

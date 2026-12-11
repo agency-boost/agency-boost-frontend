@@ -207,7 +207,7 @@ export function useSession(): SessionValue {
 /**
  * Permission checks in the UI decide what to *show*. They are never the control — the
  * API refuses the call regardless, and a permission enforced only here is a blocking
- * defect (docs/00-product/roles-and-permissions.md).
+ * defect.
  */
 export function useCan(permission: string): boolean {
   const { me } = useSession();

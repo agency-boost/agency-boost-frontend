@@ -21,7 +21,7 @@ const HostContext = createContext<Show | null>(null);
 
 /**
  * **How long a toast stays: about two seconds** (UI V1, UI-070: *Stays ~2s*). It was the prototype's 2600 ms
- * (`Overall.html:6125-6129`).
+ * (the agent-app prototype at `:6125-6129`).
  */
 export const TOAST_MS = 2000;
 
@@ -78,7 +78,7 @@ function useOwnToast(duration: number) {
 }
 
 /**
- * The design system's toast (`components-and-patterns.md`, *Toast*; **UI V1, UI-070**): the ink surface (`#1C1C1A`),
+ * The design system's toast (*Toast*; **UI V1, UI-070**): the ink surface (`#1C1C1A`),
  * 14px corners, 12px × 14px padding, 14px words, and **a line circle-check in the navy-ground green** (`#97C459`) before
  * them — **no dot** (D-27; it was the prototype's navy pill with an amber dot, parity D-07). Gone after about two seconds.
  *
@@ -182,7 +182,7 @@ function ToastRegion({ toast }: { toast: ToastMessage | null }) {
  * reader moves between the routes beneath it.
  *
  * For a write whose answer is to **leave the page** — *Mark activation complete →* takes the hire to
- * their landing, and says so on the way (`Overall.html:6684-6688`, P13-T7 AC-3). A page's own `Toast`
+ * their landing, and says so on the way (the agent-app prototype at `:6684-6688`, P13-T7 AC-3). A page's own `Toast`
  * goes with the page.
  *
  * **Its live region is drawn from the first toast on, not before.** Every `Skeleton` and `SaveStatus` is

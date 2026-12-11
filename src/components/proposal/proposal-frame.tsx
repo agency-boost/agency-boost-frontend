@@ -35,7 +35,7 @@ export function ProposalSteps({ current, backHref }: { current: 1 | 2 | 'pdf'; b
 }
 
 /**
- * **Where the saves stand** (`functional/proposal.md`, *States*): nothing while all is saved; *Menyimpan…* while one is on
+ * **Where the saves stand** (*States*): nothing while all is saved; *Menyimpan…* while one is on
  * its way; *"Belum tersimpan. Coba lagi."* with *Coba lagi* when one failed — what was typed stays in its field; and
  * *"Proposal ini diubah di perangkat lain."* after a conflict, the proposal read again.
  */

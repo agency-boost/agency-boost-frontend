@@ -19,7 +19,7 @@ export interface GoalHeroFact {
  * 12px labels over 20px/700 values. No *Kurang 4 polis · 1 minggu lagi* line, no week count (UI-054).
  *
  * - **Navy words on the accent** (5.9:1) rather than the mockup's white (2.38:1, under AA at every size); the bar is
- *   navy on a light track for the same reason. Registered in `prototype-parity.md`.
+ *   navy on a light track for the same reason. Registered in the parity register.
  * - **`percent`** is the server's whole percentage (UI-080), written in the badge and drawn as the bar (capped at the
  *   full width); `null` — no target — draws *–* and an empty bar.
  * - **`aside`** holds Boost celebrating when the goal is hit (UI-102: *goal ≥ 100% on /summary*), the page's to decide.

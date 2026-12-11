@@ -40,9 +40,9 @@ import { ObjectionCards, objectionsToSave } from '@/components/objection-cards';
 import { FaqList } from '@/components/faq-list';
 
 /**
- * The seven the override modal names, in its order (`KPM_Owner.html:1785-1791`); each one's label is the catalogue's
+ * The seven the override modal names, in its order (the KPM Owner prototype at `:1785-1791`); each one's label is the catalogue's
  * (`settingsProductsMessages.script`). *Short description (shown to agents)* is too — the prototype's own label, guidance
- * folded into it (`KPM_Owner.html:1781`; parity L-20) — and the shelf's one grey sentence (P18.9-T4 AC-6).
+ * folded into it (the KPM Owner prototype at `:1781`; parity L-20) — and the shelf's one grey sentence (P18.9-T4 AC-6).
  */
 const SCRIPT_FIELDS = [
   { key: 'goodFit', lines: 2 },
@@ -129,7 +129,7 @@ function DocumentOpen({
  * signed into the office's own folder, sent straight to storage, then attached by
  * `PUT /kpm/settings/products/:productId/documents/:slot`, which confirms what landed.
  *
- * The prototype's words and place (`KPM_Owner.html:2404`): a row action beside *Open link →*, *Replace*
+ * The prototype's words and place (the KPM Owner prototype at `:2404`): a row action beside *Open link →*, *Replace*
  * when the slot holds a file — the company's or the office's — and *+ Upload* when it holds none.
  * Offered on a product the office keeps on only (AC-1), and never without `tenant_config:write`, which
  * a read-only support session does not hold. The name says which document, since every row has one.
@@ -227,7 +227,7 @@ export default function KpmProductsPage() {
   /**
    * The office's own insurer, read rather than assumed.
    *
-   * The prototype writes **Prudential** into this screen eleven times (`KPM_Owner.html:1705`,
+   * The prototype writes **Prudential** into this screen eleven times (the KPM Owner prototype at `:1705`,
    * `:1784`, `:2397`…). A second insurer's office would read another company's name on every row
    * of its own settings.
    */
@@ -371,7 +371,7 @@ export default function KpmProductsPage() {
         <ConfigBadge tone="open">{product.category}</ConfigBadge>
         {/*
           * Syariah green, conventional grey, exactly as the prototype has them
-          * (`KPM_Owner.html:1714`, `:1748`). The field arrived from the API from the
+          * (the KPM Owner prototype at `:1714`, `:1748`). The field arrived from the API from the
           * day this screen was built and nothing rendered it, so an office selling
           * both could not tell one shelf from the other.
           */}
@@ -414,7 +414,7 @@ export default function KpmProductsPage() {
       <div className="flex flex-wrap items-center gap-2">
         {product.sellable && (
           /*
-            * The prototype's switch (`KPM_Owner.html:1715`), which is also why there
+            * The prototype's switch (the KPM Owner prototype at `:1715`), which is also why there
             * is no *"Your agents sell it"* badge any more: the switch's state **is**
             * that sentence, and two things saying it invites them to disagree.
             *
@@ -928,7 +928,7 @@ export default function KpmProductsPage() {
         )}
 
         {/*
-          * The Details tab's one field (`KPM_Owner.html:1781`), which nothing built until OD-136.
+          * The Details tab's one field (the KPM Owner prototype at `:1781`), which nothing built until OD-136.
           * Held for approval with the script (ADR-0120): a tagline is a sentence an agent may repeat
           * to a customer, so agents read the company's until the office approves its own.
           */}

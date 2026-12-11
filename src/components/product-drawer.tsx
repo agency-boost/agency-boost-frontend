@@ -23,7 +23,7 @@ import {
 
 const FOCUSABLE = 'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-/** ✕, as drawn (`Overall.html:4739`): a glyph, named for a screen reader by the catalogue's *Close*. */
+/** ✕, as drawn (the agent-app prototype at `:4739`): a glyph, named for a screen reader by the catalogue's *Close*. */
 const CLOSE_GLYPH = '✕';
 
 /** The drawer's three tabs, in order; each named by its §A.3 label (`messages/product-catalog.ts`). */
@@ -31,7 +31,7 @@ type DrawerTab = 'details' | 'plan' | 'documents';
 const TABS: readonly DrawerTab[] = ['details', 'plan', 'documents'];
 
 /**
- * **The catalog's drawer** (`/product-catalog/[productCode]`; `Overall.html:4737-4743`, logic
+ * **The catalog's drawer** (`/product-catalog/[productCode]`; the agent-app prototype at `:4737-4743`, logic
  * `:10192-10394`; P14-T7 AC-4 to AC-7): one product over the grid, with its *Details*, *Attack Plan* and
  * *Documents*.
  *

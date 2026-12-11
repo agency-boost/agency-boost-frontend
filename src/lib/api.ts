@@ -3,7 +3,7 @@
  *
  * The environment supplies the **origin**; this module supplies the **version**.
  *
- * That split matters when v2 arrives. `docs/02-specs/api/conventions.md` says a
+ * That split matters when v2 arrives. The API conventions say a
  * breaking change means "v2 alongside v1", so during a migration some calls target v1
  * and some v2 — from the same build, against the same host. A version baked into
  * `NEXT_PUBLIC_API_BASE_URL` cannot express that without a second variable, and two

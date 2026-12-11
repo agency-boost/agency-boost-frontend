@@ -4,7 +4,7 @@ import type {
 } from '@/lib/leader-meetings';
 
 /**
- * **The forum's screens as the seed draws office 0417** (`functional/leader-forum.md`, *Seed*; P19.22-T8): #15 in eight
+ * **The forum's screens as the seed draws office 0417** (*Seed*; P19.22-T8): #15 in eight
  * days at 14:00 — *Forum berikutnya* — #14 five days ago with two action items *dari forum #13*, #13 and #12 before it.
  * Every shape is the client's (`lib/leader-meetings.ts`), so a field the server stops sending fails to compile here first.
  */

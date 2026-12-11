@@ -3,7 +3,7 @@ import { enteredKpmId, insideKpm } from './super-admin-kpm';
 
 /**
  * **Where the Owner and the Admins land after signing in: the KPM Overview** (P19.17-T3 AC-8;
- * [ADR-0269](../../../docs/04-adr/0269-one-login-one-menu-one-title-row.md) §6; OD-381's default; the brief's *Landing page
+ * ADR-0269 §6; OD-381's default; the brief's *Landing page
  * stays KPM Overview*). It was a view switch's landing between P19.2-T1 and P19.17 (ADR-0198 §4), when they signed in to
  * Home; with one login there is no view to switch to, and the office's page is theirs again, as ADR-0070 and OD-102 had
  * it. The core leaders, who have the same *KPM* group, land on Home: the brief names the Owner's landing alone.
@@ -14,7 +14,7 @@ export const OFFICE_LANDING = '/kpm/overview';
 export const HOME = '/home';
 
 /**
- * **A KPM's staff admin** (P19.32-T3; [ADR-0291](../../../docs/04-adr/0291-invites-are-link-only-a-newcomer-searches-and-a-kpm-may-have-admins-who-are-not-agents.md)
+ * **A KPM's staff admin** (P19.32-T3; ADR-0291
  * §4): an active Admin of the office who is not an agent. Their menu is the KPM's alone (OD-509) and they land on the KPM
  * Overview with the Owner and the Admins. A Super Admin, whose `me` carries no membership of their own, never is one.
  */

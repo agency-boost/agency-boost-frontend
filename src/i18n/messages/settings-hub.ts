@@ -3,7 +3,7 @@ import { kept } from '@/i18n/kept';
 
 /**
  * ***Pengaturan*, the hub** (`/kpm/settings`, P19.21-T2 AC-1, AC-2; ADR-0274 §6;
- * `revisions/2026-11-19/files/UI/mockups/data-upload-pengaturan-*-stopmotion-2026-11-19.html`, frames 11–12): the orange
+ * the stop motion of 19 November, frames 11–12): the orange
  * bar while a setting has changes agents do not see, then the eleven settings in five groups, each row a name, one line
  * and a status only when the owner must act.
  *

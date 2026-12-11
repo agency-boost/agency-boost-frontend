@@ -68,7 +68,7 @@ export function shortOfRung(rung: { code: string; label: string }): string {
 
 /**
  * The longest rung code that is its own short name — the backend's `RUNG_SHORT_CODE_MAX_LENGTH`
- * (`domain/constants/leader-tier.ts`), registered in `metrics-and-definitions.md`; `ui.spec.tsx` reads the
+ * (`domain/constants/leader-tier.ts`), registered in the metric registry; `ui.spec.tsx` reads the
  * backend's value so the two cannot drift (invariant §7).
  */
 export const RUNG_SHORT_CODE_MAX_LENGTH = 4;

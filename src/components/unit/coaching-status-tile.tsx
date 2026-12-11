@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 /** `COACHING_STATUS` as the server sends it (ADR-0267 §5): never coached, within 14 days, or longer ago. */
 export type CoachingStatusValue = 'never' | 'recent' | 'lapsed';
 
-/** The three tones, the status pills' own tints (`tokens.md`): red, green, yellow — words on tint above 4.5:1. */
+/** The three tones, the status pills' own tints: red, green, yellow — words on tint above 4.5:1. */
 const TONE: Record<CoachingStatusValue, string> = {
   never: 'bg-pill-red text-pill-red-ink',
   recent: 'bg-pill-green text-pill-green-ink',

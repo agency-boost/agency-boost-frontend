@@ -1,5 +1,5 @@
 /**
- * **The brand tokens, read as the colours they replaced** (P19.6-T1 AC-1; ADR-0218 §6; `tokens.md`, *Brand tokens*).
+ * **The brand tokens, read as the colours they replaced** (P19.6-T1 AC-1; ADR-0218 §6; *Brand tokens*).
  *
  * The sweep renamed every brand use of amber and navy to a semantic token — `bg-amber` became `bg-primary`, `text-white`
  * on a navy fill became `text-secondary-contrast` — and gave each token **today's colour as its default**

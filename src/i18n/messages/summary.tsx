@@ -4,14 +4,14 @@ import { kept } from '@/i18n/kept';
 import type { Voice } from './goal-words';
 
 /**
- * **Personal Summary's own words** (P18.10-T4, field selling; `functional/summary.md`): `/summary` — its title, line,
+ * **Personal Summary's own words** (P18.10-T4, field selling): `/summary` — its title, line,
  * *⬇ Download* and the period switch with its month and year selects (`components/summary-period.tsx`) — and the cards
  * a coachee's *Personal Summary* tab draws too (`components/personal-summary.tsx`): *Goal vs. actual (APE)*, the gap and
  * its pace sentence, the sales activity targets with their section chips, *Activity pulse*, the leads that need the
  * reader, and the two insight cards' six rules. The marker beside the APE produced is `lib/goals.ts`' (`goal-words.ts`);
  * a lead's flags are Leads management's (`leads.tsx`, `flagLabel`).
  *
- * **English is the source** of the keys, the prototype's words as built (`Overall.html:3080-3262`, the coaching copy
+ * **English is the source** of the keys, the prototype's words as built (the agent-app prototype at `:3080-3262`, the coaching copy
  * `:3998-4162`); the Indonesian is the approved glossary's (OD-237; §B.0's voice: *Anda*, imperative verbs, sentence
  * case, no exclamation mark), with the words it lacked added to the glossary for approval's §B.10. **Kept English in
  * both** (§A): the title; §A.4's Personal Summary KPI labels — *Goal vs. actual (APE)*, *Activity pulse*, *Activity
@@ -44,7 +44,7 @@ const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`;
 
 const en = {
   /**
-   * The page (`Overall.html:3080-3086`): its title, kept (§A.2). The prototype's line went at every size in UI V1
+   * The page (the agent-app prototype at `:3080-3086`): its title, kept (§A.2). The prototype's line went at every size in UI V1
    * (Appendix A: *Remove* on a phone, a tablet and a desktop).
    */
   title: kept('Personal Summary'),
@@ -234,7 +234,7 @@ const en = {
     /** P18.5-T15 AC-4: a leader whose own card is empty, with their unit's open leads in Leads Management. */
     unitHasSome: ({ link }: { link: LinkTo }) => <>No open leads of your own — your unit’s are in {link('Leads Management')}.</>,
     noneYet: ({ link }: { link: LinkTo }) => <>No active leads yet — add some in {link('Leads Management')}.</>,
-    /** The prototype's own empty line on a coachee's card (`Overall.html:10498`). */
+    /** The prototype's own empty line on a coachee's card (the agent-app prototype at `:10498`). */
     noneTheirs: 'No active leads.',
     /*
      * *Changed 2026-11-10 (P19.11-T5, UX-13):* the rows are the shared lead card's, in the Leads screen's words, so the

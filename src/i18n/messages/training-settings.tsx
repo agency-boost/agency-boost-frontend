@@ -15,7 +15,7 @@ type Level = 'category' | 'skill' | 'module';
  * and the controls every settings screen shares — *Save*, *Edit*, *Archive*, *Restore*, *Undo*, *Show archived*, *Code*,
  * *Name*, a staged row's mark, *Save changes* — are `settings.ts`'.
  *
- * **English is the source** of the keys, the screens' words as built (`KPM_Owner.html:1565-1638`, and the module's own);
+ * **English is the source** of the keys, the screens' words as built (the KPM Owner prototype at `:1565-1638`, and the module's own);
  * the Indonesian is the approved glossary's (OD-237; §B.0's voice), with what it lacked in the glossary for approval's
  * §B.10. **Kept English** (§A): the title and the tabs (*Training*, *Categories*, *Skills*, *Modules*), *Skill* as a
  * field's name, *skill* in a sentence (§B.10 *grid skill*), *KPM*; *module* is *modul* in a sentence (§A.6's own

@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
 import type { MemberClass } from '@/lib/admin-members';
 
 /**
- * **A name as the console writes it** (P19.23-T3; the client's `DESIGN-RULES.md`, *Names*; the Super Admin spec §6 *"AB /
+ * **A name as the console writes it** (P19.23-T3; the client's the design rules, *Names*; the Super Admin spec §6 *"AB /
  * AAB label + NAME (capitals)"*): the company's short name for the rung in small bold orange before the NAME in capitals,
  * for an AB or an AAB by class; an Agent has no label and no gap. People's `PersonName` reads the reader's own company's
  * ladder, and the console reads many companies, so this one takes the rung the API sent (`{ code, label, class }`). The

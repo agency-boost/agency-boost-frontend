@@ -14,7 +14,7 @@ export type { ScrollGroup } from './time-grid';
 export { EntryBlock } from './time-grid';
 
 /**
- * One person's week (`Calendar_Section.html:317-344`, `:564-679`): the pane head, then **the one time grid**
+ * One person's week (the Calendar prototype at `:317-344`, `:564-679`): the pane head, then **the one time grid**
  * (`TimeGrid`; P19.1-T3 AC-4, UI-117) in its own scroll box — the day heads, the Trip row, the *Tugas* row and the 24
  * hours, opened an hour before now (07.00 on another week).
  *

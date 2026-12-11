@@ -1,7 +1,7 @@
 import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 
 /**
- * **The support session's banner** (P18.10-T6; `components/impersonation-banner.tsx`; ADR-0206; `nfr/security-and-privacy.md`,
+ * **The support session's banner** (P18.10-T6; `components/impersonation-banner.tsx`; ADR-0206;
  * *Impersonation*): drawn above every family's screens while a Super Admin acts as somebody, so it is its own small
  * area, the only words of the console in every route's chunk. **It says the session only looks** (P19.4-T2; UI-151):
  * the setup session's sentence and the elevated session's are retired with them (ADR-0206 §3).

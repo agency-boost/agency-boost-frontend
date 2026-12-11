@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { cn } from '@/lib/cn';
 
 /*
- * **The avatar, in a module of its own** (UI V1, UI-059; the bundle, 2026-11-06; `performance-and-scale.md`): a coachee's
+ * **The avatar, in a module of its own** (UI V1, UI-059; the bundle, 2026-11-06): a coachee's
  * header, a lead's card, a meeting's head and the profile draw an avatar and no person row, and importing it from
  * `person-row.tsx` loaded the row, the tree's indent and their words with it. `person-row.tsx` re-exports all four.
  */

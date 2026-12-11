@@ -94,7 +94,7 @@ type Notice =
   | { kind: 'link'; error: ApiError };
 
 /**
- * One of the six documents (`.doc-card`, `Recruitment_Section.html:676-753`), for the office's page
+ * One of the six documents (`.doc-card`, the Recruitment prototype at `:676-753`), for the office's page
  * and the agents' tab alike, from the same props (D-components).
  *
  * **What it draws is the server's**: the title, whether the document is required, the checklist's labels,

@@ -25,7 +25,7 @@ const NotificationList = dynamic(() => import('@/components/notification-list').
  * **What the bell opens** (P12.1-T2; `notification-bell.tsx` for the whole of it): the latest eight, read afresh each
  * time it opens, *Mark all read* while anything is unread, and *See all notifications* at the foot.
  *
- * **A module of its own, loaded on the first tap** (the bundle, 2026-11-06; `performance-and-scale.md`): the bell is in
+ * **A module of its own, loaded on the first tap** (the bundle, 2026-11-06): the bell is in
  * every page's shell and the list only after a tap, so the inbox's reads, its rows' states and the ways it closes were in
  * every route's first load for nothing. Mounted from the first opening and kept mounted, closed, as the bell's own state
  * always was — so the last list read still stands while the next one is read.

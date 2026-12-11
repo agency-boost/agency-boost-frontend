@@ -75,15 +75,15 @@ const PATHS: Record<string, React.ReactNode> = {
   compass: <><circle cx="12" cy="12" r="9" /><path d="m15.5 8.5-2 5-5 2 2-5z" /></>,
   /** A shelf of products. */
   box: <><path d="M3 8.5 12 4l9 4.5v7L12 20l-9-4.5z" /><path d="m3 8.5 9 4.5 9-4.5M12 13v7" /></>,
-  /** A marker planted ahead — *Your sales activity targets* (`Overall.html:3141`). */
+  /** A marker planted ahead — *Your sales activity targets* (the agent-app prototype at `:3141`). */
   flag: <><path d="M5 21V4" /><path d="M5 4h13l-3.5 4L18 12H5" /></>,
-  /** A burst of energy — *Activity pulse* (`Overall.html:3187`). */
+  /** A burst of energy — *Activity pulse* (the agent-app prototype at `:3187`). */
   bolt: <path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" />,
-  /** Ideas radiating out — *What to do next* (`Overall.html:3231`). */
+  /** Ideas radiating out — *What to do next* (the agent-app prototype at `:3231`). */
   spark: <path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M18 6l-2.5 2.5M8.5 15.5 6 18" />,
-  /** A line going up — *How you can improve your performance* (`Overall.html:3245`). */
+  /** A line going up — *How you can improve your performance* (the agent-app prototype at `:3245`). */
   trend: <><path d="M3 17l6-6 4 4 8-8" /><path d="M15 7h6v6" /></>,
-  /** Somebody to go and see — *Leads that need you* (`Overall.html:3213`). */
+  /** Somebody to go and see — *Leads that need you* (the agent-app prototype at `:3213`). */
   pin: <><path d="M12 21s7-6.4 7-11.5A7 7 0 0 0 5 9.5C5 14.6 12 21 12 21z" /><circle cx="12" cy="9.5" r="2.3" /></>,
   /** A torn-off slip with lines on it — *Billing & subscription*, the quote tool (ADR-0111). */
   receipt: <><path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5-2 1.5z" /><path d="M9 8h6M9 12h6M9 16h3" /></>,
@@ -120,7 +120,7 @@ const PATHS: Record<string, React.ReactNode> = {
   document: <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></>,
 
   /*
-   * **The menu's icons: Tabler's outline set** (P19.17-T3 AC-5; ADR-0269 §5; the brief's part E, `DESIGN-RULES.md`: *Icons:
+   * **The menu's icons: Tabler's outline set** (P19.17-T3 AC-5; ADR-0269 §5; the brief's part E, the design rules: *Icons:
    * Tabler outline icons, one set everywhere*). Every menu item — the sidebar, the rail and its group icons, the tab bar
    * and the *Lainnya* tiles — names one of these, as the approved mockups' `ti ti-<name>` does. The paths are Tabler
    * Icons 3.19.0 (`@tabler/icons/icons/outline/<name>.svg`, MIT, © Paweł Kuna), copied as drawn: no package, 24 × 24,

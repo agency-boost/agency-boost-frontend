@@ -11,7 +11,7 @@ import type { Me } from './session';
  * their order, their labels or who sees what.
  *
  * **One login, one menu, decided by the role alone** (P19.17-T3 AC-1, AC-4;
- * [ADR-0269](../../../docs/04-adr/0269-one-login-one-menu-one-title-row.md); the brief of 19 November, part B *Menu = the
+ * ADR-0269; the brief of 19 November, part B *Menu = the
  * agent/AB menu + extras* and part E): everybody's menu is the field menu their rung gives (ADR-0189 §1 — never the data),
  * and **the office's Owner, its Admins and its core leaders have the extras added after *Program***: **KPM** ·
  * **People** · **Pengaturan**, last. There is no view to be in and no menu to switch to (ADR-0198, ADR-0199 superseded):
@@ -21,7 +21,7 @@ import type { Me } from './session';
  *
  * - **KPM** — Overview · Advanced analytics · Strategic Leader Forum · Data upload (*KPM Analytics* is gone).
  * - **People** — All members · Import people · Org tree · KPM admins; *KPM admins* the Owner's and the Admins' only, never
- *   a core leader's (`PERMISSIONS.md`). *Core leaders & groups* is gone.
+ *   a core leader's (the client permissions table). *Core leaders & groups* is gone.
  * - **Pengaturan** — one item, the hub (`/kpm/settings`), pinned at the laptop sidebar's foot and the *Lainnya* sheet's
  *   last group; the eleven settings pages are the hub's.
  * - **One tree for the Owner and the Admins**: no *Group Tree* in their *Tim saya* (Org tree is theirs); a core leader
@@ -69,7 +69,7 @@ export interface FieldDestination {
   readonly active: boolean;
   /** No screen yet: greyed, *Segera hadir*, not a link. */
   readonly soon?: boolean;
-  /** *Your 90-day activation* at 100%: the amber check (`Overall.html:2643`). */
+  /** *Your 90-day activation* at 100%: the amber check (the agent-app prototype at `:2643`). */
   readonly done?: boolean;
   /**
    * Not a page: a control that opens something over the page — *Search agent*, the agent search picker (UI-012, D-14).
@@ -153,7 +153,7 @@ export interface FieldNav {
 export { isUnder, leadsByRole } from './nav-rules';
 
 /**
- * **Who runs the office** (P19.17-T3; `PERMISSIONS.md`): its Owner or an Admin, active. They have every extra, *KPM
+ * **Who runs the office** (P19.17-T3; the client permissions table): its Owner or an Admin, active. They have every extra, *KPM
  * admins* included, and no *Group Tree*.
  */
 export function runsTheOffice(membership: Me['membership'] | null | undefined): boolean {
@@ -290,7 +290,7 @@ export function fieldNav(
   ];
 
   /*
-   * **The extras** (P19.17-T3 AC-4; `PERMISSIONS.md` *Menu*): the Owner's, the Admins' and the core leaders' — the same
+   * **The extras** (P19.17-T3 AC-4; the client permissions table *Menu*): the Owner's, the Admins' and the core leaders' — the same
    * four KPM items, People without *KPM admins* for a core leader, and *Pengaturan*. Each page keeps its own guard.
    */
   const kpm: FieldDestination[] = [
@@ -304,7 +304,7 @@ export function fieldNav(
     dest('allMembers', '/people/members', 'ti-users', kept('All members')),
     dest('importPeople', '/people/import', 'ti-file-import', kept('Import people')),
     dest('orgTree', '/people/org-tree', 'ti-hierarchy-2', kept('Org tree')),
-    // The Owner adds and removes admins; an Admin reads the page (ADR-0268 §2). Never a core leader's (`PERMISSIONS.md`).
+    // The Owner adds and removes admins; an Admin reads the page (ADR-0268 §2). Never a core leader's (the client permissions table).
     ...(extras === 'owner' ? [dest('kpmAdmins', '/people/admins', 'ti-user-shield', kept('KPM admins'))] : []),
   ];
   /*
@@ -352,7 +352,7 @@ export function fieldNav(
 export type AdminWords = MessagesOf<typeof shellMessages.en>['admin'];
 
 /**
- * **The Super Admin's console menu** (P19.23-T1 AC-1; [ADR-0277](../../../docs/04-adr/0277-the-super-admin-console-works-inside-every-kpm-and-reads-adoption-across-them.md)
+ * **The Super Admin's console menu** (P19.23-T1 AC-1; ADR-0277
  * §1; the Super Admin spec §2; `superadmin-tablet` f04, `superadmin-mobile` f01):
  *
  * - **The rail** (tablet and laptop): *Dashboard · KPM · Anggota · Perusahaan · Persetujuan · Langganan* (`top`), then

@@ -294,7 +294,7 @@ describe('PickerMenu (P19.8-T1 AC-2; ADR-0227 §2, MOB UI-171)', () => {
 
   it('P19.8-T1 AC-2 has no axe violations, closed and open, with a group', async () => {
     const { container } = render(<Picker items={RATIO} start="unit" label="Rasio" />);
-    // jsdom paints nothing, so axe cannot measure contrast here; the tokens' pairs are `tokens.md`'s.
+    // jsdom paints nothing, so axe cannot measure contrast here; the tokens carry it.
     const rules = { 'color-contrast': { enabled: false } };
     expect((await axe(container, { rules })).violations ?? []).toHaveLength(0);
     await userEvent.click(screen.getByRole('button', { name: 'Rasio Unit' }));

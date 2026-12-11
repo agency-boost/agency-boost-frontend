@@ -28,8 +28,8 @@ import { sectionSummary, type AdvancedAnalyticsConfig } from '@/lib/advanced-ana
 import { useOpenedOnce } from '@/lib/use-opened-once';
 
 /*
- * **What *Terbitkan semua* and *Dipakai N KPM* open loads when they first open** (the bundle, 2026-11-06;
- * `performance-and-scale.md`): the publish dialog, the report it leaves and the push to the offices are drawn only after
+ * **What *Terbitkan semua* and *Dipakai N KPM* open loads when they first open** (the bundle, 2026-11-06):
+ * the publish dialog, the report it leaves and the push to the offices are drawn only after
  * a tap, so none is in the checklist's first load. Mounted from then on, closed, as before (`useOpenedOnce`).
  */
 const PublishAllDialog = dynamic(

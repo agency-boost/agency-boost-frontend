@@ -5,7 +5,7 @@ import { api } from './api-client';
 import { formatMonth } from './format';
 
 /**
- * **The surveys, as the app reads them** (P19.5-T4; ADR-0216; `functional/surveys.md`, *Data contract*): the reminder's
+ * **The surveys, as the app reads them** (P19.5-T4; ADR-0216; *Data contract*): the reminder's
  * read, the list, the form and its answers, the KPM's runs and results, and the coaching *Survei* tab. Every figure,
  * every rule — when a popup is due, who is invited, what is shown of whom — is the server's; this mirrors the shapes and
  * holds no constant of its own (invariant §7).

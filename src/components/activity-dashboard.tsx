@@ -33,7 +33,7 @@ import { usePhone } from '@/lib/use-phone';
 
 /**
  * The Activity Dashboard's body (P10-T1): a member's days over a range, types down and time across
- * (`Overall.html:2737-2773`, `activity-management.md` §2.3) — the range, the strip and the table.
+ * (the agent-app prototype at `:2737-2773`) — the range, the strip and the table.
  *
  * **Two places draw it** (P13.1-T9): `/activity/dashboard`, the reader's own, under its title and the
  * activity tabs; and coaching's *Activity* tab, a coachee's, under the person shell. The client asked for
@@ -66,7 +66,7 @@ export interface DashboardSubject {
 }
 
 /**
- * The prototype's three (`Overall.html:2739-2743`). How long a custom range may be is the server's
+ * The prototype's three (the agent-app prototype at `:2739-2743`). How long a custom range may be is the server's
  * number (`ACTIVITY.DASHBOARD_RANGE_MAX_DAYS`) and is not restated here: a longer one comes back
  * refused, with the server's words.
  */
@@ -314,7 +314,7 @@ function RangeLabel({ view }: { view: ActivityDashboard }) {
 }
 
 /**
- * A column's heading: the day, or the block and its dates (`Overall.html:5000-5050`) — its words the reader's, its
+ * A column's heading: the day, or the block and its dates (the agent-app prototype at `:5000-5050`) — its words the reader's, its
  * weekday and days in the reader's figures (P18.10-T4).
  */
 function heading(bucket: DashboardBucket, index: number, t: ActivityWords, figures: Language): { label: string; detail: string } {
@@ -358,7 +358,7 @@ function Dashboard({
     <Cell key={key} className={cn('text-center', n === 0 ? 'text-muted' : 'font-medium')}>{n}</Cell>
   );
   /*
-   * **The same strip as Log Activity, over the range** (ADR-0064, `Overall.html:2752-2757`).
+   * **The same strip as Log Activity, over the range** (ADR-0064, the agent-app prototype at `:2752-2757`).
    *
    * The tiles and their labels are the office's configuration; the numbers are this answer's. A
    * section the server no longer shows this member adds to no tile — its history is in the table

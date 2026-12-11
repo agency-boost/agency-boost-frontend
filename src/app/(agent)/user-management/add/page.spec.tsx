@@ -27,7 +27,7 @@ const LEADER = makeMe({
  * An agent, holding what the matrix actually grants one: **neither** half of this screen.
  *
  * This fixture carried `member:invite` and `member:revoke_invite` until 2026-09-08.
- * `roles-and-permissions.md:372` denies both to `AGENT` and calls it *"the single largest
+ * The permission matrix denies both to `AGENT` and calls it *"the single largest
  * leak in the prototype"* — so the fixture was asserting against a role that cannot
  * exist, and it is why nothing caught the screen being open to them (P3.2-T2 AC-3).
  */
@@ -216,7 +216,7 @@ describe('inviting people (P3-T4)', () => {
 
   it('AC-2: hides the team card from somebody who cannot act on a team', async () => {
     // The prototype hides this card for an Agent alongside the Pending tab
-    // (`User_Management_Section.html:999`). It gives the reason as "an Agent has no
+    // (the User Management prototype at `:999`). It gives the reason as "an Agent has no
     // team", which OD-23 makes unreliable — an Agent may have reports. What matters is
     // whether they can change a role or remove anybody, so that is the gate.
     //
@@ -279,7 +279,7 @@ describe('inviting people (P3-T4)', () => {
   });
 
   it('AC-1: hides the Pending Requests tab from somebody with no inbox', async () => {
-    // The prototype hides it by role (`User_Management_Section.html:996`); we hide it by
+    // The prototype hides it by role (the User Management prototype at `:996`); we hide it by
     // the permission that decides the same thing, so it survives the role becoming a
     // ladder reference. Hiding is a convenience — the API refuses an Agent regardless.
     stubFetch({

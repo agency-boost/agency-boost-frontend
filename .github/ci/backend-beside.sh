@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
-# Puts the backend's source beside this checkout, at ../backend, where the superproject has it (ADR-0009:
-# both repositories are its submodules).
+# Puts the backend's source beside this checkout, at ../backend, where a laptop has it: the two repositories
+# are cloned side by side, as backend/ and frontend/ (README.md, Setup).
 #
 # Several specs read it there, so that the two halves cannot drift (invariant §7): the OpenAPI document the
 # API client is checked against, and the backend's constants the screens mirror — the office time zone, the
@@ -13,8 +13,9 @@
 # nothing else. github.com's host keys come from api.github.com/meta, over TLS, rather than from a first
 # connection's say-so. The key is written to a file only for the clone and removed with it.
 #
-# Which branch: a pull request's own branch where the backend has one — a release PR's development, a
-# companion PR's branch — and otherwise the branch it merges into; a push, the branch it was pushed to.
+# Which branch: a pull request's own branch where the backend has one — a release PR's development, or a
+# branch of the same name opened beside this one — and otherwise the branch it merges into; a push, the
+# branch it was pushed to.
 #
 #   BACKEND_DEPLOY_KEY   the deploy key's private half (a repository secret, and a Dependabot one)
 #   BACKEND_REPOSITORY   owner/name of the backend repository
@@ -24,9 +25,9 @@
 #   .github/ci/backend-beside.sh
 set -euo pipefail
 
-# On a laptop ../backend is the superproject's own submodule, and this would put a clone in its way.
+# On a laptop ../backend is the developer's own clone, and this would put another in its way.
 if [ "${GITHUB_ACTIONS:-}" != true ]; then
-  echo "backend-beside.sh runs in GitHub Actions only: here ../backend is already the submodule." >&2
+  echo "backend-beside.sh runs in GitHub Actions only: here ../backend is already your clone." >&2
   exit 1
 fi
 : "${BACKEND_REPOSITORY:?owner/name of the backend repository}"

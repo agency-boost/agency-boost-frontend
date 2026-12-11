@@ -99,7 +99,7 @@ describe('KPM Events: what the screen derives, and nothing more (P18.2-T5, T6)',
     expect(scoredLine({ score: 4, why: '' }, NPS)).toBe('You scored this event 4/10');
   });
 
-  it('the prototype’s toasts and words, verbatim (`Overall.html:8656-8764`, `:10413`)', () => {
+  it('the prototype’s toasts and words, verbatim (the agent-app prototype at `:8656-8764`, `:10413`)', () => {
     // Led by the client's *Joined ✓* since 2026-10-26 (P18.7-T1 AC-6), the prototype's sentence after it.
     expect(goingToast('Kickoff 2026')).toBe("Joined ✓ — you're going to Kickoff 2026");
     expect(cancelledToast('Kickoff 2026')).toBe('RSVP cancelled for Kickoff 2026');

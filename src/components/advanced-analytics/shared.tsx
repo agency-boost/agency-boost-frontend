@@ -18,7 +18,7 @@ import { formatMonth, formatNumber } from '@/lib/format';
  * drawn the same wherever it appears, on the four tabs and in the forum that shows two of them.
  */
 
-/** A progress colour's words-and-tint (`DESIGN-RULES.md`, *Status colours*), as a tile or a pill draws it. */
+/** A progress colour's words-and-tint (the design rules, *Status colours*), as a tile or a pill draws it. */
 export const TONE_TILE: Record<Tone, string> = {
   green: 'bg-pill-green text-pill-green-ink',
   yellow: 'bg-pill-amber text-pill-amber-ink',
@@ -61,7 +61,7 @@ export function RoleLabel({ role, className }: { role: string; className?: strin
 }
 
 /**
- * **A person as every list writes them** (`DESIGN-RULES.md`, *Names*): the photo — initials with none — then the orange
+ * **A person as every list writes them** (the design rules, *Names*): the photo — initials with none — then the orange
  * role label and the NAME in capitals, black; a second line under it when given. Never cut on a phone: it wraps.
  */
 export function PersonName({
@@ -144,7 +144,7 @@ export function useMonthText(): (month: string) => string {
 
 /**
  * **The row above a tab**: its controls on the left, its one short grey note on the right — under them on a phone
- * (`DESIGN-RULES.md`: *at most one short grey note line*).
+ * (the design rules: *at most one short grey note line*).
  */
 export function TabControls({ children, note }: { children: ReactNode; note?: ReactNode }) {
   return (

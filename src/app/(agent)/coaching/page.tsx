@@ -22,7 +22,7 @@ import { useSession } from '@/lib/session';
 import { teamViewOptions, type TeamView } from '@/lib/team-views';
 
 /**
- * Coaching Session (`Overall.html:3955-3967`, `:10596-10664`) — the roster, a leader's way into coaching.
+ * Coaching Session (the agent-app prototype at `:3955-3967`, `:10596-10664`) — the roster, a leader's way into coaching.
  *
  * Everyone the reader coaches, which is their whole downline (ADR-0074): the server decides who, and this screen never
  * asks for a scope. *Last 1:1* and *Status* are the server's, worked out in the office's day; nothing here counts days.

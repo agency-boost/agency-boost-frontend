@@ -88,7 +88,7 @@ function keepView(view: CalendarDisplay) {
 
 
 /**
- * `/calendar` (`Calendar_Section.html:275-349`; Phase 12; UI V1, 2026-10-30, UI-104).
+ * `/calendar` (the Calendar prototype at `:275-349`; Phase 12; UI V1, 2026-10-30, UI-104).
  *
  * **The office's clock, never the browser's** (invariant §9; exit criterion 1). The read serves the
  * period's dates, the dates ‹ and › ask for, the office's today and its minute; *Today*, ‹ and › ask

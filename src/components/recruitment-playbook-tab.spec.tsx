@@ -8,7 +8,7 @@ import type { ApiError } from '@/lib/api-client';
 import type { PlaybookBody } from '@/lib/recruitment-playbook';
 import { placeViolations, rawBody, RecruitmentPlaybookEditor, toBody, toForm } from './recruitment-playbook-tab';
 
-/** The brief's vocabulary as the API serves it: codes and chip labels verbatim (`Recruitment_Section.html:305-330`). */
+/** The brief's vocabulary as the API serves it: codes and chip labels verbatim (the Recruitment prototype at `:305-330`). */
 const VOCABULARY = {
   types: [
     { code: 'fresh-grad', label: 'Fresh grad' },

@@ -2,8 +2,8 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The audit log** — `/admin/audit`, *Audit / Role Change Log* (P18.10-T6; `nfr/security-and-privacy.md`, *Audit*;
- * `functional/tenant-provisioning.md`, *The module's own strings*): its line, the scope, the table's frame and its empty
+ * **The audit log** — `/admin/audit`, *Audit / Role Change Log* (P18.10-T6; *Audit*;
+ * *The module's own strings*): its line, the scope, the table's frame and its empty
  * states.
  *
  * **English is the source**, byte for byte what the console wrote before; the Indonesian is the approved glossary's

@@ -7,7 +7,7 @@ const words = (...parts: ReactNode[]) => createElement(Fragment, null, ...parts)
 
 /**
  * **The company role ladder** (`/admin/org-levels`, P3.1-T7, ADR-0012, ADR-0156, ADR-0168 §3; P18.10-T6, area
- * "admin-template"; `functional/org-levels.md`, *The module's own strings*): a company's rungs, junior first — each
+ * "admin-template"; *The module's own strings*): a company's rungs, junior first — each
  * rung's label and leader tier, saved as they are changed, and its state, *Archive*, *Restore* and, for an archived one,
  * *Delete* (ADR-0213 §1, §2) — the reading order, and *Add a rung*.
  *

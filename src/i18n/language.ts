@@ -3,7 +3,7 @@
  *
  * `LANGUAGES` and `DEFAULT_LANGUAGE` are the backend's (`backend/src/domain/constants/language.ts`), mirrored here and
  * read against it by `contract.spec.ts`, so the two cannot drift (invariant §7). Registered in
- * `metrics-and-definitions.md` §B.27.
+ * the metric registry §B.27.
  */
 export const LANGUAGES = ['id', 'en'] as const;
 export type Language = (typeof LANGUAGES)[number];

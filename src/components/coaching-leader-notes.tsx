@@ -138,7 +138,7 @@ function CapabilityProfile({ coachee, onToast }: { coachee: Coachee; onToast: (m
   const inFlight = useRef<Promise<boolean | null> | null>(null);
   const again = useRef(false);
   const { save: track, statusOf } = useInlineSave();
-  /** A milestone moved since the last save: the next one that lands says so (`Overall.html:11228`). */
+  /** A milestone moved since the last save: the next one that lands says so (the agent-app prototype at `:11228`). */
   const announce = useRef(false);
 
   const open = useCallback((next: CoachingProfile) => {
@@ -548,7 +548,7 @@ function ProfileSkeleton() {
  */
 
 /**
- * ***Catatan pribadi*** (`Overall.html:4378-4380`; UI-039, UI-040): the reader's own note about the coachee, saved by
+ * ***Catatan pribadi*** (the agent-app prototype at `:4378-4380`; UI-039, UI-040): the reader's own note about the coachee, saved by
  * *Simpan catatan* and by nothing else — no autosave, as in the prototype. **The save state beside the button**
  * (`useSaveState`, the shared one): *Belum disimpan* while the words differ from the saved note, *Tersimpan ✓* once
  * they match again, and leaving with unsaved words asks first. The privacy line is the tile's ⓘ now (UI-038). Then each
@@ -675,7 +675,7 @@ function Wraps({ children }: { children: ReactNode }) {
 }
 
 /**
- * A note somebody below the reader wrote: *Personal notes*, tagged *From {author}* (`Overall.html:4594-4596`), its words
+ * A note somebody below the reader wrote: *Personal notes*, tagged *From {author}* (the agent-app prototype at `:4594-4596`), its words
  * as they wrote them and not editable — a note is written only by its author. The heading carries the author for a
  * screen reader too, so no two cards on the page share a name.
  */

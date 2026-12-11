@@ -3,9 +3,9 @@ import { SOURCE_LANGUAGE, type Language } from '@/i18n/language';
 import { leadFlagMessages } from '@/i18n/messages/lead-flags';
 
 /*
- * **A lead's attention flags** (`leads-management.md` §4): apart from the leads' client (`leads.ts`, which re-exports
+ * **A lead's attention flags**: apart from the leads' client (`leads.ts`, which re-exports
  * these) because Personal Summary draws a flag on each of its leads and nothing else of Leads Management (the bundle,
- * 2026-11-06; `performance-and-scale.md`).
+ * 2026-11-06).
  */
 
 /** Derived on read, never stored — a stored flag is one that is wrong at midnight. */
@@ -26,7 +26,7 @@ export const FLAG_LABEL: Record<LeadFlag, string> = {
 
 /**
  * What a flag reads as on a row — *Overdue 14 days* rather than *Overdue*, as the prototype has
- * it (`leads-management.md` §4).
+ * it.
  *
  * **The count comes from the server, not from the browser's clock.** `overdueDays` is whole
  * calendar days in the **office's** timezone; a screen subtracting two dates itself would be

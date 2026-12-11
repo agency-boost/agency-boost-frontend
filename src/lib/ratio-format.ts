@@ -77,7 +77,7 @@ const trimmed = (value: number, places: number) => Number(value.toFixed(places))
 /**
  * `30%`, `15,5%`, `0,30`, `±30 points` — **a benchmark reads as typed** (ADR-0174 §2): a percentage keeps the
  * places it was set with and no more (`lossless`, so `30%`, never `30,0%`), as the field beside it is typed; a
- * number to two places, as `metrics-and-definitions.md` states for each ratio. Points are whole where they are
+ * number to two places, as the metric registry states for each ratio. Points are whole where they are
  * whole — the balance band is `±30`, and `±30.0 points` would claim a precision nobody set. *Points* is a word, in
  * `words`' language (English when none is passed).
  */
@@ -105,7 +105,7 @@ const ratioText = (value: number, unit: Exclude<RatioDisplayUnit, 'points'>, pla
  * a whole number, round half up; ADR-0180, which reverses ADR-0174 §2's tenth); a number to two places, `0,38` —
  * *Leads per activity* keeps them; and the balance's lean as whole points — `24 points`, without a sign, since the
  * sentence around it says which way. `null` is *not enough data* and is written `–`, the prototype's own
- * (`Overall.html:5330`): never `0`. *Points* is a word, in `words`' language (English when none is passed).
+ * (the agent-app prototype at `:5330`): never `0`. *Points* is a word, in `words`' language (English when none is passed).
  */
 export function formatRatioValue(
   value: number | null, unit: RatioDisplayUnit, language: Language = DEFAULT_LANGUAGE, words: Language = SOURCE_LANGUAGE,

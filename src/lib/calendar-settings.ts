@@ -1,7 +1,7 @@
 import { api } from './api-client';
 
 /*
- * **The reader's calendar settings, apart from the calendar** (the bundle, 2026-11-06; `performance-and-scale.md`):
+ * **The reader's calendar settings, apart from the calendar** (the bundle, 2026-11-06):
  * *Profil saya* reads and saves this one setting and draws nothing of the calendar, whose client and words it loaded with
  * it from `calendar.ts`, which re-exports these.
  */

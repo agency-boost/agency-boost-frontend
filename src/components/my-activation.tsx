@@ -29,7 +29,7 @@ import { useCan, useSession } from '@/lib/session';
 type ItemField = 'done' | 'note' | 'date';
 
 /**
- * **The hire's own *90-Day Activation*** (`/activation`, `Overall.html:3270-3352`, logic `:6430-6694`;
+ * **The hire's own *90-Day Activation*** (`/activation`, the agent-app prototype at `:3270-3352`, logic `:6430-6694`;
  * P13-T4, T6, T7): their pinned checklist, ticked as they go.
  *
  * - **The header card**: *Your activation progress*, the *Start date* — read-only, since a leader

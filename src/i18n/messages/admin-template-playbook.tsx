@@ -10,7 +10,7 @@ type Hidden = (words: string) => ReactNode;
 
 /**
  * **A template's *Rekrutmen* section** (`components/recruitment-playbook-tab.tsx`, P19.4-T5, ADR-0210; P17-T8, ADR-0125;
- * P18.10-T6, area "admin-template"; `functional/recruitment.md`, *The module's own strings*): the template's recruitment
+ * P18.10-T6, area "admin-template"; *The module's own strings*): the template's recruitment
  * playbook — a card per candidate type, *Objections*, *Next action* — a template with none, and a publish refused field
  * by field. Its draft, its *Terbitkan* and a conflict are the section's draft bar's.
  *

@@ -1,5 +1,5 @@
 /**
- * **The brief summary** (D-components; `.brief-summary`, `Overall.html:3857-3861`, styles `:2421-2424`):
+ * **The brief summary** (D-components; `.brief-summary`, the agent-app prototype at `:3857-3861`, styles `:2421-2424`):
  * the brief the plan was built for, in one strip — `Need: … · Age: … · Budget: …`.
  *
  * Props only, so the Recruitment Attack Plan (**P17-T3**, its second user) sums up a candidate's brief

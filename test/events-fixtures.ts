@@ -4,8 +4,7 @@ import type { EventInvitee, FeedbackRow, FeedbackSummary, RollCall, RollCallRow 
 
 /**
  * **Events, as the reads answer them** (P18.2-T5, T6): shaped as `scratchpad/p185/contract-events.md` and
- * the events module's response DTOs give them, with the seed's names (`seed/events-fixture.ts`, *Seed* in
- * `phase-18.2-agent-enablement.md`).
+ * the events module's response DTOs give them, with the seed's names (`seed/events-fixture.ts`, *Seed*).
  */
 
 export const FIELD_PERMISSIONS = [
@@ -164,7 +163,7 @@ export function feedbackSummary(over: Partial<FeedbackSummary> = {}): FeedbackSu
   };
 }
 
-/** The August Town Hall as drawn (`KPM_Owner.html:2990-2998`): eight confirmed answers, NPS 0. */
+/** The August Town Hall as drawn (the KPM Owner prototype at `:2990-2998`): eight confirmed answers, NPS 0. */
 export const TOWN_HALL_SUMMARY = feedbackSummary({
   eventId: 'ev-townhall', title: 'August Town Hall', nps: 0, counted: 8, responses: 8, awaitingConfirmation: 0,
   rows: [

@@ -444,7 +444,7 @@ export function GoalCalculator({
       track={TRACK.caseSize}
       value={draft.caseSizeMinor}
       onChange={(caseSizeMinor) => set({ caseSizeMinor })}
-      // The prototype's 💡 tip (`Overall.html:2971`), behind an ⓘ beside the label at every size, as both mockups draw it.
+      // The prototype's 💡 tip (the agent-app prototype at `:2971`), behind an ⓘ beside the label at every size, as both mockups draw it.
       info={<TippedGlyph glyph="ⓘ" name={t.caseSizeTip} tip={t.caseSizeTip} align="fit" className="-my-2" />}
     />
   );
@@ -594,7 +594,7 @@ export function GoalCalculator({
     </div>
   );
 
-  /* The coaching tab's footer, verbatim (`Overall.html:4327`): the Summary, this tab and the session read one goal. */
+  /* The coaching tab's footer, verbatim (the agent-app prototype at `:4327`): the Summary, this tab and the session read one goal. */
   const inSync = !mine && <p className="px-1 text-xs leading-relaxed text-muted">{t.inSync}</p>;
 
   const banners = (

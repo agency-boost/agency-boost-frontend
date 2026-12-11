@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
 /**
  * The dialog, loaded the first time an icon opens it (the integration round, 2026-11-22): the KPM page and the Dashboard
  * carry the icon on first load, not the month picker, the recipients and the toast behind it — the KPM page stood at the
- * 200 kB First Load JS budget (`performance-and-scale.md`).
+ * 200 kB First Load JS budget.
  */
 const KpmReportDialog = dynamic(() => import('./kpm-report-dialog').then((m) => m.KpmReportDialog), { ssr: false });
 

@@ -11,7 +11,7 @@ import { FeedbackSummarySection } from './feedback-summary';
 import { RollCallSection } from './roll-call';
 
 /**
- * **What *View feedback* opens on a past event's row** (`KPM_Owner.html:1655`, an `alert()` there; P18.2-T5
+ * **What *View feedback* opens on a past event's row** (the KPM Owner prototype at `:1655`, an `alert()` there; P18.2-T5
  * AC-7, P18.2-T6 AC-5; D-rollcall): the roll call and the *Feedback Summary* — one dialog, named by the event.
  *
  * **As tabs, *Roll call | Feedback summary*** (P18.5-T13, ADR-0161 §6, the client's request of 2026-10-26), where

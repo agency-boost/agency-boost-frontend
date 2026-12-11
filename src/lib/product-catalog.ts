@@ -7,7 +7,7 @@ import { api } from './api-client';
 import { formatPercent, formatRupiahCompact, toMinor } from './format';
 
 /**
- * **Sales tools** (`docs/02-specs/functional/sales-tools.md`, Phase 14): the shapes the field reads
+ * **Sales tools** (Phase 14): the shapes the field reads
  * answer, the calls that ask for them, and the words the two screens draw them with — the Product
  * Catalog (`/product-catalog`, its drawer at `/product-catalog/[productCode]`) and the Sales Attack Plan
  * (`/attack-plan`).
@@ -27,7 +27,7 @@ import { formatPercent, formatRupiahCompact, toMinor } from './format';
  * against `backend/openapi.json`: it reads an interface's body up to the first `}`.
  */
 
-/** A product's line (`Overall.html:9534`). */
+/** A product's line (the agent-app prototype at `:9534`). */
 export type ProductChannel = 'conventional' | 'syariah';
 
 /** `closed_to_new_business` is *In run-off*. A withdrawn product is on no field read. */
@@ -38,7 +38,7 @@ export interface CatalogCategory {
   label: string;
 }
 
-/** One card of the office's shelf (`Overall.html:10172-10181`). `name` is the office's display name. */
+/** One card of the office's shelf (the agent-app prototype at `:10172-10181`). `name` is the office's display name. */
 export interface CatalogCard {
   code: string;
   name: string;
@@ -176,7 +176,7 @@ export interface Choice<T extends string | number> {
 /** A need's code: the domain constants' (`PRODUCT_NEED_LABELS`), the keys of the brief's words. */
 export type NeedCode = keyof typeof salesAttackPlanMessages.en.needs;
 
-/** The brief's eight needs, in the chips' order (`Overall.html:3803-3810`). */
+/** The brief's eight needs, in the chips' order (the agent-app prototype at `:3803-3810`). */
 const NEED_CODES: readonly NeedCode[] = [
   'life-protection', 'health', 'ci', 'accident', 'education', 'investment', 'retirement', 'legacy',
 ];
@@ -184,7 +184,7 @@ const NEED_CODES: readonly NeedCode[] = [
 const isNeed = (need: string | undefined): need is NeedCode => NEED_CODES.some((code) => code === need);
 
 /**
- * **The brief's need chips, in the reader's `words`** (P18.10-T4; `Overall.html:3801-3810`): the domain constants'
+ * **The brief's need chips, in the reader's `words`** (P18.10-T4; the agent-app prototype at `:3801-3810`): the domain constants'
  * codes, each labelled from the catalogue (`messages/sales-attack-plan.tsx`). English when no language is passed.
  */
 export const needChoices = (words: Language = SOURCE_LANGUAGE): Choice<string>[] => {
@@ -268,7 +268,7 @@ export const MONTHLY_BUDGET_CHOICES: readonly Choice<number>[] = BUDGET_CHOICES.
 /** The option of its own after them: *Lump-sum*. */
 export const LUMP_SUM_CHOICES: readonly Choice<number>[] = BUDGET_CHOICES.filter((c) => c.value === LUMP_SUM_BUDGET);
 
-/** A category's code, the domain constants' (`PRODUCT_CATEGORIES`), in the tabs' order (`Overall.html:10116-10122`). */
+/** A category's code, the domain constants' (`PRODUCT_CATEGORIES`), in the tabs' order (the agent-app prototype at `:10116-10122`). */
 export type CategoryCode = keyof typeof productCatalogMessages.en.category;
 const CATEGORY_CODES: readonly CategoryCode[] = ['life', 'health', 'ci', 'education', 'investment'];
 
@@ -310,7 +310,7 @@ export const needLabel = (need: string | undefined, words: Language = SOURCE_LAN
 export const ageLabel = (age: number | undefined) => labelOf(AGE_CHOICES, age);
 
 /**
- * The result's tag: the shown product's own need, with its channel (`Overall.html:9682`), in the reader's `words`. The
+ * The result's tag: the shown product's own need, with its channel (the agent-app prototype at `:9682`), in the reader's `words`. The
  * prototype falls back to the category when a need has no label — the server's, a kept term; every need has one here.
  */
 export const resultTag = (product: Pick<CatalogProduct, 'needs' | 'category' | 'channel'>, words: Language = SOURCE_LANGUAGE) =>
@@ -355,7 +355,7 @@ export const PRODUCT_CATALOG_HREF = '/product-catalog';
 /** `/attack-plan?need=…&age=…&budget=…`, with `&product=` for an alternative. */
 export const planHref = (brief: AttackPlanBrief, product?: string) => `/attack-plan?${briefQuery(brief, product)}`;
 
-/** The catalog's deep link into the plan, with no brief (`Overall.html:9858-9866`). */
+/** The catalog's deep link into the plan, with no brief (the agent-app prototype at `:9858-9866`). */
 export const productPlanHref = (code: string) => `/attack-plan?${new URLSearchParams({ product: code })}`;
 
 /** The catalog's filters, as its address carries them (D-urls). `all` is the absence of one. */
@@ -409,18 +409,18 @@ export const drawerHref = (code: string, filters: CatalogFilters) =>
 export const formatRate = (rate: number, figures: Language = DEFAULT_LANGUAGE) =>
   formatPercent(Number((rate * 100).toFixed(2)), { lossless: true }, figures);
 
-/** `{n} product` or `{n} products` (`Overall.html:10170`), in the reader's `words`: *{n} produk* in Indonesian. */
+/** `{n} product` or `{n} products` (the agent-app prototype at `:10170`), in the reader's `words`: *{n} produk* in Indonesian. */
 export const productCount = (n: number, words: Language = SOURCE_LANGUAGE) =>
   messagesIn(productCatalogMessages, words).productCount({ n });
 
 /**
- * The fit note (`Overall.html:9669-9675`): the product is outside the brief's *age band*, *budget band*, or both joined by
+ * The fit note (the agent-app prototype at `:9669-9675`): the product is outside the brief's *age band*, *budget band*, or both joined by
  * *and* — in the server's order, and the reader's `words`.
  */
 export const fitNote = (outside: readonly FitIssue[], words: Language = SOURCE_LANGUAGE): string =>
   messagesIn(salesAttackPlanMessages, words).fitNote({ outside });
 
-/** `"{n} more also match. …"` (`Overall.html:9699`), in the reader's `words`. */
+/** `"{n} more also match. …"` (the agent-app prototype at `:9699`), in the reader's `words`. */
 export const moreLine = (n: number, words: Language = SOURCE_LANGUAGE) => messagesIn(salesAttackPlanMessages, words).more({ n });
 
 /** Whether a product has an authored script: D-noscript keys the layout on `fullScript` alone. */

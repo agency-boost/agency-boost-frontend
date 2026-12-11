@@ -31,10 +31,10 @@
 
 /**
  * Design tokens, defined once. Components reference the Tailwind theme, which maps to
- * these — never a raw hex value. See docs/02-specs/design-system/tokens.md.
+ * these — never a raw hex value.
  *
  * Extracted from the two prototypes, which share one palette
- * (Overall.html:11-24, KPM_Owner.html:11-23).
+ * (the agent-app prototype at :11-24, the KPM Owner prototype at :11-23).
  */
 :root {
   /* Brand and surface */
@@ -52,14 +52,14 @@
    * The prototype's own KPI tiles, result tiles and cascade columns put `--amber-dark` on
    * `rgba(242,153,74,0.08)`. That computes to 2.81:1 — below even the 3:1 large-text floor, and far
    * below it at the 12.5px the leads table uses. This is the one raw hex in the prototype
-   * (`Overall.html:723`, the cascade hero), and it is 4.1:1 on the same tint: the prototype's own fix
+   * (the agent-app prototype at `:723`, the cascade hero), and it is 4.1:1 on the same tint: the prototype's own fix
    * for a contrast defect it has everywhere else. Pinned in `a11y.spec.tsx`.
    */
   --color-amber-deep: #b5651d;
   /* The only amber that clears 4.5:1 as small text (4.90:1 on card) — the leads Type word. */
   --color-amber-ink: #a85e1b;
   /*
-   * **A KPM's two colours: the semantic tokens** (P19.6-T1 AC-1; ADR-0218 §6, §7; `tokens.md`, *Brand tokens*). Every
+   * **A KPM's two colours: the semantic tokens** (P19.6-T1 AC-1; ADR-0218 §6, §7; *Brand tokens*). Every
    * brand use in the app reads one of these, never `amber` or `navy` (a guard spec, `styles/brand-sweep.spec.ts`, fails
    * otherwise). **Each default is today's token**, so a KPM with no branding is drawn exactly as before. A KPM's palette —
    * derived by the API (`backend/src/domain/branding/palette.ts`) — is set on `<html>` by the shell and the boot script
@@ -89,12 +89,12 @@
   --color-secondary-100: color-mix(in srgb, var(--color-secondary) 16%, #ffffff);
   --color-focus-ring: var(--color-amber);
   /*
-   * The Chairman's Club badge (`KPM_Owner.html:348`, a raw `#5B3CC4` there): its own words on its own 12%
+   * The Chairman's Club badge (the KPM Owner prototype at `:348`, a raw `#5B3CC4` there): its own words on its own 12%
    * tint read 6.03:1, so it is drawn as the prototype draws it, as a token (Phase 18, parity).
    */
   --color-club-chairman: #5b3cc4;
   /*
-   * MDRT's gold (`Overall.html:8013`, the *MDRT Qualification* poster, a raw `#C9A227` there): **a poster's
+   * MDRT's gold (the agent-app prototype at `:8013`, the *MDRT Qualification* poster, a raw `#C9A227` there): **a poster's
    * fill only**, under an emoji and the white-washed tags. As a mark on white it is 2.42:1, short of the 3:1 a
    * graphic needs, so the roster's *Chasing MDRT* ✓ (`:1655`) is `gold-ink`, the same hue darkened to 4.03:1
    * on the card. Both pinned in `campaigns-contrast.spec.ts` (P18.2-T7, row 44).
@@ -204,7 +204,7 @@
   /* Warm wash on a focused numeric input, from the prototype's stepper. */
   --color-input-focus: #fff6ec;
 
-  /* The table row hover: the prototype's 1.5%-navy wash (`Overall.html:424`). A colour, not a
+  /* The table row hover: the prototype's 1.5%-navy wash (the agent-app prototype at `:424`). A colour, not a
      background, so a table can lay it **over** a row that has its own — a total row stays
      amber under the pointer — rather than paint the row's colour away (data-table.tsx). */
   --row-hover: color-mix(in srgb, var(--color-navy) 1.5%, transparent);
@@ -217,7 +217,7 @@
   /* Role accents. Always paired with a text label — colour is never the only cue. */
   --color-role-ab: #e8954a;
   --color-role-aab: #2f80ed;
-  /* The prototype's `--blue` (`Superadmin.html:17`), which it uses for both the AAB tile
+  /* The prototype's `--blue` (the Super Admin prototype at `:17`), which it uses for both the AAB tile
      and the `approval` chip on the attention queue. Held as its own token because a role
      colour and a severity are different ideas; that they share a hex today is a fact
      about this palette, not a reason to make one stand for the other. */
@@ -225,7 +225,7 @@
   --color-role-agent: rgba(27, 43, 75, 0.32);
 
   /*
-   * Travel, on the calendar (`Calendar_Section.html:15`; H-19, P12-T2 AC-12). The prototype's
+   * Travel, on the calendar (the Calendar prototype at `:15`; H-19, P12-T2 AC-12). The prototype's
    * `--teal` was declared in that file alone and never in the design system. As a fill and a border,
    * and under white words on the type toggle: white on it is 5.07:1.
    */
@@ -238,7 +238,7 @@
   --color-teal-ink: #24665f;
 
   /*
-   * **The calendar's *Tugas* blue and *today's* shade** (P19.1-T3; UI-154, the 6 Nov handover's values; `tokens.md`,
+   * **The calendar's *Tugas* blue and *today's* shade** (P19.1-T3; UI-154, the 6 Nov handover's values;
    * *November 2026 tokens*). One token per meaning, so a *Tugas* — a lead's next action, an open coaching item — is blue
    * in every view at every size (*Decisions* 6). Not the entry type *Task*, whose type colour stays (AC-11).
    * - `tugas` a count pill's ground; `tugas-ink` its words, the checklist's heading, a ticked box's fill and an unticked
@@ -257,7 +257,7 @@
 
   /*
    * **The *Potensi* switch, the avatar badges, the *n potensi* pill and a kandidat's avatar** (P19.1-T2, P19.1-T6;
-   * UI-153, UI-155; `tokens.md`, *November 2026 tokens*). Orange stays status (UI-153 item 2), so none of these is amber.
+   * UI-153, UI-155; *November 2026 tokens*). Orange stays status (UI-153 item 2), so none of these is amber.
    * - `switch-off` the switch card's ground when off (navy label 12.66:1); `switch-off-edge` its dashed border and the
    *   off track — 3.42:1 on the card, 3.80:1 on white; the stop-motion's `#9AA6BF` and `#C8C6BE` miss 3:1 (a *Fix*).
    *   On, the card is `navy` and the track `info`.
@@ -278,7 +278,7 @@
 
   /*
    * **Points, the streak and tiers** (P19.35; UI-240 to UI-243 (24 Nov), R4, R6, R7; stop motion P, Q, R;
-   * `tokens.md`, *Gamification tokens*). Every one is the approved stop motion's.
+   * *Gamification tokens*). Every one is the approved stop motion's.
    * - **A tier's card** is its colour (R6): Bronze flat beige, Silver and Gold a two-colour gradient with ink words,
    *   Platinum dark graphite and Diamond deep blue with white words. `tier-*-from` / `-to` the card's gradient (Bronze's
    *   two the same), `tier-*-medal` / `-medal-dark` the ribbon medal's face and rim, which also draw its bar and track.
@@ -365,9 +365,9 @@
   --text-title: 1.25rem;
   /*
    * **The Super Admin's phone type scale, its two sizes the scale lacked** (P19.26-T0 AC-4; ADR-0283 §4, ADR-0284 §4;
-   * `revisions/2026-11-21/BRIEF-ADJUSTMENTS-2026-11-21.md`, *One type scale*): `text-row`, 15px — a list row (600), a
+   * the brief of 21 November, *One type scale*): `text-row`, 15px — a list row (600), a
    * message's body (400), a section title or a main button (700); `text-figure`, 24px — a big number (800). Every other
-   * size of the brief's table is a step the scale has (`tokens.md`, *The phone type scale*).
+   * size of the brief's table is a step the scale has (*The phone type scale*).
    */
   --text-row: 0.9375rem;
   --text-figure: 1.5rem;
@@ -389,7 +389,7 @@
   --sidebar-rail-width: 56px;
 
   /*
-   * **The desktop page frame and its spacing scale** (P19.13-T1; UI-192, UI-194, UI-198; ADR-0252; `tokens.md`, *The page
+   * **The desktop page frame and its spacing scale** (P19.13-T1; UI-192, UI-194, UI-198; ADR-0252; *The page
    * frame*). From 1024px every page sits in one frame, `max-w-frame` (1320px, its 32px sides included, `px-frame`),
    * centred beside the sidebar; **16px between sibling cards** (`gap-cards`) and **24px between sections and under the
    * title row** (`gap-section`, `mb-section`); a form or a reading column at most **720px** (`max-w-form`); a list beside
@@ -532,7 +532,7 @@ h3 {
 }
 
 /**
- * The focus ring is from the prototype (Overall.html:2334) and must never be removed.
+ * The focus ring is from the prototype (the agent-app prototype at :2334) and must never be removed.
  * `outline: none` without a replacement is a blocking accessibility defect.
  */
 :focus-visible {
@@ -643,7 +643,7 @@ h3 {
  * backgrounds are figures: a progress bar is a filled track, a status is a tinted pill. Printed without
  * them, a month at 89% of its target came out as an empty bar — the reading *an empty track is zero*
  * that the screen was fixed for. The page itself goes on white rather than the app's warm base, as the
- * prototype's own print rules put it (`Overall.html:1027`), and the sheet keeps a margin.
+ * prototype's own print rules put it (the agent-app prototype at `:1027`), and the sheet keeps a margin.
  */
 @media print {
   * {

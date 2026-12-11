@@ -54,7 +54,7 @@ const NEEDS = [
 type PlanTextKey = 'goodFit' | 'opening' | 'benefits' | 'fullScript' | 'nextAction';
 
 /**
- * The fields the Owner's own override modal names (`KPM_Owner.html:1786-1793`), **in its order** — the numbers are the
+ * The fields the Owner's own override modal names (the KPM Owner prototype at `:1786-1793`), **in its order** — the numbers are the
  * modal's, and a reader who meets them out of order is reading a form that lost one. Their words are the catalogue's
  * (`plan`). *4 · If they push back* is the objection cards (P19.4-T4 AC-1, ADR-0209 §9), drawn between *3* and *5*.
  *
@@ -1069,7 +1069,7 @@ function ProductEditor({
           <div>
             <p className="text-sm font-semibold text-muted">{t.age}</p>
             <div className="mt-1 flex flex-wrap gap-3">
-              {/* From `Overall.html:9527-9533`, the copy the seeded bands are scored against: figures under a thousand,
+              {/* From the agent-app prototype at `:9527-9533`, the copy the seeded bands are scored against: figures under a thousand,
                   written alike in both languages (`AGE_CHOICES`). */}
               {AGE_CHOICES.map(({ value: band, label: text }) => (
                 <label key={band} className="flex items-center gap-2 text-md text-navy">
@@ -1328,7 +1328,7 @@ const TD = 'border-b border-hairline py-1.5 pr-6 align-top text-md text-navy';
 /**
  * The company's commission schedule for one product (OD-135, ADR-0119).
  *
- * **The drawer's own table** (`Overall.html:10244-10253`): *Year · Rate*, a row per year, *Y1*
+ * **The drawer's own table** (the agent-app prototype at `:10244-10253`): *Year · Rate*, a row per year, *Y1*
  * first — so what the Super Admin types is laid out as every agent of the company reads it. A rate
  * is typed as a percentage and stored as a proportion. Years run from 1 with none missing, so a
  * year is added at the end and **only the last is removed**: removing a middle year would move every

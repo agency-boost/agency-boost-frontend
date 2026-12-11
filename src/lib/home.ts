@@ -3,7 +3,7 @@ import type { CalendarEntry, CalendarJoinedEvent, CalendarTask } from './calenda
 import { scopeQuery, type TeamView, type TeamViews } from './team-view-query';
 
 /**
- * **Home** (UI V1, 2026-10-30, Phase 18.11 T11; UI-100, UI-101; `functional/home.md`): `GET /home`, every block of the
+ * **Home** (UI V1, 2026-10-30, Phase 18.11 T11; UI-100, UI-101): `GET /home`, every block of the
  * page in one read. The screen draws the server's figures and adds nothing up: the tiles are the Unit Dashboard's, the
  * schedule Calendar's, the counts Activity Management's.
  *

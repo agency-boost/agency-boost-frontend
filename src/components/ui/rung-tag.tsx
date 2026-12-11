@@ -5,7 +5,7 @@ import type { OrgLevel } from '@/lib/tenant-config-cache';
 
 /**
  * **A person's level, as a small bold orange label before their name** (P19.18; ADR-0266 §3, ADR-0271 §10; the brief of 19
- * November 2026, *Naming rule*, and `DESIGN-RULES.md`): *"the role label AB / AAB as small bold orange text right before
+ * November 2026, *Naming rule*, and the design rules): *"the role label AB / AAB as small bold orange text right before
  * the name — no grey pill, no badge under or above the name"*. Used by the Unit Dashboard's roster and sheets, *Potensi*,
  * Home's whole-office list and Coaching.
  *

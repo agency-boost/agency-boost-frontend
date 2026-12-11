@@ -12,11 +12,11 @@ import { formatNumber } from '@/lib/format';
 
 /*
  * **The Event tab's small pieces** (P19.25-T1, T2; ADR-0281): the pill switch, a share's colours, the thin bar, the
- * avatar stack, *Lihat semua (n)* and the round WhatsApp link. Every colour a token (`DESIGN-RULES.md`, *Status
+ * avatar stack, *Lihat semua (n)* and the round WhatsApp link. Every colour a token (the design rules, *Status
  * colours*); every number arrives from the server and is only written here.
  */
 
-/** A share's words on white: green, yellow, red (`DESIGN-RULES.md`). */
+/** A share's words on white: green, yellow, red (the design rules). */
 export const TONE_TEXT: Record<KehadiranTone, string> = {
   green: 'text-signal-green',
   yellow: 'text-pill-amber-ink',
@@ -175,7 +175,7 @@ export function WhatsAppLink({ href, label, size = 36 }: { href: string; label: 
   );
 }
 
-/** A section with nothing to show yet: the layout stays, with *Belum ada data* (PERMISSIONS.md, *Principles*). */
+/** A section with nothing to show yet: the layout stays, with *Belum ada data* (the client permissions table, *Principles*). */
 export function NoDataLine() {
   const t = useMessages(eventAnalyticsMessages);
   return <p data-no-data="" className="px-4 py-6 text-center text-md text-muted">{t.noData}</p>;

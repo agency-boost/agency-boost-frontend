@@ -214,7 +214,7 @@ const sessionCard = () => document.querySelector('[data-session-card="session"]'
 const sent = (calls: { url: string; init: RequestInit }[], method: string, fragment: string) =>
   calls.filter((c) => (c.init.method ?? 'GET') === method && c.url.includes(fragment));
 const bodyOf = (call: { init: RequestInit }) => JSON.parse(call.init.body as string);
-/** A toast says this, in the polite live region (`components-and-patterns.md`, *Toast*). */
+/** A toast says this, in the polite live region (*Toast*). */
 const toastSays = async (message: string) => {
   const text = await screen.findByText(message);
   expect(text.closest('[role="status"]')).toHaveAttribute('aria-live', 'polite');
@@ -914,7 +914,7 @@ describe('the session workspace (P11-T8)', () => {
       expect(done).toHaveTextContent('Finalized 2 Oct');
       expect(within(done).getByRole('button', { name: 'Edit again' })).toHaveClass('h-11', 'rounded-pill');
       expect(within(sessionCard()).getByText('Finalized')).toHaveAttribute('data-tone', 'green');
-      // The lock (`Overall.html:1389-1417`): no add, no remove, inputs as text, the target not a control.
+      // The lock (the agent-app prototype at `:1389-1417`): no add, no remove, inputs as text, the target not a control.
       for (const name of ['Add tip', 'Add action', '+ Add lead', 'Remove tip 1', 'Finalize this session']) {
         expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
       }

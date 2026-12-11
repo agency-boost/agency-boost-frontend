@@ -8,7 +8,7 @@ import type { Me } from '@/lib/session';
  * is the inline error under the field, and nothing is sent.
  *
  * **The server's rule, mirrored** — `PHONE_NATIONAL_DIGITS` and `normalisePhone` in the backend's
- * `domain/constants/phone.ts` (`metrics-and-definitions.md` §B.28), which refuses anything this lets past. Mirrored so
+ * `domain/constants/phone.ts` (the metric registry §B.28), which refuses anything this lets past. Mirrored so
  * the sheet can say *Isi 9 sampai 13 digit* before a round trip, as `LEAD_NAME_MIN` mirrors its server's bound.
  */
 export const PHONE_NATIONAL_DIGITS = { min: 9, max: 13 } as const;

@@ -2,7 +2,7 @@ import { api, apiBlob } from './api-client';
 import type { SignedUpload } from './signed-upload';
 
 /**
- * ***Agency Update*** (P19.40-T1; ADR-0299; R9; UI-259 (26 Nov); `functional/agency-update.md`): a KPM's posts — a title
+ * ***Agency Update*** (P19.40-T1; ADR-0299; R9; UI-259 (26 Nov)): a KPM's posts — a title
  * and exactly one PDF — to the whole KPM. Every rule is the server's: who may post, the seven days a post is new, which
  * post Home shows. Flat interfaces, read as `contract.spec.ts` reads the others.
  */

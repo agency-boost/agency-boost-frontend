@@ -323,7 +323,7 @@ export { formatRupiah, formatRupiahCompact, MINOR_UNITS_PER_MAJOR, toMajor, toMi
  * (P18.10-T3 AC-3), the reader's `language` passed last, Indonesian when none is.
  *
  * The prototype's money fields are `type="text" inputmode="numeric"` carrying a grouped value
- * (`Overall.html:2874`), and its `parseNum` strips the dots back out. Ours were `type="number"`,
+ * (the agent-app prototype at `:2874`), and its `parseNum` strips the dots back out. Ours were `type="number"`,
  * which cannot show a separator at all — so an agent entering a nine-digit target had to count
  * zeroes, and a mistyped one was indistinguishable from a right one.
  *
@@ -362,7 +362,7 @@ export function caretAfterDigits(grouped: string, digits: number): number {
  * **Months left, in words** (P18.7-T5 AC-5; the client's UI review, UI-018: *2.2 months* is a precision
  * nobody plans by): the commitment's *(about 2 months left)*.
  *
- * The rule, once (`metrics-and-definitions.md`, `MONTHS_LEFT_IN_YEAR`, *Display*): **the nearest whole
+ * The rule, once (`MONTHS_LEFT_IN_YEAR`, *Display*): **the nearest whole
  * month**, a half rounding up — *about 1 month*, *about 2 months*, *about 12 months* — and **below half a
  * month, *less than a month***, so December's last fortnight never reads *about 0 months*. The figure the plan
  * divides by is unchanged: the server's, to one decimal, and the *Months left this year* box still shows it.

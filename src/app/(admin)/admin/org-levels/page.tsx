@@ -70,7 +70,7 @@ function tierInUse(error: ApiError, level: OrgLevel | undefined, t: LadderWords)
 /**
  * Org role ladder (P3.1-T7, ADR-0012).
  *
- * **No prototype counterpart.** `AgencyBoost_Superadmin.html:188` makes `Org role ladder` a
+ * **No prototype counterpart.** The Super Admin prototype (`:188`) makes `Org role ladder` a
  * disabled `Soon` link; the only thing the prototype says about a ladder is the company
  * card's meta line, *"Role ladder: Agent → AAB → AB"* (`:311`), which this screen is what
  * finally puts data behind. Registered as a Fill.

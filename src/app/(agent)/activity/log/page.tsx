@@ -34,7 +34,7 @@ import {
 } from '@/lib/activity';
 
 /**
- * The daily minute (P6-T2), back to the prototype (P10.1-T5, `Overall.html:2695-2745`).
+ * The daily minute (P6-T2), back to the prototype (P10.1-T5, the agent-app prototype at `:2695-2745`).
  *
  * **Driven entirely by the office's own configuration.** The sections are the office's activity
  * categories and the rows are its types, read from the published snapshot the shell already holds.
@@ -149,7 +149,7 @@ function LogActivityScreen() {
    * Changing the date would discard unsaved edits, so it asks first.
    *
    * The prototype does not: it silently drops whatever was typed when the date or the sub-tab
-   * changes (`activity-management.md` §4). Losing a day's typing without warning is a defect
+   * changes. Losing a day's typing without warning is a defect
    * rather than a design, and the divergence is registered.
    *
    * **It asks in the product's own dialog**, not `window.confirm`. The prototype built a modal for
@@ -200,7 +200,7 @@ function LogActivityScreen() {
   /*
    * **Only the sections this reader's rung is shown** (ADR-0020, P4-T18).
    *
-   * `tenant-config.md` states the contract: every member receives the same rows and the same
+   * The contract: every member receives the same rows and the same
    * rule, and *"the client hides what does not apply to the reader"*. The snapshot is identical
    * for everybody in the office, so the hiding has to happen here. An empty list means every
    * rung — that is the seeded state, so most offices see no difference.

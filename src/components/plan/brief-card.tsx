@@ -23,11 +23,11 @@ export const PLAN_QUESTION_PHONE = 'max-md:mb-2 max-md:mt-3.5 max-md:text-base m
   + 'max-md:text-ink';
 
 /**
- * **The brief card** (D-components; `Overall.html:3795-3837`, styles `:2398-2410`): a title, a hint, and
+ * **The brief card** (D-components; the agent-app prototype at `:3795-3837`, styles `:2398-2410`): a title, a hint, and
  * the questions as groups of chips.
  *
  * Props only, so the Recruitment Attack Plan (**P17-T3**, its second user) asks a candidate's questions
- * with it. Its multiple choice (`Recruitment_Section.html:315`, `:325`) is P17-T3's to add; this asks
+ * with it. Its multiple choice (the Recruitment prototype at `:315`, `:325`) is P17-T3's to add; this asks
  * single-choice questions only.
  */
 export function BriefCard({ title, hint, children }: { title: string; hint: string; children: ReactNode }) {

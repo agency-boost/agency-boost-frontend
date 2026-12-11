@@ -4,8 +4,8 @@ import type { SessionBranding } from './session';
 /**
  * **A KPM's images, by address** (P19.6-T1; ADR-0218 §4): kept apart from the rest of `branding.ts` — its uploads, its
  * palette and its boot cache — because Boost and the shell's logo draw these on nearly every page, and a page that
- * imported them from there loaded the branding settings' upload client with them (the bundle, 2026-11-06;
- * `performance-and-scale.md`). `branding.ts` re-exports both.
+ * imported them from there loaded the branding settings' upload client with them (the bundle, 2026-11-06).
+ * `branding.ts` re-exports both.
  */
 
 /** **One of a KPM's images, by version** (§4): a public address that never expires, so a reload draws it at once. */

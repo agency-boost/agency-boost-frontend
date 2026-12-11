@@ -1,8 +1,8 @@
 import { api } from './api-client';
 
 /**
- * **Training, as the learner and the coach read it** (Phase 18.2, P18.2-T1 to T4;
- * `docs/02-specs/functional/training.md`): the shapes the four learner routes answer, the calls that ask
+ * **Training, as the learner and the coach read it** (Phase 18.2, P18.2-T1 to T4):
+ * the shapes the four learner routes answer, the calls that ask
  * for them, and the words the screens draw them with — `/training/[categoryCode]`, the module page
  * `/training/[categoryCode]/[moduleCode]`, and the coaching *Training* tab, the person shell's and
  * `/coaching/me/training`'s.
@@ -19,7 +19,7 @@ import { api } from './api-client';
  * against `backend/openapi.json`: it reads an interface's body up to the first `}`.
  */
 
-/** A module's status, the prototype's three (`Overall.html:7657-7661`); the member sets it (OD-149). */
+/** A module's status, the prototype's three (the agent-app prototype at `:7657-7661`); the member sets it (OD-149). */
 export type TrainingStatus = 'not_started' | 'in_progress' | 'done';
 
 /** The kind of one content item, and of a *Format* chip (`:7652-7656`, ADR-0032). */
@@ -147,7 +147,7 @@ export interface TrainingOpenAnswer {
 
 /*
  * ── The calls ─────────────────────────────────────────────────────────────────────────────────────
- * Each a literal path, so `contract.spec.ts` and `check-api-consumers.py` see every route it calls.
+ * Each a literal path, so `contract.spec.ts` and the API consumer gate see every route it calls.
  */
 
 const moduleCode = (code: string) => encodeURIComponent(code);
@@ -187,7 +187,7 @@ export const MY_COACHING_TRAINING_HREF = '/coaching/me/training';
 /*
  * ── The words ─────────────────────────────────────────────────────────────────────────────────────
  * The screens' words are the catalogue's (`i18n/messages/training.ts`, P18.10-T4), in the reader's language: the
- * prototype's verbatim (`Overall.html:3708-3778`, `:7625-7918`) and the module's own. Only the order is here.
+ * prototype's verbatim (the agent-app prototype at `:3708-3778`, `:7625-7918`) and the module's own. Only the order is here.
  */
 
 /** The order the toggle draws the statuses in (`:3757-3761`). */

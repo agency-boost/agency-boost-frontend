@@ -313,7 +313,7 @@ describe('accessibility', () => {
       });
 
       it('white on amber misses 4.5:1 — which is why the words are navy, not the prototype’s white', () => {
-        // `.btn-primary{background:var(--amber);color:#fff}` (`Overall.html:2244`): 2.23:1.
+        // `.btn-primary{background:var(--amber);color:#fff}` (the agent-app prototype at `:2244`): 2.23:1.
         expect(ratio(CARD, AMBER)).toBeLessThan(4.5);
         expect(ratio(CARD, AMBER_DARK)).toBeLessThan(4.5);
       });
@@ -325,7 +325,7 @@ describe('accessibility', () => {
      * A tint is a third value nobody can look up: `bg-amber/15` on a white card is neither amber nor
      * white, and it is what the text has to clear. Composited here so that changing a wash moves the
      * assertion with it. 8% is `.kpi-tile.insight` / `.result-tile` / `.cascade-col`
-     * (`Overall.html:688`, `:695`, `:707`); 15% is the AB role badge; 20% is the two hand-rolled
+     * (the agent-app prototype at `:688`, `:695`, `:707`); 15% is the AB role badge; 20% is the two hand-rolled
      * copies of it on the profile and members screens.
      */
     const GROUNDS = [
@@ -344,7 +344,7 @@ describe('accessibility', () => {
       /*
        * **This is a correction, pinned so it cannot come undone.**
        *
-       * `tokens.md` told everybody to use amber-dark for amber text on a light surface, and six call
+       * The design tokens told everybody to use amber-dark for amber text on a light surface, and six call
        * sites followed it. It is 2.99:1 on white at best and below that everywhere else — under the
        * 3:1 *large-text* floor, never mind 4.5:1.
        *
@@ -376,7 +376,7 @@ describe('accessibility', () => {
 
     /**
      * The grounds a leads-table word sits on with no tint of its own: the card the table is drawn on,
-     * the page's base, and the row hover — the prototype's 1.5% navy wash (`Overall.html:424`,
+     * the page's base, and the row hover — the prototype's 1.5% navy wash (the agent-app prototype at `:424`,
      * `--row-hover` in globals.css) — over each.
      */
     const ROW_GROUNDS = [
@@ -388,7 +388,7 @@ describe('accessibility', () => {
 
     it.each(ROW_GROUNDS)('the leads Type word clears the small-text floor on %s', (_name, ground) => {
       /*
-       * `.type-badge-select` colours the word itself (`Overall.html:476-477`) at the table's 13px
+       * `.type-badge-select` colours the word itself (the agent-app prototype at `:476-477`) at the table's 13px
        * semibold — small text, so 4.5:1. The prototype's amber-dark is 2.99:1 at best; amber-ink is
        * the one amber that clears, and the reason it exists. Recruitment's navy-soft and the
        * unchosen placeholder's muted grey are the prototype's own and clear with room.
@@ -400,7 +400,7 @@ describe('accessibility', () => {
 
     it('Watch closely puts navy words on its 15% amber tint, on every ground the roster sets it on (P11-T6)', () => {
       /*
-       * The prototype's pill is a darker yellow on a yellow wash (`Overall.html:1445`), in no token.
+       * The prototype's pill is a darker yellow on a yellow wash (the agent-app prototype at `:1445`), in no token.
        * The roster sets it on a plain row, the row hover and a unit head's 4.5% navy-soft tint, and
        * no amber clears 4.5:1 as small text on an amber tint on any of them (below) — so the words are
        * navy, as the leads table's mid-stage status is (F-71), and the tint carries the colour.
@@ -414,7 +414,7 @@ describe('accessibility', () => {
 
     it('the capability ladder’s current stage puts navy on its amber, where the prototype’s white and amber-dark miss (P11-T9)', () => {
       /*
-       * `.cap-stage.current` (`Overall.html:1354-1361`): an 8% amber card, its number white on
+       * `.cap-stage.current` (the agent-app prototype at `:1354-1361`): an 8% amber card, its number white on
        * amber-dark in a 22px disc, and *Current stage* in amber-dark on a 15% wash — 11px and 10px
        * bold, small text. Neither clears 4.5:1, so both are navy, and the amber stays the ground. The
        * milestones beside them are muted on the same 8% tint.
@@ -509,7 +509,7 @@ describe('accessibility', () => {
 
     it('the Active (MAA) marks put a navy glyph on the tint — the prototype’s coloured ones miss (ADR-0054)', () => {
       /*
-       * `KPM_Owner.html:830-831`: a blue ✓ on a 12% blue wash, an amber-dark ✕ on a 16% amber one, at
+       * The KPM Owner prototype at `:830-831`: a blue ✓ on a 12% blue wash, an amber-dark ✕ on a 16% amber one, at
        * 13px bold — small text. Neither clears 4.5:1, and the ✕ misses even 3:1. So the glyph is navy
        * and the wash carries the colour, which is the leads table's mid-stage status settled again.
        */
@@ -525,7 +525,7 @@ describe('accessibility', () => {
 
     describe('the 90-day activation’s marks (P13-T4 AC-8, P13-T5)', () => {
       it('the aspect pills clear 4.5:1 on their own row’s tint; In progress puts navy where the prototype’s amber-dark misses', () => {
-        // `.aspect-progress-table tr.status-*` (`Overall.html:1516-1517`) under `.status-pill.status-*` (`:281-284`, `:1521`).
+        // `.aspect-progress-table tr.status-*` (the agent-app prototype at `:1516-1517`) under `.status-pill.status-*` (`:281-284`, `:1521`).
         const doneRow = over(SUCCESS, 0.07, CARD);
         const partialRow = over(AMBER, 0.07, CARD);
         expect(ratio(SUCCESS, over(SUCCESS, 0.1, doneRow))).toBeGreaterThanOrEqual(4.5);

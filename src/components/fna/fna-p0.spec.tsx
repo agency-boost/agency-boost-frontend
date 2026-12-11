@@ -96,7 +96,7 @@ const optionNames = (sheet: HTMLElement) => [...sheet.querySelectorAll('[data-fn
 const optionValues = (sheet: HTMLElement) => [...sheet.querySelectorAll('[data-fna-option]')].map((o) => o.querySelectorAll('b')[1]!.textContent);
 
 /**
- * **The Financial Needs Analysis P0** (P19.44; ADR-0304; `revisions/2026-12-02/flow/fna-p0-spec-2026-12-02.md`) on the
+ * **The Financial Needs Analysis P0** (P19.44; ADR-0304; the P0 spec of 2 December) on the
  * screens, with the acceptance profiles the backend's own formulas answer (`test/fna-fixtures.ts`): the bars, *Tentang
  * klien*, the layer states, the retired path, one protection number, *Langkah 0*, the dana darurat above its target and
  * its move, the Kalkulator below zero, the cicilan by type, the jt guard and the ⓘ *Cara hitung*. In Indonesian — the

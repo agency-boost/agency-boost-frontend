@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { pitchRing, type PitchSummary } from '@/lib/recruitment-pitch';
 
 /**
- * The completion banner (`Recruitment_Section.html:364-370`, `:797-820`), drawn the same on the
+ * The completion banner (the Recruitment prototype at `:364-370`, `:797-820`), drawn the same on the
  * office's page and the agents' tab, as the prototype draws it in both views.
  *
  * **The counts are the server's** (`summary`): which slot is done is the one completion rule, stated

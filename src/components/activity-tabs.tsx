@@ -7,7 +7,7 @@ import { kept } from '@/i18n/kept';
 import { cn } from '@/lib/cn';
 
 /**
- * Activity management's three sub-tabs (`Overall.html:2712-2716`).
+ * Activity management's three sub-tabs (the agent-app prototype at `:2712-2716`).
  *
  * The prototype's own titles and subtitles come from `PANEL_META` (`:4811-4815`), and the flow doc
  * records them: *Log Activity* captures, *Activity Dashboard* aggregates, *Activity Ratios* converts.

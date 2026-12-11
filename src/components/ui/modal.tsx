@@ -10,13 +10,13 @@ import { LineIcon } from './line-icon';
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
 /**
- * A titled dialog with content of its own — the prototype's `.modal-box` (`Overall.html:4603-4629`).
+ * A titled dialog with content of its own — the prototype's `.modal-box` (the agent-app prototype at `:4603-4629`).
  *
  * **Not `Dialog`.** `Dialog` is *are you sure?* and nothing else, by design: no content slot, so a form
  * moved out of a modal and onto its page cannot drift back into one unnoticed (parity I-21, I-25). This
  * is for the two things the coaching session must show over the page because the prototype does and a
  * requirement needs a place for them: the reason *Edit again* asks for (ADR-0079), and the Activity
- * card's drill, which the prototype opened as a browser pop-up (`Overall.html:10923-10953`).
+ * card's drill, which the prototype opened as a browser pop-up (the agent-app prototype at `:10923-10953`).
  *
  * **Focus.** It moves into the box on open — to `initialFocus`, the box itself (`focusDialog`), or the
  * first control — stays there (Tab and Shift+Tab wrap), and goes back to whatever had it when the box
@@ -81,7 +81,7 @@ export function Modal({
   description?: string;
   /**
    * Something drawn **above** the title, as the calendar's detail draws its type badge over the entry's
-   * title (`Calendar_Section.html:425-426`). Part of the dialog's content, not of its name.
+   * title (the Calendar prototype at `:425-426`). Part of the dialog's content, not of its name.
    */
   eyebrow?: ReactNode;
   onClose: () => void;

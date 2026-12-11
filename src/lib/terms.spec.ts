@@ -1,41 +1,12 @@
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   activityTermMentions, CONTENT_TERM_KEYS, firstMentions, termAt, termQuestion, TERM_KEYS, TERMS,
 } from './terms';
 
 /**
- * **P18.7-T9 AC-3: one line per term, each from the glossary** (ADR-0167 §10, OD-205; the client's UI review,
- * UI-028). The glossary is read, as the docs gates read it, so a term whose row is renamed or removed fails here
- * rather than going on explaining a word the documentation no longer defines.
- *
- * **Where the superproject is beside this checkout** — a laptop, the superproject's cross-repo job. This
- * repository's own CI checks out the backend beside it and not the docs, so there these cases are skipped, and
- * the same pin runs in `scripts/check-docs.py` (6c), which cannot be skipped.
+ * **P18.7-T9 AC-3: one line per term** (ADR-0167 §10, OD-205; the client's UI review, UI-028). Each is written from
+ * the glossary's row its `glossary` field names.
  */
-const GLOSSARY_PATH = join(__dirname, '..', '..', '..', 'docs', '00-product', 'glossary.md');
-const HAS_GLOSSARY = existsSync(GLOSSARY_PATH);
-const GLOSSARY = HAS_GLOSSARY ? readFileSync(GLOSSARY_PATH, 'utf8') : '';
-
-/** Every row's *Term* cell: the first cell of a table row, its markdown stripped. */
-const GLOSSARY_TERMS = new Set(
-  GLOSSARY.split('\n')
-    .filter((line) => line.startsWith('| ') && !line.startsWith('| Term ') && !line.startsWith('|---'))
-    .map((line) => line.split('|')[1].trim().replace(/\*/g, '')),
-);
-
-describe.skipIf(!HAS_GLOSSARY)('P18.7-T9 AC-3 the terms and the glossary', () => {
-  it('reads the glossary’s rows at all, so a silent zero cannot pass', () => {
-    expect(GLOSSARY_TERMS.size).toBeGreaterThan(200);
-    expect(GLOSSARY_TERMS.has('APE')).toBe(true);
-  });
-
-  it.each(TERM_KEYS)('P18.7-T9 AC-3 %s is written from a row the glossary has', (key) => {
-    expect(GLOSSARY_TERMS.has(TERMS[key].glossary)).toBe(true);
-  });
-});
-
 describe('P18.7-T9 AC-3 the terms', () => {
   it('P18.7-T9 AC-3, P18.9-T3 AC-8 holds the eleven the client named, and MOC and the three clubs (UI-021)', () => {
     expect(TERM_KEYS).toEqual([
@@ -63,15 +34,6 @@ describe('P18.7-T9 AC-3 the terms', () => {
     expect(definition).toMatch(/\.$/);
     // A definition, not a pointer: no code, no route, no phase.
     expect(definition).not.toMatch(/[A-Z]{3,}_|\/[a-z]|phase \d/);
-  });
-});
-
-describe.skipIf(!HAS_GLOSSARY)('P18.7-T9 AC-3 the terms against the glossary’s Gloss column', () => {
-  it('P18.7-T9 AC-3 spells out each acronym as the glossary’s Gloss column does', () => {
-    const gloss = (term: string) => GLOSSARY.split('\n').find((line) => line.startsWith(`| ${term} |`))!.split('|')[3].trim();
-    for (const key of ['APE', 'MDRT', 'AAB', 'NBO', 'BOP', 'MOC'] as const) {
-      expect(TERMS[key].definition.startsWith(`${gloss(TERMS[key].glossary)}:`)).toBe(true);
-    }
   });
 });
 

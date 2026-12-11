@@ -2,13 +2,13 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Recruitment, and its Attack Plan** (P18.10-T4, field selling; `functional/recruitment.md`, *The module's own
+ * **Recruitment, and its Attack Plan** (P18.10-T4, field selling; *The module's own
  * strings*): the section's title, line and tabs (`/recruitment/*`), the hand-off at `/recruitment`, and
  * `/recruitment/attack-plan` — the candidate brief's three questions, the plan's summary and head, and the states the
  * prototype lacks; `lib/recruitment.ts`' words. The blocks' labels, the brief card and *Back* are the two plans' own,
  * `plan.ts`; the pitch's documents, *Pitch Materials*' cards, are `recruitment-pitch.ts`.
  *
- * **English is the source** of the keys, `AgencyBoost_Recruitment_Section.html`'s words verbatim (`:276-353`,
+ * **English is the source** of the keys, the Recruitment prototype's words verbatim (`:276-353`,
  * `:586-619`; D-copy) and the module's own Fills; the Indonesian is the approved glossary's (OD-237; §B.0's voice), with
  * what it lacked in the glossary for approval's §B.10 — *gambaran kandidat* for the candidate brief, *keraguan* for a
  * hesitation, *Rencana siap*. A candidate is *dia* (§B.0 rule 8). **Kept English** (§A): *Recruitment* (the title, the

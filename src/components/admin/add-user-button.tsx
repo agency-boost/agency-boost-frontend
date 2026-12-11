@@ -14,7 +14,7 @@ import type { AddUserDone } from './add-user-sheet';
  * ***Tambah user*'s sheet, loaded the first time it opens** (the integration round of P19.26–P19.29, 2026-11-22). The
  * sheet — its fields, *Pilih KPM*, *＋ KPM baru*, the phone field and the pickers — is drawn only once a button opens
  * it, so the pages that carry the button (*All members*, a KPM's page) do not ship it on first load: imported eagerly it
- * put both over the 200 kB First Load JS budget (`docs/02-specs/nfr/performance-and-scale.md`).
+ * put both over the 200 kB First Load JS budget.
  */
 export const LazyAddUserSheet = dynamic(() => import('./add-user-sheet').then((m) => m.AddUserSheet), { ssr: false });
 

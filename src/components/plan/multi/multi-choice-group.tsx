@@ -6,7 +6,7 @@ import {
 
 /**
  * **One question, any number of answers** (D-components; `.chips[data-multi="true"]`,
- * `Recruitment_Section.html:315`, `:325`, logic `:519-526`). Its user is the Recruitment Attack Plan
+ * the Recruitment prototype at `:315`, `:325`, logic `:519-526`). Its user is the Recruitment Attack Plan
  * (**P17-T3**): *What's driving them* and *Their biggest hesitation*.
  *
  * Beside Phase 14's `ChoiceGroup`, which answers one, and drawn the same: a labelled group of toggle

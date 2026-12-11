@@ -41,7 +41,7 @@ export function PhoneSalesPlan({ product, plan, headingRef, onSwitch }: {
   const language = useLanguage();
   const script = product.script;
   const runOff = product.lifecycle === 'closed_to_new_business';
-  // The verdict's precedence, as the wider pill's (`Overall.html:9660-9667`): run-off, then the fit, else *Dari katalog*.
+  // The verdict's precedence, as the wider pill's (the agent-app prototype at `:9660-9667`): run-off, then the fit, else *Dari katalog*.
   const verdict = runOff
     ? <NavyVerdict tone="neutral">{c.runOff}</NavyVerdict>
     : plan

@@ -8,7 +8,7 @@ import { recruitmentPlanMessages } from '@/i18n/messages/recruitment-plan';
 import { ATTACK_PLAN_HREF, PITCH_MATERIALS_HREF } from '@/lib/recruitment';
 
 /**
- * **Recruitment** (`/recruitment/*`; `AgencyBoost_Recruitment_Section.html:276-286`; P17-T3 AC-2): the
+ * **Recruitment** (`/recruitment/*`; the Recruitment prototype, `:276-286`; P17-T3 AC-2): the
  * title, the sub-line and the two tabs, shared by *Attack Plan* and *Pitch Materials*.
  *
  * **The tabs are links, one route each** (D-urls): the prototype's are buttons switching a panel with no

@@ -3,7 +3,7 @@ import type { PremiumFrequency, PremiumQuote, QuoteChoice } from '@/lib/company-
 import type { LeadGender } from '@/lib/leads';
 
 /**
- * **The simple proposal, as the API answers it** (P19.7-T2; `functional/proposal.md`, *Data contract*; ADR-0221,
+ * **The simple proposal, as the API answers it** (P19.7-T2; *Data contract*; ADR-0221,
  * ADR-0225). One document per proposal, its items inside it, owned by the agent's membership and answered to nobody
  * else: another member's is `404 PROPOSAL_NOT_FOUND`, a leader's downline's included.
  *
@@ -59,7 +59,7 @@ export interface ItemCalc {
 /**
  * **How long the card waits after the last keystroke in an amount before it saves** — and so before the server
  * calculates (P19.15-T1 AC-5; the P1 spec's *"about 300 ms after any change"*). The API's `PRODUCT_DATA.RECALC_DEBOUNCE_MS`
- * (§B.39), held to it by `metrics-and-definitions.md`; a typed (manual) amount keeps `TYPED_SAVE_MS`.
+ * (§B.39), held to it by the metric registry; a typed (manual) amount keeps `TYPED_SAVE_MS`.
  */
 export const PROPOSAL_RECALC_MS = 300;
 export type ClientStatus = 'single' | 'married';

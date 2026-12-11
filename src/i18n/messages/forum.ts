@@ -2,11 +2,11 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The Strategic Leader Forum's words** (P19.22-T8; ADR-0276; `functional/leader-forum.md`, *The module's own strings*):
+ * **The Strategic Leader Forum's words** (P19.22-T8; ADR-0276; *The module's own strings*):
  * the list, a forum's header card, its four tabs, the agenda, the action items, the dialogs, the states and the WhatsApp
  * message *Bagikan* sends.
  *
- * **Indonesian is the 19 November mockups' words, verbatim** (`revisions/2026-11-19/files/UI/mockups/slf-*`): *Forum
+ * **Indonesian is the 19 November mockups' words, verbatim**: *Forum
  * berikutnya*, *Siapkan agenda*, *Semua forum*, *Akan datang · Selesai*, *Belum · Proses · Selesai*, *Tenggat*, *dari
  * forum #n*, *Hapus action item?*. **English is ours**, from the same. Kept in both: *Agenda*, *Action items*, *MAPA
  * driver*, *Informal group*, *PIC*, *core leader* — the client's own words on the Indonesian screens. **Content stays as

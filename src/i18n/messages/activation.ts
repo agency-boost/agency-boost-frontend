@@ -3,7 +3,7 @@ import { kept } from '@/i18n/kept';
 
 /**
  * **The 90-day activation's own words** (`lib/activation.ts`; P18.10-T4, new hires and activation;
- * `functional/activation.md`, *The module's own strings*): the hire's `/activation` — its title and line, the progress
+ * *The module's own strings*): the hire's `/activation` — its title and line, the progress
  * card, a row, the *Auto* and *Ticked by hand* badges, who ticked what, a data-backed item's two forms, the leader's
  * note and the page's states — the parts the leader's `/new-hires/[membershipId]` draws the same way, the coaching
  * record's (`record`, which `components/activation-record.tsx` reads in the reader's language since P18.10-T4's coaching
@@ -11,7 +11,7 @@ import { kept } from '@/i18n/kept';
  * *From {data}* (`autoBadge`, `byHandBadge`, `fromDataWords`). The roster's and the detail's own words are
  * `new-hires.ts`'.
  *
- * **English is the source**: the prototype's words where it draws them (`Overall.html:3270-3352`, `:6430-6694`), ours
+ * **English is the source**: the prototype's words where it draws them (the agent-app prototype at `:3270-3352`, `:6430-6694`), ours
  * where it does not. The Indonesian is the approved glossary's — *Simpan · Batal · Konfirmasi · Coba lagi* (§B.1),
  * *Menyimpan…* (§B.2), *Selesai · Berjalan · Belum dimulai · Opsional* (§B.3), *Tanggal bergabung · Catatan* (§B.4),
  * *Terlambat*, *aspek*, *checklist*, *Diselesaikan dari*, *centang* (§B.10) — with what it lacked proposed in the

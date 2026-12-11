@@ -74,7 +74,7 @@ function show(body: CoachingSurvey | { status: number; code: string }, px = 1280
   return { ...stub, ...view };
 }
 
-describe('P19.5-T4 the coaching Survei tab (ADR-0216 §7; coaching-survey-results-2026-11-02.html)', () => {
+describe('P19.5-T4 the coaching Survei tab (ADR-0216 §7; the 2 November coaching survey results mockup)', () => {
   afterEach(() => { vi.unstubAllGlobals(); gone.mockClear(); });
 
   it('B4-1 AC-14 Indah: the bar, Item bermasalah Penjualan 4, her aspiration ticked with the note, no Q12', async () => {

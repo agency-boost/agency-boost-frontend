@@ -5,7 +5,7 @@ import { makeMe } from './harness';
 
 /**
  * The Unit Dashboard as the server answers it, for the page's specs and the axe pass (Phase 15). The cast
- * is the seed's (`phase-15-unit-dashboard.md`, *Seed*): Agus (AB) leads Dimas, Indah and Siti on the agent
+ * is the seed's (*Seed*): Agus (AB) leads Dimas, Indah and Siti on the agent
  * rung, and three units — Arief's (Novi, Wahyu), Dewi alone, and Sari's (Budi, Rina, Yanti) — with one
  * unit nested two deep the seed does not hold, Wulan's (Tono) inside Sari's, as a test fixture.
  */
@@ -85,7 +85,7 @@ export const total = (over: Partial<UnitTotal> = {}): UnitTotal => ({
 
 const AAB = { code: 'AAB', label: 'Associate Agency Builder' };
 
-/** The seed's chases (`phase-18.2-agent-enablement.md`, *Seed*): Agus MDRT; Dimas and Rina MDRT and the sprint. */
+/** The seed's chases (*Seed*): Agus MDRT; Dimas and Rina MDRT and the sprint. */
 const MDRT = { code: 'MDRT_QUALIFICATION', title: 'MDRT Qualification' };
 const SPRINT = { code: 'APE_SPRINT', title: 'Q4 APE Sprint' };
 

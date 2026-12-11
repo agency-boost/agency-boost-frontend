@@ -2,20 +2,17 @@
 
 Next.js app for AgencyBoost, a multi-tenant SaaS for insurance agency offices (KPM).
 
-**This repository is a submodule of the `agency-boost` superproject** (ADR-0009). It is a complete,
-independent repository — branch, commit and push here normally.
-
-The documentation that governs it lives in the superproject, one level up as `../docs/`, with the
-working rules in `../.claude/`. Start at
-[`../CLAUDE.md`](../CLAUDE.md) and [`frontend/CLAUDE.md`](CLAUDE.md).
+Its API is [`agency-boost-backend`](https://github.com/agency-boost/agency-boost-backend). The two
+repositories are worked on side by side: clone both into one folder, as `backend/` and `frontend/`
+(*Setup*), because several specs here read the backend's source at `../backend`.
 
 ## Stack
 
 Next.js 15 (App Router) · React 19 · TypeScript · Tailwind · shadcn/ui re-themed · Vitest with
 Testing Library and axe · hosted on Vercel.
 
-Playwright end-to-end tests are planned (`../docs/03-engineering/testing-strategy.md`) but are not
-in this repository yet, and Playwright is not a dependency.
+Playwright end-to-end tests are planned but are not in this repository yet, and Playwright is not a
+dependency. The specs that need a real browser drive a local Chrome directly (`pnpm test:browser`).
 
 ## Setup
 
@@ -23,33 +20,69 @@ You need **Node 24** and **pnpm 10.33**. `package.json` pins both: `packageManag
 `engines.node` names Node. The same versions run here, in CI and on Vercel.
 
 ```bash
+mkdir agencyboost && cd agencyboost        # one folder for both repositories
+git clone https://github.com/agency-boost/agency-boost-backend.git backend
+git clone https://github.com/agency-boost/agency-boost-frontend.git frontend
+
+cd frontend
 corepack enable            # once per machine: Corepack reads packageManager and supplies pnpm 10.33.0
 pnpm install
 cp .env.example .env.local # NEXT_PUBLIC_API_ORIGIN=http://localhost:3001, NEXT_PUBLIC_APP_ENV=development
 pnpm dev                   # http://localhost:3000, against the API on :3001
 ```
 
-The API is the backend submodule, and `../backend/README.md` explains how to run it. Next inlines
+`../backend/README.md` explains how to run the API and seed the demo tenant; with
+`NEXT_PUBLIC_APP_ENV=development` the sign-in screen lists the seeded accounts. Next inlines
 `NEXT_PUBLIC_*` values when it compiles, so after you edit `.env.local` you have to restart the dev
-server. `../docs/03-engineering/local-development.md` covers the whole local setup.
+server. **Run one Next process per checkout**: a second `next dev` or a `next build` beside a running
+dev server overwrites the shared `.next/` and breaks the first.
+
+**The folder names matter.** The specs that keep the two halves from drifting — the OpenAPI document the
+API client is held to, and the backend constants the screens mirror — read `../backend`. Without it
+they fail on `ENOENT`.
 
 | Script | What it does |
 |---|---|
 | `pnpm dev` | The dev server |
 | `pnpm lint` · `pnpm typecheck` | ESLint over `src/` with no warnings allowed · `tsc --noEmit` |
 | `pnpm test` · `pnpm test:coverage` | Vitest · the same with the coverage ratchet (80% global) |
+| `pnpm test:browser` | The specs that drive a real Chrome, one file at a time (`CHROME_PATH`, or the usual install places); left out of `pnpm test` |
 | `pnpm build` | `next build` |
 | `pnpm check:secrets` | Scans `.next/` for the seeded demo credentials; run it after a build |
 | `pnpm vercel-build` | Vercel's build (below). It runs a real `next build`, and it refuses unless the environment is production's or staging's, so there is no reason to run it locally |
 
 ## The rules that bite here
 
-- **Never commit from Claude** — it proposes a message; a human commits.
-- **Tokens only.** `bg-[#F2994A]` fails review — see `../docs/02-specs/design-system/tokens.md`.
-- **`../prototype/` is the visual target and is frozen.** Copy is verbatim, including Indonesian
-  labels. Divergences are registered in `../docs/02-specs/design-system/prototype-parity.md`.
-- **Role gating here is convenience, not control.** The API must refuse it too.
-- Every state: loading, empty, error, permission-denied.
+- **Tokens only.** Colours, spacing, radii and type come from the Tailwind theme mapped to the CSS
+  custom properties in `src/styles/globals.css`. A raw hex value in a component — `bg-[#F2994A]` —
+  fails review.
+- **The screens follow the client's approved design.** Copy is verbatim, Indonesian labels included;
+  change a word only when the client asks. Add nothing a screen does not need: an element earns its
+  place by law (UU 27/2022, PDP), security, data honesty, accessibility (WCAG 2.1 AA) or a client
+  request.
+- **Role gating here is convenience, not control.** Hide what a role cannot use, but the API must
+  refuse it too: a permission enforced only in this repository is a defect. `RequireSession` and
+  `useCan` decide what to *render*; the server decides what happens.
+- **The access token lives in memory and nowhere else.** Never `localStorage`, `sessionStorage` or a
+  non-httpOnly cookie. The refresh token is an httpOnly cookie; a reload re-authenticates through
+  `/auth/refresh`. Navigate with `next/link`: a full page load drops the token.
+- **Impersonation suppresses the transparent 401 retry**: the refresh cookie belongs to the real Super
+  Admin, so a refresh during a support session would replay the request as them
+  (`src/lib/api-client.ts`).
+- **Every state**: loading (a `Skeleton` shaped like what is coming, never `Loading…`), empty, error,
+  permission-denied.
+- **Errors go through `toDisplayError`** (`src/lib/api-client.ts`): the server said no, the app is misconfigured, or the request
+  never arrived — three different places to look.
+- **Formatters are shared.** Money and tenant-timezone dates go through the shared helpers in
+  `src/lib/format.ts`; never re-implement one. Constants the backend owns are read from the API or
+  pinned against `../backend` by a spec, never re-declared.
+- **Hiding is not excluding.** Anything that must not ship needs a literal
+  `process.env.NEXT_PUBLIC_APP_ENV === '…'` comparison the compiler can fold away, plus a check on the
+  build output (`src/lib/demo-accounts.ts`, `scripts/check-no-demo-credentials.mjs`). Key it on
+  `NEXT_PUBLIC_APP_ENV`, not `NODE_ENV`, which is `production` for every deployment.
+- **Accessibility and size.** Keep the amber focus ring; a role colour is never the only cue. Wide
+  tables scroll inside their own container. The agent's daily loop must work on a mid-range Android
+  phone over 4G: that is the First Load JS budget.
 
 ## CI (GitHub Actions)
 
@@ -60,11 +93,11 @@ It uses Node 24, and pnpm comes from `packageManager`.
 |---|---|
 | `quality` | The backend's source beside the checkout (below), shellcheck on `.github/ci/`, lint, typecheck, the tests, the coverage ratchet |
 | `build` | A production build with `NEXT_PUBLIC_APP_ENV=demo`, the First Load JS budget (`scripts/check-bundle-size.mjs`), and `pnpm check:secrets` on that output |
-| `audit` | `pnpm audit --audit-level high`. It ignores one advisory, which has no patched release: `../docs/02-specs/nfr/security-and-privacy.md`, *Dependencies* |
+| `audit` | `pnpm audit --audit-level high`. It ignores one advisory, which has no patched release (*Dependencies*, below) |
 
 **`quality` reads the backend.** Six spec files check this repository against the backend's own
 source, so the two cannot drift: the OpenAPI document the API client is held to, and the constants the
-screens mirror. They read it at `../backend`, where the superproject puts it on a laptop. On CI this
+screens mirror. They read it at `../backend`, where a laptop has it (*Setup*). On CI this
 repository is checked out alone, so `.github/ci/backend-beside.sh` clones the backend's top level and
 `src/` there first, read-only, with a deploy key. It reads a pull request's own branch where the
 backend has one, otherwise the branch it merges into, and for a push the branch pushed. Set the key up
@@ -84,8 +117,19 @@ The backend is `<this owner>/agency-boost-backend` unless the `BACKEND_REPOSITOR
 another. Because that job holds a key, **every action is pinned by commit**, with its version beside
 it, and the token is read-only.
 
-`companion-pr.yml` also runs on pull requests. A PR that touches `src/` must name its superproject
-PR, or say `docs:none` and give a reason.
+### Dependencies
+
+A high or critical advisory blocks the build; the threshold is never lowered to make one pass. A
+transitive advisory is fixed with a `pnpm.overrides` entry **scoped to its dependency path**
+(`"parent>child"`, never a bare package name, which would also move every unrelated consumer of that
+package). An override comes off once the parent ships the fix.
+
+`pnpm.auditConfig.ignoreGhsas` holds one id, **GHSA-vfj7-8cjw-p6xm** (`braces` ≤ 3.0.3, stack exhaustion
+on deeply nested patterns), because no patched release exists. It reaches this repository only through
+build and test tooling (`eslint-config-next`'s glob matching), and every pattern it is given is ours,
+never a user's. An id is added only when no patched version exists, and comes off the day one appears.
+
+### Vercel and Actions
 
 **Vercel builds, and GitHub Actions tests.** The tests, the coverage ratchet and the bundle budget run
 once, in Actions, on the pull request, before anything merges. Running them again inside the Vercel
@@ -96,12 +140,42 @@ connects the two systems (*The CI gate is a person*, below).
 
 ## Deployment (Vercel)
 
-One Vercel project, on the Pro plan, linked to this repository. The runbook covers creating it, DNS
-and every dashboard setting in order:
-[`../docs/03-engineering/deployment-gcp.md`](../docs/03-engineering/deployment-gcp.md). The pipeline
-as a whole is in [`../docs/03-engineering/ci-cd.md`](../docs/03-engineering/ci-cd.md). The
-decisions are ADR-0152 (hosting), ADR-0154 (branches and release order) and ADR-0041 (the demo
-accounts).
+One Vercel project, on the Pro plan, linked to this repository. The API's side — the VM, DNS for the
+API hosts, secrets and rollbacks — is in the backend's `README.md` and `RUNBOOK.md`. The decisions
+behind this setup are ADR-0152 (hosting), ADR-0154 (branches and release order) and ADR-0041 (the
+demo accounts).
+
+### Setting up the Vercel project
+
+These settings live in the Vercel dashboard, not the repository; the sections below give the
+reasons from the code's side.
+
+1. **Project.** *Add New → Project*, and import `agency-boost/agency-boost-frontend`. The framework,
+   install command and build command come from `vercel.json`, so leave the dashboard overrides off.
+   Root Directory is the repository root; Node comes from `engines.node` (`24.x`).
+2. **Production branch:** `main`.
+3. **Domains** (*Settings → Domains*), as in *Domains* below. Vercel shows the apex's A record and the
+   staging CNAME to put in DNS.
+4. **Environment variables**, as in *Environment variables* below.
+5. **Auto-assign Custom Production Domains: off** (*Release order*, below).
+6. **Deployment Protection exception for `staging.agencyboost.id`** (*Staging is public*, below).
+7. **No per-PR previews**: `vercel.json` already says so (*Branches and domains*).
+
+Check it:
+
+```bash
+curl -sI https://staging.agencyboost.id | grep -i x-robots-tag        # x-robots-tag: noindex
+curl -sI https://www.agencyboost.id | grep -i -E '^(HTTP|location)'     # 308, location: https://agencyboost.id/
+curl -sI https://staging.agencyboost.id | grep -i content-security-policy
+# content-security-policy: frame-src https://storage.googleapis.com/agencyboost-staging-assets/; object-src 'none'; base-uri 'self'
+```
+
+A push to any other branch creates no deployment. Staging opens in a private window with no Vercel
+login and shows the *Development accounts* panel.
+
+**No variable for HTML lessons.** The Content-Security-Policy frames the deployment's own assets bucket,
+named in `DEPLOY_TARGETS` (`agencyboost-prod-assets`, `agencyboost-staging-assets`); do not set
+`NEXT_PUBLIC_STORAGE_BUCKET` in Vercel, which only a non-deployed build reads.
 
 ### Branches and domains
 
@@ -212,8 +286,8 @@ then Branch Tracking). A merge to `main` then produces a *staged* production dep
 3. Once the new API is live and `ci` is green on the frontend commit, **Promote** the staged
    deployment. Promotion does not rebuild: what goes live is the build that was checked.
 
-The order matters because the API serves `v1` and keeps its changes additive
-(`../docs/02-specs/api/conventions.md`). A new API under the old frontend is therefore a safe
+The order matters because the API serves `v1` and keeps its changes additive: a field or an endpoint
+is added, never renamed or removed in place. A new API under the old frontend is therefore a safe
 in-between state, but a new frontend calling an endpoint the old API lacks is not. To roll back, use
 Vercel's **Instant Rollback** to the previous production deployment.
 
@@ -235,33 +309,15 @@ All four hosts, `agencyboost.id`, `staging.agencyboost.id`, `api.agencyboost.id`
 therefore same-site, and the refresh cookie stays `SameSite=Lax` (`COOKIE_CROSS_SITE=false` on the
 API). A frontend on any other registrable domain, such as `*.vercel.app`, would be cross-site to the
 API. The browser would never send the cookie, so a user would appear to sign in and then be signed
-out on every reload (`../docs/02-specs/api/auth-and-sessions.md`, *A deployment constraint the tests
-cannot catch*).
+out on every reload. No test catches this: it is a property of the deployment, not of the code.
 
 Being same-site has a cost: the browser treats staging and production as one site, so a page on
 `staging.agencyboost.id` sends production's cookie along with its requests to `api.agencyboost.id`.
 To prevent that, the API refuses `/auth/refresh` and `/auth/logout` when they carry an `Origin`
 outside its CORS list.
 
-## Working as a submodule
-
-Day-to-day development is unchanged. The one addition: after pushing here, the superproject needs a
-**pointer bump** so it records which commit of this repository belongs with the current docs.
-
-```bash
-# here
-git commit -m "feat(...): …" && git push
-
-# in the superproject
-cd .. && git add frontend && git commit -m "chore(frontend): bump pointer to <sha>"
-```
-
-Merge the PR here first, then the superproject bump — a pointer to a commit that only exists on a
-deleted feature branch breaks every fresh clone.
-
 ## Status
 
-Phases 1 through 18.3 are built: every role's screens, each wired to the API. Phase 18.4, which sets
-up environments and deployment (this Vercel setup among them), is in progress. Phase 20, hardening
-and go-live, comes next. Production is being prepared *dark*, with no tenant on it, until P20-T7.
-The roadmap is in `../docs/05-delivery/roadmap-and-phases.md`.
+Every role's screens are built and wired to the API, and staging and production are deployed. Production has
+served real offices since about 2 November 2026 (ADR-0192). The hardening for real customer data is outstanding; the
+backend's README, *Status*, lists it.

@@ -7,7 +7,7 @@ import { adminProductProposalMessages } from '@/i18n/messages/admin-product-prop
 import { PROPOSAL_LIMITS, type FaqEntry } from '@/lib/admin';
 
 /*
- * **A module of its own** (the bundle, 2026-11-06; `performance-and-scale.md`): an office's *Produk* settings draws this
+ * **A module of its own** (the bundle, 2026-11-06): an office's *Produk* settings draws this
  * list and none of the Super Admin's proposal editor (`product-proposal-editor.tsx`), which it loaded whole for it. The
  * row helpers and the two card classes are the editor's too, so a question and a plan card stay the same card.
  */

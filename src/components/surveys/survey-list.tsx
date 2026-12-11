@@ -9,7 +9,7 @@ import { readSurveys, type SurveyList } from '@/lib/surveys';
 import { useSurveyWords } from './survey-words';
 
 /**
- * **`/surveys` — the *Survei* tile's page** (C-R2; `survey-reminder-user-2026-11-03.html`, `list()`): the open runs the
+ * **`/surveys` — the *Survei* tile's page** (C-R2; the 3 November survey reminder user mockup, `list()`): the open runs the
  * member was invited to and has not sent, each with *"n pertanyaan · ±m menit · anonim"* or *"… · dilihat leader untuk
  * coaching"*, *"Dibuka <a> – <b>"* and *Isi sekarang* or *Lanjutkan*; *"Tidak ada survei yang perlu diisi"* when there are
  * none; then ***Riwayat***, each run they sent with *"Diisi <tanggal>"*. The tile is shown to every field role, invited

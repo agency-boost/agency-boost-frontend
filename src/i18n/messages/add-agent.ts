@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **+ Add agent and an invite's share step** (P18.10-T4, new hires and activation; `functional/org-hierarchy.md`,
+ * **+ Add agent and an invite's share step** (P18.10-T4, new hires and activation;
  * *Adding an agent*; ADR-0170 §1, §2): the one form — on `/new-hires` and the Unit Dashboard's roster header — its
  * refusals said under their fields, the share step an invite turns it into (*Share on WhatsApp*, *Copy link*, a QR), and
  * **the words sent with the link on WhatsApp** (`lib/invites.ts`' `inviteMessage`).

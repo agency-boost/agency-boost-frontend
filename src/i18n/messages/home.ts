@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Home** — `/home` (UI V1, 2026-10-30, Phase 18.11 T11; UI-100, UI-101; `functional/home.md`): the greeting, the
+ * **Home** — `/home` (UI V1, 2026-10-30, Phase 18.11 T11; UI-100, UI-101): the greeting, the
  * tiles, *Aksi hari ini*, *Laporan tim*, the 7-day chart and the WhatsApp reminder.
  *
  * *Changed 2026-11-07 (P19.8-T2; ADR-0228; MOB UI-163 to UI-170):* *Tim saya* is gone with its words; the button row

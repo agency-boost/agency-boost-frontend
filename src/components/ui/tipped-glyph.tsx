@@ -6,7 +6,7 @@ import { TAP_AREA } from '@/components/ui/phone';
 import { GLYPH_BOX_TABLET, TAP_AREA_TABLET } from '@/components/ui/touch';
 import { cn } from '@/lib/cn';
 
-/** A glyph with nothing to act on: there, and plainly not live — at the prototype's 30% (`Overall.html:497`). */
+/** A glyph with nothing to act on: there, and plainly not live — at the prototype's 30% (the agent-app prototype at `:497`). */
 export const INERT_GLYPH = 'cursor-not-allowed opacity-30 hover:bg-transparent hover:text-muted';
 
 /** The page's side gutter on a phone: a bubble that opens toward the window's edge stops this far short of it. */
@@ -50,7 +50,7 @@ type Fit = { side: 'start' | 'end'; maxWidth: number };
  * reach is not given.
  *
  * `face` paints the button as something other than a 28px glyph — the activation's *Auto* chip
- * (`Overall.html:6580`, P13-T4 AC-4), whose words are its face and whose tooltip says what it waits for.
+ * (the agent-app prototype at `:6580`, P13-T4 AC-4), whose words are its face and whose tooltip says what it waits for.
  *
  * **On a phone the tap lands on a 44 × 44px square centred on the glyph** (ADR-0167; UI-029: the ⓘ was
  * 28px), while the glyph keeps its 28px box. It sits in a line of words — beside a figure, a heading, a

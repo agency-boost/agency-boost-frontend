@@ -12,7 +12,7 @@ import { addGroupMembers, firstName, type GroupMembersAdded, type UnitInformal }
 
 /**
  * ***+ Tambah ke grup*** (the client's message of 11 November 2026, item 7; ADR-0249 §4 as ADR-0270 §1 amends it;
- * `functional/unit-dashboard.md`, *Views*): from *Grup informal*'s line, a steward of the KPM (`member:tag_group`) ticks
+ * *Views*): from *Grup informal*'s line, a steward of the KPM (`member:tag_group`) ticks
  * the ABs below the head who are not in the head's informal group, and moves them into it — each with their team —
  * **in place**, on the dashboard.
  *

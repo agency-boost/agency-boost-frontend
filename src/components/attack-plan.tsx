@@ -36,7 +36,7 @@ export type PlanAddress =
   | { kind: 'brief' }
   /** Step 2 for a brief, or one of its alternatives switched to. */
   | { kind: 'plan'; brief: AttackPlanBrief; product?: string }
-  /** Step 2 from the catalog: one product, no brief, so no fit (`Overall.html:9858-9866`). */
+  /** Step 2 from the catalog: one product, no brief, so no fit (the agent-app prototype at `:9858-9866`). */
   | { kind: 'product'; code: string };
 
 type Shown =
@@ -44,7 +44,7 @@ type Shown =
   | { kind: 'product'; product: CatalogProduct };
 
 /**
- * **The Sales Attack Plan** (`/attack-plan`; `Overall.html:3786-3866`, logic `:9280-9869`; P14-T8): three
+ * **The Sales Attack Plan** (`/attack-plan`; the agent-app prototype at `:3786-3866`, logic `:9280-9869`; P14-T8): three
  * questions about the customer, then the product to offer, whether it fits, and the words to sell it with.
  *
  * **Two steps, as drawn**, behind two step pills: the brief, and the plan with *Back* and the brief's
@@ -389,7 +389,7 @@ function PlanResult({ address, phone, onBack, focusResult, onShelf, onSwitch, on
 }
 
 /**
- * The pill's precedence, as drawn (`Overall.html:9660-9667`): a product in run-off first, then the fit
+ * The pill's precedence, as drawn (the agent-app prototype at `:9660-9667`): a product in run-off first, then the fit
  * when there is a brief, else *From catalog*.
  */
 function ResultHeadFor({ shown, product, headingRef }: {

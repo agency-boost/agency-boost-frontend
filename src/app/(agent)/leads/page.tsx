@@ -17,7 +17,7 @@ const LeadsList = dynamic(() => import('@/components/leads-list').then((m) => m.
 });
 
 /**
- * Leads — `Overall.html:2787-2846`, the prototype's *Leads Management*, as the client's revisions have redrawn it.
+ * Leads — the agent-app prototype at `:2787-2846`, the prototype's *Leads Management*, as the client's revisions have redrawn it.
  *
  * **Below 1024px, the compact list** (UI V1, UI-105; D-10, D-18, D-19; ADR-0180): *Leads* and the avatar on the title
  * row, a search pill and a filter button, the type chips, the pipeline strip, a compact card per lead and the lead sheet

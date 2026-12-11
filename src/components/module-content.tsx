@@ -62,7 +62,7 @@ const sameAs = (a: ModuleContent, b: ModuleContent) => JSON.stringify(a) === JSO
 const refusal = (code: string, message: string): ApiError => ({ code, message, requestId: '' });
 
 /**
- * A training module's Files, Videos and Links (P5-T2, `KPM_Owner.html:1618-1630`).
+ * A training module's Files, Videos and Links (P5-T2, the KPM Owner prototype at `:1618-1630`).
  *
  * **Every edit is held until Save** (AC-6). The prototype attaches a file the moment it is chosen
  * and saves the title only on Save, so closing the modal keeps one edit and discards the other —

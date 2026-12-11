@@ -2,11 +2,11 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The template's *Advanced analytics* section** (P19.5-T1; ADR-0214; the template mockup
- * `revisions/2026-11-03/files/Template/advanced-analytics-template-2026-11-02.html`): its four tabs, the column form,
+ * **The template's *Advanced analytics* section** (P19.5-T1; ADR-0214; the template mockup of
+ * 2 November): its four tabs, the column form,
  * the upload rules, the CSV preview, the surveys' template half, the thresholds and the publish dialogs.
  *
- * **The Indonesian is the mockup's, verbatim** (`.claude/rules/backend-then-frontend.md`); the English is ours. *Advanced
+ * **The Indonesian is the mockup's, verbatim**; the English is ours. *Advanced
  * analytics*, *Data upload*, *MAPA driver*, *NPS*, *KPM*, *YTD* and *APE* are kept (§A, the glossary). A column's name, a
  * question and a reader's tag are content: shown as the template holds them, in the language the editor's ID|EN
  * switch asks for.

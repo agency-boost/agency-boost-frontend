@@ -157,7 +157,7 @@ describe('the Activity Dashboard (P10-T1)', () => {
     render();
     await screen.findByText('Menghubungi prospek');
 
-    // `Overall.html:2752-2757`. Recruitment and Development have nothing in this range, and still
+    // The agent-app prototype at `:2752-2757`. Recruitment and Development have nothing in this range, and still
     // have their tiles: the grouping is the office's, not the answer's.
     await waitFor(() => expect(strip()).toEqual([
       ['Leads Generation', '12'], ['Selling', '7'], ['Recruitment', '0'], ['Development', '0'],
@@ -185,7 +185,7 @@ describe('the Activity Dashboard (P10-T1)', () => {
   });
 
   it('P10.1-T5 AC-6: the total row is drawn in 30-day mode only, as the prototype draws it', async () => {
-    // `renderDashboard` (`Overall.html:5101-5116`) adds it when `rangeMode === '30'`. I-135 had it on
+    // `renderDashboard` (the agent-app prototype at `:5101-5116`) adds it when `rangeMode === '30'`. I-135 had it on
     // every range, as an Improvement ADR-0062 §4 no longer licenses.
     stubFetch({
       ...config(),

@@ -11,7 +11,7 @@ import { chosenCount, leftRow, readInvitees, type EventInvitee } from '@/lib/eve
 
 /**
  * **Who is invited, one by one** (P18.2-T5 AC-10; D-picker): the *Chosen people* and *Chosen leaders*
- * audiences, live. No prototype draws a picker (`KPM_Owner.html:1649` is an `alert()`), so this is a Fill in
+ * audiences, live. No prototype draws a picker (the KPM Owner prototype at `:1649` is an `alert()`), so this is a Fill in
  * the console's idiom: a search field and a checklist of the office's active members, each with their role,
  * and how many are chosen.
  *

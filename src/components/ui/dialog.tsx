@@ -11,7 +11,7 @@ import { Button } from './field';
 /**
  * *Are you sure?* — and nothing else.
  *
- * The prototype built this (`Overall.html:539-553`, markup `:4669-4677`) **instead of**
+ * The prototype built this (the agent-app prototype at `:539-553`, markup `:4669-4677`) **instead of**
  * `window.confirm`, and the reason is in what native confirm does: it is the browser's chrome, not the
  * product's, it cannot be styled or read aloud in the page's own voice, its buttons say OK and Cancel
  * whatever the question was, and on a phone it arrives as a system sheet over the app. We shipped

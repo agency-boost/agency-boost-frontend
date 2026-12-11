@@ -194,7 +194,7 @@ export interface Recognitions {
  * ── The calls ───────────────────────────────────────────────────────────────────────────────────
  */
 
-// Each path written out in its call, where `scripts/check-api-consumers.py` reads it.
+// Each path written out in its call, where the API consumer gate reads it.
 
 export const readMyPoints = () => api<MyPoints>('/gamification/me');
 

@@ -7,7 +7,7 @@ import { formatClock, formatShortDay, formatWeekday } from './format';
 import { signInPathFrom, type SessionEnd } from './return-path';
 
 /**
- * **The Strategic Leader Forum's client** (P19.22-T8; ADR-0276; `functional/leader-forum.md`): the office's forums of
+ * **The Strategic Leader Forum's client** (P19.22-T8; ADR-0276): the office's forums of
  * its core leaders every two weeks — a date and a time, one agenda checklist and the action items, the unfinished ones
  * carried to the next forum — written together by the Super Admin inside the KPM, the Owner, the Admins and the core
  * leaders.

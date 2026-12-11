@@ -13,7 +13,7 @@ import {
 } from '@/lib/unit-dashboard';
 
 /**
- * *Update production* (`Overall.html:4679-4701`, `:7508-7555`; OD-137, ADR-0121): the month's APE achieved for
+ * *Update production* (the agent-app prototype at `:4679-4701`, `:7508-7555`; OD-137, ADR-0121): the month's APE achieved for
  * everybody on the roster, typed from the company report and saved together — and, beside it, **the year's, read-only**:
  * since P19.5-T2 (R4; ADR-0214 §10) a year to date is the sum of the months, and the server refuses one typed.
  *

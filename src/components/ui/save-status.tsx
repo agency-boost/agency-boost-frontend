@@ -5,7 +5,7 @@ import { cn } from '@/lib/cn';
  * *Not yet saved* → *Saved · 14 touches*, with a dot that turns green.
  *
  * One rule shared by the two screens that write a whole day or a whole plan at once
- * (`Overall.html:99-102` ≡ `:627-632`). It sits beside the save button rather than under the form,
+ * (the agent-app prototype at `:99-102` ≡ `:627-632`). It sits beside the save button rather than under the form,
  * because its job is to answer *did that land* at the moment you are looking at the button.
  *
  * **The words carry the state and the dot only repeats it.** Colour is never the only cue, and the

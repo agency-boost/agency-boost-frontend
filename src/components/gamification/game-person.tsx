@@ -7,7 +7,7 @@ import type { GamePerson } from '@/lib/gamification';
 
 /**
  * **A NAME on gamification's lists** (the brief's rule for every ticket: *"names in CAPITALS with the small orange AB /
- * AAB label before them"*; `DESIGN-RULES.md`): the company's short name for a leader's rung in the accent's ink — none
+ * AAB label before them"*; the design rules): the company's short name for a leader's rung in the accent's ink — none
  * and no gap for an Agent — then the name in capitals. Whether the rung leads is the server's (`leader`).
  */
 export function GameName({

@@ -1,5 +1,5 @@
 /**
- * **The alternatives row** (D-components; `.also-fits`, `Overall.html:9696-9700`, styles `:2502-2506`): a
+ * **The alternatives row** (D-components; `.also-fits`, the agent-app prototype at `:9696-9700`, styles `:2502-2506`): a
  * line saying what the chips are, a chip per alternative, and a line counting the rest.
  *
  * Props only, so the Recruitment Attack Plan (**P17-T3**, its second user) offers a candidate's other

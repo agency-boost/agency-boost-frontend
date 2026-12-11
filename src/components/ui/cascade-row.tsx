@@ -28,7 +28,7 @@ export interface CascadeColumn {
 /**
  * The goal calculator's signature layout: what you have to do each month, and the rate between steps.
  *
- * `Overall.html:3014-3060`, CSS `:703-735`. Three filled, bordered, centred panels with an icon plate
+ * The agent-app prototype at `:3014-3060`, CSS `:703-735`. Three filled, bordered, centred panels with an icon plate
  * on top and a chip naming the activity they count against, joined by fixed-width columns carrying a
  * `→` over the conversion percentage.
  *
@@ -47,7 +47,7 @@ export interface CascadeColumn {
  * **The weekly line is larger and blue** (P13.1-T5 AC-5, the client's request of 2026-10-07): the
  * prototype's `.cascade-sub` is an 11px grey caption (`:724`). Blue is `--color-navy-soft`, which passes AA
  * as small text on this tint; the prototype's `--blue`, `--color-info`, passes only as large text, ≈19px
- * bold, which would outweigh the monthly figure above it (`tokens.md`, *Status*).
+ * bold, which would outweigh the monthly figure above it (*Status*).
  */
 export function CascadeRow({
   columns,

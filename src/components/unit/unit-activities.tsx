@@ -24,8 +24,8 @@ import {
 
 /**
  * **The *Aktivitas* tab** (UI V1, Phase 18.11 T4; UI-001, D-17; and the owner's mobile review of 7 November 2026, P19.8-T4:
- * MOB UI-171, UI-180, UI-181, UI-183, UI-184, UI-185; ADR-0229 §1, §5–§7, §9; `unit-mobile-stopmotion-2026-11-07.html`
- * `?tab=aktivitas` and `unit-aktivitas-mobile-2026-11-07.html`): one read, `GET /unit/dashboard/activities`.
+ * MOB UI-171, UI-180, UI-181, UI-183, UI-184, UI-185; ADR-0229 §1, §5–§7, §9; the 7 November unit mobile stop motion
+ * `?tab=aktivitas` and the 7 November unit aktivitas mobile mockup): one read, `GET /unit/dashboard/activities`.
  *
  * - **Controls**, the row under the slider (ADR-0229 §1): `[‹] 2 – 8 Nov 2026 [›]` — ‹ › one period, › disabled on the
  *   current one, the date a picker — then *Minggu | Bulan* (a Monday-to-Sunday week by default) and *Unit | Group*. Every

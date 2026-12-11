@@ -11,7 +11,7 @@ import { newHiresHref, newHireYearFrom } from '@/lib/activation';
 import { useQuery } from '@/lib/use-query';
 
 /**
- * *Your New Hires* (`/new-hires`, `Overall.html:3354-3361`, title `:10409`; P13-T5): the open
+ * *Your New Hires* (`/new-hires`, the agent-app prototype at `:3354-3361`, title `:10409`; P13-T5): the open
  * activations the reader reaches, grouped. Gated by `new_hires:read_roster`; the API answers only the
  * hires the reader reaches through `COACH`, resolved at each request. The nav offers the page to every leader by role,
  * with or without a hire (ADR-0189, P19-T4); an empty one shows its *Contoh* and *Tambah agent pertama*.

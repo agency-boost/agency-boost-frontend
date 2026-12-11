@@ -18,7 +18,7 @@ import { askLeaderLimitApproval } from '@/lib/leader-limit-requests';
 import { changeRole, REMOVAL_CONFIRMATION, removeMember, setCoreLeader } from '@/lib/org';
 import type { RosterMember } from '@/lib/people';
 
-/** A destructive main action, filled red (`DESIGN-RULES.md`, *Dialogs*; the Dialog's `dangerFill`). */
+/** A destructive main action, filled red (the design rules, *Dialogs*; the Dialog's `dangerFill`). */
 export const RED_FILL = 'border-alert bg-alert text-white hover:bg-alert/90';
 
 /**

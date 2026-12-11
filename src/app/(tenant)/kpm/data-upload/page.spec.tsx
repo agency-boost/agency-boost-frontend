@@ -365,7 +365,7 @@ describe('P19.21-T1 Data upload', () => {
     stubFetch(routes());
     const { container } = renderInIndonesian(<DataUploadPage />, { me: OWNER });
     await screen.findByRole('table');
-    // Colour contrast is jsdom's blind spot (no canvas); the tokens carry it (`tokens.md`).
+    // Colour contrast is jsdom's blind spot (no canvas); the tokens carry it.
     expect((await axe(container, { rules: { 'color-contrast': { enabled: false } } })).violations ?? []).toEqual([]);
   });
 });

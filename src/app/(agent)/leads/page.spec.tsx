@@ -264,7 +264,7 @@ describe('Leads Management, back to the prototype (P10.1-T4)', () => {
 
       const count = screen.getByText('1 active lead');
       const add = screen.getByRole('button', { name: '+ Add lead' });
-      // One toolbar row, as `Overall.html:2791-2794` has it.
+      // One toolbar row, as the agent-app prototype at `:2791-2794` has it.
       expect(count.parentElement).toContainElement(add);
       expect(screen.queryByText(/shown/)).not.toBeInTheDocument();
     });
@@ -414,8 +414,8 @@ describe('Leads Management, back to the prototype (P10.1-T4)', () => {
     /*
      * Drawing 450 rows of controls at once is the heaviest thing jsdom does in this suite: about 11 s on a laptop under
      * coverage, and 31 s on GitHub's 2-vCPU runner on 2026-10-28, past the 30 s it had — the same before Phase 18.9 and
-     * after it. A CI runner gets three times the room, as `vitest.config.mts` gives every test (`testing-strategy.md`,
-     * *Timeouts on a CI runner*); a laptop keeps 30 s, so a draw that has really slowed down still fails where it is written.
+     * after it. A CI runner gets three times the room, as `vitest.config.mts` gives every test
+     * (*Timeouts on a CI runner*); a laptop keeps 30 s, so a draw that has really slowed down still fails where it is written.
      */
     const HEAVY_TEST_MS = process.env.CI ? 90_000 : 30_000;
     const HEAVY_DRAW_MS = process.env.CI ? 60_000 : 20_000;
@@ -2021,7 +2021,7 @@ describe('Leads Management, back to the prototype (P10.1-T4)', () => {
 
     it('colours the Type word with no background, as the prototype does', async () => {
       /*
-       * `.type-badge-select` (`Overall.html:476-477`) colours the word on a transparent cell, and
+       * `.type-badge-select` (the agent-app prototype at `:476-477`) colours the word on a transparent cell, and
        * an unchosen type is the plain grey placeholder (`:473`). The client, 2026-10-01: Type had
        * been given Status's tinted box and the two read as one control twice. Sales is amber-ink —
        * the prototype's amber-dark is 2.99:1 at this size (a11y.spec.tsx).

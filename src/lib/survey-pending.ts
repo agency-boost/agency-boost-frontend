@@ -4,7 +4,7 @@ import { useSession, type Me } from './session';
 import type { SurveyPending } from './surveys';
 
 /*
- * **The reminder's store, apart from the surveys' client** (C-R2; the bundle, 2026-11-06; `performance-and-scale.md`):
+ * **The reminder's store, apart from the surveys' client** (C-R2; the bundle, 2026-11-06):
  * the shell's tab bar draws the *Lainnya* dot on every page from it, and `surveys.ts` — the forms, the results, the
  * runs — is a page's, not the shell's. `surveys.ts` re-exports these four, so there is one store whichever is imported.
  */

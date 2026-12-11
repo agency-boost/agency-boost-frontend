@@ -7,7 +7,7 @@ import { suggestCode } from './config-code';
 
 /**
  * The summary strip above Log Activity and the Activity Dashboard (ADR-0064,
- * `Overall.html:2720-2726`, `:2752-2757`).
+ * the agent-app prototype at `:2720-2726`, `:2752-2757`).
  *
  * **The prototype's four tiles and a total, grouped by the office's own configuration.** The
  * prototype sums hardcoded id ranges — *Development* is items 10, 11 and 12 — and OD-63 took the

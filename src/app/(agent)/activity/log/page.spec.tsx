@@ -414,7 +414,7 @@ describe('Log activity (P6-T2)', () => {
 
   it('hides a section this rung is not shown (ADR-0020, P4-T18)', async () => {
     /*
-     * `tenant-config.md`: every member receives the same rows and the same rule, and the client
+     * The contract: every member receives the same rows and the same rule, and the client
      * hides what does not apply to the reader. Found missing at the Phase 6 exit review — the
      * screen showed every active section to everybody, and an office that had narrowed one was
      * offering rows its agents could not log.
@@ -483,7 +483,7 @@ describe('Log activity (P6-T2)', () => {
     stubFetch({ ...base, '/activity/log': { body: day() } });
     renderInLayout(AgentLayout, <LogActivityPage />, { me: AGENT });
 
-    // `Overall.html:2712-2716`: Log Activity · Dashboard · Ratio.
+    // The agent-app prototype at `:2712-2716`: Log Activity · Dashboard · Ratio.
     const tabs = await screen.findByRole('navigation', { name: 'Activity management' });
     expect(within(tabs).getAllByRole('link').map((a) => a.textContent))
       .toEqual(['Log Activity', 'Dashboard', 'Ratio']);
@@ -789,7 +789,7 @@ describe('Log activity (P6-T2)', () => {
   });
 
   it('counts with buttons, not by typing a number', async () => {
-    // The control an agent taps a dozen times a day on a phone (`Overall.html:129-145`).
+    // The control an agent taps a dozen times a day on a phone (the agent-app prototype at `:129-145`).
     stubFetch({ ...base, '/activity/log': { body: day() } });
     renderInLayout(AgentLayout, <LogActivityPage />, { me: AGENT });
 
@@ -914,7 +914,7 @@ describe('Log activity (P6-T2)', () => {
 
     it('AC-8: opens a saved day as saved, with the touches it was saved with', async () => {
       // It opened every day as *Not yet saved*: the status was a message Save set, and nothing
-      // else ever did (`Overall.html:4937-4958` reads the day's own entry).
+      // else ever did (the agent-app prototype at `:4937-4958` reads the day's own entry).
       stubFetch({ ...base, '/activity/log': { body: day({ totalCount: 3 }) } });
       renderInLayout(AgentLayout, <LogActivityPage />, { me: AGENT });
 

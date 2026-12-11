@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/cn';
 
 /**
- * **The numbered script blocks** (D-components; `Overall.html:9726-9790` on the plan page, `:10295-10348`
+ * **The numbered script blocks** (D-components; the agent-app prototype at `:9726-9790` on the plan page, `:10295-10348`
  * in the catalog's drawer, styles `:2457-2492`, `:2582-2596`).
  *
  * Presentational and nothing else: every word comes in by props, and nothing here knows what a product

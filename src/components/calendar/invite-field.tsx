@@ -19,7 +19,7 @@ export interface Picked {
 }
 
 /**
- * The entry dialog's *Invite* field, the people picker (`Calendar_Section.html:381-386`, `:855-903`;
+ * The entry dialog's *Invite* field, the people picker (the Calendar prototype at `:381-386`, `:855-903`;
  * P12-T4 AC-1 to AC-3).
  *
  * **The office's active field members, searched on the server** (D-picker): the prototype filtered an

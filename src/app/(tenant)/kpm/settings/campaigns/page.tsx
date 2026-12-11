@@ -299,7 +299,7 @@ export default function CampaignsSettingsPage() {
         {/*
           * D-fields (P18.2-T7 AC-9): what the agent's card draws — the tab it sits under, its section, the window
           * it is read over, who it is for, its poster and its line. A Fill: the prototype's *+ Create campaign*
-          * is an `alert()` (`KPM_Owner.html:1681`), so no form is drawn; the field names are the agent screen's.
+          * is an `alert()` (the KPM Owner prototype at `:1681`), so no form is drawn; the field names are the agent screen's.
           */}
         <div className="mt-3 flex flex-wrap gap-3">
           <Field label={t.kind} htmlFor="c-kind" className="min-w-40">

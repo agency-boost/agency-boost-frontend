@@ -26,7 +26,7 @@ const SETTINGS_HUB_PATH = '/kpm/settings';
  * had none of the chrome at all and no way back to its siblings. Each was defensible
  * alone and they were four different screens together.
  *
- * The order is the prototype's (`AgencyBoost_KPM_Owner.html`), and it is the order the
+ * The order is the KPM Owner prototype's, and it is the order the
  * client asked for in as many words — tab, then subtab, then save:
  *
  * ```

@@ -6,7 +6,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
  * (`components/admin/kpm-report-dialog.tsx`), the WhatsApp message *Kirim ke owner* writes (`lib/kpm-report.ts`), and the
  * page the Owner opens from it (`app/laporan-kpm/[token]/page.tsx`).
  *
- * **The Indonesian is the approved mockup's, verbatim** (`revisions/2026-11-20-Superadmin/files/UI/mockups/superadmin-*`):
+ * **The Indonesian is the approved mockup's, verbatim**:
  * *Laporan PDF ±22 halaman: ringkasan eksekutif, tindakan minggu ini, KPM Overview, compliance per orang, satu halaman per AB
  * group, dan lampiran Advanced analytics.*, *Kirim ke owner*, *Unduh PDF*. The rest — the month's label, the states, the
  * Owner's page — is ours, in the console's idiom (parity I-1206, I-1207). **The message is the Owner's**, written in the

@@ -2,13 +2,13 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The agents' *Campaign List*, in words** (P18.10-T4, events, campaigns and the calendar; `functional/campaigns.md`,
+ * **The agents' *Campaign List*, in words** (P18.10-T4, events, campaigns and the calendar;
  * *The module's own strings*): the page's title and line, *Seasonal · Structural*, the status filter, the five sections
  * and their empty lines (four since P19.25-T5, ADR-0282 §4: no *Production Clubs*), a card — its tags, *Promotion path*, the prize, *Needs:* and each requirement in words, the
  * chase — the campaign's dialog with its requirements and progress, and the toasts (`lib/campaigns.ts`). What a person
  * is chasing — the Summary's rows, *Campaigns they're chasing*, *Chasing MDRT* — is `campaign-chasing.ts`'.
  *
- * **English is the source**: the prototype's words where it draws them (`Overall.html:3664-3702`, `:7920-8243`), ours
+ * **English is the source**: the prototype's words where it draws them (the agent-app prototype at `:3664-3702`, `:7920-8243`), ours
  * where it does not. The Indonesian is the approved glossary's — *Musiman · Struktural*, *Berjalan · Akan datang ·
  * Berakhir* (§B.3), *Belum diunggah*, *Terpenuhi* (§B.3, §B.10), *Mengejar* (§B.10), a requirement's *minimal · lebih
  * dari · maksimal · kurang dari · tepat* as the API writes them (§B.10) — with what it lacked proposed in the glossary

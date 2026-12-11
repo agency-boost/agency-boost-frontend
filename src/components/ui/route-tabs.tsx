@@ -26,7 +26,7 @@ export interface RouteTab {
 /**
  * A row of sibling screens, underlined, with an amber rule under the one you are on.
  *
- * The prototype's `.subtabs` (`Overall.html:81-89`): 24px between tabs, the underline sitting **on**
+ * The prototype's `.subtabs` (the agent-app prototype at `:81-89`): 24px between tabs, the underline sitting **on**
  * the hairline via `-mb-px`, and inactive tabs at the **same weight** as the active one — they differ
  * by colour and the rule, not by weight. Getting that wrong makes the strip jump as you move along it.
  *
@@ -36,7 +36,7 @@ export interface RouteTab {
  *
  * A locked tab **stays visible and says why**, rather than disappearing: the four User Management
  * screens are one journey, and a rung vanishing from a chain reads as a step you already missed
- * (`Overall.html:8824`).
+ * (the agent-app prototype at `:8824`).
  *
  * **Each tab is a header control** (P19.8-T1 AC-1; R6, D-38): 13px, 600, 44px tall, at every size — `HEADER_CONTROL`.
  *

@@ -10,7 +10,7 @@ type Strong = (words: string) => ReactNode;
 
 /**
  * **The Company template's *Products* tab** (`components/products-tab.tsx`, P5-T4, ADR-0033, ADR-0119; P18.10-T6, area
- * "admin-template"; `functional/sales-tools.md`, *The module's own strings*): the company's live catalogue — its card,
+ * "admin-template"; *The module's own strings*): the company's live catalogue — its card,
  * the shelf's order, *Add a product*, a product opened (its fields, its fit bands, its default attack plan, its
  * commission schedule, its lifecycle) and the states around them.
  *
@@ -95,7 +95,7 @@ const en = {
   activeByDefaultHint: 'What an office sells before its Owner has an opinion about this product. An office that has '
     + 'already decided keeps its decision.',
 
-  /** The default attack plan, in the order and the numbers of the Owner's override modal (`KPM_Owner.html:1786-1793`). */
+  /** The default attack plan, in the order and the numbers of the Owner's override modal (the KPM Owner prototype at `:1786-1793`). */
   plan: {
     title: 'The default attack plan',
     lead: 'The words an agent opens with. An office may override them, and its own approval gate decides when its '

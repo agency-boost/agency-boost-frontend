@@ -8,7 +8,7 @@ import type { PendingMove } from './org';
 import { whatsAppNumber } from './phone-number';
 
 /**
- * **+ Add agent, its invites and its transfers** (P18.8-T3; ADR-0170; `functional/org-hierarchy.md`, *Adding an
+ * **+ Add agent, its invites and its transfers** (P18.8-T3; ADR-0170; *Adding an
  * agent*): the one form a leader adds somebody through — on `/new-hires` and the Unit Dashboard — the invites it makes
  * for somebody not in the app yet, the transfer it asks for when they report to another leader, and the link the
  * invitee opens. The server decides which, by the agent code; this says what it answered.

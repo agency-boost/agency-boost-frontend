@@ -10,9 +10,9 @@ import { briefFromQuery, productFromQuery } from '@/lib/product-catalog';
 import { useQuery } from '@/lib/use-query';
 
 /**
- * **Sales Attack Plan** (`/attack-plan`; `Overall.html:3786-3866`, title `:10415`; P14-T8).
+ * **Sales Attack Plan** (`/attack-plan`; the agent-app prototype at `:3786-3866`, title `:10415`; P14-T8).
  *
- * **The address** (D-urls, `route-registry.md`): `?need=&age=&budget=` is the plan for that brief, with
+ * **The address** (D-urls): `?need=&age=&budget=` is the plan for that brief, with
  * `&product=` one of its alternatives switched to; `?product=` alone is the catalog's deep link; anything
  * else — nothing, or a band out of range — is the brief with nothing chosen (P14-T8 AC-7), never an error
  * page. Gated by `product_catalog:read`, every field member's; the API answers the office's own shelf.

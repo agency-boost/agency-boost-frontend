@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * **P19.6-T1 AC-1: every amber and navy use is sorted into the semantic tokens** (ADR-0218 §6, §7; `tokens.md`, *Brand
+ * **P19.6-T1 AC-1: every amber and navy use is sorted into the semantic tokens** (ADR-0218 §6, §7; *Brand
  * tokens*). A brand fill, tint or word reads the primary or the secondary family; text stays the fixed `text-navy`; a
  * status, role or feature use keeps its fixed token. This guard reads every source file outside the specs, comments
  * aside, and fails on:
@@ -18,7 +18,7 @@ const ROOT = join(__dirname, '..');
 
 /**
  * **The exceptions: the fixed amber and navy, each with its reason.** Everything else is a semantic token. Keep this in
- * step with `tokens.md`, *The sweep*.
+ * step with the design tokens, *The sweep*.
  */
 const KEPT: Record<string, { tokens: string[]; why: string }> = {
   'components/ratio-card.tsx': {

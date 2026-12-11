@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32">
   <!--
-    The shell's own brand mark (BrandMark, components/app-shell.tsx; Overall.html:2612-2617) on the
+    The shell's own brand mark (BrandMark, components/app-shell.tsx; the agent-app prototype at :2612-2617) on the
     sidebar's navy, as the browser tab's icon (ADR-0086). An icon cannot read the stylesheet, so the
     tokens' values are written in: navy --color-navy, the light nodes --color-sidebar-text, the amber
     node --color-amber. src/app/icon.spec.ts holds them to globals.css.

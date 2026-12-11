@@ -20,7 +20,7 @@ export interface Choice {
   label: string;
 }
 
-/** The brief's three questions and their answers, in the chips' order (`Recruitment_Section.html:305-330`). */
+/** The brief's three questions and their answers, in the chips' order (the Recruitment prototype at `:305-330`). */
 export interface RecruitmentVocabulary {
   types: Choice[];
   motivations: Choice[];

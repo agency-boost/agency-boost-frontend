@@ -4,12 +4,12 @@ import type { Pronoun, PronounForms, RosterStatus } from '@/lib/coaching';
 
 /**
  * **Coaching's own words: the roster, the person shell and `lib/coaching.ts`** (P18.10-T4, coaching and unit;
- * `functional/coaching.md`, *The module's own strings*) — `/coaching`'s roster as a table and as a phone's cards, the
+ * *The module's own strings*) — `/coaching`'s roster as a table and as a phone's cards, the
  * person shell's header, view switch, tab bar and not-found state, `/coaching/me`'s head, the tab pages' own words, and
  * the sentences `lib/coaching.ts` writes: a status, *Last 1:1*, whose unit, a history row, a refused finalize, the
  * capability tag, a section that does not apply, and the print's lines.
  *
- * **English is the source** of the keys: the prototype's words as built (`Overall.html:3955-3995`, `:10596-10664`,
+ * **English is the source** of the keys: the prototype's words as built (the agent-app prototype at `:3955-3995`, `:10596-10664`,
  * `:11111-11187`) and the module's own (L-01), **none of ADR-0084's six words** in either language — no *office*, no
  * *KPM*, no *reports to*. The Indonesian is the approved glossary's (OD-237; §B.0's voice: *Anda*, imperative verbs,
  * sentence case, no exclamation mark), with the words it lacked added to the glossary for approval's §B.10 — *Tampilan
@@ -29,7 +29,7 @@ import type { Pronoun, PronounForms, RosterStatus } from '@/lib/coaching';
  */
 
 /**
- * **English's pronoun forms** (`Overall.html:4052`, `:4058`, `:4115`: *Her sales activity targets*, *Leads that need
+ * **English's pronoun forms** (the agent-app prototype at `:4052`, `:4058`, `:4115`: *Her sales activity targets*, *Leads that need
  * her*, *she's tracking*), the one table English sentences about a coachee read — `lib/coaching.ts` serves it as
  * `PRONOUN_FORMS` to every screen that still builds such a sentence. Indonesian needs none: *dia*.
  */
@@ -42,16 +42,16 @@ export const ENGLISH_PRONOUNS: Readonly<Record<Pronoun, PronounForms>> = {
 const f = (pronoun: Pronoun) => ENGLISH_PRONOUNS[pronoun];
 
 const en = {
-  /** The prototype's title for every coaching view (`Overall.html:10407`), and the person's tab (§A.2, §A.3). */
+  /** The prototype's title for every coaching view (the agent-app prototype at `:10407`), and the person's tab (§A.2, §A.3). */
   title: kept('Coaching'),
-  /** `GOAL_PACE_STATUS`'s pill, verbatim (`Overall.html:10624`), and ADR-0080's *No goal set*. */
+  /** `GOAL_PACE_STATUS`'s pill, verbatim (the agent-app prototype at `:10624`), and ADR-0080's *No goal set*. */
   status: {
     on_track: 'On track',
     watch_closely: 'Watch closely',
     needs_attention: 'Needs attention',
     no_goal_set: 'No goal set',
   } satisfies Record<RosterStatus, string>,
-  /** *Last 1:1* (`Overall.html:10619-10623`): none, today, or days ago — singular at one — and the server's *overdue*. */
+  /** *Last 1:1* (the agent-app prototype at `:10619-10623`): none, today, or days ago — singular at one — and the server's *overdue*. */
   last: {
     none: 'No 1:1 yet',
     today: 'Today',
@@ -59,15 +59,15 @@ const en = {
     /** P18.5-T15 AC-7: *14 days ago · overdue*, in words and not by colour alone. */
     overdue: ({ text }: { text: string }) => `${text} · overdue`,
   },
-  /** The line under a coachee's name (`Overall.html:3977`): `rung` its badge's name. */
+  /** The line under a coachee's name (the agent-app prototype at `:3977`): `rung` its badge's name. */
   unitLine: {
     direct: ({ rung }: { rung: string }) => `${rung} · Direct unit`,
     leaders: ({ rung, leader }: { rung: string; leader: string }) => `${rung} · ${leader}’s unit`,
   },
-  /** A history row (`Overall.html:10688`): *3 action items · 1 completed*. */
+  /** A history row (the agent-app prototype at `:10688`): *3 action items · 1 completed*. */
   pastSummary: ({ items, completed }: { items: number; completed: number }) =>
     `${items} ${items === 1 ? 'action item' : 'action items'} · ${completed} completed`,
-  /** `COACHING_SESSION_INCOMPLETE`'s rule, in the prototype's sentence (`Overall.html:11111-11117`). */
+  /** `COACHING_SESSION_INCOMPLETE`'s rule, in the prototype's sentence (the agent-app prototype at `:11111-11117`). */
   refusal: {
     NO_ACTION_ITEM: 'Add at least one action item before finalizing.',
     EMPTY_TIP: 'Fill in or remove the empty coaching tip before finalizing.',
@@ -77,21 +77,21 @@ const en = {
     LEAD_THIS_MONTH_UNDATED: ({ name }: { name: string | null }) =>
       `${name ?? 'A lead'} is tagged "this month" but has no next action date set — add one before finalizing.`,
   },
-  /** The *Capability mapping* tag (`Overall.html:4349`, `:11221`): the stage is the office's label, as typed. */
+  /** The *Capability mapping* tag (the agent-app prototype at `:4349`, `:11221`): the stage is the office's label, as typed. */
   capability: {
     current: ({ stage }: { stage: string }) => `Current: ${stage}`,
     notYet: ({ stage }: { stage: string }) => `Not yet at ${stage}`,
   },
-  /** A downline section that does not apply (`Overall.html:4366`, `:4371`), in the coachee's pronoun. */
+  /** A downline section that does not apply (the agent-app prototype at `:4366`, `:4371`), in the coachee's pronoun. */
   notApplicable: {
     leaders: ({ pronoun }: { pronoun: Pronoun }) =>
       `Not applicable — ${f(pronoun).subject} ${f(pronoun).have} no downline leaders yet.`,
     agents: ({ pronoun }: { pronoun: Pronoun }) =>
       `Not applicable — ${f(pronoun).subject} ${f(pronoun).have} no agents under ${f(pronoun).object} yet.`,
   },
-  /** A lead's next action with no note of its own (`Overall.html:11054-11059`). */
+  /** A lead's next action with no note of its own (the agent-app prototype at `:11054-11059`). */
   followUpWith: ({ name }: { name: string }) => `Follow up with ${name}`,
-  /** The print's lines (`Overall.html:11145-11187`): `actual` and `target` written by the caller, `null` for none. */
+  /** The print's lines (the agent-app prototype at `:11145-11187`): `actual` and `target` written by the caller, `null` for none. */
   print: {
     goalLine: ({ period, actual, target }: { period: 'month' | 'year'; actual: string | null; target: string }) =>
       `${period === 'month' ? 'This month' : 'This year'}: ${actual ?? 'Not uploaded yet'} / ${target}`,
@@ -99,7 +99,7 @@ const en = {
       `${n}. ${day} — ${text} (Leads: ${lead})`,
   },
 
-  /** `/coaching`: the roster (`Overall.html:3955-3967`, rows `:10625-10657`). */
+  /** `/coaching`: the roster (the agent-app prototype at `:3955-3967`, rows `:10625-10657`). */
   roster: {
     /** The prototype's five headings (`:3963`); the last is named for a screen reader only. */
     columns: { name: 'Name', last: 'Last 1:1', coachedBy: 'Last Coached By', status: 'Status', actions: 'Actions' },
@@ -129,7 +129,7 @@ const en = {
     viewLabel: 'View',
   },
 
-  /** The person shell (`Overall.html:3969-3995`) and `/coaching/me`'s head (`:4384-4404`). */
+  /** The person shell (the agent-app prototype at `:3969-3995`) and `/coaching/me`'s head (`:4384-4404`). */
   person: {
     /** *← Back to {to}* (`.back-link`, `:3970`): the roster, or the reader's own coaching. */
     back: ({ to }: { to: string }) => `← Back to ${to}`,
