@@ -718,6 +718,9 @@ describe('Log activity (P6-T2)', () => {
       expect(row).toHaveClass('flex', 'items-center');
       const views = within(row).getByRole('navigation', { name: 'Activity management' });
       expect(views).toHaveAttribute('data-segmented');
+      // Beside the date pill the row keeps the space, so the views carry none of their own (centred with the pill).
+      expect(views).toHaveClass('mb-0');
+      expect(views).not.toHaveClass('mb-2.5');
       expect(row).toContainElement(document.querySelector('[data-day-pill]') as HTMLElement);
       expect(row).toContainElement(dayCount());
       expect(dayCount()).toHaveTextContent('Today: 3 activities');

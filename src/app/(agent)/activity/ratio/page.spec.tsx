@@ -159,6 +159,15 @@ describe('Activity Ratios (P10-T2, P10-T3; UI V1, UI-106)', () => {
     expect(screen.getByText('How your activity is converting.')).toHaveClass('max-md:hidden');
   });
 
+  it('keeps 10px between the views and the card at every size: from 768px they touched (md:mb-0)', async () => {
+    stubFetch({ '/activity/ratios': { body: AGENT_VIEW } });
+    renderWithSession(<ActivityRatioPage />, { me: AGENT });
+    await row('SELLING_SUCCESS_RATE');
+    const views = screen.getByRole('navigation', { name: 'Activity management' });
+    expect(views).toHaveClass('mb-2.5');
+    expect(views.className).not.toMatch(/\bmd:mb-0\b/);
+  });
+
   it('says so when the office has no ratios for this role', async () => {
     stubFetch({ '/activity/ratios': { body: view([]) } });
     renderWithSession(<ActivityRatioPage />, { me: AGENT });
