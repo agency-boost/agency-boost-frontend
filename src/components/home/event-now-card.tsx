@@ -80,8 +80,8 @@ export function EventNowCard({ onToast, className }: { onToast: (message: string
           <span className="mt-0.5 text-2xs font-bold uppercase opacity-80">{month}</span>
         </div>
         <div className="min-w-0 flex-1">
-          <p className="m-0 flex items-center gap-1.5 text-xs font-bold text-on-navy-orange">
-            <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-on-navy-orange" />
+          <p className="m-0 flex items-center gap-1.5 text-xs font-bold text-on-secondary-accent">
+            <span aria-hidden="true" className="h-[7px] w-[7px] rounded-full bg-on-secondary-accent" />
             {t.opens({ time: formatClock(event.startTime, figures) })}
           </p>
           <h2 className="m-0 mt-0.5 truncate text-lg font-extrabold">{event.title}</h2>
@@ -99,7 +99,7 @@ export function EventNowCard({ onToast, className }: { onToast: (message: string
       <button
         type="button"
         onClick={() => setOpen(show ? 'qr' : 'scan')}
-        className="flex h-11 items-center justify-center gap-1.5 rounded-pill bg-primary text-md font-bold text-primary-contrast hover:bg-primary-hover"
+        className="flex h-11 items-center justify-center gap-1.5 rounded-pill bg-action-on-secondary text-md font-bold text-action-on-secondary-contrast hover:bg-action-on-secondary-hover"
       >
         <LineIcon name="qr" className="h-[18px] w-[18px]" />
         {show ? t.showQr : t.scanQr}

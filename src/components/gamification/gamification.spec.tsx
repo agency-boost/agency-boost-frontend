@@ -179,6 +179,10 @@ describe('Bintang KPM and Naik tier (R8; UI-243)', () => {
     expect(tiles[0]).toHaveTextContent('Closing terbanyakASABAgus Setiawan5 polis');
     expect(tiles[3]).toHaveTextContent('Presentasi rekrut terbanyakBelum ada');
     expect(tiles[5]).toHaveTextContent('Streak terpanjangSKABStefan Kurniawan31 hari');
+    // fix-brand-colors: the tiles are the KPM's secondary, so their words read its tokens, never on-navy or white.
+    expect(tiles[0]).toHaveClass('text-secondary-contrast');
+    expect(screen.getAllByText('Belum ada')[0]).toHaveClass('text-secondary-muted');
+    for (const tile of tiles) expect(tile.outerHTML).not.toMatch(/on-navy-|text-card\b/);
   });
 
   it('Naik tier: four on the card, Semua (n) opens everybody grouped by the new tier', async () => {

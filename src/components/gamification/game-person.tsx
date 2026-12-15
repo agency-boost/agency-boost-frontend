@@ -17,7 +17,7 @@ export function GameName({
   return (
     <span className={cn(clamp ? 'line-clamp-2 break-words' : 'block min-w-0 truncate', 'font-bold uppercase', className)}>
       {person.leader && (
-        <span data-rung-label="" className={cn('mr-1 font-extrabold normal-case', onNavy ? 'text-on-navy-orange' : 'text-primary-ink')}>
+        <span data-rung-label="" className={cn('mr-1 font-extrabold normal-case', onNavy ? 'text-on-secondary-accent' : 'text-primary-ink')}>
           {rungShort(person.rungCode, ladder)}
         </span>
       )}

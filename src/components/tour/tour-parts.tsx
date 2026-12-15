@@ -79,7 +79,7 @@ function GuideBar({ tour }: { tour: TourValue }) {
           </span>
           <span aria-hidden="true" className="mt-1.5 flex gap-1">
             {view.steps.map((s, i) => (
-              <i key={s} className={cn('block h-1 flex-1 rounded-sm', i < step ? 'bg-on-navy-orange' : 'bg-card/20')} />
+              <i key={s} className={cn('block h-1 flex-1 rounded-sm', i < step ? 'bg-on-secondary-accent' : 'bg-secondary-contrast/20')} />
             ))}
           </span>
         </span>
@@ -97,7 +97,7 @@ function GuideBar({ tour }: { tour: TourValue }) {
           data-tour-next=""
           disabled={tour.busy}
           onClick={() => void next()}
-          className="flex min-h-11 shrink-0 items-center rounded-pill bg-primary px-3.5 text-md font-bold text-primary-contrast hover:bg-primary-hover disabled:opacity-60"
+          className="flex min-h-11 shrink-0 items-center rounded-pill bg-action-on-secondary px-3.5 text-md font-bold text-action-on-secondary-contrast hover:bg-action-on-secondary-hover disabled:opacity-60"
         >
           {last ? t.finish : t.next}
         </button>
@@ -153,7 +153,7 @@ export function TourResume({ className }: { className?: string }) {
           data-tour-go=""
           disabled={tour.busy}
           onClick={() => void go()}
-          className="flex min-h-11 shrink-0 items-center gap-0.5 rounded-pill bg-primary px-3.5 text-md font-bold text-primary-contrast hover:bg-primary-hover disabled:opacity-60"
+          className="flex min-h-11 shrink-0 items-center gap-0.5 rounded-pill bg-action-on-secondary px-3.5 text-md font-bold text-action-on-secondary-contrast hover:bg-action-on-secondary-hover disabled:opacity-60"
         >
           {running ? t.next : t.resumeStart}
         </button>
