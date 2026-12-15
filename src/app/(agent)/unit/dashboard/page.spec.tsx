@@ -370,9 +370,12 @@ describe('the Unit Dashboard (P15-T2; UI V1, Phase 18.11 T4)', () => {
       await waitFor(() => expect(calls.at(-1)!.url).toBe('http://api.test/api/v1/unit/dashboard/activities?span=week&ratioFor=mem-indah'));
       expect(await within(card).findByRole('button', { name: 'Ratio for Indah Lestari' })).toBeInTheDocument();
       const selling = within(card).getByText('Selling success rate').closest('li')!;
-      expect(selling).toHaveTextContent('33%');
-      expect(selling.querySelector('.text-on-navy-green')).not.toBeNull();
-      expect(within(card).getByText('Recruitment success rate').closest('li')!.querySelector('.text-on-navy-red')).not.toBeNull();
+      // Green or red in the secondary's own status colours, with the ▲/▼ that says it too (fix-brand-colors PR 3).
+      expect(selling).toHaveTextContent('▲33%');
+      expect(selling.querySelector('.text-on-secondary-success')).not.toBeNull();
+      const recruitment = within(card).getByText('Recruitment success rate').closest('li')!;
+      expect(recruitment.querySelector('.text-on-secondary-alert')).not.toBeNull();
+      expect(recruitment).toHaveTextContent('▼');
       expect(screen.getByRole('table', { name: 'Activities · Unit' })).toBeInTheDocument();
     });
 
