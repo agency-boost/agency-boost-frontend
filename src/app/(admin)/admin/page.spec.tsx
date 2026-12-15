@@ -172,9 +172,9 @@ describe('/admin — the console’s Dashboard (P19.23-T1)', () => {
     const summary = await screen.findByRole('region', { name: 'Keseluruhan' });
     const figures = Array.from(summary.querySelectorAll('dd > b'));
     expect(figures.map((b) => b.textContent)).toEqual(['5', '3', '3', '33']);
-    for (const b of figures) expect(b).toHaveClass('max-md:text-on-navy-orange', 'max-md:text-figure', 'text-primary');
+    for (const b of figures) expect(b).toHaveClass('max-md:text-on-secondary-accent', 'max-md:text-figure', 'text-primary-on-secondary');
     const pct = within(document.querySelector('[data-console-funnel]') as HTMLElement).getByText('82%');
-    expect(pct).toHaveClass('max-md:text-on-navy-orange', 'text-primary');
+    expect(pct).toHaveClass('max-md:text-on-secondary-accent', 'text-primary-on-secondary');
   });
 
   it('P19.26-T1 AC-2 Anggota is the counted members: the tile, the funnel and the sum of every KPM agree', async () => {

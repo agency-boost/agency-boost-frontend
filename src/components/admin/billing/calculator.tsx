@@ -736,7 +736,7 @@ function ResultCard({ pricing: p, plan, hasError, customTier, annualPct, bulkPer
         <>
           {p.normalMinor !== null && p.normalMinor > p.totalMinor && (
             <p className="mt-1 text-sm text-secondary-muted">
-              {R.normal} <s className="decoration-on-navy-red decoration-2">{money(p.normalMinor)}</s>
+              {R.normal} <s className="decoration-on-secondary-alert decoration-2">{money(p.normalMinor)}</s>
             </p>
           )}
           <p className="font-display text-[2rem] font-extrabold leading-tight text-primary">{money(p.totalMinor)}</p>
@@ -744,7 +744,7 @@ function ResultCard({ pricing: p, plan, hasError, customTier, annualPct, bulkPer
             {R.heads({ leaders: n(p.leaders), agents: p.agents === null ? null : n(p.agents) })}
           </p>
           {p.savingMinor > 0 && (
-            <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-on-navy-green px-3 py-2 text-sm text-navy">
+            <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-on-secondary-success px-3 py-2 text-sm text-secondary">
               <NavIcon name="ti-check" className="h-4 w-4 shrink-0" />
               <span>{R.saving({ money: money(p.savingMinor), pct: formatPercent(p.savingPct, {}, fig), bold: (w) => <b>{w}</b> })}</span>
             </p>
@@ -764,17 +764,17 @@ function ResultCard({ pricing: p, plan, hasError, customTier, annualPct, bulkPer
               </div>
             ))}
           </dl>
-          <dl className="mt-3 space-y-1.5 border-t border-on-navy-line pt-3 text-sm">
+          <dl className="mt-3 space-y-1.5 border-t border-on-secondary-line pt-3 text-sm">
             {breakdownOf(p).map((line) => {
               const minus = line.kind !== 'normal' && line.kind !== 'gross';
               return (
-                <div key={line.kind} className={cn('flex justify-between gap-3', minus && 'font-semibold text-on-navy-green')}>
+                <div key={line.kind} className={cn('flex justify-between gap-3', minus && 'font-semibold text-on-secondary-success')}>
                   <dt className="min-w-0">{words(line)}</dt>
                   <dd className="shrink-0 font-bold">{minus ? `− ${money(line.minor)}` : money(line.minor)}</dd>
                 </div>
               );
             })}
-            <div className="flex justify-between gap-3 border-t border-on-navy-line pt-2">
+            <div className="flex justify-between gap-3 border-t border-on-secondary-line pt-2">
               <dt className="font-bold">{R.total}</dt>
               <dd className="font-bold text-primary">{money(p.totalMinor)}</dd>
             </div>

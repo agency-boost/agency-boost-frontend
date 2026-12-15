@@ -283,7 +283,7 @@ describe('/admin/tenants/[kpmId] on a phone (P19.29)', () => {
     });
     expect(tiles.querySelector('p')).toHaveTextContent(/^Oktober 2026$/);
     // The phone type scale's big numbers, 24/800, in the navy card's light orange — below 768px only.
-    expect(tiles.querySelector('b')).toHaveClass('text-[1.625rem]', 'text-primary', 'max-md:text-figure', 'max-md:text-on-navy-orange');
+    expect(tiles.querySelector('b')).toHaveClass('text-[1.625rem]', 'text-primary-on-secondary', 'max-md:text-figure', 'max-md:text-on-secondary-accent');
     // A compact sum on one line on a phone (the walk of 2026-11-22: *Rp 647,3 Jt* on two at 375): the digits 24/800, *Rp*
     // and the unit at 15px — measured in Chrome by `kpm-page.browser.spec.ts`. The words are the figure's, whole.
     const ape = Array.from(tiles.querySelectorAll('dd > b')).find((b) => b.textContent?.startsWith('Rp'))!;
