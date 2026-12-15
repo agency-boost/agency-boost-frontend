@@ -71,7 +71,7 @@ describe('P19.6-T1 /kpm/settings/branding — Tampilan KPM', () => {
       ['Logo persegi', 'PNG 512 × 512 · ikon & favicon'],
       ['Maskot', 'PNG transparan ≥ 512 px · menggantikan Boost'],
       ['Warna utama', 'Tombol, tab aktif, progress bar'],
-      ['Warna kedua', 'Kartu header, chip, badge'],
+      ['Warna kedua', 'Sidebar, kartu header, chip'],
     ]) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0);
       expect(screen.getByText(line)).toBeInTheDocument();
