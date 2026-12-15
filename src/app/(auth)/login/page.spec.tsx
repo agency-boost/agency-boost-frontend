@@ -6,7 +6,7 @@ import { ApiConfigError } from '@/lib/api';
 import { ApiRequestError } from '@/lib/api-client';
 import type { Me } from '@/lib/session';
 import { AUTH_PAGE } from '@/components/auth-page';
-import { SIGN_IN_PAGE } from '@/components/sign-in-welcome';
+import { LOGIN_PAGE, SIGN_IN_PAGE } from '@/components/sign-in-welcome';
 import LoginPage from './page';
 
 const push = vi.fn();
@@ -52,12 +52,16 @@ describe('login', () => {
   it('UI-102 is a welcome screen: Boost pointing and the three icon cards above the name, its one line, then the form', () => {
     renderWithSession(<LoginPage />);
     const main = screen.getByRole('main');
+    // feat-login-video: the page holds the column (and, from 1024px, the videos' panel beside it).
+    expect(main.className).toBe(LOGIN_PAGE);
+    const column = main.querySelector('[data-sign-in-column]')!;
+    expect(main.firstElementChild).toBe(column);
     // Centred from 768px as registration's column is; on a phone it starts near the top, the welcome filling the space
     // P18.7-T7 AC-3's 16% left above the title (reverses that row, UI-102).
-    expect(main.className).toBe(SIGN_IN_PAGE);
-    expect(main.className).not.toBe(AUTH_PAGE);
-    const welcome = main.querySelector('[data-sign-in-welcome]')!;
-    expect(main.firstElementChild).toBe(welcome);
+    expect(column.className).toBe(SIGN_IN_PAGE);
+    expect(column.className).not.toBe(AUTH_PAGE);
+    const welcome = column.querySelector('[data-sign-in-welcome]')!;
+    expect(column.firstElementChild).toBe(welcome);
     expect(welcome).toHaveAttribute('aria-hidden', 'true');
     expect(welcome.querySelector('[data-boost="pointing"]')).toHaveAttribute('width', '200');
     expect([...welcome.querySelectorAll('[data-sign-in-card]')].map((c) => c.getAttribute('data-sign-in-card')))

@@ -7,7 +7,8 @@ import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { useSession } from '@/lib/session';
 import { type DemoAccount } from '@/lib/demo-accounts';
 import { DemoAccountsPanel } from '@/components/demo-accounts-panel';
-import { SignInWelcome, SIGN_IN_PAGE } from '@/components/sign-in-welcome';
+import { LOGIN_PAGE, SignInWelcome, SIGN_IN_PAGE } from '@/components/sign-in-welcome';
+import { LoginVideoCards, LoginVideoPanel } from '@/components/login-videos';
 import { Button, ErrorBanner, Field, TextInput } from '@/components/ui/field';
 import { destinationAfterSignIn, sessionEndedIn } from '@/lib/return-path';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -76,63 +77,70 @@ export default function LoginPage() {
    */
 
   return (
-    <main className={SIGN_IN_PAGE}>
-      {/* P19.6-T1 AC-13 (ADR-0218 §9): `?kpm=<id>`'s logo above the welcome, its colours on the page. */}
-      <Suspense fallback={null}><LinkBranding /></Suspense>
-      <SignInWelcome />
-      <PublicTitle>
-        <h1 className="w-full text-center font-display text-3xl font-bold text-navy">{t.title}</h1>
-      </PublicTitle>
-      {/* `useSearchParams` needs a boundary; until the address is read, the sentence everybody else reads. */}
-      <Suspense fallback={<Lede ended={false} />}>
-        <LedeFromAddress />
-      </Suspense>
+    <main className={LOGIN_PAGE}>
+      {/* The column first, so a screen reader meets the form before the videos; the panel is drawn left from 1024px. */}
+      <div className={SIGN_IN_PAGE} data-sign-in-column="">
+        {/* P19.6-T1 AC-13 (ADR-0218 §9): `?kpm=<id>`'s logo above the welcome, its colours on the page. */}
+        <Suspense fallback={null}><LinkBranding /></Suspense>
+        <SignInWelcome />
+        <PublicTitle>
+          <h1 className="w-full text-center font-display text-3xl font-bold text-navy">{t.title}</h1>
+        </PublicTitle>
+        {/* `useSearchParams` needs a boundary; until the address is read, the sentence everybody else reads. */}
+        <Suspense fallback={<Lede ended={false} />}>
+          <LedeFromAddress />
+        </Suspense>
 
-      <div className="relative">
-        <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
-          {error && <ErrorBanner {...error} />}
+        <div className="relative">
+          <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+            {error && <ErrorBanner {...error} />}
 
-          <Field label={t.email} htmlFor="email">
-            <TextInput
-              id="email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              invalid={credentialsRejected}
-            />
-          </Field>
+            <Field label={t.email} htmlFor="email">
+              <TextInput
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                invalid={credentialsRejected}
+              />
+            </Field>
 
-          <Field label={t.password} htmlFor="password">
-            <PasswordInput
-              id="password"
-              name="password"
-              autoComplete="current-password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              invalid={credentialsRejected}
-            />
-          </Field>
+            <Field label={t.password} htmlFor="password">
+              <PasswordInput
+                id="password"
+                name="password"
+                autoComplete="current-password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                invalid={credentialsRejected}
+              />
+            </Field>
 
-          {/* UI-102: one big pill, 52px, near the thumb. */}
-          <Button type="submit" disabled={busy} data-sign-in="" className="mt-1 h-[3.25rem] w-full rounded-pill text-base">
-            {busy ? t.signingIn : t.signIn}
-          </Button>
+            {/* UI-102: one big pill, 52px, near the thumb. */}
+            <Button type="submit" disabled={busy} data-sign-in="" className="mt-1 h-[3.25rem] w-full rounded-pill text-base">
+              {busy ? t.signingIn : t.signIn}
+            </Button>
 
-          <Link href="/forgot-password" className="text-center text-sm text-muted underline">
-            {t.forgot}
-          </Link>
+            <Link href="/forgot-password" className="text-center text-sm text-muted underline">
+              {t.forgot}
+            </Link>
 
-          <Link href="/register" className="text-center text-sm text-muted underline">
-            {t.createAccount}
-          </Link>
-        </form>
+            <Link href="/register" className="text-center text-sm text-muted underline">
+              {t.createAccount}
+            </Link>
+          </form>
+        </div>
+
+        {/* feat-login-video: the two introduction videos under the form below 1024px; nothing loads before a tap. */}
+        <LoginVideoCards />
+
+        <DemoAccountsPanel onChoose={chooseDemo} disabled={busy} />
       </div>
-
-      <DemoAccountsPanel onChoose={chooseDemo} disabled={busy} />
+      <LoginVideoPanel />
     </main>
   );
 }
