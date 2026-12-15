@@ -21,14 +21,10 @@ const ROOT = join(__dirname, '..');
  * step with the design tokens, *The sweep*.
  */
 const KEPT: Record<string, { tokens: string[]; why: string }> = {
-  // fix-brand-colors PR 3: the ratio card takes the KPM's secondary — its entry went.
+  // fix-brand-colors PR 3: the ratio card and the lesson card take the KPM's secondary — their entries went.
   'components/plan/phone-plan.tsx': {
     tokens: ['bg-navy', 'bg-amber'],
     why: 'the navy head carries on-navy status words; *Cek kecocokan* is a warning, status amber (§7)',
-  },
-  'components/training/training-module.tsx': {
-    tokens: ['bg-navy', 'bg-navy-soft'],
-    why: 'the lesson card carries on-navy status words (*✓ Sudah dibuka*, the open failure), and its video box (§7)',
   },
   'components/fna/info-tip.tsx': {
     tokens: ['bg-navy'],
