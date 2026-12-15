@@ -9,6 +9,12 @@
  * *is* the token it is read as, so the reading cannot hide a colour that moved.
  */
 export const BRAND_ALIASES: ReadonlyArray<readonly [semantic: string, before: string]> = [
+  // fix-brand-colors: the words, status and lines on a secondary surface, read as the on-navy colours they replaced.
+  ['on-secondary-accent', 'on-navy-orange'],
+  ['on-secondary-success', 'on-navy-green'],
+  ['on-secondary-alert', 'on-navy-red'],
+  ['on-secondary-lavender', 'on-navy-lavender'],
+  ['on-secondary-line', 'on-navy-line'],
   ['primary-on-secondary', 'amber'],
   ['primary-contrast', 'navy'],
   ['primary-hover', 'amber-dark'],

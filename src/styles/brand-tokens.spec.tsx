@@ -38,6 +38,12 @@ describe('P19.6-T1 AC-1 the brand tokens default to today’s colours', () => {
     },
   );
 
+  it('fix-brand-colors a button on the secondary defaults to the primary, so an API without it keeps the KPM’s button', () => {
+    expect(declared('action-on-secondary')).toBe('var(--color-primary)');
+    expect(declared('action-on-secondary-contrast')).toBe('var(--color-primary-contrast)');
+    expect(declared('action-on-secondary-hover')).toBe('var(--color-primary-hover)');
+  });
+
   it('P19.6-T1 AC-1 --color-secondary-contrast defaults to white, the words every navy fill carried', () => {
     expect(declared('secondary-contrast')).toBe('#ffffff');
   });
@@ -81,6 +87,15 @@ describe('P19.6-T1 AC-1 the brand tokens default to today’s colours', () => {
     ['bg-secondary-50', 'secondary-50'],
     ['focus-visible:outline-focus-ring', 'focus-ring'],
     ['ring-focus-ring', 'focus-ring'],
+    ['text-on-secondary-accent', 'on-secondary-accent'],
+    ['ring-on-secondary-accent', 'on-secondary-accent'],
+    ['text-on-secondary-success', 'on-secondary-success'],
+    ['text-on-secondary-alert', 'on-secondary-alert'],
+    ['text-on-secondary-lavender', 'on-secondary-lavender'],
+    ['border-on-secondary-line', 'on-secondary-line'],
+    ['bg-action-on-secondary', 'action-on-secondary'],
+    ['text-action-on-secondary-contrast', 'action-on-secondary-contrast'],
+    ['hover:bg-action-on-secondary-hover', 'action-on-secondary-hover'],
   ])('P19.6-T1 AC-1 %s compiles from its own token', async (cls, token) => {
     const css = await compile(cls);
     expect(css).toContain(`var(--color-${token}) calc(`);

@@ -206,6 +206,8 @@ describe('P19.41 Home’s phone cards and the ask (R11, R12; Cases 15–22)', ()
     home();
     const card = await screen.findByRole('region', { name: 'Mau dapat pengingat?' });
     expect(card).toHaveTextContent('Instal aplikasi di HP dulu');
+    // fix-brand-colors: the card is the KPM's secondary, so Instal is the action colour — the primary vanished on a red one.
+    expect(within(card).getByRole('button', { name: 'Instal' })).toHaveClass('bg-action-on-secondary', 'text-action-on-secondary-contrast');
     // P19.45: the install sheet has opened by itself; closed, it is Nanti saja, and the ask never follows in Safari.
     const opened = await screen.findByRole('dialog', { name: 'Instal aplikasi di HP' });
     fireEvent.click(within(opened).getByRole('button', { name: 'Tutup' }));

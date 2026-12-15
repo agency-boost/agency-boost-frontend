@@ -15,7 +15,11 @@
     secondary: '--color-secondary', secondaryHover: '--color-secondary-hover', secondaryContrast: '--color-secondary-contrast',
     secondaryInk: '--color-secondary-ink', secondaryMuted: '--color-secondary-muted', secondary50: '--color-secondary-50',
     secondary100: '--color-secondary-100', today: '--color-today', todayInk: '--color-today-ink',
-    sidebarText: '--color-sidebar-text'
+    sidebarText: '--color-sidebar-text', onSecondaryAccent: '--color-on-secondary-accent',
+    onSecondarySuccess: '--color-on-secondary-success', onSecondaryAlert: '--color-on-secondary-alert',
+    onSecondaryLavender: '--color-on-secondary-lavender', onSecondaryLine: '--color-on-secondary-line',
+    actionOnSecondary: '--color-action-on-secondary', actionOnSecondaryContrast: '--color-action-on-secondary-contrast',
+    actionOnSecondaryHover: '--color-action-on-secondary-hover'
   };
   var PUBLIC = /^\/(login|register|join|forgot-password|reset-password|verify-email|verify-email-change|link-account|choose-a-password)(\/|$)/;
   try {

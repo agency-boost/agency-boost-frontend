@@ -190,7 +190,7 @@ export function PhoneAppCards({ ready, className }: { ready: boolean; className?
                   className="flex items-center gap-3 rounded-lg bg-secondary py-3 pl-3.5 pr-1.5 text-secondary-contrast"
                 >
                   {ios ? (
-                    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast">
+                    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-action-on-secondary text-action-on-secondary-contrast">
                       <PushIcon name="bell" />
                     </span>
                   ) : (
@@ -199,15 +199,15 @@ export function PhoneAppCards({ ready, className }: { ready: boolean; className?
                   )}
                   <span className="min-w-0 flex-1">
                     <span className="block text-md font-bold">{ios ? t.install.iosCardTitle : t.install.cardTitle}</span>
-                    <span className="block text-sm text-on-navy-muted">{ios ? t.install.iosCardLine : t.install.cardLine}</span>
+                    <span className="block text-sm text-secondary-muted">{ios ? t.install.iosCardLine : t.install.cardLine}</span>
                   </span>
-                  <Button className="min-h-11 shrink-0 px-4" onClick={() => setInstallOpen(true)}>{t.install.cardButton}</Button>
+                  <Button className="min-h-11 shrink-0 px-4 bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover" onClick={() => setInstallOpen(true)}>{t.install.cardButton}</Button>
                   <button
                     type="button"
                     aria-label={t.install.later}
                     title={t.install.later}
                     onClick={() => laterOnInstall(card)}
-                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-on-navy-muted"
+                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-secondary-muted"
                   >
                     <PushIcon name="x" className="h-4 w-4" />
                   </button>
