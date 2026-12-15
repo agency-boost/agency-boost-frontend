@@ -110,6 +110,15 @@ describe('the Activity Dashboard (P10-T1)', () => {
     expect(screen.getByRole('tab', { name: 'Last 7 days' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('keeps 10px between the views and the range picker at every size: from 768px they touched (md:mb-0)', async () => {
+    stubFetch({ ...config(), '/activity/dashboard': { body: WEEK } });
+    render();
+    await screen.findByText('Menghubungi prospek');
+    const views = screen.getByRole('navigation', { name: 'Activity management' });
+    expect(views).toHaveClass('mb-2.5');
+    expect(views.className).not.toMatch(/\bmd:mb-0\b/);
+  });
+
   it('AC-2: heads a day’s column with its weekday and date, most recent first', async () => {
     stubFetch({ ...config(), '/activity/dashboard': { body: WEEK } });
     render();

@@ -56,14 +56,18 @@ const TABS = [
  * *Changed 2026-11-04 (P19.1-T1 AC-1, ADR-0196; UI-112, `activity-tablet-desktop`: *one control row: Log | Dashboard |
  * Ratio + date pill*):* **the same control from 768px**, as wide as its words, at the head of the page's control row; it
  * was the underlined strip there. A phone's is unchanged.
+ *
+ * **10px under it at every size.** Dashboard and Ratio put their content straight under it, and from 768px it had none
+ * (`md:mb-0`), so the range picker and the ratio card touched it. Log Activity's control row, where it sits beside the
+ * date pill and the row keeps the space, passes `className="mb-0"`.
  */
-export function ActivityTabs() {
+export function ActivityTabs({ className }: { className?: string } = {}) {
   const pathname = usePathname();
   return (
     <nav
       aria-label={kept('Activity management')}
       data-segmented=""
-      className="mb-2.5 flex rounded-pill bg-card p-[3px] md:mb-0 md:inline-flex md:shrink-0"
+      className={cn('mb-2.5 flex rounded-pill bg-card p-[3px] md:inline-flex md:shrink-0', className)}
     >
       {TABS.map((tab) => {
         const current = pathname === tab.href;

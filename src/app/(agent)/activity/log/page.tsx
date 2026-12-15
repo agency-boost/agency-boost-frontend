@@ -333,7 +333,7 @@ function LogActivityScreen() {
         */}
       {phone ? <ActivityTabs /> : (
         <div data-control-row="" className="mb-1 flex flex-wrap items-center gap-2">
-          <ActivityTabs />
+          <ActivityTabs className="mb-0" />
           <DayPill date={date} today={today} onChange={goTo} />
           {sections.length > 0 && <DayCount date={date} today={today} savedTotal={savedTotal} />}
         </div>
