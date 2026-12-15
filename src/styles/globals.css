@@ -89,6 +89,20 @@
   --color-secondary-100: color-mix(in srgb, var(--color-secondary) 16%, #ffffff);
   --color-focus-ring: var(--color-amber);
   /*
+   * **Words, status and lines on a secondary surface, and a primary button on one** (fix-brand-colors): the API derives
+   * each from a KPM's secondary — the on-navy colour where it reads there, else moved until it does — and these
+   * defaults are the on-navy colours themselves and the primary, so a KPM without branding, or an API that predates
+   * them, paints exactly what it did.
+   */
+  --color-on-secondary-accent: var(--color-on-navy-orange);
+  --color-on-secondary-success: var(--color-on-navy-green);
+  --color-on-secondary-alert: var(--color-on-navy-red);
+  --color-on-secondary-lavender: var(--color-on-navy-lavender);
+  --color-on-secondary-line: var(--color-on-navy-line);
+  --color-action-on-secondary: var(--color-primary);
+  --color-action-on-secondary-contrast: var(--color-primary-contrast);
+  --color-action-on-secondary-hover: var(--color-primary-hover);
+  /*
    * The Chairman's Club badge (the KPM Owner prototype at `:348`, a raw `#5B3CC4` there): its own words on its own 12%
    * tint read 6.03:1, so it is drawn as the prototype draws it, as a token (Phase 18, parity).
    */

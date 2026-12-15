@@ -154,6 +154,18 @@ export interface BrandingPalette {
   today: string;
   todayInk: string;
   sidebarText: string;
+  /**
+   * **Words, status, lines and a button on the secondary** (fix-brand-colors): absent from an API that predates them, so
+   * each is optional, and the stylesheet's default — the on-navy colour, or the primary — shows instead.
+   */
+  onSecondaryAccent?: string;
+  onSecondarySuccess?: string;
+  onSecondaryAlert?: string;
+  onSecondaryLavender?: string;
+  onSecondaryLine?: string;
+  actionOnSecondary?: string;
+  actionOnSecondaryContrast?: string;
+  actionOnSecondaryHover?: string;
 }
 
 export interface MeActivation {

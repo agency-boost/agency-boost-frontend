@@ -77,6 +77,22 @@ const config: Config = {
           50: token('secondary-50'),
           100: token('secondary-100'),
         },
+        /*
+         * **Words, status and lines on a secondary surface, and a primary button on one** (fix-brand-colors): a card
+         * filled `bg-secondary` writes these, never the fixed `on-navy-*`, which read only on navy.
+         */
+        'on-secondary': {
+          accent: token('on-secondary-accent'),
+          success: token('on-secondary-success'),
+          alert: token('on-secondary-alert'),
+          lavender: token('on-secondary-lavender'),
+          line: token('on-secondary-line'),
+        },
+        'action-on-secondary': {
+          DEFAULT: token('action-on-secondary'),
+          contrast: token('action-on-secondary-contrast'),
+          hover: token('action-on-secondary-hover'),
+        },
         'focus-ring': token('focus-ring'),
         base: token('base'),
         card: token('card'),
