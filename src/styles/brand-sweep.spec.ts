@@ -21,10 +21,7 @@ const ROOT = join(__dirname, '..');
  * step with the design tokens, *The sweep*.
  */
 const KEPT: Record<string, { tokens: string[]; why: string }> = {
-  'components/ratio-card.tsx': {
-    tokens: ['bg-navy', 'bg-amber'],
-    why: 'a fixed navy surface carrying on-navy status words, and its split bar (ADR-0218 §7)',
-  },
+  // fix-brand-colors PR 3: the ratio card takes the KPM's secondary — its entry went.
   'components/plan/phone-plan.tsx': {
     tokens: ['bg-navy', 'bg-amber'],
     why: 'the navy head carries on-navy status words; *Cek kecocokan* is a warning, status amber (§7)',

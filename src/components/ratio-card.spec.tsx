@@ -34,10 +34,10 @@ const row = (code: string) => document.querySelector(`[data-ratio="${code}"]`) a
 describe('RatioCard (UI V1, UI-053; O-3 rows)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('UI-053 one navy card, its header inside it: "Ratio · last 30 days", with the Unit | Group slot beside it', () => {
+  it('UI-053 one card in the KPM’s secondary (navy by default; fix-brand-colors PR 3), its header inside it: "Ratio · last 30 days", with the Unit | Group slot beside it', () => {
     render(<RatioCard ratios={FIVE} headerRight={<button type="button">Unit</button>} />);
     const card = document.querySelector('[data-ratio-card]')!;
-    expect(card).toHaveClass('bg-navy', 'rounded-lg');
+    expect(card).toHaveClass('bg-secondary', 'text-secondary-contrast', 'rounded-lg');
     expect(screen.getByRole('heading', { name: 'Ratio · last 30 days' })).toBeInTheDocument();
     expect(within(card as HTMLElement).getByRole('button', { name: 'Unit' })).toBeInTheDocument();
   });
@@ -53,9 +53,11 @@ describe('RatioCard (UI V1, UI-053; O-3 rows)', () => {
     render(<RatioCard ratios={FIVE} />);
     const value = within(row('SELLING_SUCCESS_RATE')).getByText('30%');
     expect(value).toHaveAttribute('data-status', 'alert');
-    expect(value).toHaveClass('text-on-navy-red');
-    expect(within(row('SELLING_SUCCESS_RATE')).getByText('Target 30%')).toHaveClass('text-on-navy-muted');
-    expect(within(row('RECRUITMENT_SUCCESS_RATE')).getByText('33%')).toHaveClass('text-on-navy-green');
+    expect(value).toHaveClass('text-on-secondary-alert');
+    // fix-brand-colors PR 3: the arrow says it as well as the red, which comes out dull on a light secondary; not heard.
+    expect(value.querySelector('[aria-hidden="true"]')).toHaveTextContent('▼');
+    expect(within(row('SELLING_SUCCESS_RATE')).getByText('Target 30%')).toHaveClass('text-secondary-muted');
+    expect(within(row('RECRUITMENT_SUCCESS_RATE')).getByText('33%')).toHaveClass('text-on-secondary-success');
   });
 
   it('UI-053 Leads per activity keeps two places, "0,23" in Indonesian figures, "0.23" in English', () => {
@@ -71,17 +73,17 @@ describe('RatioCard (UI V1, UI-053; O-3 rows)', () => {
     render(<RatioCard ratios={FIVE} />);
     const value = row('MEETING_PER_APPROACH').querySelector('[data-status]')!;
     expect(value).toHaveAttribute('data-status', 'none');
-    expect(value).toHaveClass('text-on-navy-lavender');
+    expect(value).toHaveClass('text-on-secondary-lavender');
     expect(value).toHaveTextContent('–Not enough data');
   });
 
-  it('UI-053 the split bar: Selling 58% on the accent in navy words, Recruitment 42% on lavender in white, read whole', () => {
+  it('UI-053 the split bar: Selling 58% on the action colour in its words (navy on the default amber), Recruitment 42% on lavender in white, read whole', () => {
     render(<RatioCard ratios={FIVE} />);
     const bar = screen.getByRole('img', { name: 'Selling 58% · Recruitment 42%' });
     const [left, right] = bar.querySelectorAll(':scope > span:not([aria-hidden])');
-    expect(left).toHaveClass('bg-amber');
+    expect(left).toHaveClass('bg-action-on-secondary');
     expect(right).toHaveClass('bg-lavender');
-    expect(screen.getByText('Selling 58%')).toHaveClass('text-navy');
+    expect(screen.getByText('Selling 58%')).toHaveClass('text-action-on-secondary-contrast');
     expect(screen.getByText('Recruitment 42%')).toHaveClass('text-white');
     expect(screen.getByText('Selling vs Recruitment')).toBeInTheDocument();
   });
@@ -89,6 +91,18 @@ describe('RatioCard (UI V1, UI-053; O-3 rows)', () => {
   it('UI-053 a side with nothing on it: the words sit on the other side, in its colour', () => {
     render(<RatioCard ratios={[balance({ share: 0, value: -100, status: 'alert' })]} />);
     expect(screen.getByText('Selling 0%')).toHaveClass('text-white');
+  });
+
+  it('fix-brand-colors PR 3 a side too narrow for its word: the word sits on the other side, in that side’s colour', () => {
+    render(<RatioCard ratios={[balance({ share: 93, value: 86, status: 'success' })]} />);
+    // 93 · 7: "Recruitment 7%" is wider than its 7%, so it sits on the action colour, in the action's words.
+    expect(screen.getByText('Recruitment 7%')).toHaveClass('text-action-on-secondary-contrast');
+    expect(screen.getByText('Selling 93%')).toHaveClass('text-action-on-secondary-contrast');
+  });
+
+  it('fix-brand-colors PR 3 the left side too narrow: its word sits on lavender, in white', () => {
+    render(<RatioCard ratios={[balance({ share: 10, value: -80, status: 'alert' })]} />);
+    expect(screen.getByText('Selling 10%')).toHaveClass('text-white');
   });
 
   it('UI-053 no pills, dots or verdict words on the card', () => {
@@ -130,14 +144,14 @@ describe('P19.18-T2 AC-3 RatioCard tiles', () => {
     expect(bar.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(bar).not.toHaveClass('md:max-w-xl');
     for (const code of ['SELLING_SUCCESS_RATE', 'RECRUITMENT_SUCCESS_RATE', 'LEADS_PER_ACTIVITY', 'MEETING_PER_APPROACH']) {
-      // The value above the words from 768px (the DOM's order reversed on screen), on its own lighter navy.
-      expect(row(code)).toHaveClass('md:flex-col-reverse', 'md:items-start', 'md:rounded-[12px]', 'md:bg-white/[0.06]');
+      // The value above the words from 768px (the DOM's order reversed on screen), on its own lighter shade of the secondary.
+      expect(row(code)).toHaveClass('md:flex-col-reverse', 'md:items-start', 'md:rounded-[12px]', 'md:bg-secondary-contrast/[0.06]');
       // A phone's row as before.
       expect(row(code)).toHaveClass('flex', 'items-center', 'border-t');
     }
     // Value, name, *Target x*: the tile's three things, the value larger and left-aligned.
     const selling = row('SELLING_SUCCESS_RATE');
-    expect(within(selling).getByText('30%')).toHaveClass('md:text-[1.625rem]', 'md:text-left', 'text-on-navy-red');
+    expect(within(selling).getByText('30%')).toHaveClass('md:text-[1.625rem]', 'md:text-left', 'text-on-secondary-alert');
     expect(within(selling).getByText('Selling success rate')).toHaveClass('md:font-semibold');
     expect(within(selling).getByText('Target 30%')).toBeInTheDocument();
   });

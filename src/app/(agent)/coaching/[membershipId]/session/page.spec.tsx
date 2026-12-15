@@ -544,8 +544,8 @@ describe('the session workspace (P11-T8)', () => {
       expect(ratios).toHaveAttribute('data-ratio-card');
       await within(ratios).findByText('18%');
       expect(within(ratios).getAllByRole('listitem').map((li) => li.textContent)).toEqual([
-        'Selling success rateTarget 15%18%',
-        'Leads per activityTarget 0.300.35',
+        'Selling success rateTarget 15%▲18%',
+        'Leads per activityTarget 0.30▲0.35',
         'Recruitment success rateTarget 15%–Not enough data',
       ]);
       // The balance as the split bar, each side's share.
