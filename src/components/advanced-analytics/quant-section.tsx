@@ -101,7 +101,7 @@ export function QuantSection({ platformKpmId }: { platformKpmId?: string }) {
                 ))}
             </div>
             {focus.length > 0 && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-on-navy-line pt-3">
+              <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-on-secondary-line pt-3">
                 <span className="text-sm font-bold">{q.focus}</span>
                 {focus.map((m) => (
                   <button

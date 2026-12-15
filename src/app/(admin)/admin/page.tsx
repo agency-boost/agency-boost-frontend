@@ -99,7 +99,7 @@ function Summary({ data, t }: { data: ConsoleDashboard; t: Words }) {
     <div className="min-w-0 rounded-xl bg-secondary-contrast/[0.08] px-3 py-2">
       <dt className="text-sm font-semibold">{label}</dt>
       <dd>
-        <b className="block text-[1.625rem] font-extrabold leading-tight text-primary max-md:text-figure max-md:text-on-navy-orange">{value}</b>
+        <b className="block text-[1.625rem] font-extrabold leading-tight text-primary-on-secondary max-md:text-figure max-md:text-on-secondary-accent">{value}</b>
         <span className="block truncate text-xs text-secondary-contrast/75">{sub}</span>
       </dd>
     </div>
@@ -168,7 +168,7 @@ function FunnelRow({ label, count, pct, change, first = false, t }: {
 }) {
   const fig = useFigureLanguage();
   const changeNode = change ? (
-    <span className={cn('whitespace-nowrap text-xs font-bold', change.up ? 'text-on-navy-green' : 'text-on-navy-red')}>
+    <span className={cn('whitespace-nowrap text-xs font-bold', change.up ? 'text-on-secondary-success' : 'text-on-secondary-alert')}>
       <span aria-hidden="true">{change.text}</span>
       <span className="sr-only">{t.changeSaid({ change: change.text })}</span>
     </span>
@@ -192,7 +192,7 @@ function FunnelRow({ label, count, pct, change, first = false, t }: {
         <span className="block h-full rounded-pill bg-primary" style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
       </span>
       <b className="text-right text-lg font-extrabold tabular-nums [grid-area:count]">{formatNumber(count, {}, fig)}</b>
-      <span className={cn('text-right text-md font-bold tabular-nums text-primary max-md:text-on-navy-orange [grid-area:pct]', first && 'md:invisible')}>{pct}%</span>
+      <span className={cn('text-right text-md font-bold tabular-nums text-primary-on-secondary max-md:text-on-secondary-accent [grid-area:pct]', first && 'md:invisible')}>{pct}%</span>
       <span className="text-right max-md:hidden md:[grid-area:change]">{changeNode}</span>
     </li>
   );

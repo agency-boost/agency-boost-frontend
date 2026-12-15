@@ -30,7 +30,7 @@ import {
  * `:7899-7914`; P18.2-T1 AC-5 to AC-7; redrawn by Phase 18.11 T10 after the UI V1 report, UI-067 to UI-069, UI-071).
  *
  * - **No subtitle, no category row, no repeated title, no *Diunggah oleh admin*** (UI-067). Below 1024px a 48px back
- *   row, *‹ Training Modules*, then the **navy lesson card**: *Skill: {label}* and the module's place in its skill
+ *   row, *‹ Training Modules*, then the **lesson card in the KPM's secondary** (navy by default; fix-brand-colors PR 3): *Skill: {label}* and the module's place in its skill
  *   (*1/3*), the module's title — **the page's one heading** — and its content, one block per item in today's order
  *   (files, videos, links): a file's row and a full-width *Buka file ↗*; a link's row with its site and *Buka tautan ↗*;
  *   a video's player, which plays **in place**. Under it the status card. From 1024px, *‹ Kembali ke Training Modules*
@@ -132,11 +132,11 @@ export function TrainingModule({ categoryCode, moduleCode }: { categoryCode: str
           <PageLanguageSwitch className="ml-auto" />
         </div>
         <div className="mt-2 flex flex-col gap-3 lg:mt-[18px] lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-cards">
-          <section aria-labelledby={titleId} className="min-w-0 rounded-[20px] bg-navy p-[18px] text-white lg:px-7 lg:py-[26px]" data-lesson-card="">
+          <section aria-labelledby={titleId} className="min-w-0 rounded-[20px] bg-secondary p-[18px] text-secondary-contrast lg:px-7 lg:py-[26px]" data-lesson-card="">
             <div className="flex items-center gap-2">
               <SkillTag>{t.skillTag({ label: page.skill.label })}</SkillTag>
               {position && (
-                <span className="ml-auto shrink-0 text-xs text-on-navy-muted lg:text-base">
+                <span className="ml-auto shrink-0 text-xs text-secondary-muted lg:text-base">
                   <span aria-hidden="true">{position.n}/{position.of}</span>
                   <span className="sr-only">{t.position(position)}</span>
                 </span>
@@ -145,10 +145,10 @@ export function TrainingModule({ categoryCode, moduleCode }: { categoryCode: str
             <h1 id={titleId} className="mt-3 break-words text-[22px] font-bold leading-tight lg:mt-3.5 lg:text-[30px]">{page.title}</h1>
             {/* *Deskripsi singkat* (UI-161, ADR-0220 §2): the grey line under the title — the card's own grey. */}
             {page.description && (
-              <p className="mt-1.5 break-words text-md text-on-navy-muted lg:text-base">{page.description}</p>
+              <p className="mt-1.5 break-words text-md text-secondary-muted lg:text-base">{page.description}</p>
             )}
             {page.items.length === 0 ? (
-              <p className="mt-4 text-md text-on-navy-muted">{t.nothingToOpen}</p>
+              <p className="mt-4 text-md text-secondary-muted">{t.nothingToOpen}</p>
             ) : (
               <ul className="mt-4 flex flex-col gap-4 lg:mt-[22px]">
                 {page.items.map((item) => (
@@ -208,11 +208,11 @@ function ExternalIcon() {
   );
 }
 
-/** *✓ Sudah dibuka* under an opened item's name (UI-069): words, in the on-navy green, never a lone tick. */
+/** *✓ Sudah dibuka* under an opened item's name (UI-069): words, in the secondary's green, never a lone tick. */
 function OpenedLine() {
   const t = useMessages(trainingMessages);
   return (
-    <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-on-navy-green" data-opened="">
+    <p className="mt-0.5 flex items-center gap-1 text-xs font-semibold text-on-secondary-success" data-opened="">
       <LineIcon name="check" className="h-3.5 w-3.5" />
       {t.opened}
     </p>
@@ -220,7 +220,7 @@ function OpenedLine() {
 }
 
 /**
- * **One item of the module, as its kind is drawn** (UI-067). A file and a link: a row on the card's lighter navy — the
+ * **One item of the module, as its kind is drawn** (UI-067). A file and a link: a row on the card's lighter shade — the
  * kind's icon on a white tile, the item's own label (contradiction 6), a link's site under it, *Sudah dibuka* once
  * opened — and the accent's button: full width under the row below 1024px, at the row's end from 1024px. A link is an
  * anchor to its own address, so the browser opens it as the click lands; a file is a button that opens the tab first
@@ -252,10 +252,10 @@ function Resource({
   // A link the browser opened from its own anchor, before the server was asked anything.
   const opensItself = item.kind === 'link' && !!item.url;
   const domain = item.kind === 'link' ? linkDomain(item.url) : null;
-  // Navy words on the accent (parity I-542): white on `#E8954A` is 2.38:1.
+  // The action colour and its words (parity I-542: navy on the default `#E8954A`, never white at 2.38:1).
   const BUTTON = cn(
-    'mt-3.5 flex h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-pill bg-primary px-6 text-lg font-bold text-primary-contrast',
-    'hover:bg-primary-hover aria-disabled:opacity-60 lg:mt-0 lg:h-12 lg:w-auto lg:px-[26px] lg:text-[15px]',
+    'mt-3.5 flex h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-pill bg-action-on-secondary text-action-on-secondary-contrast px-6 text-lg font-bold',
+    'hover:bg-action-on-secondary-hover aria-disabled:opacity-60 lg:mt-0 lg:h-12 lg:w-auto lg:px-[26px] lg:text-[15px]',
   );
 
   const record = async (tab: Window | null) => {
@@ -297,14 +297,14 @@ function Resource({
 
   return (
     <li data-item={item.id}>
-      <div className="lg:flex lg:items-center lg:gap-3.5 lg:rounded-row lg:bg-white/[0.08] lg:px-4 lg:py-3.5">
-        <div className="flex min-w-0 items-center gap-3 rounded-row bg-white/[0.08] p-3 lg:flex-1 lg:gap-3.5 lg:bg-transparent lg:p-0">
+      <div className="lg:flex lg:items-center lg:gap-3.5 lg:rounded-row lg:bg-secondary-contrast/[0.08] lg:px-4 lg:py-3.5">
+        <div className="flex min-w-0 items-center gap-3 rounded-row bg-secondary-contrast/[0.08] p-3 lg:flex-1 lg:gap-3.5 lg:bg-transparent lg:p-0">
           <span aria-hidden="true" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-card text-navy lg:h-12 lg:w-12">
             <FormatIcon kind={item.kind} size={22} />
           </span>
           <div className="min-w-0">
             <p className="break-words text-md font-semibold leading-snug lg:text-[15px]">{item.label}</p>
-            {domain && <p className="mt-0.5 text-xs text-on-navy-muted">{domain}</p>}
+            {domain && <p className="mt-0.5 text-xs text-secondary-muted">{domain}</p>}
             {isOpened && <OpenedLine />}
           </div>
         </div>
@@ -347,7 +347,7 @@ function Resource({
       {html && lesson.dialog}
       {error && (
         <div className="mt-2">
-          <p className="mb-1.5 text-base text-on-navy-red">{t.openFailed({ label: item.label })}</p>
+          <p className="mb-1.5 text-base text-on-secondary-alert">{t.openFailed({ label: item.label })}</p>
           <ErrorBanner {...error} />
         </div>
       )}
@@ -400,9 +400,9 @@ function VideoItem({
           onClick={() => void play()}
           aria-disabled={busy || undefined}
           aria-label={t.playName({ label: item.label })}
-          className={cn(BOX, 'relative flex items-center justify-center bg-navy-soft aria-disabled:opacity-60')}
+          className={cn(BOX, 'relative flex items-center justify-center bg-secondary-hover aria-disabled:opacity-60')}
         >
-          <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-contrast">
+          <span aria-hidden="true" className="flex h-14 w-14 items-center justify-center rounded-full bg-action-on-secondary text-action-on-secondary-contrast">
             <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M8 5.5v13l10.5-6.5z" /></svg>
           </span>
           <span aria-hidden="true" className="absolute bottom-2 right-2.5 rounded-pill bg-ink/40 px-2 py-0.5 text-xs text-white">
@@ -414,7 +414,7 @@ function VideoItem({
       {isOpened && <OpenedLine />}
       {error && (
         <div className="mt-2">
-          <p className="mb-1.5 text-base text-on-navy-red">{t.openFailed({ label: item.label })}</p>
+          <p className="mb-1.5 text-base text-on-secondary-alert">{t.openFailed({ label: item.label })}</p>
           <ErrorBanner {...error} />
         </div>
       )}
@@ -492,7 +492,7 @@ function StatusCard({
 }
 
 /**
- * **The module on its way, shaped like it** (UI-071: *Memuat…* for two seconds before): the back row, the navy lesson
+ * **The module on its way, shaped like it** (UI-071: *Memuat…* for two seconds before): the back row, the secondary lesson
  * card with its pill, title and an item, and the status card — one column below 1024px, two from 1024px.
  */
 function ModuleSkeleton() {
@@ -501,11 +501,11 @@ function ModuleSkeleton() {
     <Skeleton label={t.loadingModule} className="max-w-[1000px] lg:max-w-none">
       <div className="flex min-h-12 items-center lg:min-h-11"><SkeletonBar className="h-4 w-40" /></div>
       <div className="mt-2 flex flex-col gap-3 lg:mt-[18px] lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start lg:gap-cards">
-        <div className="rounded-[20px] bg-navy p-[18px] lg:px-7 lg:py-[26px]">
-          <SkeletonBar className="h-6 w-36 rounded-pill bg-white/15" />
-          <SkeletonBar className="mt-4 h-6 w-3/4 bg-white/15" />
-          <div className="mt-4 h-[68px] rounded-row bg-white/[0.08] lg:h-[76px]" />
-          <SkeletonBar className="mt-3.5 h-[52px] w-full rounded-pill bg-white/15 lg:hidden" />
+        <div className="rounded-[20px] bg-secondary p-[18px] lg:px-7 lg:py-[26px]">
+          <SkeletonBar className="h-6 w-36 rounded-pill bg-secondary-contrast/15" />
+          <SkeletonBar className="mt-4 h-6 w-3/4 bg-secondary-contrast/15" />
+          <div className="mt-4 h-[68px] rounded-row bg-secondary-contrast/[0.08] lg:h-[76px]" />
+          <SkeletonBar className="mt-3.5 h-[52px] w-full rounded-pill bg-secondary-contrast/15 lg:hidden" />
         </div>
         <div className="rounded-[20px] bg-card px-3 py-3.5 lg:p-5">
           <SkeletonBar className="h-3 w-12" />

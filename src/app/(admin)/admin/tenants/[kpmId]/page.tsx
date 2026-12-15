@@ -274,7 +274,7 @@ function Tiles({ people, performance, t, phone = false }: {
             <dt className="text-sm font-semibold">{label}</dt>
             <dd>
               {/* P19.29-T1 (the phone type scale's *Big numbers 24/800*; stop motion D frame 2's light orange): below 768px. */}
-              <b className="block text-[1.625rem] font-extrabold leading-tight text-primary max-md:whitespace-nowrap max-md:text-figure max-md:text-on-navy-orange">{performance === null && label !== t.tiles.members ? '…' : value}</b>
+              <b className="block text-[1.625rem] font-extrabold leading-tight text-primary-on-secondary max-md:whitespace-nowrap max-md:text-figure max-md:text-on-secondary-accent">{performance === null && label !== t.tiles.members ? '…' : value}</b>
               <span className="block truncate text-xs text-secondary-contrast/75">{sub}</span>
             </dd>
           </div>

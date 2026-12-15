@@ -62,7 +62,7 @@ export function UsageSection({
           {([[t.leader, leaders], [t.agent, agents]] as const).map(([label, count]) => (
             <div key={label} className="rounded-xl bg-secondary px-3 py-2 text-secondary-contrast">
               <div className="flex items-baseline gap-1">
-                <b className="text-2xl font-extrabold text-primary">{number(count.used)}</b>
+                <b className="text-2xl font-extrabold text-primary-on-secondary">{number(count.used)}</b>
                 <span className="text-sm">/{number(count.of)}</span>
                 <span className="ml-auto text-xs font-bold text-secondary-muted">{pct(count)}</span>
               </div>

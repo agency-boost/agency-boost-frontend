@@ -64,8 +64,8 @@ export function NpsResultsView({ nps, run, openQuestion }: {
     <span
       aria-label={w.changeName({ n: signed(line.change) })}
       className={cn('text-xs font-bold', line.change >= 0
-        ? (onNavy ? 'text-on-navy-green' : 'text-signal-green')
-        : (onNavy ? 'text-on-navy-red' : 'text-signal-red'))}
+        ? (onNavy ? 'text-on-secondary-success' : 'text-signal-green')
+        : (onNavy ? 'text-on-secondary-alert' : 'text-signal-red'))}
     >
       {line.change >= 0 ? '▲ ' : '▼ '}{w.change({ n: signed(line.change) })}
     </span>
@@ -94,7 +94,7 @@ export function NpsResultsView({ nps, run, openQuestion }: {
                 <span className="ml-auto"><TrendBars values={headline.trend} onNavy /></span>
               </span>
               <span className="mt-3 block">{headline.shares ? <ShareBar shares={headline.shares} /> : null}</span>
-              <span className="mt-2 block text-xs text-secondary-contrast/85">
+              <span className="mt-2 block text-xs text-secondary-muted">
                 {w.responseLine({
                   invited: run.responses.invited, sent: run.responses.sent, l: run.responses.leaders, a: run.responses.agents,
                   pct: pct(run.responses.pct),
