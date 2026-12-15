@@ -21,10 +21,11 @@ const ROOT = join(__dirname, '..');
  * step with the design tokens, *The sweep*.
  */
 const KEPT: Record<string, { tokens: string[]; why: string }> = {
-  // fix-brand-colors PR 3: the ratio card and the lesson card take the KPM's secondary — their entries went.
+  // fix-brand-colors PR 3: the ratio card, the lesson card and the plan's head take the KPM's secondary — their entries
+  // went; only the plan's *Cek kecocokan* pill keeps the status amber.
   'components/plan/phone-plan.tsx': {
-    tokens: ['bg-navy', 'bg-amber'],
-    why: 'the navy head carries on-navy status words; *Cek kecocokan* is a warning, status amber (§7)',
+    tokens: ['bg-amber'],
+    why: '*Cek kecocokan* is a warning, a status amber pill with navy words, readable on any secondary (§7)',
   },
   'components/fna/info-tip.tsx': {
     tokens: ['bg-navy'],
@@ -145,11 +146,12 @@ function alwaysAllowed(token: string): boolean {
  * **fix-brand-colors: the on-navy colours read on navy only.** A file that paints a secondary surface (`bg-secondary`,
  * `from-secondary`) writes its words, status and lines in the `on-secondary-*` tokens, derived from the KPM's
  * secondary — never `on-navy-*`, which vanish on a light one (BSD City's pink: 1.01–1.29:1). These files paint both,
- * and their on-navy colours sit on white, not on the secondary.
+ * and their on-navy colours are fills of their own (on white, or a pill), never words on the secondary.
  */
 const ON_NAVY_OFF_SECONDARY: Record<string, string> = {
   'components/advanced-analytics/demographics-section.tsx': 'the chart’s segment fills, drawn on a white card',
   'components/advanced-analytics/quant-section.tsx': 'the leaders’ bars and their key, drawn on a white card',
+  'components/plan/phone-plan.tsx': 'the *Cocok* pill’s own light-green fill with navy words, readable on any secondary',
 };
 /**
  * **fix-brand-colors: a primary button on the secondary takes the action colour.** `buttonClass('primary')` paints
