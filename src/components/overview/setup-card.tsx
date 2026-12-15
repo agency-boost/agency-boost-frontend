@@ -76,7 +76,7 @@ export function SetupCard({
           <h2 id={headingId} className="font-display text-lg font-bold">{t.setupTitle}</h2>
           <p className="text-sm text-secondary-muted">{t.setupDone({ n: setup.done })}</p>
           <span aria-hidden="true" className="mt-1.5 block h-1.5 overflow-hidden rounded-pill bg-secondary-contrast/20">
-            <span className="block h-full rounded-pill bg-primary" style={{ width: `${pct}%` }} />
+            <span className="block h-full rounded-pill bg-action-on-secondary" style={{ width: `${pct}%` }} />
           </span>
         </div>
       </div>

@@ -123,7 +123,7 @@ export function TrendBars({ values, onNavy = false }: { values: readonly (number
           className={cn(
             'flex-1 rounded-[3px]',
             i === values.length - 1
-              ? (onNavy ? 'bg-primary' : 'bg-secondary')
+              ? (onNavy ? 'bg-action-on-secondary' : 'bg-secondary')
               : (onNavy ? 'bg-secondary-contrast/25' : 'bg-secondary/20'),
             v === null && 'bg-transparent outline outline-1 outline-dashed outline-secondary/30',
           )}
@@ -156,11 +156,11 @@ export function ResponsePanel({ sent, invited, leaders, agents, title }: {
           <span className="text-xs font-semibold">{t.split({ l: leaders, a: agents })}</span>
         </p>
         <div className="mt-2 flex h-3 overflow-hidden rounded-pill bg-secondary-contrast/20" aria-hidden="true">
-          <span style={{ width: `${share(leaders)}%` }} className="bg-primary" />
+          <span style={{ width: `${share(leaders)}%` }} className="bg-action-on-secondary" />
           <span style={{ width: `${share(agents)}%` }} className="bg-survey-agent" />
         </div>
         <p className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs font-semibold">
-          <span className="inline-flex items-center gap-1"><i aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-primary" />{t.leader}</span>
+          <span className="inline-flex items-center gap-1"><i aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-action-on-secondary" />{t.leader}</span>
           <span className="inline-flex items-center gap-1"><i aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-survey-agent" />{t.agent}</span>
           <span className="inline-flex items-center gap-1"><i aria-hidden="true" className="h-2.5 w-2.5 rounded-sm bg-secondary-contrast/40" />{t.notYet({ n: notYet })}</span>
         </p>
