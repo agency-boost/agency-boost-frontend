@@ -49,13 +49,21 @@ afterEach(() => {
  * page's own column, on the title's line, at every size. Drawn while `LANGUAGE_LIVE` (live since 2026-10-29).
  */
 describe('P18.10-T2 the switch on the public pages', () => {
-  it.each(TITLED)('AC-3 draws nothing on %s while it is not live: the title is the page’s, as it was', async (_, page, title) => {
+  it.each(TITLED)('AC-3 draws nothing on %s while it is not live: the title is the page’s, as it was', async (path, page, title) => {
     stubFetch(PUBLIC_READS);
     renderWithSession(page(), { me: null });
 
     const heading = await screen.findByRole('heading', { level: 1, name: title });
     expect(languageGroup()).not.toBeInTheDocument();
-    expect(heading.parentElement!.tagName).toBe('MAIN');
+    // Unwrapped: the title stands straight on the page's column. On `/login` that column sits inside the page's `<main>`,
+    // beside the introduction videos' panel (feat-login-video); on the others the column is the `<main>` itself.
+    const column = heading.parentElement!;
+    if (path === '/login') {
+      expect(column).toHaveAttribute('data-sign-in-column');
+      expect(column.parentElement!.tagName).toBe('MAIN');
+    } else {
+      expect(column.tagName).toBe('MAIN');
+    }
   });
 
   describe.each([375, 1280])('live, at %ipx', (px) => {
