@@ -249,11 +249,13 @@ export function startingAnswers(
   const known = lead?.proposals?.client ?? null;
   const shared = lead?.clientAnswers ?? null;
   const age = shared?.age ?? known?.age ?? limits.ageDefault;
+  const married = shared?.married ?? true;
+  const children = shared?.children ?? 0;
   return {
     client: {
-      age, gender: shared?.gender ?? known?.gender ?? 'female', smoker: shared?.smoker ?? false, married: true, children: 0,
-      // P0-1: *Karyawan*; *Ada tanggungan?* by its default (married).
-      job: 'employee', dependants: true,
+      age, gender: shared?.gender ?? known?.gender ?? 'female', smoker: shared?.smoker ?? false, married, children,
+      // P0-1: *Karyawan*; *Ada tanggungan?* by its default (married) — unless the sheet was answered before (R2, 14 Dec).
+      job: shared?.job ?? 'employee', dependants: shared?.dependants ?? dependantsByDefault({ married, children }),
     },
     cashflow: { incomeMinor: 0, livingMinor: 0, installments: NO_INSTALLMENTS, creditCover: null },
     emergency: { savedMinor: 0 },
@@ -279,6 +281,10 @@ export function withLeadAnswers(answers: FnaAnswers, shared: LeadClientAnswers |
       age: shared.age ?? answers.client.age,
       gender: shared.gender ?? answers.client.gender,
       smoker: shared.smoker ?? answers.client.smoker,
+      married: shared.married ?? answers.client.married,
+      children: shared.children ?? answers.client.children,
+      job: shared.job ?? answers.client.job,
+      dependants: shared.dependants ?? answers.client.dependants,
     },
   };
 }

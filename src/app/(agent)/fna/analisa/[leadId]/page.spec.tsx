@@ -206,6 +206,14 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
       expect(await screen.findByText('37 yrs · Male · Smoker')).toBeInTheDocument();
     });
 
+    it('R2 (14 Dec) Status, Anak, Pekerjaan and Ada tanggungan? kept on the lead come back too', async () => {
+      show({
+        'GET /leads/l-kartika': { body: { ...KARTIKA_LEAD, history: [], clientAnswers: { ...ANSWERED, married: false, children: 0, job: 'self_employed', dependants: false } } },
+        'GET /fna/leads/l-kartika': { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found.' } } },
+      });
+      expect(await screen.findByText('Single · no children · Own business')).toBeInTheDocument();
+    });
+
     it('P19.42-T4 AC-3 an answer Proposal ② gave after the analysis was saved wins; an older one leaves it as saved', async () => {
       show({ 'GET /leads/l-kartika': { body: { ...KARTIKA_LEAD, history: [], clientAnswers: ANSWERED } } });
       expect(await screen.findByText('37 yrs · Male · Smoker')).toBeInTheDocument();
@@ -231,7 +239,8 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
       await userEvent.click(sheet.getByRole('button', { name: 'Save' }));
       await waitFor(() => expect(bodies(calls, 'PUT', '/leads/l-kartika/client-answers')).toHaveLength(1));
       const [sent] = bodies(calls, 'PUT', '/leads/l-kartika/client-answers');
-      expect(sent).toEqual({ age: KARTIKA_ANSWERS.client.age + 1, birthDate: null, gender: 'female', smoker: true });
+      // R2 (14 Dec): the whole sheet — Status, Anak, Pekerjaan and Ada tanggungan? too.
+      expect(sent).toEqual({ ...KARTIKA_ANSWERS.client, age: KARTIKA_ANSWERS.client.age + 1, birthDate: null, smoker: true });
     });
 
     it('P19.42-T4 AC-3 a view-only session keeps nothing on the lead', async () => {

@@ -56,9 +56,10 @@ export function FnaQuestions({
   focusLiving?: boolean;
   /**
    * ***Tentang klien › Simpan*** (P19.42-T4 AC-3; OD-618): the age (or the date of birth it came from), the gender and
-   * *Merokok* answered — the caller keeps them on the lead, so Proposal ② starts from them.
+   * *Merokok* answered — the caller keeps them on the lead, so Proposal ② starts from them — and *since 14 Dec (R2)* the
+   * whole sheet: *Status*, *Anak*, *Pekerjaan*, *Ada tanggungan?*.
    */
-  onClientAnswered?: (answered: { age: number; birthDate: string | null; gender: FnaClient['gender']; smoker: boolean }) => void;
+  onClientAnswered?: (answered: FnaClient & { birthDate: string | null }) => void;
 }) {
   const t = useMessages(fnaMessages);
   const f = useFnaFigures();
@@ -277,7 +278,7 @@ export function FnaQuestions({
               incomeMinor: nowRetired && answers.pension.incomeMinor === 0 ? answers.cashflow.incomeMinor : answers.pension.incomeMinor,
             },
           });
-          if (!readOnly) onClientAnswered?.({ age: client.age, birthDate, gender: client.gender, smoker: client.smoker });
+          if (!readOnly) onClientAnswered?.({ ...client, birthDate });
           setClientOpen(false);
         }} />
       <GoalSheet

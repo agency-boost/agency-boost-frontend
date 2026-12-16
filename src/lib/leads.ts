@@ -241,6 +241,11 @@ export interface LeadClientAnswers {
   birthDate: string | null;
   gender: LeadGender | null;
   smoker: boolean | null;
+  /** The rest of *Tentang klien* (R2, 14 Dec) — the Financial Needs Analysis' own; absent from an older API. */
+  married?: boolean | null;
+  children?: number | null;
+  job?: 'employee' | 'self_employed' | 'retired' | null;
+  dependants?: boolean | null;
   /** When the latest answer was given: the latest wins. */
   setAt: string;
   from: 'proposal' | 'fna';
@@ -478,10 +483,10 @@ export const setLeadOutcome = (id: string, outcome: LeadOutcome | null, version?
 /**
  * **`PUT /leads/:id/client-answers`** (P19.42-T4 AC-3; OD-618): the Financial Needs Analysis' *Tentang klien* kept on the
  * lead, so Proposal ② starts from it — *Umur* (an age, or a date of birth the server works it out from), *Kelamin*,
- * *Merokok*; any of them. The reader's own lead only (`404` otherwise). Not pinned: the latest answer wins.
+ * *Merokok*, and *since 14 Dec (R2)* *Status*, *Anak*, *Pekerjaan* and *Ada tanggungan?*; any of them. The reader's own lead only (`404` otherwise). Not pinned: the latest answer wins.
  */
 export const setLeadClientAnswers = (
-  id: string, body: { age?: number | null; birthDate?: string | null; gender?: LeadGender | null; smoker?: boolean | null },
+  id: string, body: Partial<Omit<LeadClientAnswers, 'setAt' | 'from'>>,
 ) => api<{ clientAnswers: LeadClientAnswers }>(`/leads/${id}/client-answers`, { method: 'PUT', body });
 
 export const deleteLead = (id: string) =>
