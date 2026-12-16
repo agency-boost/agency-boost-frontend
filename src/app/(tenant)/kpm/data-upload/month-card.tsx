@@ -109,35 +109,35 @@ export function MonthCard({
           aria-valuemax={total}
           aria-valuenow={have}
           aria-label={`${have} ${t.haveFigures({ total })}`}
-          className="mt-2 h-1.5 w-full max-w-sm overflow-hidden rounded-pill bg-on-navy-line"
+          className="mt-2 h-1.5 w-full max-w-sm overflow-hidden rounded-pill bg-on-secondary-line"
         >
-          <div className="h-full rounded-pill bg-primary" style={{ width: `${share}%` }} />
+          <div className="h-full rounded-pill bg-action-on-secondary" style={{ width: `${share}%` }} />
         </div>
         <p data-lock={state.reason} className="mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
-          <span className="inline-flex items-center gap-1 rounded-pill bg-on-navy-line px-2.5 py-1 font-bold">
+          <span className="inline-flex items-center gap-1 rounded-pill bg-secondary-hover px-2.5 py-1 font-bold">
             <LineIcon name="lock" className="h-3.5 w-3.5" />
             {open
               ? state.reason === 'reopened' ? t.reopened : t.openUntil({ day: formatCalendarDay(state.editableUntil, figures) })
               : t.locked}
           </span>
-          {open && state.reason === 'open' && <span className="text-on-navy-muted">{t.thenLocks}</span>}
+          {open && state.reason === 'open' && <span className="text-secondary-muted">{t.thenLocks}</span>}
           {open && canLock && (
             <button type="button" onClick={() => setAsking('lock')} className="min-h-11 underline underline-offset-2 lg:min-h-0">
               {t.lockNow}
             </button>
           )}
-          {!open && <span className="text-on-navy-muted">{missing ? t.lockedMissing : t.lockedUploaded}</span>}
+          {!open && <span className="text-secondary-muted">{missing ? t.lockedMissing : t.lockedUploaded}</span>}
           {state.locked && canReopen && (
             <button type="button" onClick={() => setAsking('reopen')} className="min-h-11 underline underline-offset-2 lg:min-h-0">
               {t.reopen}
             </button>
           )}
         </p>
-        {error && <p role="alert" className="mt-2 text-sm font-semibold text-on-navy-red">{error.message}</p>}
+        {error && <p role="alert" className="mt-2 text-sm font-semibold text-on-secondary-alert">{error.message}</p>}
       </div>
       <div className="flex flex-col gap-2 max-md:flex-row max-md:flex-wrap md:w-52">
         {canUpload && (
-          <Button onClick={onUpload} disabled={state.locked} className="justify-center gap-1.5 max-md:flex-1">
+          <Button onClick={onUpload} disabled={state.locked} className={cn('justify-center gap-1.5 max-md:flex-1', 'bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover')}>
             <LineIcon name="upload" className="h-4 w-4" />{t.upload}
           </Button>
         )}
@@ -148,13 +148,13 @@ export function MonthCard({
               disabled={saving}
               onClick={() => void download('xlsx')}
               className={cn(
-                'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill bg-on-navy-line px-4 text-base font-bold',
-                'text-secondary-contrast hover:bg-secondary-hover disabled:opacity-40 max-md:flex-1 lg:min-h-9',
+                'inline-flex min-h-11 items-center justify-center gap-1.5 rounded-pill bg-secondary-hover px-4 text-base font-bold',
+                'text-secondary-contrast hover:bg-secondary-contrast/10 disabled:opacity-40 max-md:flex-1 lg:min-h-9',
               )}
             >
               <LineIcon name="download" className="h-4 w-4" />{t.downloadTemplate}
             </button>
-            <p className="text-center text-xs text-on-navy-muted max-md:w-full max-md:text-left">
+            <p className="text-center text-xs text-secondary-muted max-md:w-full max-md:text-left">
               {templateName}
               {' · '}
               <button type="button" onClick={() => void download('csv')} className="underline underline-offset-2">

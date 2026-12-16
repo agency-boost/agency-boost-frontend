@@ -55,7 +55,7 @@ const config: Config = {
           ink: token('amber-ink'),
         },
         /*
-         * **A KPM's two colours** (P19.6-T1 AC-1; ADR-0218 §6; `tokens.md`, *Brand tokens*): every brand use reads these,
+         * **A KPM's two colours** (P19.6-T1 AC-1; ADR-0218 §6; *Brand tokens*): every brand use reads these,
          * never `amber` or `navy`, which stay as the fixed palette their defaults point at (`styles/brand-sweep.spec.ts`).
          */
         primary: {
@@ -76,6 +76,22 @@ const config: Config = {
           muted: token('secondary-muted'),
           50: token('secondary-50'),
           100: token('secondary-100'),
+        },
+        /*
+         * **Words, status and lines on a secondary surface, and a primary button on one** (fix-brand-colors): a card
+         * filled `bg-secondary` writes these, never the fixed `on-navy-*`, which read only on navy.
+         */
+        'on-secondary': {
+          accent: token('on-secondary-accent'),
+          success: token('on-secondary-success'),
+          alert: token('on-secondary-alert'),
+          lavender: token('on-secondary-lavender'),
+          line: token('on-secondary-line'),
+        },
+        'action-on-secondary': {
+          DEFAULT: token('action-on-secondary'),
+          contrast: token('action-on-secondary-contrast'),
+          hover: token('action-on-secondary-hover'),
         },
         'focus-ring': token('focus-ring'),
         base: token('base'),
@@ -139,7 +155,7 @@ const config: Config = {
         // Travel (H-19). `DEFAULT` and `ink` merge into Tailwind's own teal scale, which no component
         // uses: `bg-teal`, `border-teal` and `text-teal-ink` are the calendar's.
         teal: { DEFAULT: token('teal'), ink: token('teal-ink') },
-        // The calendar's *Tugas* blue and a phone's today (P19.1-T3; UI-154; `tokens.md`, *November 2026 tokens*):
+        // The calendar's *Tugas* blue and a phone's today (P19.1-T3; UI-154; *November 2026 tokens*):
         // `bg-tugas`, `text-tugas-ink`, `border-tugas-edge`, `bg-today`, `text-today-ink`.
         tugas: { DEFAULT: token('tugas'), ink: token('tugas-ink'), edge: token('tugas-edge') },
         today: { DEFAULT: token('today'), ink: token('today-ink') },
@@ -150,7 +166,7 @@ const config: Config = {
         badge: { potensi: token('badge-potensi'), won: token('badge-won') },
         potensi: { DEFAULT: token('pill-potensi'), ink: token('pill-potensi-ink') },
         kandidat: { DEFAULT: token('avatar-kandidat'), ink: token('avatar-kandidat-ink') },
-        // P19.35 (UI-240 to UI-243 (24 Nov); `tokens.md`, *Gamification tokens*): a tier's card and medal, the flame by its
+        // P19.35 (UI-240 to UI-243 (24 Nov); *Gamification tokens*): a tier's card and medal, the flame by its
         // band, the strip's four states, and the podium's three places.
         tier: {
           bronze: { from: token('tier-bronze-from'), to: token('tier-bronze-to'), medal: token('tier-bronze-medal'), 'medal-dark': token('tier-bronze-medal-dark') },

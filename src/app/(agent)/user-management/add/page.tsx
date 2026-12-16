@@ -57,13 +57,13 @@ import {
 } from '@/lib/join';
 
 /**
- * Add new agents → Invite (`Overall.html:3574-3596`, `User_Management_Section.html:446-454`).
+ * Add new agents → Invite (the agent-app prototype at `:3574-3596`, the User Management prototype at `:446-454`).
  *
  * The prototype shows three tiles — link, leader code, QR — as if they were three things.
  * Its own copy says otherwise: *"any of the three registers your KPM and tags you to them
  * in one step"*. One code, three renderings, and all three are **copyable**: the prototype
  * has no control that creates one and none that withdraws one, and the only `Revoke`
- * anywhere in `prototype/` is for KPM Admin access.
+ * anywhere in the prototype is for KPM Admin access.
  *
  * We had built both, plus a use limit, an expiry and a list of spent codes — none of it
  * registered as a divergence, which by this project's own rule made it a defect. P3.2-T1
@@ -404,7 +404,7 @@ export default function AddAgentsPage() {
       subtitleOnTablet={false}
       // Hiding the tab is not gating the screen: the URL is typeable, and until now an
       // Agent who typed it got the whole thing, with only the API refusing the calls
-      // behind it. `route-registry.md` has listed this route as AB · AAB since Phase 3.
+      // behind it. The route registry has listed this route as AB · AAB since Phase 3.
       permission="member:search_untagged_pool"
     >
       <UserManagementTabs />
@@ -532,7 +532,7 @@ export default function AddAgentsPage() {
       </Card>
 
       {/* Hidden from anybody who cannot act on a team. The prototype hides this card for
-          an Agent alongside the Pending tab (`User_Management_Section.html:999`), and the
+          an Agent alongside the Pending tab (the User Management prototype at `:999`), and the
           reason it gives — that an Agent has no team — is not one we can rely on: OD-23
           makes leadership the graph, so an Agent may well have reports. What an Agent
           cannot do is change a role or remove somebody, and that is what this card is

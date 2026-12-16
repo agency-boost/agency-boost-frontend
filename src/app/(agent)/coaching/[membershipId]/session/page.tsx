@@ -6,7 +6,7 @@ import { SessionWorkspace } from '@/components/coaching-session';
 import { useQuery } from '@/lib/use-query';
 
 /**
- * A person's *Coaching Session* tab (`Overall.html:4167-4319`, P11-T8), where the roster's *Coaching
+ * A person's *Coaching Session* tab (the agent-app prototype at `:4167-4319`, P11-T8), where the roster's *Coaching
  * →* lands (`:10661`): the 1-on-1 itself — last week's items, the goal, the ratios, the last 7 days,
  * the leads, the tips and the next actions, kept as a draft until the leader finalizes it.
  *

@@ -3,7 +3,7 @@ import { cn } from '@/lib/cn';
 import type { SummaryTile } from '@/lib/summary-tiles';
 
 /**
- * The prototype's `.summary-strip` of `.summary-card`s (`Overall.html:105-109`), shared by Log
+ * The prototype's `.summary-strip` of `.summary-card`s (the agent-app prototype at `:105-109`), shared by Log
  * Activity and the Activity Dashboard as the prototype shares it. What goes in it is
  * `summaryTiles`' answer; this only draws it.
  *
@@ -15,7 +15,7 @@ import type { SummaryTile } from '@/lib/summary-tiles';
  * which clears no contrast floor on white; amber-deep clears 3:1 and so is a large-text colour.
  *
  * **The value is the ramp's KPI step, bold.** The prototype's 24px at 600 is not on the nine-step
- * scale (`tokens.md`), whose KPI value is `--text-2xl`, 20px. At 20px, 600 is not large text — axe
+ * scale, whose KPI value is `--text-2xl`, 20px. At 20px, 600 is not large text — axe
  * counts bold from 700 — and amber-deep on white is 4.34:1, short of the 4.5:1 normal text needs. At
  * 700 it is large text, and passes.
  *

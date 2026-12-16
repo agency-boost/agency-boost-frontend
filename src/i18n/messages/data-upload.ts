@@ -2,9 +2,9 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Data upload's own words** (P19.21-T1; `functional/production-ingest.md`, *As built — P19.21-T1*): the page as the
- * client drew it on 19 November (`revisions/2026-11-19/files/UI/mockups/data-upload-pengaturan-*-stopmotion-2026-11-19
- * .html`, frames 1–10) — *Pilih bulan*, the navy month card, the filters and the table, *Belum jadi anggota*, *Riwayat
+ * **Data upload's own words** (P19.21-T1; *As built — P19.21-T1*): the page as the
+ * client drew it on 19 November (its stop motion, frames 1–10) — *Pilih bulan*, the navy month card,
+ * the filters and the table, *Belum jadi anggota*, *Riwayat
  * unggah*, the *Unggah data* dialog and *Koreksi* — with the words `lib/production.ts` and `components/ytd-cell.tsx`
  * give a figure.
  *

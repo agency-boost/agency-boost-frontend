@@ -2,7 +2,7 @@
  * A balance ratio read as **each side's share of the two** (P13.1-T6).
  *
  * The API answers a `band` ratio with `share`, the first side's percent of both, beside the lean in
- * points (`metrics-and-definitions.md`, `SELLING_RECRUITMENT_BALANCE`). The client read the lean and the
+ * points (`SELLING_RECRUITMENT_BALANCE`). The client read the lean and the
  * prototype's `100% / 0% / 100%` ticks as ambiguous (2026-10-07): two selling and three recruiting is
  * *40% Selling · 60% Recruitment*, and that is how a balance is written now, on the agent's card and on
  * a coaching session's — **whole** (UI V1, UI-080; until then to its tenth, ADR-0174 §2, parity I-501), its status

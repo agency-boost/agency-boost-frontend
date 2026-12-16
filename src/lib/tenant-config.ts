@@ -1001,7 +1001,7 @@ export interface EffectiveScript {
  * What an agent is actually served — the office's words only once approved.
  *
  * The return type is **named** rather than written inline: `api<…>` with a nested generic is
- * invisible to `check-api-consumers.py`, which reported this endpoint orphaned while the screen
+ * invisible to the API consumer gate, which reported this endpoint orphaned while the screen
  * was calling it. A contract with a name is the better code either way.
  */
 export const readEffectiveScript = (productId: string) =>

@@ -2,14 +2,14 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The Product Catalog and its drawer** (P18.10-T4, field selling; `functional/sales-tools.md`, *The module's own
+ * **The Product Catalog and its drawer** (P18.10-T4, field selling; *The module's own
  * strings*): `/product-catalog` — its line, the search, the category pills and the channel toggle, a section's count, a
  * card's tags, the empty and failing states — and a product's drawer, `/product-catalog/[productCode]`, with its
  * *Details*, *Attack Plan* and *Documents*; the words a product's script is framed with on both Sales tools screens
  * (`product-script.tsx`); the tab row over the two screens (`sales-tools-tabs.tsx`); and `lib/product-catalog.ts`'
  * words for a product — its channel, its count.
  *
- * **English is the source** of the keys, the prototype's words verbatim (`Overall.html:3872-3883`, `:10116-10394`; D-copy)
+ * **English is the source** of the keys, the prototype's words verbatim (the agent-app prototype at `:3872-3883`, `:10116-10394`; D-copy)
  * and the module's own Fills; the Indonesian is the approved glossary's (OD-237; §B.0's voice), with what it lacked in
  * the glossary for approval's §B.10 — *etalase* for the shelf, *nasabah* for the customer, *Tidak dijual lagi* for a
  * product in run-off. **Kept English** (§A): the titles, the tabs (*Sales Attack Plan*, *Product Catalog*, *Details*,

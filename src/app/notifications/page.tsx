@@ -19,7 +19,7 @@ import { useMediaQuery } from '@/lib/use-media-query';
  * Your notifications.
  *
  * **No prototype counterpart** — none of the fourteen files has a notifications surface,
- * even though `Overall.html` fires toasts. Registered as a Fill, and designed in the
+ * even though the agent-app prototype fires toasts. Registered as a Fill, and designed in the
  * prototype's idiom: the same shell, the same card and empty-state vocabulary.
  *
  * **`RoleShell`, not `AgentShell`.** Everybody has an inbox, so this route belongs to no

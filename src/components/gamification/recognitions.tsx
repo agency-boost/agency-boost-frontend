@@ -35,17 +35,17 @@ export function BintangKpm({ data, wide = false, className }: { data: Recognitio
             <li
               key={code}
               data-recognition={code}
-              className="flex min-w-0 flex-col items-center rounded-2xl bg-gradient-to-b from-secondary to-secondary-hover px-2 pb-3 pt-2.5 text-center text-card"
+              className="flex min-w-0 flex-col items-center rounded-2xl bg-gradient-to-b from-secondary to-secondary-hover px-2 pb-3 pt-2.5 text-center text-secondary-contrast"
             >
-              <span className="flex min-h-[26px] items-center text-2xs font-bold leading-tight text-on-navy-orange">{t.recognition[code]}</span>
+              <span className="flex min-h-[26px] items-center text-2xs font-bold leading-tight text-on-secondary-accent">{t.recognition[code]}</span>
               {r?.winner ? (
                 <>
-                  <GameAvatar person={r.winner} size={42} onNavy className="my-1.5 ring-2 ring-on-navy-orange" />
+                  <GameAvatar person={r.winner} size={42} onNavy className="my-1.5 ring-2 ring-on-secondary-accent" />
                   <span className="min-h-[28px] w-full text-2xs leading-tight"><GameName person={r.winner} clamp onNavy /></span>
                   <b className="mt-1 text-row font-extrabold">{t.value[code]({ n: r.value })}</b>
                 </>
               ) : (
-                <span className="my-auto py-6 text-sm text-on-navy-muted">{t.nobodyYet}</span>
+                <span className="my-auto py-6 text-sm text-secondary-muted">{t.nobodyYet}</span>
               )}
             </li>
           );
@@ -84,17 +84,17 @@ export function NaikTierCard({ data, className }: { data: Recognitions; classNam
         )}
       </div>
       {people.length === 0 ? (
-        <p className="rounded-2xl bg-gradient-to-b from-secondary to-secondary-hover px-3 py-4 text-center text-base text-on-navy-muted">{t.naikEmpty}</p>
+        <p className="rounded-2xl bg-gradient-to-b from-secondary to-secondary-hover px-3 py-4 text-center text-base text-secondary-muted">{t.naikEmpty}</p>
       ) : (
         <ul className="grid grid-cols-4 gap-1.5 rounded-2xl bg-gradient-to-b from-secondary to-secondary-hover px-2.5 py-3">
           {people.slice(0, NAIK_TIER_PREVIEW).map((p) => (
             <li key={p.membershipId} data-raised={p.tier.code} className="flex min-w-0 flex-col items-center text-center">
               <span className="relative">
-                <GameAvatar person={p} size={40} onNavy className="ring-2 ring-on-navy-orange" />
+                <GameAvatar person={p} size={40} onNavy className="ring-2 ring-on-secondary-accent" />
                 <span className="absolute -bottom-1 -right-1.5 flex"><TierMedal tier={p.tier.code} size={20} /></span>
               </span>
-              <span className="mt-1.5 min-h-[25px] w-full text-2xs leading-tight text-card"><GameName person={p} clamp onNavy /></span>
-              <span className="text-2xs font-bold text-on-navy-orange">{p.tier.name}</span>
+              <span className="mt-1.5 min-h-[25px] w-full text-2xs leading-tight text-secondary-contrast"><GameName person={p} clamp onNavy /></span>
+              <span className="text-2xs font-bold text-on-secondary-accent">{p.tier.name}</span>
             </li>
           ))}
         </ul>

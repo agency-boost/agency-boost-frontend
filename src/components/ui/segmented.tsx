@@ -15,7 +15,7 @@ export interface SegmentedTab {
 /**
  * Two or three ways of doing the same thing, side by side, one of them on.
  *
- * The prototype's `.segmented` (`Overall.html:644-649`, markup `:2865-2868`): a full-width track on
+ * The prototype's `.segmented` (the agent-app prototype at `:644-649`, markup `:2865-2868`): a full-width track on
  * `--warm-base` with a 3px inset, and the active segment a navy pill. It declares `role="tablist"`
  * itself, which is the right choice and more than the markup delivers — its buttons are not reachable
  * by arrow key and nothing names the panel they control.

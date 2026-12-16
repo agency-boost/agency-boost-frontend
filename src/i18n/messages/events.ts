@@ -2,12 +2,12 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The agents' *Event List*, in words** (P18.10-T4, events, campaigns and the calendar; `functional/events.md`, *The
+ * **The agents' *Event List*, in words** (P18.10-T4, events, campaigns and the calendar; *The
  * module's own strings*): the page's title and line, the filter, the three sections and their empty lines, a card — its
  * audience line, its pill and *Join* — the event's modal with its RSVP, and a past event's block: the feedback form,
  * the didn't-join block and the thanks; the toasts and the two refusals the screen words itself (`lib/events.ts`).
  *
- * **English is the source**: the prototype's words where it draws them (`Overall.html:3423-3448`, `:8425-8771`), ours
+ * **English is the source**: the prototype's words where it draws them (the agent-app prototype at `:3423-3448`, `:8425-8771`), ours
  * where it does not. The Indonesian is the approved glossary's — *Ikut · Belum ikut · Akan datang · Sudah lewat* (§B.3),
  * *Ikut* for *Join* and *Kirim feedback* (§B.1; *Feedback*, not *Masukan*, since UI V1, UI-108) — with what it lacked proposed in the glossary for approval's §B.10.
  * **Kept** (§A): the title, *event* (§A.6, *Event created ✓ → Event dibuat ✓*), *KPM*, *leader*, and the issuer's
@@ -114,7 +114,7 @@ const en = {
   notFoundHint: 'It may have been archived, or it isn’t one you were invited to.',
   backToEvents: 'Back to events',
   opensInNewTab: 'opens in a new tab',
-  /** The two refusals the screen words itself (`functional/events.md`); any other is the server's sentence. */
+  /** The two refusals the screen words itself; any other is the server's sentence. */
   refusals: {
     EVENT_RSVP_CLOSED: 'This event has already ended.',
     EVENT_NOT_ENDED: 'This event hasn’t ended yet.',

@@ -2,13 +2,13 @@ import { defineMessages } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The Financial Needs Analysis** (P19.39; ADR-0298; `functional/financial-needs-analysis.md`): *Mau mulai dari mana?*,
+ * **The Financial Needs Analysis** (P19.39; ADR-0298): *Mau mulai dari mana?*,
  * ① *Klien*, ② *Pertanyaan* (one scrolling screen, OD-495), ③ *Hasil* — the header with the ladder, *Temuan*, *Sudah
  * baik*, *Alur uang · sekarang vs ideal*, *Strategi personal finance*, *Langkah berikutnya*, *Kalkulator alokasi* — the
  * sheets, *PDF · Bagikan · Simpan di lead*, and the Super Admin's patokan. The lead card's pill is `fna-pill.ts`'s.
  *
  * **The Indonesian is the 26 Nov package's, verbatim** (R8 with every *Update 27 Nov*; the stop motion
- * `2-fna-stopmotion-2026-11-26.html`). **"Financial Needs Analysis" is always written in full** (ADR-0290 §6) — kept.
+ * the 26 November fna stop motion). **"Financial Needs Analysis" is always written in full** (ADR-0290 §6) — kept.
  * *Foundation · Growth · Freedom*, *Tangga* and *jt* are kept in both languages (glossary). **A message never writes a
  * figure**: the caller passes each amount written (`useFnaFigures`).
  */

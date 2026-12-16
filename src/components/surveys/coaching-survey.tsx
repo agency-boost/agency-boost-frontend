@@ -13,7 +13,7 @@ import { useSurveyWords } from './survey-words';
 type KnownBlock = 'SALES' | 'RECRUIT' | 'ACTIVATION' | 'UNIT' | 'COACHING';
 
 /**
- * **The coaching *Survei* tab** (P19.5-T4; ADR-0216 §7; B2, B4; `coaching-survey-results-2026-11-02.html`, `vSurvei`).
+ * **The coaching *Survei* tab** (P19.5-T4; ADR-0216 §7; B2, B4; the 2 November coaching survey results mockup, `vSurvei`).
  *
  * - **The bar**: *Waktu* · *Masa kerja* · *Usia · Gen*, from the member list, then ***Item bermasalah*** with one count
  *   per section — red with a count, green at none.

@@ -21,7 +21,7 @@ import {
 } from '@/lib/training';
 
 /**
- * **The learner's training** (`/training`, `/training/[categoryCode]`; `Overall.html:3708-3732`, logic
+ * **The learner's training** (`/training`, `/training/[categoryCode]`; the agent-app prototype at `:3708-3732`, logic
  * `:7768-7810`, `:7857-7897`; P18.2-T1 AC-4; redrawn by Phase 18.11 T10 after the UI V1 report, UI-063 to UI-066,
  * UI-071).
  *

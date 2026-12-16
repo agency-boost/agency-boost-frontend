@@ -124,7 +124,7 @@ export function SidebarUserMenu({
         {!compact && (
           <>
             <span className="min-w-0 flex-1">
-              {/* P19.17-T3 (`DESIGN-RULES.md`, *Names*; `sidebar-icons-laptop`): a person's name in capitals. */}
+              {/* P19.17-T3 (the design rules, *Names*; `sidebar-icons-laptop`): a person's name in capitals. */}
               <span className="block truncate text-md font-semibold uppercase text-secondary-contrast">{user.name}</span>
               {/* The profile line (ADR-0159 §5): one line, truncated, the whole of it on hover. */}
               <span className="block truncate text-xs text-secondary-contrast/55" title={user.role}>{user.role}</span>

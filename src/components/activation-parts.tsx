@@ -20,7 +20,7 @@ import { cn } from '@/lib/cn';
 import { formatOfficeDay, formatPercent, OFFICE_TIME_ZONE } from '@/lib/format';
 
 /**
- * The parts the hire's page and the leader's detail share (`Overall.html:3270-3414`): the progress card
+ * The parts the hire's page and the leader's detail share (the agent-app prototype at `:3270-3414`): the progress card
  * with its two tiles, its bar and its table; the numbered aspect cards; the *Auto* chip and the
  * attribution marker; and the date field both write through. One component per part, so the two pages
  * cannot draw the same thing two ways — the prototype draws them twice, with `act-` and `nh-` ids.

@@ -15,7 +15,7 @@ vi.mock('next/navigation', () => ({
 
 /**
  * **P19.43-T2, T3 — the lead card's three rows, its document icon and the sheet of both tools** (ADR-0303 §2, §3, §5;
- * §4.1–§4.4 and *Done when* (2 Dec); `leads-fna-proposal-2026-12-02.html`): MICHAEL's card three rows; SALIM (no
+ * §4.1–§4.4 and *Done when* (2 Dec); the 2 December leads fna proposal mockup): MICHAEL's card three rows; SALIM (no
  * analysis, no proposal) WhatsApp only; the icon opening the sheet with both sections; a lead with only one of the two
  * the empty line and the *+* for the other; the lead sheet's top unchanged, the two sections above *Riwayat*, whose lines
  * say each save and send. **None of it on a downline's lead**: the server sends neither there (decision 4).

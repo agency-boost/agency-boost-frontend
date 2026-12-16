@@ -11,7 +11,7 @@
  */
 
 /**
- * *Coaching →* opens the person on their *Coaching Session* tab (`Overall.html:10661`). **`from`**, an address of this
+ * *Coaching →* opens the person on their *Coaching Session* tab (the agent-app prototype at `:10661`). **`from`**, an address of this
  * app, is where the header's *‹* goes back to (UI-029: *‹ goes back to where the leader came from*) — `/new-hires` from
  * New Hires' rows; without it, `/coaching`.
  */

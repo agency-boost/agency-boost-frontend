@@ -131,7 +131,7 @@ function Kpms({ data, t, add, onChanged, created }: {
           [t.tiles.kpm, n(data.overall.kpms), 'text-primary'],
           [t.tiles.companies, n(data.overall.companies), 'text-primary'],
           [t.tiles.members, n(members), 'text-primary'],
-          [t.tiles.action, n(actionCount), 'text-on-navy-red'],
+          [t.tiles.action, n(actionCount), 'text-on-secondary-alert'],
         ] as const).map(([label, value, tone]) => (
           <div key={label} className="min-w-0">
             <dt className="text-sm font-semibold">{label}</dt>

@@ -201,7 +201,8 @@ describe('P18.10-T4 Personal Summary in Indonesian', () => {
 
     expect(await within(ratios).findByText('Selling success rate')).toBeInTheDocument();
     expect(ratios).toHaveTextContent('9%');
-    expect(ratios).toHaveTextContent('Leads per activityTarget 0,300,38');
+    // The ▲ before a met figure (fix-brand-colors PR 3) is read with it.
+    expect(ratios).toHaveTextContent('Leads per activityTarget 0,30▲0,38');
     noEnglishLeft();
   });
 

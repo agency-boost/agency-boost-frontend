@@ -24,7 +24,7 @@ describe('the roster’s words (P11-T6)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it('P11-T6 AC-3 words Last 1:1 as the prototype does: none, today, one day, many days', () => {
-    // `Overall.html:10619-10623`, verbatim, singular at one.
+    // The agent-app prototype at `:10619-10623`, verbatim, singular at one.
     expect(lastOneOnOneText(null)).toBe('No 1:1 yet');
     expect(lastOneOnOneText(last(0))).toBe('Today');
     expect(lastOneOnOneText(last(1))).toBe('1 day ago');
@@ -156,7 +156,7 @@ describe('the session’s calls and words (P11-T8)', () => {
   });
 
   it('P11-T8 AC-1 words a history row as the prototype does, singular at one', () => {
-    // `Overall.html:10688-10690`: *3 action items · 1 completed*.
+    // The agent-app prototype at `:10688-10690`: *3 action items · 1 completed*.
     expect(pastSessionSummary({ actionItemCount: 3, completedCount: 1 })).toBe('3 action items · 1 completed');
     expect(pastSessionSummary({ actionItemCount: 1, completedCount: 0 })).toBe('1 action item · 0 completed');
   });
@@ -168,7 +168,7 @@ describe('the session’s calls and words (P11-T8)', () => {
     ['UNDATED_ACTION_ITEM', {}, 'Every action item needs a date before finalizing.'],
     ['LEAD_THIS_MONTH_UNDATED', { leadName: 'Alvin Sanjaya' }, 'Alvin Sanjaya is tagged "this month" but has no next action date set — add one before finalizing.'],
     ['LEAD_THIS_MONTH_UNDATED', {}, 'A lead is tagged "this month" but has no next action date set — add one before finalizing.'],
-  ])('P11-T8 AC-10 says %s in the prototype’s sentence (`Overall.html:11111-11117`)', (rule, extra, sentence) => {
+  ])('P11-T8 AC-10 says %s in the prototype’s sentence (the agent-app prototype at `:11111-11117`)', (rule, extra, sentence) => {
     expect(finalizeRefusal({ rule, ...extra })).toBe(sentence);
   });
 
@@ -238,7 +238,7 @@ describe('Leader Notes’ calls and words (P11-T9)', () => {
   });
 
   it('P11-T9 AC-1 tags the server’s stage, or Not yet at the most junior one by seniority', () => {
-    // `Overall.html:4349`, `:11221`.
+    // The agent-app prototype at `:4349`, `:11221`.
     expect(capabilityTag(catalog(), 'SENIOR')).toBe('Current: senior');
     expect(capabilityTag(catalog(), null)).toBe('Not yet at junior');
     // The most junior active one; an archived junior is passed over while another is active.
@@ -262,7 +262,7 @@ describe('Leader Notes’ calls and words (P11-T9)', () => {
   });
 
   it('P11-T9 AC-2 says a downline section does not apply, in the person’s pronoun, from their downline counts', () => {
-    // `Overall.html:4366`, `:4371`.
+    // The agent-app prototype at `:4366`, `:4371`.
     const agents = grid('DEVELOPING_DOWNLINE_AGENT', 3, [], { requiresDownline: true });
     const leaders = grid('DEVELOPING_DOWNLINE_LEADER', 4, [], { requiresDownline: true });
     const selling = grid('PERSONAL_SELLING', 1, []);

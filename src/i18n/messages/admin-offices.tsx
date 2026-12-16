@@ -3,7 +3,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The Super Admin's offices** (P18.10-T6; `functional/tenant-provisioning.md`, *The module's own strings*): *All KPMs*
+ * **The Super Admin's offices** (P18.10-T6; *The module's own strings*): *All KPMs*
  * (`/admin/tenants`) with *Edit subscription* (`components/subscription-dialog.tsx`), *New office*
  * (`/admin/tenants/new`), an office's page with its *Profile*, *Owner*, *People* and *Lifecycle* cards
  * (`/admin/tenants/[kpmId]`), *Assign owner* · *Transfer owner* (`…/owner`), and *KPM Owners & Admins*

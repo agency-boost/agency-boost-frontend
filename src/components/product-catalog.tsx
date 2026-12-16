@@ -42,7 +42,7 @@ const CHANNEL_TAG: Record<ProductChannel, string> = {
 };
 
 /**
- * The tags above a product's name: its channel, and *In run-off* where it is (`Overall.html:10174-10178`).
+ * The tags above a product's name: its channel, and *In run-off* where it is (the agent-app prototype at `:10174-10178`).
  * A `<span>`, never a `<div>`: it sits inside the card's `<button>`, whose content is phrasing content only.
  */
 export function ProductTags({ channel, runOff, currencies }: {
@@ -63,7 +63,7 @@ export function ProductTags({ channel, runOff, currencies }: {
 }
 
 /**
- * **The Product Catalog** (`/product-catalog`, `Overall.html:3872-3883`, logic `:10116-10186`; P14-T7): the
+ * **The Product Catalog** (`/product-catalog`, the agent-app prototype at `:3872-3883`, logic `:10116-10186`; P14-T7): the
  * office's shelf — every product it keeps on, in the company's order, under its display names — by
  * category, filtered by category and channel.
  *

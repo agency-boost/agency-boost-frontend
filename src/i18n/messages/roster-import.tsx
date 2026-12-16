@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Import people** — `/people/import` (P19.20-T5; ADR-0273 §6; `functional/tenant-provisioning.md`, *Filling an office
+ * **Import people** — `/people/import` (P19.20-T5; ADR-0273 §6; *Filling an office
  * from a spreadsheet*): the navy card, *Lihat kolom*, *Unggah anggota* with its tiles and its rows to fix or fill, *Simpan
  * semua*, *Struktur saat ini* and *Riwayat unggah* (`components/roster-import.tsx`).
  *

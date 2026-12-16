@@ -477,7 +477,7 @@ describe('the Personal Summary — the ratio card (P10-T5; UI-053)', () => {
 
     expect(ratiosCard).toHaveAttribute('data-ratio-card');
     expect(await within(ratiosCard).findByText('Selling success rate')).toBeInTheDocument();
-    expect(ratiosCard.querySelector('[data-ratio="SELLING_SUCCESS_RATE"]')).toHaveTextContent('Selling success rateTarget 15%9%');
+    expect(ratiosCard.querySelector('[data-ratio="SELLING_SUCCESS_RATE"]')).toHaveTextContent('Selling success rateTarget 15%▼9%');
     expect(ratiosCard.querySelector('[data-ratio="LEADS_PER_ACTIVITY"]')).toHaveTextContent('0.38');
     expect(ratiosCard.querySelector('[data-ratio="MEETING_PER_APPROACH"] [data-status]')).toHaveAttribute('data-status', 'none');
     // No pills or verdict words — *–* is heard as *Not enough data* — and no heading outside the card (UI-053).
@@ -1113,7 +1113,7 @@ describe('the Personal Summary — provenance is a marker, not a sentence (P10.1
 });
 
 /*
- * *Campaign yang Anda kejar* (`Overall.html:3225-3232`, `:6221-6253`; P18.2-T7 AC-6; UI-006, UI-050, UI-057).
+ * *Campaign yang Anda kejar* (the agent-app prototype at `:3225-3232`, `:6221-6253`; P18.2-T7 AC-6; UI-006, UI-050, UI-057).
  */
 describe('Campaigns you’re chasing (P18.2-T7 AC-6; UI-050)', () => {
   afterEach(() => vi.unstubAllGlobals());

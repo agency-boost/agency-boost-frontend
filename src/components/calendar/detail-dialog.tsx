@@ -38,7 +38,7 @@ const ANSWER_PILL: Record<Answer, { name: 'accepted' | 'declined' | 'noAnswer'; 
 };
 
 /**
- * The detail dialog (`Calendar_Section.html:422-449`, `:817-853`; P12-T2 AC-7, AC-9; P12-T4 AC-5,
+ * The detail dialog (the Calendar prototype at `:422-449`, `:817-853`; P12-T2 AC-7, AC-9; P12-T4 AC-5,
  * AC-6; P12-T6 AC-1).
  *
  * The prototype's, verbatim: the badge, the title, *When*, *Location / notes* or *—*, *Invitees* or

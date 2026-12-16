@@ -31,7 +31,7 @@ function useEventDate(): (day: string) => string {
   return (day) => `${formatWeekday(day, language)}, ${formatCalendarDay(day, language)}`;
 }
 
-/** *Hari ini* · *Besok* · *n hari lagi*, a capital first letter (`DATA-DEFINITIONS.md`, *Dates and numbers*). */
+/** *Hari ini* · *Besok* · *n hari lagi*, a capital first letter (the 19 November data definitions, *Dates and numbers*). */
 function useDaysWord(): (days: number) => string {
   const t = useMessages(eventAnalyticsMessages);
   const figure = useFigureText();

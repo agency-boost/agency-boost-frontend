@@ -23,7 +23,7 @@ import { resendVerification } from '@/lib/sessions';
  * to send. Absent `emailVerified` reads as verified, so a session from an API that does not say is never nagged.
  *
  * **One muted line** in the page's own column: no fill, small muted text at its normal weight, the link underlined in
- * the same muted ink — still 44px tall below 1024px, where it is a thumb's target (`prototype-parity.md`, P19-T1, and
+ * the same muted ink — still 44px tall below 1024px, where it is a thumb's target (the parity register, P19-T1, and
  * P19.12-T2's row).
  */
 export function VerifyEmailBanner() {

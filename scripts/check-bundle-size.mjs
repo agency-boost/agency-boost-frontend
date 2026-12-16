@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Enforce the First Load JS budget from docs/02-specs/nfr/performance-and-scale.md.
+ * Enforce the First Load JS budget.
  *
  * "First Load JS" is Next's own figure: the *gzipped* size of the *shared* chunks a
  * visitor actually downloads on first paint. It is not the size of .next/static/chunks,
@@ -66,8 +66,8 @@ console.log(`Budget:                     ${BUDGET_KB} kB  — ${verdict}`);
 if (measured > BUDGET_KB) {
   console.error(
     `::error::First Load JS is ${measured.toFixed(1)} kB against a ${BUDGET_KB} kB budget. ` +
-      `The agent's daily loop runs on a mid-range Android over 4G — see ` +
-      `docs/02-specs/nfr/performance-and-scale.md before raising this.`,
+      `The agent's daily loop runs on a mid-range Android over 4G — ` +
+      `weigh that before raising this.`,
   );
   process.exit(1);
 }

@@ -55,7 +55,7 @@ const LeadSheet = dynamic(() => import('@/components/lead-sheet').then((m) => m.
 const ReopenDialog = dynamic(() => import('@/components/coaching-reopen-dialog').then((m) => m.ReopenDialog), { ssr: false });
 
 /**
- * A coachee's *Coaching Session* tab (`Overall.html:4167-4319`, logic `:10666-11187`; P11-T8): the
+ * A coachee's *Coaching Session* tab (the agent-app prototype at `:4167-4319`, logic `:10666-11187`; P11-T8): the
  * 1-on-1 itself, inside the person shell.
  *
  * **UI V1 (UI-032, UI-060, UI-061, UI-062, UI-081): the page is a 1-on-1 script** — review (last week), look (the goal,
@@ -81,7 +81,7 @@ const ReopenDialog = dynamic(() => import('@/components/coaching-reopen-dialog')
  * read about the person — no goal, no ratios, no leads — until a session is open, because each of those reads is
  * audited (roles §3.5) and the pre-start state shows none of them.
  *
- * **The draft is the server's record, saved as it is edited** (`functional/coaching.md`, *The
+ * **The draft is the server's record, saved as it is edited** (*The
  * draft*): each change to last week's ticks and dates, the action items and the tips sends the whole
  * editable state with the version it was read at, one save at a time. A save another device has moved
  * past is refused with `VERSION_CONFLICT`; the screen reads the session again and says so in one line.
@@ -92,7 +92,7 @@ const ReopenDialog = dynamic(() => import('@/components/coaching-reopen-dialog')
  * reads — the Summary, the ratios, the last 7 days, the leads — go out beside the session's own.
  *
  * **What it opens on** is the server's `current`, unless the address names a session (`?session=`):
- * the correction the archive's *Edit again* started (`functional/coaching.md`, *Reopen*; parity L-64).
+ * the correction the archive's *Edit again* started (*Reopen*; parity L-64).
  *
  * Coaching's own strings use none of ADR-0084's six words, and none names a phase, an id or a code. They are the
  * catalogue's (`messages/coaching-session.tsx`, P18.10-T4), in the reader's language; every figure is written in
@@ -725,7 +725,7 @@ function AgreementSkeleton({ className }: { className?: string }) {
  */
 
 /**
- * *Tindakan minggu lalu* (`Overall.html:4186-4189`, `:10717-10734`; UI-061): the items of the coachee's latest finalized
+ * *Tindakan minggu lalu* (the agent-app prototype at `:4186-4189`, `:10717-10734`; UI-061): the items of the coachee's latest finalized
  * session, whoever led it, each **the compact action row with a checkbox** — the date (changeable while the session is
  * open), the words, the lead after a person icon. **Ticking one writes the tick on this session** — the session it came
  * from is frozen (P11-T5 AC-2). Each row says its save under it (P18.7-T1 AC-5). Not drawn for a coachee with no
@@ -777,7 +777,7 @@ function LastWeekCard({
  */
 
 /**
- * *Goal* (`Overall.html:4192-4214`; ADR-0075, contradiction #1; UI-062: **two tiles side by side**, *Bulan ini* and
+ * *Goal* (the agent-app prototype at `:4192-4214`; ADR-0075, contradiction #1; UI-062: **two tiles side by side**, *Bulan ini* and
  * *Tahun ini*): what was produced, over the target, the percentage — whole (UI-080) — and the bar, **each the figure the
  * Summary shows for the same period**, from the coachee's `GET /summary?for=`, *Belum diunggah* included.
  *
@@ -993,7 +993,7 @@ function GoalTile({
  */
 
 /**
- * *Aktivitas* · *7 hari terakhir* (`Overall.html:4221-4254`, contradiction #6; UI-062): **the coachee's saved week
+ * *Aktivitas* · *7 hari terakhir* (the agent-app prototype at `:4221-4254`, contradiction #6; UI-062): **the coachee's saved week
  * against pro-rated targets** as three small tiles and the sections' one line (`ActivityTilesCard`). Read again after
  * the annual target is saved (`refresh`): the pro-rated targets are this month's, and this month's follows the goal.
  */
@@ -1028,7 +1028,7 @@ function ActivityCard({ coachee, refresh, className }: { coachee: Coachee; refre
  */
 
 /**
- * The round *+* in a card's head (`Overall.html:4290`, `:4298`) — the primary button made round: it adds, and an
+ * The round *+* in a card's head (the agent-app prototype at `:4290`, `:4298`) — the primary button made round: it adds, and an
  * action is amber (ADR-0137), its words navy (parity I-542).
  */
 function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
@@ -1071,7 +1071,7 @@ function useFocusNew() {
 const EDITOR = 'min-h-0 w-full px-0 py-0 text-md leading-snug text-ink';
 
 /**
- * *Tips coaching* (`Overall.html:4287-4293`, `:11011-11038`): *+* adds a blank row and focuses it, *Tulis tipsnya…*,
+ * *Tips coaching* (the agent-app prototype at `:4287-4293`, `:11011-11038`): *+* adds a blank row and focuses it, *Tulis tipsnya…*,
  * *✕*. No categories (ADR-0083). Each row numbered, its words typed in place, saved when left.
  */
 function TipsCard({ draft, locked, className }: { draft: SessionDraft; locked: boolean; className?: string }) {
@@ -1135,7 +1135,7 @@ function TipsCard({ draft, locked, className }: { draft: SessionDraft; locked: b
 }
 
 /**
- * *Tindakan berikutnya* (`Overall.html:4295-4301`, `:11040-11102`; UI-060, UI-061), in the compact action row.
+ * *Tindakan berikutnya* (the agent-app prototype at `:4295-4301`, `:11040-11102`; UI-060, UI-061), in the compact action row.
  *
  * - ***Dari leads*** with the ⚡ (D-25; its ⓘ says where they come from): each of the coachee's leads with a next action
  *   date, nearest first, its note or *Follow up with {name}*, the lead's name after it — and a link icon and › that open

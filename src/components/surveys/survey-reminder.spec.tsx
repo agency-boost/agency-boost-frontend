@@ -38,7 +38,7 @@ const pending = (over: Partial<SurveyPending> = {}): SurveyPending => ({
 
 const tabBar = () => document.querySelector<HTMLElement>('[data-tab-bar]')!;
 
-describe('P19.5-T4 the survey reminder (C-R1 to C-R10; survey-reminder-user-2026-11-03.html)', () => {
+describe('P19.5-T4 the survey reminder (C-R1 to C-R10; the 3 November survey reminder user mockup)', () => {
   beforeEach(() => {
     resetPending();
     route.path = '/home';

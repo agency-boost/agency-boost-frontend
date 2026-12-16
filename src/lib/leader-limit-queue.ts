@@ -2,8 +2,8 @@ import { api } from './api-client';
 import type { LeaderLimitRequestRow } from './leader-limit-requests';
 
 /*
- * **The queue's read and its change event, apart from the requests' client** (the bundle, 2026-11-06;
- * `performance-and-scale.md`): the shell counts the Super Admin's pending requests on every page
+ * **The queue's read and its change event, apart from the requests' client** (the bundle, 2026-11-06):
+ * the shell counts the Super Admin's pending requests on every page
  * (`useLeaderLimitPending`), and the rest of `leader-limit-requests.ts` — its asks, its decisions and their words — is
  * the console's. `leader-limit-requests.ts` re-exports both.
  */

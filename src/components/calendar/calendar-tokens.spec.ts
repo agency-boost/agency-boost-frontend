@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import config from '../../../tailwind.config';
 
 /**
- * **The calendar's *Tugas* blue and today's shade** (P19.1-T3 AC-5, AC-6; UI-154; `tokens.md`, *November 2026 tokens*):
+ * **The calendar's *Tugas* blue and today's shade** (P19.1-T3 AC-5, AC-6; UI-154; *November 2026 tokens*):
  * each class the calendar draws compiles from its own token — a class reading an undefined property renders nothing and
  * passes every jsdom test — `globals.css` holds the handover's values, and each pair clears its WCAG floor, computed
  * from those values rather than written down.

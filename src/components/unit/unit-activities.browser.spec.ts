@@ -8,7 +8,7 @@ import { ActivityTable } from './unit-activities';
 
 /**
  * **The activity table's two sticky columns, measured in a real browser** (P19.11-T6 AC-2; UX-5, the owner's screenshot
- * of 9 November, `revisions/2026-11-09-a/screenshots/05-sticky-column-leak.png`).
+ * of 9 November).
  *
  * The people scrolling sideways showed through a gap between *Aktivitas* and *Total*: below 1024px the table was laid out
  * by its content, so once the people overflowed the sticky columns shrank to their words while *Total* stayed pinned at

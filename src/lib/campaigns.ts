@@ -9,8 +9,8 @@ import {
 import { formatBenchmark, formatRatioForStatus, unitFor, type RatioDisplayUnit } from './ratio-format';
 
 /**
- * **Campaigns** (`docs/02-specs/functional/campaigns.md`, P18.2-T7 to T9): the shapes the field reads answer,
- * the calls that ask for them, and the words `Overall.html` draws them with — the list at `/campaigns`
+ * **Campaigns** (P18.2-T7 to T9): the shapes the field reads answer,
+ * the calls that ask for them, and the words the agent-app prototype draws them with — the list at `/campaigns`
  * (`:3664-3702`, logic `:7920-8243`), its dialog at `/campaigns/[campaignCode]` (`:8177-8228`), the
  * Summary's *Campaigns you're chasing* (`:3225-3232`, `:6221-6253`) and the coachee's chips (`:4121-4130`).
  *
@@ -187,7 +187,7 @@ export const campaignWordsIn = (language: Language = SOURCE_LANGUAGE) => message
 const EN = campaignWordsIn(SOURCE_LANGUAGE);
 const CHASING = messagesIn(campaignChasingMessages, SOURCE_LANGUAGE);
 
-/** The strings `Overall.html` draws, verbatim, in English. Those saying *KPM* go to the client with OD-39. */
+/** The strings the agent-app prototype draws, verbatim, in English. Those saying *KPM* go to the client with OD-39. */
 export const PROTOTYPE_COPY = {
   /**
    * The prototype's *Campaigns*, **the nav item's words since P18.7-T9 AC-2** (ADR-0167 §10, OD-205; UI-027, *menu

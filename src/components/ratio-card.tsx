@@ -15,11 +15,11 @@ import { formatBenchmark, formatRatioForStatus } from '@/lib/ratio-format';
  * **The ratio card: one component, one format, on every page** (UI V1, UI-053; O-3 *rows*; the owner, 30 Oct: *same as
  * Unit Activities*). Personal Summary, the Coaching Session, Activity › Ratio and the Unit Dashboard's Activities tab.
  *
- * - **A navy card** (the app's navy, O-1), 16px corners, 12px 14px of room. Its header is inside it — *Ratio · 30 hari
+ * - **A card in the KPM's secondary** (navy by default, O-1; fix-brand-colors PR 3: it follows the KPM's colour), 16px corners, 12px 14px of room. Its header is inside it — *Ratio · 30 hari
  *   terakhir* 14px/700, the section titles' size since the owner's review of 7 November (MOB UI-185) — with `headerRight`
  *   beside it for the Unit Dashboard's *Unit ⌄* picker (MOB UI-184).
  * - **The split bar**: the balance ratio (`comparison: 'band'`) as each side's share — *Selling 58%* on the accent,
- *   *Recruitment 42%* on lavender — the words inside the bar, 12px/600. **Navy words on the accent** (5.9:1) and white on
+ *   *Recruitment 42%* on lavender — the words inside the bar, 12px/600. **The action's words on the accent** (navy on the default amber, 5.9:1) and white on
  *   lavender (4.77:1), not the mockups' white on the accent (2.38:1, under AA): a word sitting on whichever side is under
  *   it takes that side's colour.
  * - **Every other ratio is a row**, every time, in the order the office set: its name as the office named it (never
@@ -79,11 +79,11 @@ export function RatioCard({
     <section
       aria-labelledby={titleId}
       data-ratio-card=""
-      className={cn('rounded-lg bg-navy px-3.5 py-3 text-white', className)}
+      className={cn('rounded-lg bg-secondary px-3.5 py-3 text-secondary-contrast', className)}
     >
       <div className="mb-1 flex min-h-8 items-center gap-2">
-        {/* The section titles' one size, 14px / 700 (P19.8-T4 AC-8, MOB UI-185; ADR-0227 §4), white on the navy. */}
-        <Heading id={titleId} data-section-title="" className="min-w-0 flex-1 font-body text-md font-bold text-white">{t.ratio.title({ days })}</Heading>
+        {/* The section titles' one size, 14px / 700 (P19.8-T4 AC-8, MOB UI-185; ADR-0227 §4), in the secondary's words. */}
+        <Heading id={titleId} data-section-title="" className="min-w-0 flex-1 font-body text-md font-bold text-secondary-contrast">{t.ratio.title({ days })}</Heading>
         {headerRight}
       </div>
       {error ? (
@@ -91,12 +91,12 @@ export function RatioCard({
       ) : loading || ratios === null ? (
         <Skeleton label={t.ratio.working}>
           <div className="space-y-3 py-2">
-            <div className="h-6 rounded-md bg-white/10" />
-            {[0, 1, 2, 3].map((i) => <div key={i} className="h-10 rounded-md bg-white/[0.06]" />)}
+            <div className="h-6 rounded-md bg-secondary-contrast/10" />
+            {[0, 1, 2, 3].map((i) => <div key={i} className="h-10 rounded-md bg-secondary-contrast/[0.06]" />)}
           </div>
         </Skeleton>
       ) : ratios.length === 0 ? (
-        <p className="py-3 text-base text-on-navy-muted">{t.ratio.none}</p>
+        <p className="py-3 text-base text-secondary-muted">{t.ratio.none}</p>
       ) : (
         <>
           {balance && <SplitBar ratio={balance} />}
@@ -123,33 +123,35 @@ function SplitBar({ ratio }: { ratio: ActivityRatio }) {
   const share = ratio.value === null ? null : ratio.share;
   const split = share === null ? null : formatBalanceSplit(share, ratio.benchmark, ratio.status, figures);
   const firstWidth = share === null ? 0 : Math.min(100, Math.max(0, share));
-  // A word takes the colour of the side it sits on: navy on the accent, white on lavender.
-  const leftOnAccent = firstWidth > 0;
-  const rightOnAccent = firstWidth >= 100;
+  // A word takes the colour of the side it sits on: the action's words on the action colour, white on lavender. A word
+  // is about a quarter of the bar wide, so on a side narrower than that it sits on the other one — at 93 · 7 the right
+  // word is on the accent (fix-brand-colors PR 3: white there vanished on a white action colour, and read 2.38:1 on amber).
+  const leftOnAccent = firstWidth >= SIDE_FOR_A_WORD;
+  const rightOnAccent = firstWidth > 100 - SIDE_FOR_A_WORD;
   const said = split
     ? t.ratio.split({ first, firstShare: split.first, second, secondShare: split.second })
     : `${first} · ${second}: ${t.ratio.noData}`;
 
   return (
     <div className="pb-2.5 pt-1.5">
-      <p className="mb-1.5 text-base text-white">{ratio.label}</p>
+      <p className="mb-1.5 text-base text-secondary-contrast">{ratio.label}</p>
       <div
         role="img"
         aria-label={said}
         data-split-bar=""
-        className="relative flex h-6 overflow-hidden rounded-md bg-white/10 text-xs font-semibold"
+        className="relative flex h-6 overflow-hidden rounded-md bg-secondary-contrast/10 text-xs font-semibold"
       >
         {share !== null && (
           <>
-            <span className="h-full bg-amber" style={{ flexGrow: firstWidth, flexBasis: 0 }} />
+            <span className="h-full bg-action-on-secondary" style={{ flexGrow: firstWidth, flexBasis: 0 }} />
             <span className="h-full bg-lavender" style={{ flexGrow: 100 - firstWidth, flexBasis: 0 }} />
           </>
         )}
         <span aria-hidden="true" className="absolute inset-0 flex items-center justify-between px-2">
-          <span className={cn('truncate', share === null ? 'text-on-navy-lavender' : leftOnAccent ? 'text-navy' : 'text-white')}>
+          <span className={cn('truncate', share === null ? 'text-on-secondary-lavender' : leftOnAccent ? 'text-action-on-secondary-contrast' : 'text-white')}>
             {first} {split?.first ?? '–'}
           </span>
-          <span className={cn('truncate', share === null ? 'text-on-navy-lavender' : rightOnAccent ? 'text-navy' : 'text-white')}>
+          <span className={cn('truncate', share === null ? 'text-on-secondary-lavender' : rightOnAccent ? 'text-action-on-secondary-contrast' : 'text-white')}>
             {second} {split?.second ?? '–'}
           </span>
         </span>
@@ -158,16 +160,21 @@ function SplitBar({ ratio }: { ratio: ActivityRatio }) {
   );
 }
 
+/** How wide a side must be, in percent of the bar, for its own word to sit on it. */
+const SIDE_FOR_A_WORD = 25;
+
+const STATUS_ARROW = { success: '▲', alert: '▼' } as const;
+
 const VALUE_TONE: Record<ActivityRatio['status'], string> = {
-  success: 'text-on-navy-green',
-  alert: 'text-on-navy-red',
-  neutral: 'text-white',
+  success: 'text-on-secondary-success',
+  alert: 'text-on-secondary-alert',
+  neutral: 'text-secondary-contrast',
 };
 
 /**
  * One ratio: its name, *Target X* under it, its value on the right — and, with `explain`, a tap away from what it is. As a
  * **`tile`** from 768px (P19.18-T2 AC-3): the value on top and larger, the name bold, *Target X* under it, on its own lighter
- * navy; the same markup, in the same reading order, on a phone a row.
+ * shade of the secondary; the same markup, in the same reading order, on a phone a row.
  */
 function RatioRow({
   ratio, explain, tile = false,
@@ -181,8 +188,8 @@ function RatioRow({
   const line = (
     <>
       <div className={cn('min-w-0 flex-1', tile && 'md:w-full md:flex-none')}>
-        <p className={cn('text-base text-white', tile && 'md:font-semibold md:leading-snug')}>{ratio.label}</p>
-        <p className="mt-0.5 text-sm text-on-navy-muted">
+        <p className={cn('text-base text-secondary-contrast', tile && 'md:font-semibold md:leading-snug')}>{ratio.label}</p>
+        <p className="mt-0.5 text-sm text-secondary-muted">
           {t.ratio.target({ value: formatBenchmark(ratio.benchmark, ratio.displayUnit, figures, language) })}
         </p>
       </div>
@@ -190,14 +197,20 @@ function RatioRow({
         data-status={empty ? 'none' : ratio.status}
         className={cn('shrink-0 text-right text-[1.375rem] font-semibold tabular-nums leading-tight',
           tile && 'md:text-left md:text-[1.625rem] md:font-bold',
-          empty ? 'text-on-navy-lavender' : VALUE_TONE[ratio.status])}
+          empty ? 'text-on-secondary-lavender' : VALUE_TONE[ratio.status])}
       >
         {empty ? (
           <>
             <span aria-hidden="true">–</span>
             <span className="sr-only">{t.ratio.noData}</span>
           </>
-        ) : formatRatioForStatus(ratio.value, ratio.displayUnit, ratio.benchmark, ratio.status, figures, language)}
+        ) : (
+          <>
+            {/* fix-brand-colors: the status's arrow, so it reads where its green and red come out dull on a light secondary. */}
+            {ratio.status !== 'neutral' && <span aria-hidden="true" className="mr-1 text-[0.7em]">{STATUS_ARROW[ratio.status]}</span>}
+            {formatRatioForStatus(ratio.value, ratio.displayUnit, ratio.benchmark, ratio.status, figures, language)}
+          </>
+        )}
       </p>
     </>
   );
@@ -206,9 +219,9 @@ function RatioRow({
       <li
         data-ratio={ratio.code}
         className={cn(
-          'flex items-center gap-3 border-t border-on-navy-line py-2.5',
+          'flex items-center gap-3 border-t border-on-secondary-line py-2.5',
           // The tile, from 768px: the value above the words (the list's order reversed on screen, never in the DOM).
-          tile && 'md:flex-col-reverse md:items-start md:justify-end md:gap-1 md:rounded-[12px] md:border-t-0 md:bg-white/[0.06] md:px-3.5 md:py-3',
+          tile && 'md:flex-col-reverse md:items-start md:justify-end md:gap-1 md:rounded-[12px] md:border-t-0 md:bg-secondary-contrast/[0.06] md:px-3.5 md:py-3',
         )}
       >
         {line}
@@ -216,17 +229,17 @@ function RatioRow({
     );
   }
   return (
-    <li data-ratio={ratio.code} className="border-t border-on-navy-line">
+    <li data-ratio={ratio.code} className="border-t border-on-secondary-line">
       <button
         type="button"
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((was) => !was)}
-        className="flex min-h-11 w-full items-center gap-3 py-2.5 text-left hover:bg-white/[0.04]"
+        className="flex min-h-11 w-full items-center gap-3 py-2.5 text-left hover:bg-secondary-contrast/[0.04]"
       >
         {line}
       </button>
-      {open && <div id={panelId} className="pb-3 text-sm text-on-navy-muted">{explain(ratio)}</div>}
+      {open && <div id={panelId} className="pb-3 text-sm text-secondary-muted">{explain(ratio)}</div>}
     </li>
   );
 }

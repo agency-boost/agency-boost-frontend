@@ -5,7 +5,7 @@ import type { RatioDisplayUnit } from './ratio-format';
  * What an agent did, day by day (P6).
  *
  * The write path carries **no membership id**, and that is not an omission: no role may log on
- * another person's behalf (`roles-and-permissions.md` §3.5). The server's route has no such
+ * another person's behalf. The server's route has no such
  * parameter either, so there is nothing here that could grow one by accident.
  */
 

@@ -5,7 +5,7 @@ import { readActivityRatios, readActivitySummary } from './activity';
 /**
  * The coaching session's two activity reads (P11-T4, P11-T8): the coachee's ratios on their rung, and
  * their last 7 days against pro-rated targets. Each names its subject the way its route does — `for`
- * on the ratios, `membershipId` on the summary (`functional/coaching.md`, *Data contract*).
+ * on the ratios, `membershipId` on the summary (*Data contract*).
  */
 describe('a coachee’s activity reads (P11-T8 AC-5, AC-6)', () => {
   afterEach(() => vi.unstubAllGlobals());

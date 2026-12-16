@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 
 /**
  * The calendar's small shared pieces: the type colours, the avatar and the legend
- * (`Calendar_Section.html:90-93`, `:136-143`, `:168-172`, `:219-224`, `:309-315`).
+ * (the Calendar prototype at `:90-93`, `:136-143`, `:168-172`, `:219-224`, `:309-315`).
  *
  * **Every colour is a token** (H-19). The prototype's `--teal` is now `teal` in `globals.css`, and each
  * pair that failed contrast takes one that passes: today's number is amber-ink, the *Coaching* badge's

@@ -4,7 +4,7 @@ import { useMessages } from '@/i18n/language-provider';
 import { uiMessages } from '@/i18n/messages/ui';
 
 /**
- * The grab affordance on a reorderable row — the prototype's `⠿` (`KPM_Owner.html:1506`).
+ * The grab affordance on a reorderable row — the prototype's `⠿` (the KPM Owner prototype at `:1506`).
  *
  * **A real `<button>`, and the keyboard path.** The ↑↓ buttons that used to sit on every
  * row were the only way to reorder without a pointer; removing them for the drag handle

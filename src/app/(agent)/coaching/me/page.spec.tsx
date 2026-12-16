@@ -147,7 +147,7 @@ describe('/coaching/me, the reader’s own coaching (P11-T10 AC-4)', () => {
     expect(screen.getByText('Coached by Wilson Tanoto', { selector: 'p' })).toBeInTheDocument();
 
     const lastWeek = await card("Last week's action items");
-    // Who led last week's session, as the prototype tags it (`Overall.html:4463`).
+    // Who led last week's session, as the prototype tags it (the agent-app prototype at `:4463`).
     expect(within(lastWeek).getByText('From 17 Sep session · Dewi Kartika')).toBeInTheDocument();
     expect(within(lastWeek).getByRole('checkbox', { name: 'Review Q3 recruitment pitch with Dimas' })).toBeDisabled();
 

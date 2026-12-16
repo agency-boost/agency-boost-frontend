@@ -9,8 +9,7 @@ import { termMessages } from '@/i18n/messages/terms';
  *
  * **One source.** Every ⓘ beside one of these terms reads its words from here (`TermTip`, `TermText`), so a
  * definition is written once and a screen cannot word it its own way. Each line is the glossary's definition
- * (`docs/00-product/glossary.md`, the row named in `glossary`) shortened to one sentence a member can act on;
- * `terms.spec.ts` fails when a row it names is not in the glossary.
+ * (the row named in `glossary`, its *Term* column verbatim) shortened to one sentence a member can act on.
  *
  * **The ⓘ goes beside a term the first time it appears on a screen, and only there** — never beside a term the
  * screen already explains in place (*Joint Field Work with leader* needs none). For words the office or the

@@ -5,7 +5,7 @@ import { shellMessages } from '@/i18n/messages/shell';
 /**
  * **The unread count, as the bell and the title row's bell wear it** (P12.1-T2, P18.7-T12 AC-2; UI-004). Kept apart from
  * the bell's popover (`notification-bell.tsx`) because Home's title row draws the count too, and every page's header is
- * in its first load: a count needs none of the inbox (the bundle, 2026-11-06; `performance-and-scale.md`).
+ * in its first load: a count needs none of the inbox (the bundle, 2026-11-06).
  */
 
 /**

@@ -10,7 +10,7 @@ import { Toast, useToast } from '@/components/ui/toast';
 /**
  * A value with a copy button.
  *
- * Two things the prototype's version gets wrong (`Overall.html:8836-8845`), and neither
+ * Two things the prototype's version gets wrong (the agent-app prototype at `:8836-8845`), and neither
  * is cosmetic:
  *
  * - It shows a truncated string and copies a different, longer one. The truncation is
@@ -40,7 +40,7 @@ export function CopyableValue({
   copied: string;
   mono?: boolean;
   /**
-   * The button's own words. `User_Management_Section.html:447` and `:452` label them
+   * The button's own words. The User Management prototype at `:447` and `:452` label them
    * `Copy link` and `Copy code` rather than a bare `Copy`, and with three artefacts side
    * by side a bare one leaves three identical buttons for a screen reader to distinguish.
    */

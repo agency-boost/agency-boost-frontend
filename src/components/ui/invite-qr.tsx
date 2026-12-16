@@ -8,7 +8,7 @@ import { uiMessages } from '@/i18n/messages/ui';
  * The invite link as a QR, drawn from the same URL the link box shows.
  *
  * The prototype ships a **static placeholder** here — a 96×96 tile reading
- * `QR code preview`, with no image and no button (`User_Management_Section.html:454`).
+ * `QR code preview`, with no image and no button (the User Management prototype at `:454`).
  * Parity row I-16 called for drawing it rather than reproducing a control that does
  * nothing, and this does: the code encodes the invite URL and scans to it.
  *

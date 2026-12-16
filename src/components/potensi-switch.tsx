@@ -17,7 +17,7 @@ import { potensiBadgeOf, type Lead, type LeadType } from '@/lib/leads';
  *   and never a status option.
  * - **`small`, the leads table's *BULAN INI* cell** (AC-8): the same switch, small, with its label beside it.
  *
- * Its colours are tokens (`tokens.md`, *November 2026 tokens*): off `switch-off` with the `switch-off-edge` dashed border
+ * Its colours are tokens (*November 2026 tokens*): off `switch-off` with the `switch-off-edge` dashed border
  * and track — the stop-motion's paler border and track miss 3:1 (a *Fix*); on `navy`, the track `info`, the thumb white.
  */
 export function PotensiSwitch({
@@ -114,7 +114,7 @@ function Track({ checked, small = false }: { checked: boolean; small?: boolean }
  * top-right — **yellow ✓** while the lead is switched on this month and open, **green ✓** once that switched-on lead was
  * marked *Berhasil* this month, nothing when it is off. The card's height and layout do not move. The two discs differ
  * too little to be told apart by colour (1.4.1), so each is named, and its name is its tooltip; the yellow one's ✓ is
- * navy, a white one would miss 3:1 (a *Fix*, `tokens.md`).
+ * navy, a white one would miss 3:1 (a *Fix*).
  */
 export function PotensiBadge({ lead, className }: { lead: Pick<Lead, 'thisMonth' | 'closedThisMonth' | 'outcome'>; className?: string }) {
   const t = useMessages(leadsMessages).potensi;

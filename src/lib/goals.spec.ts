@@ -184,7 +184,7 @@ describe('P19.8-T5 the APE produced on Goal Settings (ADR-0230)', () => {
 
 /**
  * Months left in words (P18.7-T5 AC-5; the client's UI review, UI-018): the nearest whole month, a half rounding
- * up, and *less than a month* below half of one (`metrics-and-definitions.md`, `MONTHS_LEFT_IN_YEAR`, *Display*).
+ * up, and *less than a month* below half of one (`MONTHS_LEFT_IN_YEAR`, *Display*).
  */
 describe('P18.7-T5 AC-5: monthsLeftInWords', () => {
   it.each([

@@ -8,7 +8,7 @@ import type {
 import type { ProposalItem } from './proposals';
 
 /**
- * **An insurer's proposal data: the Proposal tab** (P19.15-T1, T4 AC-1; ADR-0258; `functional/proposal.md`, *Proposal data
+ * **An insurer's proposal data: the Proposal tab** (P19.15-T1, T4 AC-1; ADR-0258; *Proposal data
  * per insurer*): the overview and the product list, a product's *Isian* and versions, a premium table's upload, columns,
  * *Ketentuan*, three test profiles, activation, turning off and deleting, the template and *Uji coba*. Every route checks
  * who may read and who may manage the company on its own, so what a screen hides is never the control.

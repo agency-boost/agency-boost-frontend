@@ -18,7 +18,7 @@ import type { LeadStatusRow } from '@/lib/tenant-config';
 import { useTenantConfig } from '@/lib/tenant-config-cache';
 
 /**
- * **The document icon's sheet, loaded on the tap** (P19.43-T2; the bundle, `performance-and-scale.md`): every list of lead
+ * **The document icon's sheet, loaded on the tap** (P19.43-T2; the bundle): every list of lead
  * cards — Leads, Home, the Summary, a coachee's *Leads* — draws the icon and never the sheet until it is tapped.
  */
 const LeadToolsSheet = dynamic(() => import('@/components/lead-tools').then((m) => m.LeadToolsSheet), { ssr: false });

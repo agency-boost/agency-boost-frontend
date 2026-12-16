@@ -3,7 +3,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 /**
  * **The company *Proposal* tab** (P19.15-T1, T4 AC-1; ADR-0258; `components/proposal-data/`): the four counters, the
  * product list, and a product's *Isian*, *Tabel premi* and *Uji coba*. **The Indonesian is the P1b spec's, verbatim,
- * where it has words** (`revisions/2026-11-13/files/proposal/engineer-spec-p1b-proposal-setup.md`): *Siap hitung*,
+ * where it has words**: *Siap hitung*,
  * *Ketik manual*, *Perlu dicek*, *Ditarik*, *"Terakhir diperbarui: {date} oleh {name}"*, *Cara hitung* and its five
  * words, *Berlaku …*, *Belum ada*, *Berakhir …*, *Ada celah*, *Ada · 3 bagian*, *Isian*, *Tabel premi*, *Ilustrasi*,
  * *Uji coba*, *Berlaku mulai*, *Berlaku sampai*, *Cocokkan kolom*, *Cek kelengkapan*, the three gaps' sentences, *Uji 3

@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The Unit Dashboard's *Potensi* tab's own words** (P19.1-T6; UI-155, UI-159 item 4; `functional/unit-dashboard.md`,
+ * **The Unit Dashboard's *Potensi* tab's own words** (P19.1-T6; UI-155, UI-159 item 4;
  * *November 2026*): the month picker, the two tiles, the cards' headers, the rows' pills, the empty states, an earlier
  * month's rows, and the two read-only sheets.
  *

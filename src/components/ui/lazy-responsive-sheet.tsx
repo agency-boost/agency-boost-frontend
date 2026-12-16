@@ -10,8 +10,8 @@ const ResponsiveSheet = dynamic(
 );
 
 /**
- * **`ResponsiveSheet`, fetched the first time it opens** (the bundle, 2026-11-06; `performance-and-scale.md`;
- * `components-and-patterns.md`, *A sheet opened from a control*). The same props and the same sheet: a page that draws
+ * **`ResponsiveSheet`, fetched the first time it opens** (the bundle, 2026-11-06;
+ * *A sheet opened from a control*). The same props and the same sheet: a page that draws
  * one only after a tap — a filter, a period picker, a figure's detail — keeps `Modal` and the sheet out of its first
  * load, and mounts it from its first opening on, closed, as it always was (`useOpenedOnce`), so what it holds between
  * openings holds as before.

@@ -37,7 +37,7 @@ const CHANGES_TAB = '/admin/tenant-admins?tab=changes';
  */
 
 /**
- * KPM Owners & Admins (`Superadmin.html:196`).
+ * KPM Owners & Admins (the Super Admin prototype at `:196`).
  *
  * One of the nine destinations the prototype declares and enables none of, so the label
  * and its place in the nav are the only things it specifies — the surface is ours, and

@@ -114,7 +114,7 @@ describe('the Tailwind theme', () => {
 
   describe('the calendar’s teal (H-19, P12-T2 AC-12)', () => {
     /*
-     * The prototype declared `--teal` in its section file alone (`Calendar_Section.html:15`). It is a
+     * The prototype declared `--teal` in its section file alone (the Calendar prototype at `:15`). It is a
      * token now, with an ink for words on its own tint, and each class the calendar draws must compile
      * from them — a class that reads an undefined property renders nothing and passes every jsdom test.
      */

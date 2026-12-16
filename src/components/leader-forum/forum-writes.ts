@@ -4,7 +4,7 @@ import { toDisplayError } from '@/lib/api-client';
 import type { MeetingView } from '@/lib/leader-meetings';
 
 /**
- * **How a forum's write is sent and what it leaves** (P19.22-T8 AC-3, AC-4; `functional/leader-forum.md`, *Saving*).
+ * **How a forum's write is sent and what it leaves** (P19.22-T8 AC-3, AC-4; *Saving*).
  * Each write carries the version of the one item it changes; a landed write's answer replaces that item, and the forum
  * is now written in. **A write somebody else's beat** (`409 VERSION_CONFLICT`) reads the forum again and says so; a
  * forum gone (`404`) says so too; any other failure is said and changes nothing.

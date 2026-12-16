@@ -26,7 +26,7 @@ export type Column =
  * A heading the reader can sort by.
  *
  * **`aria-sort` on the `<th>`, and a real `<button>` inside it.** The prototype sorts by clicking
- * the heading text itself (`Overall.html:2790`), which is a click target a keyboard cannot reach
+ * the heading text itself (the agent-app prototype at `:2790`), which is a click target a keyboard cannot reach
  * and a state a screen reader is never told — the arrow glyph is the only signal, and it is
  * decoration. Here the glyph is `aria-hidden` and `aria-sort` carries the meaning, so the two
  * cannot drift apart.
@@ -40,7 +40,7 @@ export interface SortableColumn {
   onSort: () => void;
 }
 
-/** The prototype's three glyphs (`Overall.html:5540`), kept as the only visual difference. */
+/** The prototype's three glyphs (the agent-app prototype at `:5540`), kept as the only visual difference. */
 const SORT_GLYPH = { ascending: '▲', descending: '▼', none: '⇅' } as const;
 
 function isSortable(column: Column): column is SortableColumn {
@@ -50,7 +50,7 @@ function isSortable(column: Column): column is SortableColumn {
 /**
  * A dense table, on one class string applied to the `<table>`.
  *
- * `components-and-patterns.md` has specified `table-layout: fixed` with explicit widths since Phase 1
+ * The design system has specified `table-layout: fixed` with explicit widths since Phase 1
  * and no screen could ask for it, so the leads table shipped at three times the prototype's row height
  * (`px-4 py-2.5 text-md` against `padding:3px 8px; font-size:12.5px`) and a reader saw five rows where
  * the prototype shows fifteen.
@@ -62,7 +62,7 @@ function isSortable(column: Column): column is SortableColumn {
  * specificity `0,1,1` and beats `Cell`'s own `.px-4` at `0,1,0` deterministically, which a context
  * would not do any better.
  *
- * The header's `bg-base` band is `--warm-base` in the prototype (`Overall.html:416`), and the row hover
+ * The header's `bg-base` band is `--warm-base` in the prototype (the agent-app prototype at `:416`), and the row hover
  * is the 1.5%-navy wash at `:424` — faint on purpose: it tells you which row your pointer is on without
  * competing with the amber focus ring inside it.
  *
@@ -117,7 +117,7 @@ export function DataTable({
   /** `compact` is the prototype's editable-list density. Opt-in: eleven other screens use this. */
   density?: 'default' | 'compact';
   /**
-   * One CSS width per column, rendered as a `<colgroup>` (`Overall.html:2799-2802`, `:426-435`).
+   * One CSS width per column, rendered as a `<colgroup>` (the agent-app prototype at `:2799-2802`, `:426-435`).
    *
    * **Only meaningful with `density="compact"`**, which sets `table-fixed` — without a fixed layout
    * the browser treats these as suggestions and a long remark still widens its column, which is the
@@ -155,7 +155,7 @@ export function DataTable({
               const label = typeof column === 'string' ? column : column.label;
               const hidden = typeof column !== 'string' && 'visuallyHidden' in column;
               // A second, smaller line under the heading — the Activity Dashboard's *Week 1* over its
-              // dates (`Overall.html:5043`). Keyed by position too: a month of daily columns repeats
+              // dates (the agent-app prototype at `:5043`). Keyed by position too: a month of daily columns repeats
               // every weekday's name.
               const detail = typeof column !== 'string' && 'detail' in column ? column.detail : null;
               return (

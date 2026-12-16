@@ -7,7 +7,7 @@ import { periodFrom, tabFrom, viewFrom } from '@/lib/unit-dashboard';
 import { useQuery } from '@/lib/use-query';
 
 /**
- * The Unit Dashboard (`Overall.html:3888-3949`, `unit-dashboard.md`; P15-T2): a leader's roster — the
+ * The Unit Dashboard (the agent-app prototype at `:3888-3949`; P15-T2): a leader's roster — the
  * tiles, everybody in their unit with their goal, leads, activity, last 1:1 and status, and the unit's
  * totals — over one read of the server's, and where a leader lands (P15-T4).
  *

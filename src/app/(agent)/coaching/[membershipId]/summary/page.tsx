@@ -16,7 +16,7 @@ import { readSummary, summaryPeriodFrom, type Summary, type SummaryPeriodQuery }
 import { useQuery } from '@/lib/use-query';
 
 /**
- * A coachee's *Personal Summary* tab (`Overall.html:3998-4162`, P11-T7 AC-4): the agent's own Summary,
+ * A coachee's *Personal Summary* tab (the agent-app prototype at `:3998-4162`, P11-T7 AC-4): the agent's own Summary,
  * *"exact copy of the agent's own screen"* (`:3998`), about the person whose page this is.
  *
  * - **The same cards as `/summary`** (`SummaryCards`), read from `GET /summary?for=`: the coachee's

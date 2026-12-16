@@ -310,7 +310,7 @@ function EditableRow({
       /*
        * **Centred, not top-aligned.** A row whose text runs to two lines put its badge and its
        * buttons level with the first line and left them stranded above the second. The prototype
-       * centres its config rows (`KPM_Owner.html:276`) for the same reason.
+       * centres its config rows (the KPM Owner prototype at `:276`) for the same reason.
        */
       <div className="flex flex-wrap items-center gap-3">
         <div className="min-w-0 flex-1">{children}</div>
@@ -1865,8 +1865,8 @@ const ACTIVATION_FEATURES = [
 const LINK_BADGE_FACE = 'h-auto w-auto whitespace-nowrap rounded-pill px-2 py-0.5 text-2xs font-bold uppercase tracking-wide';
 
 /**
- * A link's badge, from **what the server resolves it to** (P18.2-T3 AC-6, I-80; the carry at
- * `functional/activation.md:1404-1407`): *Auto*, with the registry's sentence as its tooltip and its name,
+ * A link's badge, from **what the server resolves it to** (P18.2-T3 AC-6, I-80; the activation
+ * spec's carry): *Auto*, with the registry's sentence as its tooltip and its name,
  * only for a link that completes the item on its own (`live`), and *Ticked by hand* for one that does
  * not — the office's own screen's badge (`LinkBadge`). It said *Auto* for any link, and *Ticked by the
  * leader* for a manual item, stale since ADR-0105. A manual item has no badge; a link not resolved yet —
@@ -2368,7 +2368,7 @@ export function CampaignKindsEditor({
      * what it is waiting on, and a screen that dropped it would show a rule that never passes.
      *
      * Its key, then the console's own word for what is not built: **Soon**, the admin nav's pill
-     * (`AgencyBoost_Superadmin.html:177`, the console the one shell replaced, ADR-0197), in the light-ground shape the
+     * (the Super Admin prototype, `:177`, the console the one shell replaced, ADR-0197), in the light-ground shape the
      * placeholders' *Upcoming* pill takes. The words behind it are the Owner's for the same rules,
      * *Not measured yet* (`/kpm/settings/campaigns`): a tooltip for a pointer and `sr-only` for a
      * screen reader, the smallest footprint that says it (ADR-0062 §2, forms 2 and 4). It read

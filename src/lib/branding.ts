@@ -39,6 +39,14 @@ export const PALETTE_VARS: Readonly<Record<keyof BrandingPalette, string>> = Obj
   today: '--color-today',
   todayInk: '--color-today-ink',
   sidebarText: '--color-sidebar-text',
+  onSecondaryAccent: '--color-on-secondary-accent',
+  onSecondarySuccess: '--color-on-secondary-success',
+  onSecondaryAlert: '--color-on-secondary-alert',
+  onSecondaryLavender: '--color-on-secondary-lavender',
+  onSecondaryLine: '--color-on-secondary-line',
+  actionOnSecondary: '--color-action-on-secondary',
+  actionOnSecondaryContrast: '--color-action-on-secondary-contrast',
+  actionOnSecondaryHover: '--color-action-on-secondary-hover',
 });
 
 const HEX = /^#[0-9a-f]{6}$/i;
@@ -155,7 +163,7 @@ export function applySessionBranding(branding: NamedBranding | null | undefined)
   setSystemName(branding?.systemName ?? null);
 }
 
-// ----------------------------------------------------------------- the API (`functional/branding.md`, Data contract)
+// ----------------------------------------------------------------- the API (Data contract)
 
 export interface BrandingImage { key: string; url: string }
 export interface BrandingView {

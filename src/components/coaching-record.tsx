@@ -41,23 +41,23 @@ import { useOpenedOnce } from '@/lib/use-opened-once';
 const ReopenDialog = dynamic(() => import('@/components/coaching-reopen-dialog').then((m) => m.ReopenDialog), { ssr: false });
 
 /**
- * **The record after the meeting** (P11-T10, `functional/coaching.md`, *Archive* and *`/coaching/me`*):
+ * **The record after the meeting** (P11-T10, *Archive* and *`/coaching/me`*):
  * a finalized session as it was agreed, read-only, wherever it is opened.
  *
  * - **The archive** (`/coaching/[membershipId]/archive/[sessionId]`), which a past session's *View →*
  *   opens: the agreement, the figures the 1:1 looked at, every earlier version with who reopened it,
  *   when and why, and the finalized state's own controls — *Edit again* and *⬇ Download as PDF*
- *   (`Overall.html:4309-4312`).
+ *   (the agent-app prototype at `:4309-4312`).
  * - **The reader's own coaching** (`/coaching/me`, `:4384-4600`; ADR-0078): one finalized session about
  *   the reader, chosen from its history, read-only.
  *
- * **Every figure is the snapshot's** (`functional/coaching.md`, *The snapshot*): the goal, the ratios
+ * **Every figure is the snapshot's** (*The snapshot*): the goal, the ratios
  * and the last 7 days as they were when the session was first finalized. Nothing here reads the
  * person's goal, leads or log as they are now — a change made since never reaches the record (AC-1).
  * **What was agreed is the latest finalized version**; a session somebody is correcting reads as the
  * version that still counts until the correction is finalized.
  *
- * **The finalized state's idiom** (`Overall.html:1389-1417`): the inputs as text, no add and no remove,
+ * **The finalized state's idiom** (the agent-app prototype at `:1389-1417`): the inputs as text, no add and no remove,
  * the ticks drawn and inert. The archive is a screen the prototype only promised — its rows toasted
  * *"coming next"* (`:10712-10715`) — so its header, the earlier versions and its not-found and draft
  * states are ours, in that idiom (parity L-04). Coaching's own strings use none of ADR-0084's six words. They are the
@@ -70,7 +70,7 @@ const ReopenDialog = dynamic(() => import('@/components/coaching-reopen-dialog')
  */
 
 /**
- * The session header card (`.session-header-card`, `Overall.html:4453-4460`): which session, its tag,
+ * The session header card (`.session-header-card`, the agent-app prototype at `:4453-4460`): which session, its tag,
  * who led it — *Coached by {leader}* (`:4458`) — and, where there is a history to choose from,
  * *View past sessions ▾* with the list beneath. *Today's* is not said: a record is any day's.
  */
@@ -127,7 +127,7 @@ function RecordHeader({
   );
 }
 
-/** A history row: *{date} — {summary}*, then what is on the right (`Overall.html:10708`, `:11373`). */
+/** A history row: *{date} — {summary}*, then what is on the right (the agent-app prototype at `:10708`, `:11373`). */
 function HistoryRow({
   href, date, summary, right, current,
 }: { href: string; date: string; summary: string; right: string; current?: boolean }) {
@@ -229,7 +229,7 @@ function ActionRows({ items }: { items: readonly ActionItem[] }) {
 }
 
 /**
- * The Goal card as the 1:1 saw it (`Overall.html:4192-4214`): the month's and the year's figures from
+ * The Goal card as the 1:1 saw it (the agent-app prototype at `:4192-4214`): the month's and the year's figures from
  * the snapshot, in the one money formatter (F-02). No control and no hint: it is a record. *No goal
  * set* by `goalHasTarget`, the condition the print follows too.
  */
@@ -260,11 +260,11 @@ function RecordBody({
 }: {
   session: CoachingSession;
   agreement: Agreement;
-  /** Who led last week's session, for its tag on the reader's own page (`Overall.html:4463`). */
+  /** Who led last week's session, for its tag on the reader's own page (the agent-app prototype at `:4463`). */
   lastWeekCoach?: string | null;
   tipsTitle: string;
   ratiosEmpty: string;
-  /** The archive draws the Activity card; the reader's own page has none (`Overall.html:4491-4500`). */
+  /** The archive draws the Activity card; the reader's own page has none (the agent-app prototype at `:4491-4500`). */
   withActivity: boolean;
 }) {
   const figures = useFigureLanguage();
@@ -318,7 +318,7 @@ function RecordBody({
  * **Every earlier version, with who reopened it, when and why** (ADR-0079, ADR-0042; P11-T10 AC-1). A
  * correction replaces what was agreed and keeps what it replaced: each is listed oldest first, with the
  * reason the coachee was told they would read, and opens to what it agreed. The prototype's *Edit
- * again* left no trace (`Overall.html:11132-11143`); ours to draw, in the record's idiom.
+ * again* left no trace (the agent-app prototype at `:11132-11143`); ours to draw, in the record's idiom.
  */
 function EarlierVersions({ versions }: { versions: readonly EarlierVersion[] }) {
   const t = useMessages(coachingRecordMessages);
@@ -539,7 +539,7 @@ function ArchiveNotFound() {
 export type MyCoachingTab = 'session' | 'activation' | 'training';
 
 /**
- * `/coaching/me`'s head (`Overall.html:4384-4404`): the way back for a reader who leads somebody, the
+ * `/coaching/me`'s head (the agent-app prototype at `:4384-4404`): the way back for a reader who leads somebody, the
  * reader's initials, name and *{rung} · Your own coaching*, and the tabs — the session's page and the
  * *Activation* tab's (P13-T9 AC-4) each marking itself current.
  */
@@ -571,7 +571,7 @@ export function MyCoachingHeader({ current }: { current: MyCoachingTab }) {
 }
 
 /**
- * The reader's own coaching (`/coaching/me`, `Overall.html:4384-4600`; ADR-0078, P11-T10 AC-4, AC-8,
+ * The reader's own coaching (`/coaching/me`, the agent-app prototype at `:4384-4600`; ADR-0078, P11-T10 AC-4, AC-8,
  * AC-10). **Read-only**: no *Start*, no *Finalize*, no *Edit again*, no Leads card, no Activity card,
  * no Leader Notes tab, and no note in any payload.
  *

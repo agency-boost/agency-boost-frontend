@@ -527,7 +527,7 @@ describe('AppShell', () => {
 
 describe('PageHeader: the title holds its place (P10.1-T8, client item 1)', () => {
   it('top-aligns the heading row, so an actions slot taller than the title cannot push it down', () => {
-    // `Overall.html:839`, the last of four `.topbar` rules and the one that renders, is
+    // The agent-app prototype at `:839`, the last of four `.topbar` rules and the one that renders, is
     // `align-items:flex-start`. Bottom-aligned, Log's Date block set the line and its title sat
     // ~25px below Dashboard's. jsdom lays nothing out, so the alignment class is what is checked.
     render(

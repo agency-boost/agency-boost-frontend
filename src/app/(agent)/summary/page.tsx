@@ -20,7 +20,7 @@ import { useQuery } from '@/lib/use-query';
 
 /**
  * The Personal Summary (P10-T4): your goal against what you produced, this month and this year, and
- * what is left (`Overall.html:3080-3136`, `personal-summary.md`).
+ * what is left (the agent-app prototype at `:3080-3136`).
  *
  * **Read from what other screens own, and editing none of it** (ADR-0058). The prototype's *produced*
  * figure is an input that writes Goal Settings; here it is read-only, with a marker beside it whose
@@ -39,7 +39,7 @@ import { useQuery } from '@/lib/use-query';
  * the manual does the explaining.
  *
  * **Download** (P10-T8, ADR-0061; P10.1-T8, ADR-0068): the prototype's *⬇ Download*, its label and its
- * handler both — `window.print()` (`Overall.html:2705`, `:6145`). The page as you see it, on paper or as
+ * handler both — `window.print()` (the agent-app prototype at `:2705`, `:6145`). The page as you see it, on paper or as
  * the browser's PDF, and no file through the API; while the print window is open the document is titled
  * for the period on the page, so the PDF is saved as *Personal Summary – Sep 2026* rather than
  * *AgencyBoost*. The app around the page, the period switch and the button itself stay off the paper,

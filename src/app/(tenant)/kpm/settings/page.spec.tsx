@@ -181,7 +181,7 @@ describe('the Pengaturan hub (P19.21-T2)', () => {
   it('P19.21-T2 passes axe in its populated state', async () => {
     render();
     await screen.findByText('Not published');
-    // jsdom draws no colours: contrast is the tokens' own (`tokens.md`); the page is rendered without the shell's `main`.
+    // jsdom draws no colours: contrast is the tokens' own; the page is rendered without the shell's `main`.
     const rules = { 'color-contrast': { enabled: false }, region: { enabled: false } };
     expect((await axe(document.body, { rules })).violations ?? []).toHaveLength(0);
   });

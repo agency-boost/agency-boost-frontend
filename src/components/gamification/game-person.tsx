@@ -7,7 +7,7 @@ import type { GamePerson } from '@/lib/gamification';
 
 /**
  * **A NAME on gamification's lists** (the brief's rule for every ticket: *"names in CAPITALS with the small orange AB /
- * AAB label before them"*; `DESIGN-RULES.md`): the company's short name for a leader's rung in the accent's ink — none
+ * AAB label before them"*; the design rules): the company's short name for a leader's rung in the accent's ink — none
  * and no gap for an Agent — then the name in capitals. Whether the rung leads is the server's (`leader`).
  */
 export function GameName({
@@ -17,7 +17,7 @@ export function GameName({
   return (
     <span className={cn(clamp ? 'line-clamp-2 break-words' : 'block min-w-0 truncate', 'font-bold uppercase', className)}>
       {person.leader && (
-        <span data-rung-label="" className={cn('mr-1 font-extrabold normal-case', onNavy ? 'text-on-navy-orange' : 'text-primary-ink')}>
+        <span data-rung-label="" className={cn('mr-1 font-extrabold normal-case', onNavy ? 'text-on-secondary-accent' : 'text-primary-ink')}>
           {rungShort(person.rungCode, ladder)}
         </span>
       )}

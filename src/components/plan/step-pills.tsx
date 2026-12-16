@@ -2,7 +2,7 @@ import { cn } from '@/lib/cn';
 import { PlanIcon } from './plan-icons';
 
 /**
- * **The step pills** (D-components; `.steps`, `Overall.html:3788-3792`, styles `:2388-2396`): numbered
+ * **The step pills** (D-components; `.steps`, the agent-app prototype at `:3788-3792`, styles `:2388-2396`): numbered
  * steps with a hairline between, the current one in amber, the ones behind it in navy.
  *
  * Props only, so the Recruitment Attack Plan (**P17-T3**, its second user) draws its own two steps here.

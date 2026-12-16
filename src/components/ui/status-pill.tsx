@@ -9,7 +9,7 @@ import { cn } from '@/lib/cn';
  *
  * `neutral` means "not enough data" and is never styled as failure. An agent with
  * nothing logged has not missed a benchmark, and colouring that red sends their leader
- * into the wrong conversation. The prototype gets this right (Overall.html:5275) and
+ * into the wrong conversation. The prototype gets this right (the agent-app prototype at :5275) and
  * we keep it.
  *
  * The label is always rendered — colour is never the only cue.
@@ -18,7 +18,7 @@ export type Status = 'success' | 'alert' | 'neutral';
 
 /**
  * A fourth tone for a verdict between the two: the coaching roster's *Watch closely*, which the
- * prototype draws in amber-yellow (`Overall.html:1445`). It is a pill's paint, not a state: a measured
+ * prototype draws in amber-yellow (the agent-app prototype at `:1445`). It is a pill's paint, not a state: a measured
  * value maps to the three above (`statusFor`), and nothing maps to this one but a verdict the server
  * named, so it carries no default label and the caller always says it.
  *

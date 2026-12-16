@@ -7,7 +7,7 @@ import { useMessages } from '@/i18n/language-provider';
 import { campaignsMessages } from '@/i18n/messages/campaigns';
 
 /**
- * **Campaigns** (`/campaigns`, and its dialog at `/campaigns/[campaignCode]`; `Overall.html:3664-3702`, title
+ * **Campaigns** (`/campaigns`, and its dialog at `/campaigns/[campaignCode]`; the agent-app prototype at `:3664-3702`, title
  * `:10411`; P18.2-T7).
  *
  * **A layout, so the list is mounted once** for both addresses: opening a campaign pushes the dialog's

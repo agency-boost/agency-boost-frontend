@@ -47,12 +47,15 @@ export function PhoneAnswers({ label, answers, onChange }: {
   );
 }
 
-/** A tag on the navy card: the need, the channel, *Profil kandidat*. */
+/** A tag on the head card (the KPM's secondary, navy by default): the need, the channel, *Profil kandidat*. */
 export function NavyTag({ children }: { children: ReactNode }) {
-  return <span className="inline-flex rounded-pill bg-white/[0.14] px-2 py-0.5 text-sm font-semibold text-white">{children}</span>;
+  return <span className="inline-flex rounded-pill bg-secondary-contrast/[0.14] px-2 py-0.5 text-sm font-semibold text-secondary-contrast">{children}</span>;
 }
 
-/** The verdict on the navy card, a word as well as a tint: *Cocok* green, *Cek kecocokan* amber, the rest muted. */
+/**
+ * The verdict on the head card, a word as well as a tint: *Cocok* green, *Cek kecocokan* amber, the rest muted. The green
+ * and the amber pills keep their own fill and navy words, which read on any secondary.
+ */
 export function NavyVerdict({ tone, children }: { tone: 'good' | 'check' | 'neutral'; children: ReactNode }) {
   return (
     <span
@@ -61,7 +64,7 @@ export function NavyVerdict({ tone, children }: { tone: 'good' | 'check' | 'neut
         'inline-flex shrink-0 items-center gap-1 rounded-pill px-2 py-0.5 text-sm font-bold',
         tone === 'good' && 'bg-on-navy-green text-navy',
         tone === 'check' && 'bg-amber text-navy',
-        tone === 'neutral' && 'bg-white/[0.14] text-white',
+        tone === 'neutral' && 'bg-secondary-contrast/[0.14] text-secondary-contrast',
       )}
     >
       {tone === 'good' && <PlanIcon name="check" className="h-3.5 w-3.5" />}
@@ -71,7 +74,7 @@ export function NavyVerdict({ tone, children }: { tone: 'good' | 'check' | 'neut
 }
 
 /**
- * The product or the candidate, in a navy card: its tags and the verdict, its name — the result's heading, which takes
+ * The product or the candidate, in a card in the KPM's secondary (navy by default; fix-brand-colors PR 3): its tags and the verdict, its name — the result's heading, which takes
  * the focus once the plan is drawn — its line, and *Cocok untuk* with the fit.
  */
 export function NavyHead({ tags, verdict, title, headingRef, line, fitLabel, fit, note }: {
@@ -86,19 +89,19 @@ export function NavyHead({ tags, verdict, title, headingRef, line, fitLabel, fit
   note?: string | null;
 }) {
   return (
-    <article className="rounded-lg bg-navy p-3.5 text-white" data-part="navy-head">
+    <article className="rounded-lg bg-secondary p-3.5 text-secondary-contrast" data-part="navy-head">
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-wrap gap-1">{tags}</div>
         {verdict}
       </div>
-      <h2 ref={headingRef} tabIndex={-1} className="m-0 mt-2 break-words text-2xl font-extrabold text-white">{title}</h2>
-      {line && <p className="m-0 mt-1 text-base leading-snug text-on-navy-muted">{line}</p>}
+      <h2 ref={headingRef} tabIndex={-1} className="m-0 mt-2 break-words text-2xl font-extrabold text-secondary-contrast">{title}</h2>
+      {line && <p className="m-0 mt-1 text-base leading-snug text-secondary-muted">{line}</p>}
       {fit && (
-        <p className="m-0 mt-1 whitespace-pre-line text-base leading-snug text-on-navy-muted">
-          <span className="font-semibold text-white">{fitLabel}</span> {fit}
+        <p className="m-0 mt-1 whitespace-pre-line text-base leading-snug text-secondary-muted">
+          <span className="font-semibold text-secondary-contrast">{fitLabel}</span> {fit}
         </p>
       )}
-      {note && <p className="m-0 mt-2 text-base leading-snug text-on-navy-red">{note}</p>}
+      {note && <p className="m-0 mt-2 text-base leading-snug text-on-secondary-alert">{note}</p>}
     </article>
   );
 }

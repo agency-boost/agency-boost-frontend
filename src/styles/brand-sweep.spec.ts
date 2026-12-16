@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * **P19.6-T1 AC-1: every amber and navy use is sorted into the semantic tokens** (ADR-0218 §6, §7; `tokens.md`, *Brand
+ * **P19.6-T1 AC-1: every amber and navy use is sorted into the semantic tokens** (ADR-0218 §6, §7; *Brand
  * tokens*). A brand fill, tint or word reads the primary or the secondary family; text stays the fixed `text-navy`; a
  * status, role or feature use keeps its fixed token. This guard reads every source file outside the specs, comments
  * aside, and fails on:
@@ -18,20 +18,14 @@ const ROOT = join(__dirname, '..');
 
 /**
  * **The exceptions: the fixed amber and navy, each with its reason.** Everything else is a semantic token. Keep this in
- * step with `tokens.md`, *The sweep*.
+ * step with the design tokens, *The sweep*.
  */
 const KEPT: Record<string, { tokens: string[]; why: string }> = {
-  'components/ratio-card.tsx': {
-    tokens: ['bg-navy', 'bg-amber'],
-    why: 'a fixed navy surface carrying on-navy status words, and its split bar (ADR-0218 §7)',
-  },
+  // fix-brand-colors PR 3: the ratio card, the lesson card and the plan's head take the KPM's secondary — their entries
+  // went; only the plan's *Cek kecocokan* pill keeps the status amber.
   'components/plan/phone-plan.tsx': {
-    tokens: ['bg-navy', 'bg-amber'],
-    why: 'the navy head carries on-navy status words; *Cek kecocokan* is a warning, status amber (§7)',
-  },
-  'components/training/training-module.tsx': {
-    tokens: ['bg-navy', 'bg-navy-soft'],
-    why: 'the lesson card carries on-navy status words (*✓ Sudah dibuka*, the open failure), and its video box (§7)',
+    tokens: ['bg-amber'],
+    why: '*Cek kecocokan* is a warning, a status amber pill with navy words, readable on any secondary (§7)',
   },
   'components/fna/info-tip.tsx': {
     tokens: ['bg-navy'],
@@ -148,6 +142,38 @@ function alwaysAllowed(token: string): boolean {
   return false;
 }
 
+/**
+ * **fix-brand-colors: the on-navy colours read on navy only.** A file that paints a secondary surface (`bg-secondary`,
+ * `from-secondary`) writes its words, status and lines in the `on-secondary-*` tokens, derived from the KPM's
+ * secondary — never `on-navy-*`, which vanish on a light one (BSD City's pink: 1.01–1.29:1). These files paint both,
+ * and their on-navy colours are fills of their own (on white, or a pill), never words on the secondary.
+ */
+const ON_NAVY_OFF_SECONDARY: Record<string, string> = {
+  'components/advanced-analytics/demographics-section.tsx': 'the chart’s segment fills, drawn on a white card',
+  'components/advanced-analytics/quant-section.tsx': 'the leaders’ bars and their key, drawn on a white card',
+  'components/plan/phone-plan.tsx': 'the *Cocok* pill’s own light-green fill with navy words, readable on any secondary',
+};
+/**
+ * **fix-brand-colors: a primary button on the secondary takes the action colour.** `buttonClass('primary')` paints
+ * `bg-primary`, which vanishes on a secondary as red as the primary (BSD City: 1:1). In a file that paints a secondary
+ * surface each call names `bg-action-on-secondary` too, but in these, whose primary buttons sit on white.
+ */
+const PRIMARY_OFF_SECONDARY: Record<string, string> = {
+  'components/push/phone-app-cards.tsx': 'the open-in-browser card and sheet are white',
+  'components/surveys/survey-form.tsx': 'the thanks page is white; the secondary is a chosen answer',
+  'components/unit/unit-dashboard.tsx': 'the locked update button sits in the white header; the secondary is a tab',
+};
+/**
+ * **fix-brand-colors: a secondary card's own `<Button>`** (the component, primary by default) takes the action colour
+ * too — *Instal* on Pasang aplikasi and *Unggah* on the roster card vanished on a red secondary. A card is a rounded
+ * secondary fill; a `<Button>` with no variant, or the primary one, opened within the card's next 30 lines is its own.
+ */
+const FILL = String.raw`(?<![\w:/-])(?:bg|from)-secondary(?![\w/-])`;
+const SECONDARY_CARD = new RegExp(`rounded-(?:lg|xl|2xl|md)[^'"\`]*${FILL}|${FILL}[^'"\`]*rounded-(?:lg|xl|2xl|md)`);
+const CARD_REACH = 30;
+const SECONDARY_SURFACE = /(?:^|[\s'"`:])(?:bg|from)-secondary(?:-hover)?(?=$|[\s'"`/])/;
+const ON_NAVY = /(?:^|[\s'"`:])(?:[a-z]+-)+?on-navy-[a-z]+/g;
+
 const sources = files(ROOT).map((path) => ({ rel: relative(ROOT, path), code: withoutComments(readFileSync(path, 'utf8')) }));
 
 describe('P19.6-T1 AC-1 the brand tokens: every amber and navy use is sorted', () => {
@@ -199,7 +225,7 @@ describe('P19.6-T1 AC-1 the brand tokens: every amber and navy use is sorted', (
         };
         const fills = (name: RegExp) => new Set(tokens.map(split).filter(([, core]) => name.test(core)).map(([v]) => v));
         const primary = fills(/^bg-primary$/);
-        const secondary = fills(/^bg-secondary(?:-hover)?$/);
+        const secondary = fills(/^(?:bg|from)-secondary(?:-hover)?$/);
         for (const t of tokens) {
           const [v, core] = split(t);
           if (primary.has(v) && core === 'text-navy') wrong.push(`${rel}: ${m[2]}`);
@@ -208,5 +234,58 @@ describe('P19.6-T1 AC-1 the brand tokens: every amber and navy use is sorted', (
       }
     }
     expect(wrong).toEqual([]);
+  });
+
+  it('fix-brand-colors a file that paints the secondary writes no on-navy colour, but where listed', () => {
+    const wrong: string[] = [];
+    for (const { rel, code } of sources) {
+      if (!SECONDARY_SURFACE.test(code) || ON_NAVY_OFF_SECONDARY[rel]) continue;
+      for (const m of code.matchAll(ON_NAVY)) wrong.push(`${rel}: ${m[0].trim()}`);
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('fix-brand-colors a primary button in a file that paints the secondary takes the action colour, but where listed', () => {
+    const wrong: string[] = [];
+    for (const { rel, code } of sources) {
+      if (!SECONDARY_SURFACE.test(code) || PRIMARY_OFF_SECONDARY[rel]) continue;
+      for (const line of code.split('\n')) {
+        if (/buttonClass\(\s*(?:'primary'\s*)?[,)]/.test(line) && !line.includes('bg-action-on-secondary')) wrong.push(`${rel}: ${line.trim()}`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('fix-brand-colors a primary <Button> inside a secondary card takes the action colour', () => {
+    const wrong: string[] = [];
+    for (const { rel, code } of sources) {
+      const lines = code.split('\n');
+      let card = -Infinity;
+      lines.forEach((line, i) => {
+        if (SECONDARY_CARD.test(line)) card = i;
+        if (!/<Button(?:\s|>|$)/.test(line) || i - card > CARD_REACH) return;
+        // The opening tag, which may run over the next lines: its variant and its classes are in it.
+        const tag = lines.slice(i, i + 8).join(' ').split(/(?<!=)>/)[0];
+        const primary = !tag.includes('variant=') || tag.includes('variant="primary"');
+        if (primary && !tag.includes('bg-action-on-secondary')) wrong.push(`${rel}:${i + 1}: ${line.trim()}`);
+      });
+    }
+    expect(wrong).toEqual([]);
+  });
+
+  it('fix-brand-colors every primary-button exception still paints both, so the list never names a file that moved', () => {
+    const stale = Object.keys(PRIMARY_OFF_SECONDARY).filter((rel) => {
+      const source = sources.find((s) => s.rel === rel);
+      return !source || !SECONDARY_SURFACE.test(source.code) || !/buttonClass\(\s*'primary'/.test(source.code);
+    });
+    expect(stale).toEqual([]);
+  });
+
+  it('fix-brand-colors every on-navy exception still paints both, so the list never names a file that moved', () => {
+    const stale = Object.keys(ON_NAVY_OFF_SECONDARY).filter((rel) => {
+      const source = sources.find((s) => s.rel === rel);
+      return !source || !SECONDARY_SURFACE.test(source.code) || !new RegExp(ON_NAVY.source).test(source.code);
+    });
+    expect(stale).toEqual([]);
   });
 });

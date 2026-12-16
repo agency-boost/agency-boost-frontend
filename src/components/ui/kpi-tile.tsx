@@ -4,22 +4,22 @@ import { cn } from '@/lib/cn';
 /**
  * Label above, one large number below, an optional unit inside it.
  *
- * Specified in `components-and-patterns.md` since Phase 1 and never built, so three screens grew
+ * Specified in the design system since Phase 1 and never built, so three screens grew
  * their own bare `Figure` helper instead — a bold navy number with a grey line under it, identical
  * whether it echoed an input or was the answer the screen exists to give. This is what the prototype
- * draws instead (`Overall.html:686-699`).
+ * draws instead (the agent-app prototype at `:686-699`).
  *
  * **`insight` is the emphasis, and it is not decoration.** An amber tile is how the prototype marks
  * the number that is the point of the card — *this month's APE target*, *remaining needed* — against
  * the plain tiles that merely restate what you typed. A card where everything is emphasised is a card
  * where nothing is.
  *
- * **The value is `--text-2xl` and `font-body`.** Manrope is display-only (`tokens.md:74-75`) and the
+ * **The value is `--text-2xl` and `font-body`.** Manrope is display-only and the
  * prototype pins `font-family:'Inter'` on every one of these numbers; the screens that hand-rolled it
  * used `font-display`, which is why a figure and a heading looked like the same kind of thing.
  *
  * **Amber values use `--color-amber-deep`, not `--color-amber-dark`.** The prototype's own amber-dark
- * on its own 8% tint is 2.82:1 and clears no floor at all. See `tokens.md`.
+ * on its own 8% tint is 2.82:1 and clears no floor at all.
  *
  * The prototype's `.result-tile` (`:694-699`) is this tile with `insight` at full width — a slightly
  * larger value and a 1px border, no other difference — so it is a call site, not a fourth variant.
@@ -37,7 +37,7 @@ export function KpiTile({
   unit?: ReactNode;
   /**
    * `insight` for the number the card is about; `complete` for a finished activation; `overdue` for a
-   * hire's *Day* past the window below 100% (`Overall.html:1550`, `:1847`).
+   * hire's *Day* past the window below 100% (the agent-app prototype at `:1550`, `:1847`).
    */
   variant?: 'plain' | 'insight' | 'complete' | 'overdue';
   className?: string;

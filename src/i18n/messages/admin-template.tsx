@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The Super Admin's KPM template** (ADR-0185; ADR-0115, ADR-0164; P18.11-T20; `functional/tenant-config.md`, *The KPM
+ * **The Super Admin's KPM template** (ADR-0185; ADR-0115, ADR-0164; P18.11-T20; *The KPM
  * template*): a company's page — its two tabs, *KPM template* and *Company settings* — the card of each of its templates,
  * a template's checklist of six sections with *Publish all* and the offices on an older version, a section's editor with
  * its draft saved as it is made, *New template* with its one *Start from* picker, *Rename*, *Make default*, *Duplicate*
@@ -11,7 +11,7 @@ import { kept } from '@/i18n/kept';
  * are drawn on `/admin/tenants/[kpmId]`, whose own words are another area's.
  *
  * **English is the source.** The Indonesian is the approved glossary's (OD-237; §B.0's voice) and ADR-0185's: the
- * product says ***Template KPM*** — the client's and the prototype's word (`Superadmin.html:179`), so a template is a
+ * product says ***Template KPM*** — the client's and the prototype's word (the Super Admin prototype at `:179`), so a template is a
  * *template* here, not the *template* the screen said before — the platform's library ***Template bawaan AgencyBoost***,
  * and the company's own settings ***Pengaturan perusahaan***; *Simpan · Batal · Ganti nama · Arsipkan* (§B.1),
  * *Menyimpan…* (§B.2), *Diarsipkan · Draf* (§B.3), *Nama* (§B.4); *Default* the loanword the API's refusals use

@@ -5,8 +5,8 @@ import { kept } from '@/i18n/kept';
  * **A company's product page** (P19.37; ADR-0296; R7, R6; the 26 Nov stop motion's section C): the list with its tabs
  * *Produk · Laporan agen · Akses*, one product's three blocks, *Unggah* with *lama → baru* and its questions, *Ilustrasi &
  * manfaat*, *Laporan agen*, *Akses* and *Uji coba* for a package table. **The Indonesian is the package's, verbatim,
- * where it has words** (`revisions/2026-11-26-Proposal/flow/agencyboost-flow-report-2026-11-26.md` R6, R7;
- * `mockups/1-proposal-simulasi-stopmotion-2026-11-26.html`, C): *Aktif*, *Katalog & attack plan*, *Terisi*, *Belum ada*,
+ * where it has words** (the package's flow report, R6, R7;
+ * the 26 November proposal simulasi stop motion, C): *Aktif*, *Katalog & attack plan*, *Terisi*, *Belum ada*,
  * *Tabel premi*, *Ilustrasi & manfaat*, *Laporan agen*, *Akses*, *Unggah*, *Berlaku mulai*, *Baca file*, *Terapkan*,
  * *Harga perokok = bukan perokok. Benar?*, *Masa bayar tidak ada di file*, *Kosongkan*, *Tampil di Rincian agen*,
  * *Untuk hitung premi*, *Versi n · lama tersimpan*, *Sudah benar*, *Perbaiki tabel*, *Lihat*, *Beri akses*, *File belum

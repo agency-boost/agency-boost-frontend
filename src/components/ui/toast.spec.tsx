@@ -16,7 +16,7 @@ function Harness() {
 }
 
 /**
- * The design system's toast (`components-and-patterns.md`, *Toast*; parity D-07), built for the
+ * The design system's toast (*Toast*; parity D-07), built for the
  * coaching session (P11-T8 AC-11): bottom centre, a status dot and the words, gone after 2600 ms.
  */
 describe('Toast (P11-T8 AC-11)', () => {

@@ -2,14 +2,14 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **New Hires** (P18.10-T4, new hires and activation; `functional/activation.md`, *3M activation and `/new-hires`*;
- * `functional/org-hierarchy.md`, *Adding an agent*): the leader's `/new-hires` — the **3M activation %** with its
+ * **New Hires** (P18.10-T4, new hires and activation; *3M activation and `/new-hires`*;
+ * *Adding an agent*): the leader's `/new-hires` — the **3M activation %** with its
  * filter and its units, the three sections as tables and as a phone's cards, a row's result, *Schedule 1:1* and *Mark
  * left* — one hire's `/new-hires/[membershipId]` — the way back, the join date's correction, the coaching note, how an
  * activation that is over ended — and the page's joining half: *Review requests (n)* and *Waiting to join*. The parts the
  * hire's page draws the same way are `activation.ts`'; *+ Add agent* and its share step are `add-agent.ts`'.
  *
- * **English is the source**: the prototype's words where it draws them (`Overall.html:3354-3416`, `:6734-6894`), the
+ * **English is the source**: the prototype's words where it draws them (the agent-app prototype at `:3354-3416`, `:6734-6894`), the
  * client's report's (*3M activation %*, *In progress (day 1–90)*, *Activated*, *Not activated*, *Left*, *Schedule 1:1*,
  * *Mark left*) and ours. The Indonesian is the approved glossary's — *Batal · Coba lagi · Tutup · Kirim ulang · Batalkan
  * undangan* (§B.1), *Pemindahan diajukan* (§B.2), *Berjalan · Teraktivasi · Tidak teraktivasi · Keluar {date}* (§B.3),

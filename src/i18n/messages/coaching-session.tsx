@@ -5,13 +5,13 @@ import type { Pronoun } from '@/lib/coaching';
 import { ENGLISH_PRONOUNS } from './coaching';
 
 /**
- * **A coaching session's words** (P18.10-T4, coaching and unit; `functional/coaching.md`, *The module's own strings*):
+ * **A coaching session's words** (P18.10-T4, coaching and unit; *The module's own strings*):
  * the *Coaching Session* tab's workspace — its header, *▶ Start coaching session*, last week's items, the Goal, Ratios
  * and Activity cards, the tips, the next actions, finalize and *Edit again* — the parts the archive and `/coaching/me`
  * draw it with (`coaching-parts.tsx`), and the print (`coaching-print.tsx`). The record's own words are
  * `coaching-record.tsx`'s; the agreement's — last week's items, the tips, the next actions — are here, and it reads them.
  *
- * **English is the source** of the keys: the prototype's strings as built (`Overall.html:4167-4319`, `:10666-11187`) and
+ * **English is the source** of the keys: the prototype's strings as built (the agent-app prototype at `:4167-4319`, `:10666-11187`) and
  * the module's own (L-01), none of ADR-0084's six words in either language. The Indonesian is the approved glossary's
  * (OD-237; §B.0), with what it lacked in the glossary for approval's §B.10: an *action item* is the forum's *tindakan*,
  * *finalize* *finalkan* (§B.3's *Final*), *pro-rated* *prorata*, *Coaching tips* *Tips coaching*.
@@ -32,7 +32,7 @@ const f = (pronoun: Pronoun) => ENGLISH_PRONOUNS[pronoun];
 const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 const en = {
-  /** `.session-header-card` (`Overall.html:4169-4175`): the day drawn bold, the session's own once finalized. */
+  /** `.session-header-card` (the agent-app prototype at `:4169-4175`): the day drawn bold, the session's own once finalized. */
   today: ({ day }: { day: ReactNode }) => <>{"Today's session — "}{day}</>,
   /** The header's tag (P18.7-T7 AC-2, UI-021). */
   tag: { notStarted: 'Not started', draft: 'Draft', finalized: 'Finalized' },
@@ -43,7 +43,7 @@ const en = {
     none: 'No past sessions yet.',
     view: 'View →',
   },
-  /** The pre-start state (`Overall.html:4176-4184`): the ▶ is drawn apart. Its line went at every size (UI-032). */
+  /** The pre-start state (the agent-app prototype at `:4176-4184`): the ▶ is drawn apart. Its line went at every size (UI-032). */
   start: {
     button: 'Start coaching session',
   },
@@ -88,7 +88,7 @@ const en = {
   opening: 'Opening the session…',
   /** The one line a version conflict leaves. */
   reloaded: 'This session was changed somewhere else, so it has been read again.',
-  /** What follows *Session started ✓* when last week's were carried (`Overall.html:10699`). */
+  /** What follows *Session started ✓* when last week's were carried (the agent-app prototype at `:10699`). */
   carried: 'unfinished items and tips from last week carried forward.',
   goalUpdated: 'Goal updated — reflected across both tabs.',
   /** UI-060: *toast "Tersimpan"*, then the green strip says the rest. */
@@ -107,7 +107,7 @@ const en = {
     date: ({ item }: { item: string }) => `Date, ${item}`,
     item: ({ n }: { n: number }) => `item ${n}`,
     tips: 'Coaching tips',
-    /** `/coaching/me`'s, by the coach's first name (`Overall.html:4532`). */
+    /** `/coaching/me`'s, by the coach's first name (the agent-app prototype at `:4532`). */
     tipsFrom: ({ name }: { name: string }) => `Coaching tips from ${name}`,
     noTips: 'No tips were added this session.',
     next: 'Next action items',
@@ -124,7 +124,7 @@ const en = {
     fromLead: ({ name }: { name: string }) => `Leads · ${name}`,
   },
 
-  /** *Goal* (`Overall.html:4192-4214`; ADR-0075). */
+  /** *Goal* (the agent-app prototype at `:4192-4214`; ADR-0075). */
   goal: {
     title: kept('Goal'),
     annualTarget: 'Annual APE target',
@@ -146,7 +146,7 @@ const en = {
     remaining: ({ sum, period }: { sum: string; period: 'month' | 'year' }) => `${sum} remaining this ${period}.`,
   },
 
-  /** *Ratios*, *Last 30 days* (`Overall.html:4215-4218`). */
+  /** *Ratios*, *Last 30 days* (the agent-app prototype at `:4215-4218`). */
   ratios: {
     title: 'Ratios',
     tag: 'Last 30 days',
@@ -158,7 +158,7 @@ const en = {
     eachSide: ({ low, high }: { low: string; high: string }) => `${low}–${high} each side`,
   },
 
-  /** *Activity → view full dashboard* · *Last 7 days* (`Overall.html:4221-4254`) and its drill. */
+  /** *Activity → view full dashboard* · *Last 7 days* (the agent-app prototype at `:4221-4254`) and its drill. */
   activity: {
     title: 'Activity',
     full: '→ view full dashboard',
@@ -179,7 +179,7 @@ const en = {
     of: ({ logged, target }: { logged: number; target: number }) => `${logged} of ${target}`,
   },
 
-  /** *Coaching tips* (`Overall.html:4287-4293`). */
+  /** *Coaching tips* (the agent-app prototype at `:4287-4293`). */
   tips: {
     add: 'Add tip',
     emptyOpen: 'No tips added yet — tap + above to add one.',
@@ -188,7 +188,7 @@ const en = {
     remove: ({ n }: { n: number }) => `Remove tip ${n}`,
   },
 
-  /** *Next action items* (`Overall.html:4295-4301`). */
+  /** *Next action items* (the agent-app prototype at `:4295-4301`). */
   actions: {
     add: 'Add action',
     emptyOpen: 'No other action items yet — tap + above to add one.',
@@ -199,7 +199,7 @@ const en = {
     guard: 'Fill in the action item you already started before adding another.',
   },
 
-  /** The finalize card (`Overall.html:4303-4315`): the ✓ is drawn apart. */
+  /** The finalize card (the agent-app prototype at `:4303-4315`): the ✓ is drawn apart. */
   finalize: {
     button: 'Finalize this session',
     line: 'Coaching is only counted as done once finalized. You can keep editing everything until then.',
@@ -218,7 +218,7 @@ const en = {
     cancel: 'Cancel',
   },
 
-  /** *⬇ Download as PDF* (ADR-0077) and the paper (`Overall.html:11145-11187`): the ⬇ is drawn apart. */
+  /** *⬇ Download as PDF* (ADR-0077) and the paper (the agent-app prototype at `:11145-11187`): the ⬇ is drawn apart. */
   print: {
     download: 'Download as PDF',
     title: ({ name }: { name: string }) => `Coaching Session — ${name}`,

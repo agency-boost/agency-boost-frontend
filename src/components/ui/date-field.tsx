@@ -21,8 +21,8 @@ export const DATE_FIELD_EMPTY = uiMessages.en.chooseDate;
  * How much room the field takes — `TextInput`'s two densities, and the activation's 34px row control.
  *
  * `default` is a form field, 40px. `compact` is the 34px control the activation pages draw beside their headings
- * (`Overall.html:3284-3286`). `cell` is a table cell you can change: transparent until it is hovered or focused, as
- * `TextInput`'s `cell` is (`components-and-patterns.md`, the data table).
+ * (the agent-app prototype at `:3284-3286`). `cell` is a table cell you can change: transparent until it is hovered or focused, as
+ * `TextInput`'s `cell` is (the design system's data table).
  */
 export type DateFieldDensity = 'default' | 'compact' | 'cell' | 'text';
 

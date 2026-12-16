@@ -4,7 +4,7 @@ import type { Language } from '@/i18n/language';
 import type { Lead, LeadClientAnswers } from './leads';
 
 /**
- * **The Financial Needs Analysis' client** (P19.39; ADR-0298; `functional/financial-needs-analysis.md`, *Data contract*).
+ * **The Financial Needs Analysis' client** (P19.39; ADR-0298; *Data contract*).
  *
  * **Every number is the server's** (invariant §7): `POST /fna/calculate` answers the analysis in jt — *Bisa disisihkan*,
  * the ladder, Temuan, Alur uang, Strategi, Langkah berikutnya, the sheets and the Kalkulator alokasi — and the patokan

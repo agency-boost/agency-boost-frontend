@@ -50,7 +50,7 @@ describe('RouteTabs', () => {
 
   it('marks the current tab with the rule, not with extra weight', () => {
     // Inactive tabs are the same weight; they differ by colour and the amber rule, or the strip
-    // jumps as you move along it (`Overall.html:81-89`).
+    // jumps as you move along it (the agent-app prototype at `:81-89`).
     render(<RouteTabs label="Activity management" tabs={TABS} />);
     const [on, off] = screen.getAllByRole('link');
     expect(on.className).toContain('border-primary');
@@ -127,7 +127,7 @@ describe('SectionCard', () => {
   });
 
   it('P18.5-T8 AC-1 centres the row, with a sub-note and without, at the client’s request', () => {
-    // ADR-0161 §3: a registered divergence from the prototype's `flex-start` (`Overall.html:118`).
+    // ADR-0161 §3: a registered divergence from the prototype's `flex-start` (the agent-app prototype at `:118`).
     const { container } = render(
       <SectionCard title="Leads">
         <SectionCard.Row control={<button>+</button>}>Set Appointment</SectionCard.Row>
@@ -243,7 +243,7 @@ describe('Stepper', () => {
   it('is one welded group, not three boxes with gaps', () => {
     const { container } = render(<Stepper value={1} onChange={() => {}} label="Leads" />);
     const group = container.firstElementChild!;
-    // One border around the group, hairlines between the parts (`Overall.html:129-143`).
+    // One border around the group, hairlines between the parts (the agent-app prototype at `:129-143`).
     expect(group.className).toContain('border-hairline');
     expect(group.className).toContain('overflow-hidden');
     expect(group.className).not.toContain('gap-');
@@ -326,7 +326,7 @@ describe('KpiTile', () => {
     expect(screen.getByText('6').className).not.toContain('font-display');
   });
 
-  it('P13-T5 AC-5 marks the overdue variant red, on the prototype’s alert wash (`Overall.html:1550`, `:1847`)', () => {
+  it('P13-T5 AC-5 marks the overdue variant red, on the prototype’s alert wash (the agent-app prototype at `:1550`, `:1847`)', () => {
     const { container } = render(<KpiTile label="Day" value="90+" unit="/90" variant="overdue" />);
     const tile = container.firstElementChild!;
     expect(tile).toHaveAttribute('data-variant', 'overdue');
@@ -519,7 +519,7 @@ describe('CascadeRow', () => {
     render(<CascadeRow columns={COLUMNS} links={['30%', '30%']} />);
     const week = screen.getByText('≈ 10/week');
     // 14px semibold navy-soft: 8.8:1 on the hero tint. Not the prototype's 11px grey caption (`:724`), and
-    // not `--color-info`, which passes only as large text (tokens.md, *Status*).
+    // not `--color-info`, which passes only as large text (*Status*).
     expect(week.className.split(' ')).toEqual(expect.arrayContaining(['text-md', 'font-semibold', 'text-navy-soft']));
     expect(week.className).not.toMatch(/text-(muted|info|xs)\b/);
   });
@@ -1090,7 +1090,7 @@ describe('Button', () => {
   it('paints the primary amber with navy text, darkening on hover — an action is orange (ADR-0137)', () => {
     /*
      * The client's request of 2026-10-10: Save, Create and the like are the orange button; tabs and
-     * filters stay navy. **Navy text, not the prototype's white** (`.btn-primary`, `Overall.html:2244`):
+     * filters stay navy. **Navy text, not the prototype's white** (`.btn-primary`, the agent-app prototype at `:2244`):
      * white on amber is 2.23:1 and fails AA, navy on amber 6.31:1 — `a11y.spec.tsx` pins both.
      */
     render(<Button>Publish</Button>);
@@ -1126,7 +1126,7 @@ describe('Button', () => {
   });
 
   it('gives a row action text rather than a box', () => {
-    // `.cfg-actions a` (`KPM_Owner.html:289-292`): a bare link, grey, hovering to navy. Still a
+    // `.cfg-actions a` (the KPM Owner prototype at `:289-292`): a bare link, grey, hovering to navy. Still a
     // real `<button>` — only the paint changes, so the focus ring and the role stay.
     render(<><Button variant="inline">Edit</Button><Button variant="inlineDanger">Archive</Button></>);
 

@@ -154,6 +154,18 @@ export interface BrandingPalette {
   today: string;
   todayInk: string;
   sidebarText: string;
+  /**
+   * **Words, status, lines and a button on the secondary** (fix-brand-colors): absent from an API that predates them, so
+   * each is optional, and the stylesheet's default — the on-navy colour, or the primary — shows instead.
+   */
+  onSecondaryAccent?: string;
+  onSecondarySuccess?: string;
+  onSecondaryAlert?: string;
+  onSecondaryLavender?: string;
+  onSecondaryLine?: string;
+  actionOnSecondary?: string;
+  actionOnSecondaryContrast?: string;
+  actionOnSecondaryHover?: string;
 }
 
 export interface MeActivation {
@@ -207,7 +219,7 @@ export function useSession(): SessionValue {
 /**
  * Permission checks in the UI decide what to *show*. They are never the control — the
  * API refuses the call regardless, and a permission enforced only here is a blocking
- * defect (docs/00-product/roles-and-permissions.md).
+ * defect.
  */
 export function useCan(permission: string): boolean {
   const { me } = useSession();

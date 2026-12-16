@@ -17,7 +17,7 @@ import { sampleOrgTree } from '@/lib/sample-data';
 import { useSession } from '@/lib/session';
 
 /**
- * Group tree (`Overall.html:3639-3660`) — your own downline.
+ * Group tree (the agent-app prototype at `:3639-3660`) — your own downline.
  *
  * Ego-centric: layer 1 is you, and your own leader is drawn above without being a layer.
  * The server decides what comes back, so this screen never asks for a scope — a leader
@@ -25,7 +25,7 @@ import { useSession } from '@/lib/session';
  * concerned.
  *
  * **A card opens the person** (P15-T4 AC-3, D-drill; parity I-34 amended), as the prototype's
- * click does (`Overall.html:8408-8411`) and by `KPM_Owner.html:2228-2230`'s rule for who opens
+ * click does (the agent-app prototype at `:8408-8411`) and by the KPM Owner prototype at `:2228-2230`'s rule for who opens
  * what: somebody who leads opens their Unit Dashboard, `/unit/dashboard/{membershipId}`, and
  * anybody else their *Personal Summary* in the coaching shell, `/coaching/{membershipId}/summary`.
  * Leading is the graph (OD-23): the server's `isLeader`, a direct report, never the rung, so an AAB

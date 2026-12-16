@@ -19,7 +19,7 @@ const ActivityDrill = dynamic(() => import('@/components/coaching-activity-drill
  * The pieces a coaching session is drawn from (P11-T8, P11-T10), shared by the three screens that draw
  * one: the session workspace (`coaching-session.tsx`), the archive and `/coaching/me`
  * (`coaching-record.tsx`). One set, so a finalized session reads the same wherever it is opened — the
- * workspace's finalized state, `Overall.html:1389-1417`, is the idiom all three follow.
+ * workspace's finalized state, the agent-app prototype at `:1389-1417`, is the idiom all three follow.
  *
  * Coaching's own strings use none of ADR-0084's six words, and none names a phase, an id or a code. Its words are the
  * catalogue's (`messages/coaching-session.tsx`, P18.10-T4), its figures in `useFigureLanguage()`'s.
@@ -38,7 +38,7 @@ export function NumberDot({ n }: { n: number }) {
 
 export const EMPTY_LINE = 'text-sm italic text-muted';
 
-/** By date, undated last (`Overall.html:11044-11049`). A stable sort, so rows with one date keep their order. */
+/** By date, undated last (the agent-app prototype at `:11044-11049`). A stable sort, so rows with one date keep their order. */
 export const byDueDate = (a: { dueDate: string | null }, b: { dueDate: string | null }) => {
   if (!a.dueDate && !b.dueDate) return 0;
   if (!a.dueDate) return 1;
@@ -180,7 +180,7 @@ function WeekTile({ target }: { target: SubPeriodTarget }) {
  */
 
 /**
- * *Edit again* (`Overall.html:4311`), as the finalized state draws it: live inside ADR-0079's window,
+ * *Edit again* (the agent-app prototype at `:4311`), as the finalized state draws it: live inside ADR-0079's window,
  * and past it drawn locked in the prototype's idiom for a locked control (`:1299`, `:10810`), with a
  * title saying until when the session could be reopened.
  */

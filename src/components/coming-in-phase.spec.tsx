@@ -87,7 +87,7 @@ describe('ComingInPhaseSection — one section of a live page, not built yet', (
   });
 
   it('is one dashed card with its title inside, as the prototype draws a card not there yet', () => {
-    // `Overall.html:3227-3231` (the Summary's own card), `:3771-3776` and `Superadmin.html:138-143`
+    // The agent-app prototype at `:3227-3231` (the Summary's own card), `:3771-3776` and the Super Admin prototype at `:138-143`
     // all put the title inside the card; a heading floating above a separate box is another idiom.
     section();
     const region = screen.getByRole('region', { name: "Campaigns you're chasing Upcoming" });

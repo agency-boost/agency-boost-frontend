@@ -7,7 +7,7 @@ import { useContext } from 'react';
 import { SessionContext, type SessionBranding } from '@/lib/session';
 
 /**
- * **The shell's KPM marks** (P19.6-T1 AC-3, AC-4, AC-6, AC-14; ADR-0218 §2, §11; `components-and-patterns.md`, *The
+ * **The shell's KPM marks** (P19.6-T1 AC-3, AC-4, AC-6, AC-14; ADR-0218 §2, §11; *The
  * branded shell*). With no branding none of this draws anything, and the shell is exactly as before.
  */
 

@@ -13,7 +13,7 @@ import { userManagementMessages } from '@/i18n/messages/user-management';
 import { cn } from '@/lib/cn';
 
 /**
- * Pending Requests (`Overall.html:3625-3631`).
+ * Pending Requests (the agent-app prototype at `:3625-3631`).
  *
  * Two things the prototype does not do, and both matter.
  *

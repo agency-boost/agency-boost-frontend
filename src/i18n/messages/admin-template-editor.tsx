@@ -10,7 +10,7 @@ type Strong = (words: string) => ReactNode;
 
 /**
  * **The Company template's editors** (`components/template-editor.tsx`, P4-T8 onwards; P18.10-T6, area "admin-template";
- * `functional/tenant-config.md`, *The module's own strings*): one per kind of preset a new office is copied from — the
+ * *The module's own strings*): one per kind of preset a new office is copied from — the
  * activity taxonomy with its *Activity binding*, the two lead ladders, the ratios, the training tree, the activation
  * checklist, the event types, the carrier rules and the capability ladder — and the two pieces every one of them
  * shares: a row read as text until *Edit*, and *Add …* under a list.
@@ -155,7 +155,7 @@ const en = {
     /** *Remove*'s tooltip on an aspect: its items go with it. */
     removesAspect: ({ name, n }: { name: string; n: number }) =>
       `Removes ${name} and its ${n} ${n === 1 ? 'item' : 'items'}.`,
-    /** What a link does, in the prototype's sense (`KPM_Owner.html:1528`). */
+    /** What a link does, in the prototype's sense (the KPM Owner prototype at `:1528`). */
     linkHint: 'A linked item will complete on its own when the agent does that action.',
   },
 

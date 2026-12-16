@@ -51,7 +51,7 @@ export interface StandingOverrideResult {
 export const OVERRIDE_REASON_MAX = 500;
 
 /*
- * The path is written out in each call, not built by a helper: `scripts/check-api-consumers.py` finds a route by
+ * The path is written out in each call, not built by a helper: the API consumer gate finds a route by
  * the literal inside the `api(…)` call, and a path built elsewhere would leave both routes reported unwired.
  */
 

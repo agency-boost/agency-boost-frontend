@@ -26,7 +26,7 @@ async function compactTableCss() {
 }
 
 /**
- * **The row hover washes the hovered row, over its own colour** (`Overall.html:424`).
+ * **The row hover washes the hovered row, over its own colour** (the agent-app prototype at `:424`).
  *
  * It was `[&_tbody_tr]:hover:bg-navy/[0.015]`, which Tailwind 3 compiles to `.table:hover tbody tr`:
  * pointing anywhere at the Activity Dashboard repainted every row, and at (0,2,2) the wash beat each

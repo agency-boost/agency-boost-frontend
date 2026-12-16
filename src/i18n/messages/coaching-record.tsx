@@ -3,13 +3,13 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The record after the meeting** (P18.10-T4, coaching and unit; `functional/coaching.md`, *Archive*, *`/coaching/me`*,
+ * **The record after the meeting** (P18.10-T4, coaching and unit; *Archive*, *`/coaching/me`*,
  * *The module's own strings*): a past session's archive and the reader's own coaching — the record's header, the
  * history behind *View past sessions ▾*, the earlier versions with who reopened them and why, the states a record can
  * be in, and *Sessions you led*. What a session agreed — last week's items, the tips, the next actions — and the cards
  * the record shares with the workspace are `coaching-session.tsx`'s, which it reads too.
  *
- * **English is the source**: the prototype's words where it draws them (`Overall.html:4384-4600`, `:4453-4460`) and
+ * **English is the source**: the prototype's words where it draws them (the agent-app prototype at `:4384-4600`, `:4453-4460`) and
  * ours where it only promised the screen (parity L-04), none of ADR-0084's six words in either language. The Indonesian
  * is the approved glossary's (OD-237; §B.0), with *Difinalkan*, *Dibuka kembali* and *Di-coaching oleh* for approval in
  * §B.10. **Kept** (§A): *Coaching Session*, *coaching*. **Content stays as typed**: names, the reason a session was
@@ -19,7 +19,7 @@ import { kept } from '@/i18n/kept';
  * @moved components/coaching-record.tsx
  */
 const en = {
-  /** The record's header (`.session-header-card`, `Overall.html:4453-4460`): `day` the session's own, drawn bold. */
+  /** The record's header (`.session-header-card`, the agent-app prototype at `:4453-4460`): `day` the session's own, drawn bold. */
   session: ({ day }: { day: ReactNode }) => <>{'Session — '}{day}</>,
   finalized: 'Finalized',
   /** *Coached by {leader}* (`:4458`, `:11373`). */

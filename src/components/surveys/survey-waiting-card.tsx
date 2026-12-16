@@ -33,18 +33,18 @@ export function SurveyWaitingCard({ className }: { className?: string }) {
       data-survey-waiting={run.runId}
       className={cn('flex items-center gap-3 rounded-lg bg-secondary px-3.5 py-3 text-secondary-contrast', className)}
     >
-      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast">
+      <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-action-on-secondary text-action-on-secondary-contrast">
         <NavIcon name="ti-check" className="h-5 w-5" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-xs font-bold text-on-navy-orange">{t.waitingCard.eyebrow}</span>
+        <span className="block text-xs font-bold text-on-secondary-accent">{t.waitingCard.eyebrow}</span>
         <span className="block text-md font-bold">{title}</span>
-        <span className="block text-xs text-on-navy-muted">{t.waitingCard.facts({ m: run.minutes, date: day(run.closesOn) })}</span>
+        <span className="block text-xs text-secondary-muted">{t.waitingCard.facts({ m: run.minutes, date: day(run.closesOn) })}</span>
       </span>
       <Link
         href={`/surveys/${encodeURIComponent(run.runId)}`}
         aria-label={t.waitingCard.fillNamed({ title })}
-        className={buttonClass('primary', 'min-h-10 shrink-0 px-4')}
+        className={buttonClass('primary', 'min-h-10 shrink-0 px-4 bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover')}
       >
         {t.waitingCard.fill}
       </Link>

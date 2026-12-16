@@ -15,7 +15,7 @@ import { settingsMessages } from '@/i18n/messages/settings';
  *
  * **Activity types and Ratio benchmarks are one sidebar entry, not two.** The Owner
  * prototype's Settings group has seven items and `Ratio benchmarks` is not among them —
- * the benchmarks sit inside the Activity types screen (`KPM_Owner.html:894-904`,
+ * the benchmarks sit inside the Activity types screen (the KPM Owner prototype at `:894-904`,
  * `:1451-1490`), which is also why the route registry splits them into two routes under
  * one nav item. `shell-nav.spec.tsx` holds that as a parity assertion, and it caught this
  * being added to the sidebar.

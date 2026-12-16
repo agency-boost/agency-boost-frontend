@@ -14,7 +14,7 @@ import { cn } from '@/lib/cn';
 import { Avatar, CHIP } from './calendar-parts';
 
 /**
- * The compare bar (`Calendar_Section.html:296-307`, `:905-965`; P12-T5 AC-1, AC-2).
+ * The compare bar (the Calendar prototype at `:296-307`, `:905-965`; P12-T5 AC-1, AC-2).
  *
  * *"Viewing:"* and the reader's own *"My Calendar"*, which cannot be removed, are drawn for everybody.
  * **The rest is a leader's** (ADR-0087): a chip per compared person with a ✕ named *Remove {name}*, and

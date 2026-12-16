@@ -17,7 +17,7 @@ import { useSurveyWords } from './survey-words';
 type View = 'results' | 'people' | 'send';
 
 /**
- * **Advanced analytics › NPS and *Kualitatif*** (P19.22-T6, T7; ADR-0276; `functional/surveys.md`), rebuilt to the
+ * **Advanced analytics › NPS and *Kualitatif*** (P19.22-T6, T7; ADR-0276), rebuilt to the
  * 19 November mockups: the controls *Hasil | Survei baru* (and *Per orang* on *Kualitatif*) · the period · *Semua |
  * Leader | Agent*, then the view. Every figure, every floor and who may see what are the server's.
  *

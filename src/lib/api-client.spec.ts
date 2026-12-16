@@ -386,7 +386,7 @@ describe('api client', () => {
  * never a link, which would arrive without it — with the same retry and the same refusal as `api`.
  */
 /**
- * **P19-T5 AC-1 — a busy minute is not a signed-out one** (UI-125; `revisions/2026-11-03/…ui-report-full…`). A Super
+ * **P19-T5 AC-1 — a busy minute is not a signed-out one** (UI-125, the full UI report). A Super
  * Admin moving quickly through the console met the API's refresh limit, and every `429` read as *no session*: they
  * were sent to sign in, and a reload too. A refresh answered `429`, `502`–`504`, or never arriving is tried again —
  * after the server's `retryAfterSeconds` where it names one, with backoff otherwise — and giving up ends nothing.

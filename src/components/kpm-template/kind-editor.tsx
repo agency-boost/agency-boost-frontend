@@ -16,7 +16,7 @@ import { useMessages } from '@/i18n/language-provider';
 import { adminTemplateMessages } from '@/i18n/messages/admin-template';
 
 /**
- * **Every section's editor loads when its section is opened** (the bundle, 2026-11-06; `performance-and-scale.md`): a
+ * **Every section's editor loads when its section is opened** (the bundle, 2026-11-06): a
  * section draws one editor, and *Pengaturan perusahaan* draws only the carrier rules' — so none is in a route's first
  * load. `template-editor.tsx` holds eight of them in one module, which was the heaviest thing either route loaded; each
  * part's cards stand in while it arrives, as the section's own loading state draws them.

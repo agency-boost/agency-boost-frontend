@@ -56,7 +56,7 @@ import {
 const SECTION_CODE_EXAMPLE = 'REFERRALS';
 const TYPE_CODE_EXAMPLE = 'SELL_REFERRAL';
 /**
- * The prototype's own example of a type's description (`KPM_Owner.html`), in the language the platform's activity
+ * The prototype's own example of a type's description (the KPM Owner prototype), in the language the platform's activity
  * items are written in (OD-238): an example of what an office types, shown as it is in both languages (ADR-0179 §5).
  */
 const DESCRIPTION_EXAMPLE = 'telepon, WhatsApp, tatap muka, dll';

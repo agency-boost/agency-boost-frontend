@@ -20,7 +20,7 @@ vi.mock('next/navigation', () => ({
 /**
  * **P19.1-T6 — the Unit Dashboard's *Potensi* tab** (UI-155, UI-159 item 4; the Potensi stop-motion, frames 11–31) —
  * **as the owner's mobile review of 7 November 2026 redrew it** (P19.8-T4; MOB UI-171, UI-179, UI-182, UI-186; ADR-0229
- * §1, §4, §8; `unit-mobile-stopmotion-2026-11-07.html?tab=potensi`): the tab and who sees it, the month picker (a menu
+ * §1, §4, §8; `the 7 November unit mobile stop motion?tab=potensi`): the tab and who sees it, the month picker (a menu
  * under its button), the *Active Agent* and *Rekrut* tiles with their *potensi x*, the legend, the cards in the
  * Overview's order with the whole team in every month, the marks, and the read-only sheets.
  *

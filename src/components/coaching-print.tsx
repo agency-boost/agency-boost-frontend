@@ -22,7 +22,7 @@ interface Paper {
 }
 
 /**
- * *⬇ Download as PDF* (`Overall.html:4312`; ADR-0077, P11-T10 AC-3): **a print of the session's frozen
+ * *⬇ Download as PDF* (the agent-app prototype at `:4312`; ADR-0077, P11-T10 AC-3): **a print of the session's frozen
  * snapshot**, as the Summary's *⬇ Download* is a print of the Summary (ADR-0061).
  *
  * - **From its own read**, `GET /coaching/sessions/:sessionId/print`, which the server audits and which

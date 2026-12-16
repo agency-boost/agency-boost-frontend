@@ -3,7 +3,7 @@ import { kept } from '@/i18n/kept';
 
 /**
  * **A forum meeting's *Overview & Stats*: the client's reference slide** (P18.10-T4, people and forum; ADR-0175;
- * `functional/leader-forum.md`, *Overview & Stats* and *The module's own strings*) — the strip, the table's columns, its
+ * *Overview & Stats* and *The module's own strings*) — the strip, the table's columns, its
  * groups and rows, the section bands, the numbered footnotes, the *(\*)* notes, a cell's words for a screen reader, a
  * phone's card and a *Monthly Target*'s field. Written by `lib/leader-meeting-tabs.ts`, which Advanced analytics' *MAPA
  * driver* reads; the forum's own scorecard tab went in P19.22 (ADR-0276).

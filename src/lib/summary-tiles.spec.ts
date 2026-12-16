@@ -38,7 +38,7 @@ const values = (tiles: ReturnType<typeof summaryTiles>) => tiles.map((t) => t.va
 
 describe('summaryTiles (P10.1-T5, ADR-0064)', () => {
   it('AC-3, AC-4: the seed’s strip is the prototype’s — four tiles, then the total', () => {
-    // `Overall.html:2720-2726`: Leads Generation, Selling, Recruitment, Development, Total.
+    // The agent-app prototype at `:2720-2726`: Leads Generation, Selling, Recruitment, Development, Total.
     const tiles = summaryTiles(SEED, 'AGENT', count, TOTAL);
 
     expect(labels(tiles)).toEqual([

@@ -3,7 +3,7 @@ import type { NamedTemplate, NamedTemplateKind, TemplateKind } from '@/lib/admin
 /**
  * **A template's seven sections** (ADR-0185 §3; ADR-0210 §1): the eight kinds a named template holds, grouped as an Owner's settings
  * group them — *Activities & ratios* is the activity taxonomy (with its activity binding) and the ratio set together,
- * as the Owner's *Activity types* holds its *Ratio benchmarks* (`KPM_Owner.html:1329-1330`). The order is the Owner's
+ * as the Owner's *Activity types* holds its *Ratio benchmarks* (the KPM Owner prototype at `:1329-1330`). The order is the Owner's
  * sidebar's, which ADR-0018 made this screen mirror — then ***Rekrutmen***, the recruitment playbook (ADR-0210 §1;
  * the 11-03 handover's B1-11), moved here from *Pengaturan perusahaan* and published after the others.
  *

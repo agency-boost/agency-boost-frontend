@@ -3,12 +3,12 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Activity Management's own words** (P18.10-T4, field selling; `functional/activity.md`,
- * `functional/activity-dashboard.md`, `functional/ratios.md`): *Log Activity* (`/activity/log`), the *Dashboard*
+ * **Activity Management's own words** (P18.10-T4, field selling):
+ * *Log Activity* (`/activity/log`), the *Dashboard*
  * (`/activity/dashboard`, and its body `components/activity-dashboard.tsx`, which a coachee's *Activity* tab draws
  * too), the *Ratio* tab (`/activity/ratio`), and `/activity`'s hand-off.
  *
- * **English is the source** of the keys, the prototype's words as built (`Overall.html:2695-2782`, `:4811-5357`);
+ * **English is the source** of the keys, the prototype's words as built (the agent-app prototype at `:2695-2782`, `:4811-5357`);
  * the Indonesian is the approved glossary's (OD-237; §B.0's voice), with the words it lacked added to the glossary for
  * approval's §B.10. **Kept English** (§A): the title and the nav item (*Activity Management*, *Activity management*),
  * the three tabs (*Log Activity · Dashboard · Ratio*), *KPM Owner*, *ratio* and *benchmark*; *office* is *KPM* in ID
@@ -17,7 +17,7 @@ import { kept } from '@/i18n/kept';
  * **A message never writes a figure**: a day, a count and a percentage are written by the caller in the figures'
  * language and handed in; a count of days is the server's, the same digits in both languages. **A logged activity is
  * an *activity* — *aktivitas* — wherever a count of them is said** (UI V1, UI-106, the owner: *"aktivitas", not
- * "sentuhan"*); it was *touch* / *sentuhan* (`glossary.md` *Touch*) until 2026-10-30.
+ * "sentuhan"*); it was *touch* / *sentuhan* (the glossary, *Touch*) until 2026-10-30.
  *
  * @moved components/activity-tabs.tsx
  * @moved components/activity-dashboard.tsx
@@ -30,7 +30,7 @@ const en = {
   title: kept('Activity Management'),
   takingYou: ({ tab }: { tab: string }) => `Taking you to ${tab}…`,
 
-  /** *Log Activity* (`Overall.html:2695-2745`). */
+  /** *Log Activity* (the agent-app prototype at `:2695-2745`). */
   log: {
     subtitle: "Enter today's activities in 1 minute.",
     loading: 'Loading your day…',
@@ -68,7 +68,7 @@ const en = {
     discard: 'Discard counts',
   },
 
-  /** The *Dashboard* (`Overall.html:2737-2773`, `activity-management.md` §2.3). */
+  /** The *Dashboard* (the agent-app prototype at `:2737-2773`). */
   dashboard: {
     subtitle: 'Your own activity, day by day.',
     /** The prototype's three ranges (`:2739-2743`). */
@@ -110,7 +110,7 @@ const en = {
     /** How many days, and which: the count bold, the days written by the caller. */
     rangeDays: ({ days, n, from, to }: { days: ReactNode; n: number; from: string; to: string }) =>
       <>{days} {n === 1 ? 'day' : 'days'} · {from} – {to}</>,
-    /** A longer range's columns (`Overall.html:5000-5050`). */
+    /** A longer range's columns (the agent-app prototype at `:5000-5050`). */
     week: ({ n }: { n: number }) => `Week ${n}`,
     remaining: ({ n }: { n: number }) => `Remaining ${n} ${n === 1 ? 'day' : 'days'}`,
     /** Why a row is not one of the sections shown today, in the words of whoever's days they are. */
@@ -127,7 +127,7 @@ const en = {
     totalSaid: ', total ',
   },
 
-  /** The *Ratio* tab (`Overall.html:2776-2782`, `:5197-5357`). */
+  /** The *Ratio* tab (the agent-app prototype at `:2776-2782`, `:5197-5357`). */
   ratio: {
     subtitle: 'How your activity is converting.',
     working: 'Working out your ratios…',

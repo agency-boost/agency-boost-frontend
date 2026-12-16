@@ -16,7 +16,7 @@
       "error",
       {
         "selector": "Literal[value=/#[0-9a-fA-F]{3,8}/]",
-        "message": "No raw hex colours. Use a design token (e.g. text-navy, bg-amber, bg-input-focus). Define new ones in globals.css and tailwind.config.ts \u2014 see docs/02-specs/design-system/tokens.md."
+        "message": "No raw hex colours. Use a design token (e.g. text-navy, bg-amber, bg-input-focus). Define new ones in globals.css and tailwind.config.ts."
       },
       {
         "selector": "TemplateElement[value.raw=/#[0-9a-fA-F]{3,8}/]",

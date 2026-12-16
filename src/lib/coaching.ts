@@ -10,7 +10,7 @@ import { scopeQuery, type TeamView, type TeamViews } from './team-view-query';
 import type { RatioDisplayUnit } from './ratio-format';
 
 /**
- * Coaching (Phase 11, `docs/02-specs/functional/coaching.md`). **Every verdict is the server's**: the
+ * Coaching (Phase 11). **Every verdict is the server's**: the
  * roster's *Last 1:1* is `DAYS_SINCE_LAST_COACHING` and its *Status* is `GOAL_PACE_STATUS`, both
  * computed in the office's day. This file names the shapes and turns them into the prototype's words;
  * it does no date arithmetic, because a day counted in the browser's zone is the defect invariant §9
@@ -143,7 +143,7 @@ export const readRoster = (scope: TeamView | null = null) => api<Roster>('/coach
 export const rosterRows = (roster: Pick<Roster, 'sections'>): RosterRow[] =>
   roster.sections.flatMap((s) => [...s.rows, ...s.teams.flatMap((t) => t.rows)]);
 
-/** The pill's words, verbatim (`Overall.html:10624`), and ADR-0080's *No goal set*: the catalogue's English. */
+/** The pill's words, verbatim (the agent-app prototype at `:10624`), and ADR-0080's *No goal set*: the catalogue's English. */
 export const ROSTER_STATUS_LABEL: Record<RosterStatus, string> = wordsIn(SOURCE_LANGUAGE).status;
 
 /** A status's pill in the reader's `language` (P18.10-T4): *On track*, *Sesuai target*. */
@@ -151,7 +151,7 @@ export const rosterStatusLabel = (status: RosterStatus, language: Language = SOU
   wordsIn(language).status[status];
 
 /**
- * *Last 1:1*, as the prototype words it (`Overall.html:10619-10623`): *No 1:1 yet*, *Today*, or
+ * *Last 1:1*, as the prototype words it (the agent-app prototype at `:10619-10623`): *No 1:1 yet*, *Today*, or
  * *{n} day ago* / *{n} days ago*, singular at one — in the reader's `language`, English when passed none.
  */
 export function lastOneOnOneText(last: LastOneOnOne | null, language: Language = SOURCE_LANGUAGE): string {
@@ -198,7 +198,7 @@ export interface CoacheeDownline {
 
 /**
  * `GET /coaching/coachees/:membershipId`: one person the reader coaches, as the person shell's header
- * draws them (`Overall.html:3972-3979`). **404 outside `COACH`**, as every subject read is, and the
+ * draws them (the agent-app prototype at `:3972-3979`). **404 outside `COACH`**, as every subject read is, and the
  * read writes no audit entry: a name, a rung and a leader are what the roster already shows.
  */
 export interface Coachee {
@@ -254,7 +254,7 @@ export function coachingTabOf(pathname: string | null, membershipId: string): Co
 }
 
 /**
- * The line under the name: the rung, then whose unit (`Overall.html:3977`, *Agent · Direct unit*).
+ * The line under the name: the rung, then whose unit (the agent-app prototype at `:3977`, *Agent · Direct unit*).
  *
  * *Direct unit* is the prototype's, for a member of the reader's own unit. Somebody further down is
  * in their own leader's unit, said in the prototype's word for it (ADR-0084: none of *office*, *KPM*,
@@ -272,7 +272,7 @@ export function coacheeUnitLine(
 }
 
 /**
- * The avatar's letters (`Overall.html:3974`, *RW*): the first and last names' first letters, or a
+ * The avatar's letters (the agent-app prototype at `:3974`, *RW*): the first and last names' first letters, or a
  * one-word name's first two. The rule the server derives every other avatar by (`initialsOf`,
  * `users/user.schema.ts`); the person read carries a name, not its initials.
  */
@@ -295,7 +295,7 @@ export interface CoacheeSubject {
 /**
  * The words a sentence about somebody needs, by their pronoun — the prototype's coaching copy is
  * *Her sales activity targets*, *Leads that need her*, *At her current pace, she's tracking*
- * (`Overall.html:4052`, `:4058`, `:4115`), and *him* / *he* for a man (§8).
+ * (the agent-app prototype at `:4052`, `:4058`, `:4115`), and *him* / *he* for a man (§8).
  */
 export interface PronounForms {
   /** she · he · they */
@@ -328,7 +328,7 @@ export const capitalized = (word: string) => word.charAt(0).toUpperCase() + word
  */
 
 /**
- * Where a session is in its life (`functional/coaching.md`, *The lifecycle*): a draft never
+ * Where a session is in its life (*The lifecycle*): a draft never
  * finalized, a finalized one, or one reopened for a correction — editable again, its last finalized
  * version still the one that counts (ADR-0079).
  */
@@ -357,14 +357,14 @@ export interface LastWeekItem {
 
 /**
  * *From leads (automatic)*: a coachee's lead with a next action date. Derived live while the session
- * is open, frozen at finalize (`functional/coaching.md`, *The draft*).
+ * is open, frozen at finalize (*The draft*).
  */
 export interface LeadAction {
   leadId: string;
   leadName: string;
   dueDate: string;
   /**
-   * The lead's next-action note, or the server's *Follow up with {name}* (`Overall.html:11054-11059`).
+   * The lead's next-action note, or the server's *Follow up with {name}* (the agent-app prototype at `:11054-11059`).
    * The screen still says it should the server ever send an empty one.
    */
   text: string | null;
@@ -394,7 +394,7 @@ export interface CoachingSession {
   coachee: RosterPerson;
   coach: RosterPerson;
   status: SessionStatus;
-  /** The pin every write sends back (`functional/coaching.md`, *Data contract*). */
+  /** The pin every write sends back (*Data contract*). */
   version: number;
   /** The office's calendar day of the first finalize; `null` until then. */
   date: string | null;
@@ -421,7 +421,7 @@ export interface CoachingSession {
 }
 
 /*
- * ── What finalize freezes (`functional/coaching.md`, *The snapshot*) ──────────────────────────────
+ * ── What finalize freezes (*The snapshot*) ──────────────────────────────────────────────────────
  *
  * Each nested shape is a named type, as the roster's are, so `contract.spec.ts` can read every field.
  */
@@ -547,8 +547,8 @@ export type Agreement = Pick<EarlierVersion, 'lastWeekItems' | 'leadActions' | '
  * The version a session's record shows, and the versions before it, oldest first.
  *
  * A finalized session shows itself. A session under correction reads to its coach as the correction
- * in progress, with the version being corrected as the last of `earlier` (`functional/coaching.md`,
- * *Who reads a session*): the record is that version, and the correction is the workspace's to show.
+ * in progress, with the version being corrected as the last of `earlier`
+ * (*Who reads a session*): the record is that version, and the correction is the workspace's to show.
  * A draft has agreed nothing yet, so it has no record.
  */
 export function agreedVersions(session: CoachingSession): { agreed: Agreement; earlier: EarlierVersion[] } | null {
@@ -732,7 +732,7 @@ export function printGoalLine(
   });
 }
 
-/** A lead's next action: its note, or *Follow up with {name}* where it has none (`Overall.html:11054-11059`). */
+/** A lead's next action: its note, or *Follow up with {name}* where it has none (the agent-app prototype at `:11054-11059`). */
 export const leadActionText = (action: { text: string | null; leadName: string }, language: Language = SOURCE_LANGUAGE) =>
   action.text || wordsIn(language).followUpWith({ name: action.leadName });
 
@@ -770,14 +770,14 @@ export function sessionLeadOrder<L extends Pick<Lead, 'nextActionDate' | 'nextAc
   return [...leads].sort((a, b) => rank(a) - rank(b) || (a.nextActionDate ?? '').localeCompare(b.nextActionDate ?? ''));
 }
 
-/** *{i}. {Oct 3} — {note} (Leads: {name})* (`Overall.html:11178`). */
+/** *{i}. {Oct 3} — {note} (Leads: {name})* (the agent-app prototype at `:11178`). */
 export const printLeadActionLine = (
   i: number, action: PrintLeadAction, day: (d: string) => string, language: Language = SOURCE_LANGUAGE,
 ) => wordsIn(language).print.leadLine({
   n: i + 1, day: day(action.dueDate), text: leadActionText(action, language), lead: action.leadName,
 });
 
-/** *{i}. {Oct 7} — {text}*, with no date part when it has none (`Overall.html:11182`). */
+/** *{i}. {Oct 7} — {text}*, with no date part when it has none (the agent-app prototype at `:11182`). */
 export const printActionLine = (i: number, item: PrintActionItem, day: (d: string) => string) =>
   `${i + 1}. ${item.dueDate ? `${day(item.dueDate)} — ` : ''}${item.text}`;
 
@@ -808,10 +808,10 @@ export const readMySessions = () => api<MySessions>('/coaching/me/sessions');
 /** The reader's own coaching, on one session: in `lib/hrefs.ts`, so a task row can link here without this module. */
 export { myCoachingHref } from './hrefs';
 
-/** A first name, for *Coaching tips from Wilson* (`Overall.html:4532`). */
+/** A first name, for *Coaching tips from Wilson* (the agent-app prototype at `:4532`). */
 export const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? '';
 
-/** A history row's summary, as the prototype words it: *3 action items · 1 completed* (`Overall.html:10688`). */
+/** A history row's summary, as the prototype words it: *3 action items · 1 completed* (the agent-app prototype at `:10688`). */
 export const pastSessionSummary = (
   session: Pick<PastSession, 'actionItemCount' | 'completedCount'>, language: Language = SOURCE_LANGUAGE,
 ) => wordsIn(language).pastSummary({ items: session.actionItemCount, completed: session.completedCount });
@@ -821,7 +821,7 @@ export type FinalizeRule =
   | 'NO_ACTION_ITEM' | 'EMPTY_TIP' | 'EMPTY_ACTION_ITEM' | 'UNDATED_ACTION_ITEM' | 'LEAD_THIS_MONTH_UNDATED';
 
 /**
- * The prototype's own sentence for a refused finalize (`Overall.html:11111-11117`), from the rule the
+ * The prototype's own sentence for a refused finalize (the agent-app prototype at `:11111-11117`), from the rule the
  * server named — never parsed out of its message. `null` for a rule this screen does not know, which
  * then shows the server's own words.
  */
@@ -882,7 +882,7 @@ export interface CapabilityGridRow {
   label: string;
   displayOrder: number;
   status: CapabilityStatus;
-  /** Applies only to somebody with people below them (`Overall.html:4364-4372`). */
+  /** Applies only to somebody with people below them (the agent-app prototype at `:4364-4372`). */
   requiresDownline: boolean;
   items: CapabilityRow[];
 }
@@ -978,7 +978,7 @@ export interface LeaderNoteSaved {
 }
 
 /**
- * The longest note the server keeps (`functional/coaching.md`, *Data contract*). A validation limit, not
+ * The longest note the server keeps (*Data contract*). A validation limit, not
  * a domain constant (invariant §7): its source is the backend's `NOTE_LIMITS.TEXT_MAX`
  * (`coaching-profile.dto.ts`), which OpenAPI carries as `maxLength`; `contract.spec.ts` is where a drift shows.
  */
@@ -1005,7 +1005,7 @@ export function ladderStages(catalog: CapabilityProfileCatalog, stageCode: strin
 /**
  * A stage's milestones as drawn, in the milestones' display order: the active ones, and an archived
  * one only where it is ticked. A milestone is one code, so one ticked is ticked in every stage that
- * lists it (`Overall.html:11208-11222`).
+ * lists it (the agent-app prototype at `:11208-11222`).
  */
 export function stageMilestones(
   stage: CapabilityStageRow, catalog: CapabilityProfileCatalog, ticked: ReadonlySet<string>,
@@ -1016,7 +1016,7 @@ export function stageMilestones(
 }
 
 /**
- * The *Capability mapping* tag (`Overall.html:4349`, `:11221`): *Current: {stage}*, or *Not yet at
+ * The *Capability mapping* tag (the agent-app prototype at `:4349`, `:11221`): *Current: {stage}*, or *Not yet at
  * {first stage}* below the first — the most junior active stage by `stageOrder`, never by where it is
  * drawn. The stage is the server's.
  */
@@ -1045,7 +1045,7 @@ export function gridItems(grid: CapabilityGridRow, ticked: ReadonlySet<string>):
 }
 
 /**
- * The note a downline section carries when it does not apply (`Overall.html:4366`, `:4371`), in the
+ * The note a downline section carries when it does not apply (the agent-app prototype at `:4366`, `:4371`), in the
  * coachee's pronoun; `null` when it applies. *Developing downline leader* needs somebody below them who
  * leads somebody; any other section that requires a downline, anybody below them at all.
  */

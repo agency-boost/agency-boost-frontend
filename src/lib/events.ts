@@ -7,9 +7,9 @@ import { withDetail } from './confirmations';
 import { dayInZone, formatClock, formatDayClock, formatOfficeTime, formatShortDay, OFFICE_TIME_ZONE } from './format';
 
 /**
- * **KPM Events, as a member reads them** (`docs/02-specs/functional/events.md`, P18.2-T5 and T6): the
+ * **KPM Events, as a member reads them** (P18.2-T5 and T6): the
  * shapes the field reads answer, the calls that ask for them, and the words `/events` and its modal draw
- * them with (`Overall.html:3423-3448`, logic `:8425-8771`, the modal `:4707-4709`).
+ * them with (the agent-app prototype at `:3423-3448`, logic `:8425-8771`, the modal `:4707-4709`).
  *
  * **Everything that decides is the server's.** Which events the reader sees (the audience as at the
  * event's start, ADR-0039), whether one is upcoming, running or past (derived from its dates in the
@@ -148,7 +148,7 @@ export type EventsMeta = Pick<GuestEventList, 'companyName' | 'limits' | 'can'>;
  */
 
 /*
- * Each path is written out in its call, where `scripts/check-api-consumers.py` reads it: a helper that
+ * Each path is written out in its call, where the API consumer gate reads it: a helper that
  * builds the path would hide every route here from the gate.
  */
 
@@ -325,7 +325,7 @@ export const eventWordsIn = (language: Language = SOURCE_LANGUAGE) => messagesIn
 const EN = eventWordsIn(SOURCE_LANGUAGE);
 
 /**
- * **The prototype's words, verbatim** (`Overall.html`), in English, the catalogue's source. Three carry *KPM* — the
+ * **The prototype's words, verbatim** (the agent-app prototype), in English, the catalogue's source. Three carry *KPM* — the
  * title, its sub-line and the audience line's issuer — and go to the client with OD-39, as every such string has
  * since ADR-0084. The title is `:10413`'s *KPM Events*, **the nav item's words since P18.7-T9 AC-2** (ADR-0167 §10,
  * OD-205): the nav reads *Event list* (`:2664`).
@@ -395,8 +395,8 @@ export const scoredLine = (feedback: Pick<GuestFeedback, 'score' | 'why'>, nps: 
   eventWordsIn(language).scored({ score: String(feedback.score), max: String(nps.scaleMax), why: feedback.why });
 
 /**
- * The audience line (`:8532`): *"{issuer} | {scope}"* in the prototype's words (`events-and-campaigns.md`
- * §3) — *"Prudential Event | All agents"*, *"KPM | Leaders only"* — composed from the two structured fields
+ * The audience line (`:8532`): *"{issuer} | {scope}"* in the prototype's words
+ * — *"Prudential Event | All agents"*, *"KPM | Leaders only"* — composed from the two structured fields
  * (F-44 amended), so it can never say something the audience is not. The company's name is as stored, and
  * *{company} Event* the same in both languages (the glossary's §C5); the scope is in `language`.
  */
@@ -428,7 +428,7 @@ export const OWN_COPY = {
 } as const;
 
 /**
- * **A refusal the screen can meet, in the spec's words** (`functional/events.md`, *The module's own strings*):
+ * **A refusal the screen can meet, in the spec's words** (*The module's own strings*):
  * the event ended while the modal was open, or has not ended yet by the server's clock — in `language`. Any other
  * refusal is the server's own line, in the reader's language already (P18.10-T5). The code and the request id stay
  * in the banner either way.

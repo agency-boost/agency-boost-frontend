@@ -15,7 +15,7 @@ import {
 } from '@/lib/training';
 
 /**
- * **The coaching *Training* tab** (`renderPersonTrainingStatus`, `Overall.html:7663-7765`; the tab `:3991`,
+ * **The coaching *Training* tab** (`renderPersonTrainingStatus`, the agent-app prototype at `:7663-7765`; the tab `:3991`,
  * `:4331-4335`, and the reader's own `:4400`, `:4569-4572`; P18.2-T4).
  *
  * Every category in the office's order, each under *"{Label} ({done}/{total})"* with the counts muted

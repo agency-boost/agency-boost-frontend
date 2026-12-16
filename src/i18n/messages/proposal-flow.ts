@@ -2,13 +2,13 @@ import { defineMessages } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Proposal and Simulasi premi, the three steps** (P19.38; ADR-0297; `functional/proposal.md`, *Proposal and Simulasi
+ * **Proposal and Simulasi premi, the three steps** (P19.38; ADR-0297; *Proposal and Simulasi
  * premi*): *Proposal saya*, ① *Klien* (the shared lead picker), ② *Data*, ③ *Produk* (the one product card), *Rincian*,
  * *Premi tidak sesuai?*, the PDF's *Unduh* and *Kirim*, Simulasi premi, the Financial Needs Analysis sign and the client's
  * short link.
  *
- * **The Indonesian is the 26 Nov package's, verbatim** (`revisions/2026-11-26-Proposal/`, R2–R6, UI-247 to UI-260,
- * Appendix A, the stop motion `1-proposal-simulasi-stopmotion-2026-11-26.html`): *Leads saya · Sales*, *Cari lead*,
+ * **The Indonesian is the 26 Nov package's, verbatim** (R2–R6, UI-247 to UI-260,
+ * Appendix A, the 26 November proposal simulasi stop motion): *Leads saya · Sales*, *Cari lead*,
  * *Tambah lead baru*, *Ganti*, *Tertanggung*, *Diri sendiri · Pasangan · Anak · Lainnya*, *Umur ulang tahun berikutnya*,
  * *Isi tanggal lahir*, *Merokok*, *Pilih produk*, *Cara bayar*, *Bulanan · 3 bulan · 6 bulan · Tahunan*, *Masa bayar*,
  * *Uang pertanggungan*, *Rincian*, *Urungkan*, *Belum ada tabel premi*, *+ Tambah produk*, *Lihat proposal*, *Manfaat*,

@@ -22,12 +22,12 @@ export const HIT_AFTER = "after:absolute after:left-1/2 after:top-1/2 after:h-[m
 export const HIT_AREA = `relative ${HIT_AFTER}`;
 
 /*
- * **People's naming rule and its two pills** (P19.20; `DESIGN-RULES.md`, *Names*; ADR-0273 §2): one place for what All
+ * **People's naming rule and its two pills** (P19.20; the design rules, *Names*; ADR-0273 §2): one place for what All
  * members, the member sheet, the Org tree, KPM admins and Import people draw beside a person.
  */
 
 /**
- * **AB / AAB in small bold orange, right before the NAME in capitals, and ★ for a core leader** (`DESIGN-RULES.md`): the
+ * **AB / AAB in small bold orange, right before the NAME in capitals, and ★ for a core leader** (the design rules): the
  * company's own short name for the rung (`rungShort`), never a grey pill; an Agent has no label and no gap. The orange is
  * the accent's ink (`text-primary-ink`, 4.9:1), the shade small text may use (parity I-1081). The ★ carries its words for
  * a screen reader — colour and glyph are never the only cue.
@@ -71,7 +71,7 @@ export function PersonName({
   );
 }
 
-/** **One small navy chip, *Owner* or *Admin*, on the second line beside the agent code** (`DESIGN-RULES.md`). */
+/** **One small navy chip, *Owner* or *Admin*, on the second line beside the agent code** (the design rules). */
 export function StewardChip({ owner, admin }: { owner?: boolean; admin?: boolean }) {
   if (!owner && !admin) return null;
   return (

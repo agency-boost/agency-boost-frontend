@@ -3,9 +3,9 @@ import { recruitmentPlanMessages } from '@/i18n/messages/recruitment-plan';
 import { api } from './api-client';
 
 /**
- * **Recruitment › Attack Plan** (`docs/02-specs/functional/recruitment.md`, Phase 17, P17-T3): the shape
+ * **Recruitment › Attack Plan** (Phase 17, P17-T3): the shape
  * the plan's read answers, the call that asks for it, the address that carries the brief, and the words the
- * page draws — `AgencyBoost_Recruitment_Section.html`'s, verbatim, and the few the page writes itself.
+ * page draws — the Recruitment prototype's, verbatim, and the few the page writes itself.
  *
  * **The vocabulary is the server's** (D-vocabulary): the five candidate types, four motivations and five
  * hesitations come with every answer, codes and chip labels, in the chips' order. Nothing here declares
@@ -181,7 +181,7 @@ export const readRecruitmentPlan = (brief: BriefCodes | null) =>
 const EN = recruitmentPlanMessages.en;
 const PLAN = planMessages.en;
 
-/** `Recruitment_Section.html`'s strings, verbatim (D-copy). */
+/** the Recruitment prototype's strings, verbatim (D-copy). */
 export const PROTOTYPE_COPY = {
   title: EN.title,
   subtitle: EN.subtitle,

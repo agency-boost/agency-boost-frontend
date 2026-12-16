@@ -16,7 +16,7 @@ import type { TermKey } from '@/lib/terms';
 /**
  * The Summary's card: a titled `<section>` named by its heading, an icon, and a tag or a badge on the
  * right. The coaching session's cards are the same card (G-18), with no icon — the prototype's
- * session cards have none (`Overall.html:4186-4315`) — and, where the prototype puts one, a control or
+ * session cards have none (the agent-app prototype at `:4186-4315`) — and, where the prototype puts one, a control or
  * a note on the right in place of the tag (`aside`).
  */
 export function SummaryCard({
@@ -64,7 +64,7 @@ export function SummaryCard({
 
 /**
  * The section chips under the three targets: **the office's summary tiles**, grouped by the server
- * (ADR-0064) — on the seed, the prototype's *Recruitment* and *Development* (`Overall.html:3164-3183`,
+ * (ADR-0064) — on the seed, the prototype's *Recruitment* and *Development* (the agent-app prototype at `:3164-3183`,
  * `:4240-4252`). The Summary's targets card and the coaching session's Activity card draw them with
  * this one component, so the two can never group or word them differently (I-140); `heading` is the
  * one thing that differs, *Recruitment activities* on the Summary and *Recruitment* in the session,

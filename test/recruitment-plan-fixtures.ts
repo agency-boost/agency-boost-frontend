@@ -5,7 +5,7 @@ import type { Me } from '@/lib/session';
 /**
  * **Recruitment › Attack Plan, as the plan's read answers it** (Phase 17, P17-T3): the vocabulary and a plan,
  * shaped as the contract documents `GET /recruitment/attack-plan`, with the prototype's own words
- * (`AgencyBoost_Recruitment_Section.html:305-330`, `:394-510`) — the seed's for a company started from the
+ * (the Recruitment prototype, `:305-330`, `:394-510`) — the seed's for a company started from the
  * defaults — and the chips in the client's shorter words where it gave them (P18.7-T6 AC-2).
  */
 

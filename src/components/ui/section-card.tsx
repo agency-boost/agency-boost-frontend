@@ -4,7 +4,7 @@ import { cn } from '@/lib/cn';
 /**
  * A card that is a **list**, not a padded box.
  *
- * The prototype's `.category-card` (`Overall.html:112-119`): a header band carrying the section's name
+ * The prototype's `.category-card` (the agent-app prototype at `:112-119`): a header band carrying the section's name
  * and a count pill, a hairline under it, and rows separated by hairlines with none after the last —
  * `overflow-hidden` so the rules meet the card's rounded corners instead of crossing them.
  *
@@ -14,7 +14,7 @@ import { cn } from '@/lib/cn';
  * scannable, and a rule under the header is what separates *what this group is* from *what is in it*.
  *
  * Padding is `--space-4` / `--space-3` rather than the prototype's off-scale `14px 18px`: the spacing
- * scale is the source for every gap in this product (`tokens.md`), and snapping to it is what keeps a
+ * scale is the source for every gap in this product, and snapping to it is what keeps a
  * card here the same height as a card anywhere else.
  */
 export function SectionCard({
@@ -43,7 +43,7 @@ export function SectionCard({
 /**
  * One row of a `SectionCard`: what it is on the left, the control on the right.
  *
- * **Centred, at the client's request** (2026-10-26, ADR-0161 §3; `prototype-parity.md`). The prototype
+ * **Centred, at the client's request** (2026-10-26, ADR-0161 §3). The prototype
  * top-aligns (`:118`), for a left side that can run to two lines — a label with an italic sub-note. Topped, a
  * one-line row left its label at the top of a stepper-tall row with a blank band beneath it, which read as a
  * missing description; centred, the number, the words and the stepper share one middle with a sub-note or

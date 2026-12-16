@@ -2,7 +2,7 @@ import { api } from './api-client';
 import type { KpmOwnerList } from './kpm-owners';
 
 /**
- * **The Super Admin console's own reads** (P19.23-T1, T2; ADR-0277; `functional/super-admin-console.md` §10): the
+ * **The Super Admin console's own reads** (P19.23-T1, T2; ADR-0277): the
  * Dashboard — which the KPM list reads too — and a KPM page's people. Every number is the server's; the colour scale
  * comes with the answer (`scale`, `CONSOLE.SCALE`), never re-declared here (invariant §7).
  */

@@ -159,7 +159,7 @@ export function LeadDetailsDialog({
         {text('email', t.details.email, lead.contact.email, { type: 'email' })}
         {text('source', t.details.source, lead.source, { placeholder: t.details.sourcePlaceholder })}
 
-        {/* Grey, as the table's `.registered-cell` had it (`Overall.html:501`): a fact, not a field. */}
+        {/* Grey, as the table's `.registered-cell` had it (the agent-app prototype at `:501`): a fact, not a field. */}
         {(lead.dateRegistered || editedBy) && (
           <div className="flex flex-col gap-0.5 text-sm text-muted">
             {lead.dateRegistered && (

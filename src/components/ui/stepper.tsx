@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 /**
  * The most-used control in the product: the daily activity counter.
  *
- * **One welded pill, as the prototype draws it** (`Overall.html:129-145`): a 34px-tall group with a
+ * **One welded pill, as the prototype draws it** (the agent-app prototype at `:129-145`): a 34px-tall group with a
  * single border, 28px buttons either side of a 40px field, and hairlines between rather than around
  * each part. It was three separate 44px boxes with gaps, which is a row of three controls rather than
  * one counter — and beside two lines of activity label it dominated the row it belongs to.

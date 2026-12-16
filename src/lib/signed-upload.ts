@@ -2,7 +2,7 @@
  * **A signed upload, and the one form it is sent as** (ADR-0040, ADR-0153): every upload in the app — a module's
  * material, a product's PDF, a recruitment pitch, the branding images, the profile photo. In a module of its own, which
  * `tenant-config.ts` re-exports, because the profile and the branding client need these two and none of the office's
- * configuration client (the bundle, 2026-11-06; `performance-and-scale.md`).
+ * configuration client (the bundle, 2026-11-06).
  */
 
 export interface SignedUpload {

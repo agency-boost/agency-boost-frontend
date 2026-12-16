@@ -2,11 +2,11 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **A coachee's *🔒 Leader Notes* tab** (P18.10-T4, coaching and unit; `functional/coaching.md`, *Leader Notes*, *The
+ * **A coachee's *🔒 Leader Notes* tab** (P18.10-T4, coaching and unit; *Leader Notes*, *The
  * module's own strings*): the *Capability mapping* ladder, the *Skill tracker*, the leader's *Personal notes* and those
  * somebody below them wrote — their states, their saves and their refusals.
  *
- * **English is the source**: the prototype's words (`Overall.html:4344-4382`, `:11189-11282`) and ours (L-01). The
+ * **English is the source**: the prototype's words (the agent-app prototype at `:4344-4382`, `:11189-11282`) and ours (L-01). The
  * Indonesian is the approved glossary's (OD-237; §B.0), with the settings' own words for the same things —
  * *tahap* for a stage, *grid skill*, *Diarsipkan* (§B.3) — and *Catatan pribadi* for approval in §B.10. **UI V1
  * (Phase 18.11 T10):** *Skill tracker* kept English at every size (UI-006, UI-036; was *Pelacak skill*), *Tidak berlaku*
@@ -17,7 +17,7 @@ import { kept } from '@/i18n/kept';
  * @moved components/coaching-leader-notes.tsx
  */
 const en = {
-  /** The ladder's card (`Overall.html:4346-4360`) and what its saves say. */
+  /** The ladder's card (the agent-app prototype at `:4346-4360`) and what its saves say. */
   capability: kept('Capability mapping'),
   updated: 'Capability mapping updated.',
   reread: 'The capability mapping was changed somewhere else, so it has been read again.',
@@ -26,14 +26,14 @@ const en = {
   loading: 'Loading the capability mapping…',
   /** The tile's button (UI-035), named by the stage it shows: the whole tile opens the ladder. */
   openLadder: ({ stage }: { stage: string }) => `Capability mapping: ${stage}. Show every stage.`,
-  /** *Skill tracker* (`Overall.html:4362-4376`): kept English in both languages since UI V1 (UI-006, UI-036). */
+  /** *Skill tracker* (the agent-app prototype at `:4362-4376`): kept English in both languages since UI V1 (UI-006, UI-036). */
   tracker: kept('Skill tracker'),
   /** A section that does not apply to this coachee, as its grey pill says (UI-036). */
   notApplicable: 'Not applicable',
   noGrids: 'Your office has not set up its skill grids yet.',
   /** A row the office stopped offering, still drawn where it was ticked (P11-T9 AC-3). */
   archived: 'Archived',
-  /** *Personal notes* (`Overall.html:4378-4380`), and another leader's (`:4594-4596`). */
+  /** *Personal notes* (the agent-app prototype at `:4378-4380`), and another leader's (`:4594-4596`). */
   notes: 'Personal notes',
   /** After *Personal notes*, for a screen reader, on a note somebody below the reader wrote. */
   notesFrom: ({ name }: { name: string }) => ` from ${name}`,

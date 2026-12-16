@@ -3,13 +3,13 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The Sales Attack Plan** (P18.10-T4, field selling; `functional/sales-tools.md`, *The module's own strings*):
+ * **The Sales Attack Plan** (P18.10-T4, field selling; *The module's own strings*):
  * `/attack-plan` — the customer brief's three questions and their chips, the plan's summary, its pill, the notes on a
  * product outside the brief's bands or in run-off, the alternatives' line, the catalog's deep link's banner, and the
  * states the prototype lacks; `lib/product-catalog.ts`' words for a brief (`needLabel`, `budgetLabel`, `resultTag`,
  * `fitNote`, `moreLine`).
  *
- * **English is the source** of the keys, the prototype's words verbatim (`Overall.html:3786-3866`, `:9527-9869`; D-copy)
+ * **English is the source** of the keys, the prototype's words verbatim (the agent-app prototype at `:3786-3866`, `:9527-9869`; D-copy)
  * and the module's own; the Indonesian is the approved glossary's (OD-237; §B.0's voice), with what it lacked in the
  * glossary for approval's §B.10 — *gambaran nasabah* for the customer brief, *kebutuhan* for a need, *rentang usia*,
  * *anggaran premi*, *Sekaligus* for *Lump-sum*, *Cocok* and *Cek kecocokan* for the verdicts. The brief's eight needs are

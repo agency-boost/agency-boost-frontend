@@ -1,5 +1,5 @@
 /**
- * **The flow shell's route rule** (P19.42-T3 AC-1; [ADR-0302](../../../docs/04-adr/0302-one-premium-calculation-the-seven-tables-by-migration-and-the-flow-shell.md)
+ * **The flow shell's route rule** (P19.42-T3 AC-1; ADR-0302
  * §5; §1.1 (2 Dec); P0-0 (2 Dec); input B1, D7): **no floating navbar while filling in**. The bottom bar *Activity ·
  * Calendar · Home · Unit · Lainnya* is not drawn on a step of Proposal or the Financial Needs Analysis — `/proposal/new`,
  * `/proposal/:id` at any `?step=` (the preview included), `/fna/analisa` and `/fna/analisa/:id` (the result included) — nor

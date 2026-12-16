@@ -1,8 +1,8 @@
 /**
  * **The team views as a read sends them** (P19.18-T4, T5; ADR-0271 §7, §9): the four views and `?scope=`, with no words.
  * Apart from `team-views.ts` so that `lib/coaching.ts` and `lib/home.ts` — read by every coaching page and Home — do not
- * pull the Unit Dashboard's message catalogue into their bundles (the 200 kB first-load budget,
- * `docs/02-specs/nfr/performance-and-scale.md`); the picker's labels stay in `team-views.ts`.
+ * pull the Unit Dashboard's message catalogue into their bundles (the 200 kB first-load budget);
+ * the picker's labels stay in `team-views.ts`.
  */
 export type TeamView = 'unit' | 'direct' | 'informal' | 'downline';
 

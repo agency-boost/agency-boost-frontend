@@ -574,7 +574,7 @@ describe('UI-107 /attack-plan on a phone', () => {
     expect(nav.replace).toHaveBeenCalledWith('/attack-plan', { scroll: false });
     // The navy card: the need and the channel, the verdict, the name, the line and *Good fit for*.
     const card = heading.closest('article')!;
-    expect(card).toHaveClass('bg-navy');
+    expect(card).toHaveClass('bg-secondary', 'text-secondary-contrast');
     expect(card).toHaveTextContent('Retirement incomeConventionalGood fitPRUMapan');
     expect(card).toHaveTextContent('Good fit for Sandwich-generation milenial.');
     const sections = [...document.querySelectorAll('[data-layout="phone-plan"] section[data-block]')];

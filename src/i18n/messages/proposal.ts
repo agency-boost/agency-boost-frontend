@@ -1,13 +1,13 @@
 import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 
 /**
- * **The simple proposal** (P19.7-T2; *redrawn 2026-11-12 by P19.14-T1, T2, T4*; `functional/proposal.md`; ADR-0221,
+ * **The simple proposal** (P19.7-T2; *redrawn 2026-11-12 by P19.14-T1, T2, T4*; ADR-0221,
  * ADR-0254, ADR-0255): *Riwayat* at `/proposal`, step 1 at `/proposal/new`, and a stored proposal at
  * `/proposal/[proposalId]` — *1 Untuk siapa · 2 Produk*, then the PDF as the result — each product's card, *Lihat semua
  * plan*, *Tanya-jawab*, the saves, and Home's *Buat proposal* pill.
  *
- * **The Indonesian is the owner's spec of 11 November, verbatim** (`revisions/2026-11-13/files/proposal/
- * engineer-spec-p1-proposal.md`): *Untuk siapa?*, *+ Lead baru "{teks}"*, *No. HP*, *Umur ulang tahun berikutnya* and its
+ * **The Indonesian is the owner's spec of 11 November, verbatim**:
+ * *Untuk siapa?*, *+ Lead baru "{teks}"*, *No. HP*, *Umur ulang tahun berikutnya* and its
  * helper *"Lahir Mei 1991 → sekarang 35 → isi 36"*, *+ Detail klien (opsional)*, *Status (Lajang / Menikah)*,
  * *Tanggungan*, *Pekerjaan*, *Kota*, *Yang dibahas* and its six chips, *"✓ {nama} · {umur} th · {jenis kelamin} · ada
  * di Leads"*, *"Usia {n} di luar batas ({min}–{max})"*, *Tertanggung* (*Peserta* on a syariah product), *Pasangan*,
@@ -229,7 +229,7 @@ const en = {
   faq: {
     title: ({ product }: { product: string }) => `${product} — Q&A`,
   },
-  /** The saves (`functional/proposal.md`, *States*). */
+  /** The saves (*States*). */
   save: {
     saving: 'Saving…',
     failed: 'Not saved yet. Try again.',

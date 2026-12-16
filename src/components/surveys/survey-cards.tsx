@@ -6,7 +6,7 @@ import type { SurveyPending } from '@/lib/surveys';
 import { useSurveyWords } from './survey-words';
 
 /**
- * ***Perlu diisi*** — the cards heading the *Lainnya* sheet (C-R2, C-R6, C-R7, C-R9; `survey-reminder-user-2026-11-03.html`,
+ * ***Perlu diisi*** — the cards heading the *Lainnya* sheet (C-R2, C-R6, C-R7, C-R9; the 3 November survey reminder user mockup,
  * `.todo`): one per run open and not sent, *"<survei> <periode>"*, *"Berakhir <tanggal> · n hari lagi"* — *"Berakhir
  * besok, <tanggal>"* the day before — with *"n dari M terjawab"* once an answer is saved, and *Isi* or *Lanjutkan*.
  * After sending, the green *"Terima kasih, survei sudah diisi"* until the run closes. Nothing at all for a member who

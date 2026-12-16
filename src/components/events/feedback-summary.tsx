@@ -14,7 +14,7 @@ import {
 } from '@/lib/events-admin';
 
 /**
- * `.feedback-score` (`KPM_Owner.html:185-188`), each bucket's tint. **Navy words on the amber tint** for a
+ * `.feedback-score` (the KPM Owner prototype at `:185-188`), each bucket's tint. **Navy words on the amber tint** for a
  * passive (F-126's paint): the prototype's amber-dark on its own 14% tint is under 4.5:1.
  */
 const BUCKET: Record<NpsBucket, string> = {
@@ -24,7 +24,7 @@ const BUCKET: Record<NpsBucket, string> = {
 };
 
 /**
- * **The *Feedback Summary* card** (`KPM_Owner.html:3751-3795`, CSS `:174-191`; P18.2-T6 AC-5) — the one
+ * **The *Feedback Summary* card** (the KPM Owner prototype at `:3751-3795`, CSS `:174-191`; P18.2-T6 AC-5) — the one
  * component, and the one read, Phase 18.3 mounts above its tree.
  *
  * *"{title} — Feedback Summary"*; the NPS with its formula and *"· {n} responses"*; then every answer by

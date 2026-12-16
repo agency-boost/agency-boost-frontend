@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **KPM admins** — `/people/admins` (P19.20-T4; ADR-0273 §5; `functional/org-hierarchy.md`, *Who decides*): the three
+ * **KPM admins** — `/people/admins` (P19.20-T4; ADR-0273 §5; *Who decides*): the three
  * tiles that say who can do what, the *Admin KPM* list with *Cabut*, and *Tambah admin*'s people picker.
  *
  * **The Indonesian is the source**: the approved People mockups of 19 November word for word — *KPM Owner* (*Semua di KPM

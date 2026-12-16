@@ -2,7 +2,7 @@ import { api } from './api-client';
 
 /**
  * **The KPM's *Advanced analytics* page, as the app reads it** (P19.5-T3, P19.22; ADR-0215, ADR-0275;
- * `functional/advanced-analytics.md`, *Data contract*): the shell, *Demografi* with its list and upload, *MAPA driver*,
+ * *Data contract*): the shell, *Demografi* with its list and upload, *MAPA driver*,
  * *Analisa kuantitatif*, *Informal group* with its sheets, and *Event*. *NPS* and *Kualitatif* are `lib/surveys.ts`'s.
  * Every figure, band, median, colour and target is the server's; this mirrors the shapes and holds no constant of its own
  * (invariant §7).

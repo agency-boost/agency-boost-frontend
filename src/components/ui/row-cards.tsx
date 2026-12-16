@@ -10,7 +10,7 @@ import { cn } from '@/lib/cn';
  * **Markup only**: no hook, no state, and no `'use client'`, so a screen of either kind can draw them. Which layout a
  * screen draws is its own question, asked of the window where it mounts (`usePhone`), never answered here.
  *
- * A card is the row in the row's own words (`components-and-patterns.md`, *Tables as cards*): the first line names
+ * A card is the row in the row's own words (*Tables as cards*): the first line names
  * the row, its verdict follows, then **each value under its column's heading**, label above value, in a `<dl>`.
  */
 

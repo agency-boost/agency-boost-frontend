@@ -15,7 +15,7 @@ import type { FieldNav } from '@/lib/field-nav';
  * provides, the title row's avatar and Home's bell. Kept apart from the tab bar and the *Lainnya* sheet
  * (`field-nav.tsx`) and from the shell itself (`app-shell.tsx`) because **every page's header draws it**: a page that
  * imported one export of the shell's module loaded the whole shell — the sidebar, the bell's popover, the account menu,
- * the surveys' dot — as part of its own first load (the bundle, 2026-11-06; `performance-and-scale.md`). This module
+ * the surveys' dot — as part of its own first load (the bundle, 2026-11-06). This module
  * imports nothing heavy; `app/first-load.spec.ts` holds it so.
  */
 /** Who is signed in, as the title row's avatar and the sheet's account row show them. */

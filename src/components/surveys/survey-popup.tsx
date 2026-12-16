@@ -15,7 +15,7 @@ const anotherDialogOpen = () => typeof document !== 'undefined'
   && document.querySelector('[role="dialog"][aria-modal="true"]') !== null;
 
 /**
- * **The survey popup on Home** (C-R3 to C-R7; `survey-reminder-user-2026-11-03.html`, `.pop`). **The server decides
+ * **The survey popup on Home** (C-R3 to C-R7; the 3 November survey reminder user mockup, `.pop`). **The server decides
  * whether one is due** (`GET /surveys/pending`'s `popup`): at most once a KPM day, at the run's opening (*Survei baru*),
  * halfway when the KPM turned it on (*Tinggal n hari*) and one day before the end, always (red *Berakhir besok*). Two
  * runs due make one popup, *"2 survei menunggu Anda"*. **This decides only where**: on Home, and never over another

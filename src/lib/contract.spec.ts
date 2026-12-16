@@ -21,7 +21,7 @@ import { DEFAULT_LANGUAGE, LANGUAGE_LIVE, LANGUAGES } from '@/i18n/language';
  *
  * **The direction is deliberate.** A field the frontend declares and the API does not
  * send arrives as `undefined` and renders as a blank cell — the exact failure
- * `.claude/rules/backend-then-frontend.md` describes, where each half passes its own
+ * the project's rules describe, where each half passes its own
  * tests against a contract the other does not implement. A field the API sends and the
  * frontend ignores is harmless. So this asserts **frontend ⊆ document**, and says nothing
  * about the other way round.
@@ -507,7 +507,7 @@ describe('the languages are the backend’s (P18.10-T1 AC-1)', () => {
 
   /*
    * **The two flip together** (ADR-0179's dated note of 2026-10-29). The backend's `language.spec.ts` reads this half
-   * only where the superproject puts the frontend beside it, which the backend's own CI does not; this suite always has
+   * only where the frontend repository is cloned beside it, which the backend's own CI does not; this suite always has
    * the backend beside it, so here is where a flip in one repository and not the other fails.
    */
   it('P18.10-T5 AC-1 LANGUAGE_LIVE is the backend’s: both live, or neither', () => {
@@ -1216,7 +1216,7 @@ describe('Langganan & akses’ types match the API document (P13.2-T2, P19.23-T5
   /*
    * *Changed 2026-11-20 (P19.23-T5; ADR-0279):* the prices read, *Langganan per KPM* and *Konfirmasi paket* — a `PUT`.
    * *Buat PDF* (`POST /admin/billing/offer`) goes through `apiBlob`, which this reader does not see; the API consumer gate
-   * (`scripts/check-api-consumers.py`) holds it. The quote sent by email (`POST /admin/tenants/:kpmId/quote`) is retired:
+   * holds it. The quote sent by email (`POST /admin/tenants/:kpmId/quote`) is retired:
    * *Kirim penawaran* is a WhatsApp link (OD-359).
    */
   it('P19.23-T5 the screens’ calls are the prices, the KPMs and a confirmed package, each in the document', () => {

@@ -41,7 +41,7 @@ import { DEFAULT_LANGUAGE, type Language } from '@/i18n/language';
  * **Figures, not words.** The words around a figure — *points*, *of*, *Not tracked* — are the catalogue's
  * (`src/i18n/`), and move with their module (P18.10-T4, T6). The backend writes its own sentences in the same forms,
  * in `backend/src/common/format/format.ts`; a ratio's tenth beside its benchmark and `lossless`' cap of
- * {@link PERCENT_LOSSLESS_MAX_DECIMALS} places are this module's alone (`metrics-and-definitions.md` §B.25).
+ * {@link PERCENT_LOSSLESS_MAX_DECIMALS} places are this module's alone (the metric registry §B.25).
  *
  * **Built from tables, not `toLocaleDateString('id-ID')`.** Runtimes disagree about `id-ID`'s August
  * (*Agu* or *Agt*) and about the separator before a time, and a screen must print the same characters
@@ -120,7 +120,7 @@ export function formatCalendarDay(day: string, language: Language = DEFAULT_LANG
 /**
  * A calendar day the server resolved in the office's zone, with its weekday: `Jumat, 2 Okt 2026`.
  *
- * The coaching session's header, *Today's session — {date}* (`Overall.html:10584`). Built from its
+ * The coaching session's header, *Today's session — {date}* (the agent-app prototype at `:10584`). Built from its
  * three numbers, for the reason `formatCalendarDay` gives: the prototype formats the browser's own
  * clock, and that is the slip invariant §9 forbids.
  */
@@ -208,7 +208,7 @@ export function formatShortDay(
   return at ? dayText(at, language, year) : '';
 }
 
-/** The weekday a calendar day falls on — `Sen` — for a column heading (`Overall.html:5003`). */
+/** The weekday a calendar day falls on — `Sen` — for a column heading (the agent-app prototype at `:5003`). */
 export function formatWeekday(day: string, language: Language = DEFAULT_LANGUAGE): string {
   const at = localDate(day);
   return at ? WEEKDAYS_SHORT[language][at.getDay()] : '';
@@ -216,7 +216,7 @@ export function formatWeekday(day: string, language: Language = DEFAULT_LANGUAGE
 
 /**
  * **The seven headings of a calendar's week, Monday first in both languages** (P18.10-T3 AC-5): `Sen … Min`,
- * `Mon … Sun`. The week is the office's Monday-to-Sunday (`nfr/i18n-dates-and-money.md`, *Period definitions*), as
+ * `Mon … Sun`. The week is the office's Monday-to-Sunday (*Period definitions*), as
  * the calendar read serves its days, so an English reader's week starts on Monday too — never the US Sunday.
  */
 export function weekdayHeadings(language: Language = DEFAULT_LANGUAGE): string[] {
@@ -231,7 +231,7 @@ export function weekdayHeadings(language: Language = DEFAULT_LANGUAGE): string[]
  * wall-clock time `HH:mm` — and spells it. **None reads a clock and none works out a day**: the read
  * serves the period's dates, the office's today and its minute (invariant §9; F-01, F-89, F-93), so
  * the browser's zone cannot move anything here. The places are the prototype's, each for its own
- * space (`Calendar_Section.html:285`, `:330`, `:590`, `:611`, `:827`, `:1013`, `:1036-1040`); the
+ * space (the Calendar prototype at `:285`, `:330`, `:590`, `:611`, `:827`, `:1013`, `:1036-1040`); the
  * shapes are `id-ID` since ADR-0167 §1, so the week's times are 24-hour, `09.00`, as the month's
  * `9-9.30` always was (parity I-393) — and English's since P18.10-T3, `09:00` and `9-9:30`.
  */
@@ -252,7 +252,7 @@ export function endMinutes(hhmm: string): number | null {
 
 /**
  * The week's range label: `28 Sep – 4 Okt 2026`, and `28 Des 2026 – 3 Jan 2027` across a year
- * (`Calendar_Section.html:285`; P12-T2 AC-3). An en dash with a space either side.
+ * (the Calendar prototype at `:285`; P12-T2 AC-3). An en dash with a space either side.
  */
 export function formatWeekRange(from: string, to: string, language: Language = DEFAULT_LANGUAGE): string {
   const [a, b] = [localDate(from), localDate(to)];
@@ -276,7 +276,7 @@ export function formatDayRange(from: string, to: string, language: Language = DE
 
 /**
  * A week column's heading: its weekday, `Sen`, over its number — `28`, or `1 Okt` on the first of a
- * month (`Calendar_Section.html:327-333`).
+ * month (the Calendar prototype at `:327-333`).
  */
 export function formatDayHeader(day: string, language: Language = DEFAULT_LANGUAGE): { weekday: string; number: string } {
   const at = localDate(day);
@@ -287,7 +287,7 @@ export function formatDayHeader(day: string, language: Language = DEFAULT_LANGUA
   };
 }
 
-/** The hour gutter's label: `00.00`, `01.00` … `12.00` … `23.00` (`Calendar_Section.html:590`; ADR-0167 §1). */
+/** The hour gutter's label: `00.00`, `01.00` … `12.00` … `23.00` (the Calendar prototype at `:590`; ADR-0167 §1). */
 export function formatHour(hour: number, language: Language = DEFAULT_LANGUAGE): string {
   return clockText((hour % 24) * 60, language);
 }
@@ -302,12 +302,12 @@ export function formatClock(hhmm: string, language: Language = DEFAULT_LANGUAGE)
   return minutes === null ? '' : clockText(minutes, language);
 }
 
-/** An entry's time in the week: `09.00–09.30`, an en dash with no spaces (`Calendar_Section.html:611`). */
+/** An entry's time in the week: `09.00–09.30`, an en dash with no spaces (the Calendar prototype at `:611`). */
 export function formatTimeSpan(start: string, end: string, language: Language = DEFAULT_LANGUAGE): string {
   return `${formatClock(start, language)}–${formatClock(end, language)}`;
 }
 
-/** A calendar day with its weekday, the detail's form: `Senin, 28 Sep 2026` (`Calendar_Section.html:562`). */
+/** A calendar day with its weekday, the detail's form: `Senin, 28 Sep 2026` (the Calendar prototype at `:562`). */
 export function formatWeekdayDay(day: string, language: Language = DEFAULT_LANGUAGE): string {
   const at = localDate(day);
   return at ? weekdayDayText(at, language) : '';
@@ -315,7 +315,7 @@ export function formatWeekdayDay(day: string, language: Language = DEFAULT_LANGU
 
 /**
  * The detail's *When* for a timed entry: `Senin, 28 Sep 2026 · 09.00 – 09.30` — a middle dot, and an
- * en dash **with** spaces (`Calendar_Section.html:827`). The dot stays, not the comma of a single date
+ * en dash **with** spaces (the Calendar prototype at `:827`). The dot stays, not the comma of a single date
  * and time (`formatDateTime`): the weekday already takes a comma, and a span is not one moment.
  */
 export function formatWhen(day: string, start: string, end: string, language: Language = DEFAULT_LANGUAGE): string {
@@ -333,7 +333,7 @@ export function formatTripWhen(startsOn: string, endsOn: string, language: Langu
 
 /**
  * A month line's time: 24-hour, the hour unpadded, minutes only when there are some, after the language's
- * clock mark, and an ASCII hyphen between — `9-9.30`, `14-15` (`fmtMonthTime`, `Calendar_Section.html:1036-1040`);
+ * clock mark, and an ASCII hyphen between — `9-9.30`, `14-15` (`fmtMonthTime`, the Calendar prototype at `:1036-1040`);
  * `9-9:30` in English. An end at midnight reads `24`, as the prototype's own decimal hours do.
  */
 export function formatMonthSpan(start: string, end: string, language: Language = DEFAULT_LANGUAGE): string {
@@ -532,7 +532,7 @@ export function formatNumber(
 /**
  * The most places `lossless` keeps — the places a benchmark is typed to (`benchmarkToInput`) and Data upload
  * reads a persistency to — so the binary noise of `0.0725 × 100` (`7.249999999999999`) is never written.
- * `metrics-and-definitions.md` §B.25.
+ * The metric registry, §B.25.
  */
 export const PERCENT_LOSSLESS_MAX_DECIMALS = 4;
 
@@ -571,7 +571,7 @@ export function formatPercent(
 
 /**
  * **`part / of` as a whole percent, rounded half up in integers** (P18.9-T3, parity F-254; the client's UI-018,
- * *"correctly rounded"*) — the server's rule (`rateOver`, `wholePercent`; `metrics-and-definitions.md` §A.11), for
+ * *"correctly rounded"*) — the server's rule (`rateOver`, `wholePercent`; the metric registry §A.11), for
  * the few shares a screen still works out from two figures it was served: the Overview's trend against last month,
  * the Super Admin's signed-in shares, `ProgressBar`. A share the server serves is written as it came (invariant §7);
  * this is for none of those.
@@ -718,7 +718,7 @@ export function formatMoneyInFull(minor: number, currency: string, language: Lan
 }
 
 /**
- * **Rupiah in each compact unit, by the mark a screen writes after it** (ADR-0174 §4; `metrics-and-definitions.md`
+ * **Rupiah in each compact unit, by the mark a screen writes after it** (ADR-0174 §4; the metric registry
  * §B.25): `M` a *miliar*, `jt` a *juta*, `rb` a *ribu*. Held once, here — a screen that writes a figure in a header's
  * unit, the forum's *APE (Rp M)* and *Avg. Case Size (Rp Jt)*, reads its size from this, never a second `1e9`.
  *
@@ -737,7 +737,7 @@ const UNIT_MARKS: Readonly<Record<CompactUnit, Readonly<Record<Language, string>
 /** Between a compact figure and its unit: a space in Indonesian, `Rp 5,8 M`; none in English, `IDR 5.8B` (§E). */
 const UNIT_GAP: Readonly<Record<Language, string>> = { id: ' ', en: '' };
 
-/** The compact units, largest first: *miliar*, *juta*, *ribu* (`metrics-and-definitions.md`, *Compact money*). */
+/** The compact units, largest first: *miliar*, *juta*, *ribu* (*Compact money*). */
 const COMPACT_UNITS: readonly CompactUnit[] = ['M', 'jt', 'rb'];
 
 /**
@@ -754,7 +754,7 @@ export function formatMoneyUnit(unit: CompactUnit, language: Language = DEFAULT_
 /**
  * A sum **compact**, for every figure but those `formatRupiah` keeps — a card, a tile, a summary, a chip, a
  * sentence and a table: `Rp 750 rb`, `Rp 500 Jt`, `Rp 357,5 Jt`, `Rp 1,2 M` (ADR-0174 §4; the thresholds and the
- * rounding are `metrics-and-definitions.md` §B.25, stated once) — `IDR 750K`, `IDR 500M`, `IDR 357.5M`, `IDR 1.2B` in
+ * rounding are the metric registry's §B.25, stated once) — `IDR 750K`, `IDR 500M`, `IDR 357.5M`, `IDR 1.2B` in
  * English, at the same thresholds and to the same figure:
  *
  * - 1.000.000.000 and over in *M* (miliar), 1.000.000 in *jt* (juta), 1.000 in *rb* (ribu); below, in full.

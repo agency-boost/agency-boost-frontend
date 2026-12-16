@@ -3,8 +3,7 @@ import { dirname, join, normalize, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 /**
- * **What a route's first load must not carry** (P18.11-T16, the bundle, 2026-10-30; the 200 kB budget in
- * `docs/02-specs/nfr/performance-and-scale.md`).
+ * **What a route's first load must not carry** (P18.11-T16, the bundle, 2026-10-30; the 200 kB budget).
  *
  * Importing one export loads the whole module it lives in, and everything that module imports; a dialog imported
  * statically is in the first load although nothing draws it before a tap. Both put five routes past 200 kB: New Hires
@@ -121,7 +120,7 @@ const HELD_BACK: readonly [page: string, modules: readonly string[]][] = [
     'lib/activation.ts', 'components/products-tab.tsx', 'components/recruitment-playbook-tab.tsx',
     'components/template-editor.tsx',
   ]],
-  // The bundle, 2026-11-06 (`performance-and-scale.md`): what each of these draws only after a tap, or on another tab.
+  // The bundle, 2026-11-06: what each of these draws only after a tap, or on another tab.
   ['app/(admin)/admin/companies/[companyId]/templates/[templateId]/page.tsx', [
     'components/kpm-template/publish-all-dialog.tsx', 'components/kpm-template/apply-to-offices-dialog.tsx',
   ]],

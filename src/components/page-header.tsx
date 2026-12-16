@@ -8,7 +8,7 @@ import { BoostButton } from '@/components/tanya/boost-button';
 import { cn } from '@/lib/cn';
 
 /**
- * **A page's title row, in a module of its own** (the bundle, 2026-11-06; `performance-and-scale.md`). Every page draws
+ * **A page's title row, in a module of its own** (the bundle, 2026-11-06). Every page draws
  * it, through `Page` or by itself, so whatever its module imports is in every route's first load. It lived in
  * `app-shell.tsx`, and a page that imported it loaded the sidebar, the bell's popover, the account menu and the surveys'
  * dot as well — none of which a page draws. It imports the title row's own parts (`field-chrome.tsx`) and nothing heavy;
@@ -27,14 +27,14 @@ import { cn } from '@/lib/cn';
  * page passes a `title`, and does not when a page renders it.
  *
  * **The row is top-aligned, so the title never moves** (P10.1-T8, client item 1). It was
- * `items-end`, which is what three of `Overall.html`'s four `.topbar` rules say (`:76`, `:387`,
+ * `items-end`, which is what three of the agent-app prototype's four `.topbar` rules say (`:76`, `:387`,
  * `:624`) — but the fourth, `:839`, is `align-items:flex-start`, and the last declaration is the
  * one that renders. Bottom-aligned, the tallest child sets the line: on `/activity/log` the Date
  * field with its save status under it is taller than the title block, so the `<h1>` sat about
  * 25px lower than on Dashboard and Ratio, which pass no actions — and it jumped when the loading
- * state, which has no Date, was replaced. `KPM_Owner.html:72` and `Superadmin.html:72` say
+ * state, which has no Date, was replaced. The KPM Owner prototype at `:72` and the Super Admin prototype at `:72` say
  * `flex-end`, but their topbars only ever hold the title (`:930-935`, `:222-227`), so nothing in
- * those files shows the alignment; `Overall.html` is the one whose topbar carries actions.
+ * those files shows the alignment; the agent-app prototype is the one whose topbar carries actions.
  */
 export function PageHeader({
   title,

@@ -21,7 +21,7 @@ import { useMediaQuery } from '@/lib/use-media-query';
  * Two fields, *Name* and *Company*. The description says what crosses and what never does, because the
  * button sits on a page about one office and a reader may fairly wonder whether its people come with it
  * (data honesty): its published settings, never unpublished edits, anything archived, or a member, log
- * or lead. No prototype draws it (`Superadmin.html` has no office page beyond *Soon*, `:187`): an
+ * or lead. No prototype draws it (the Super Admin prototype has no office page beyond *Soon*, `:187`): an
  * addition the client asked for on 2026-10-07, registered as an *Improve* row.
  *
  * Every refusal is the API's, in its words: a taken name under *Name*; a role the chosen company's ladder

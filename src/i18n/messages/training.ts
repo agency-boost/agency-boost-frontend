@@ -3,12 +3,12 @@ import { kept } from '@/i18n/kept';
 import type { TrainingItemKind, TrainingStatus } from '@/lib/training';
 
 /**
- * **Training, as the learner and the coach read it** (P18.10-T4, training; `functional/training.md`, *The module's own
+ * **Training, as the learner and the coach read it** (P18.10-T4, training; *The module's own
  * strings*): the learner's `/training/*` — the subtabs, *Skills List* and its skill cards, a module's page with its tiles
  * and the status toggle, the states — and the coaching *Training* tab (`person-training.tsx`), a coachee's and the
  * reader's own, which draw the same parts (`training-parts.tsx`).
  *
- * **English is the source** of the keys, the prototype's words verbatim (`Overall.html:3708-3778`, `:7625-7918`) and the
+ * **English is the source** of the keys, the prototype's words verbatim (the agent-app prototype at `:3708-3778`, `:7625-7918`) and the
  * module's own Fills; the Indonesian is the approved glossary's (OD-237; §B.0's voice), with what it lacked in the
  * glossary for approval's §B.10. **Kept English** (§A): the page's title and the nav item (*Training Modules*,
  * *Training modules* — the report's own words in ID mode, UI-067's *‹ Training Modules*), *Training* (the category row's

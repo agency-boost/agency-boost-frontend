@@ -28,10 +28,10 @@ const ActivityDrill = dynamic(() => import('@/components/coaching-activity-drill
  * Their words are the catalogue's (`messages/coaching-session.tsx`, P18.10-T4), their figures in `useFigureLanguage()`'s.
  */
 
-/** The prototype's tags (`.action-date-tag`, `.action-from-tag`, `Overall.html:1332-1335`). */
+/** The prototype's tags (`.action-date-tag`, `.action-from-tag`, the agent-app prototype at `:1332-1335`). */
 export function DateTag({ day }: { day: string | null }) {
   const language = useFigureLanguage();
-  // Navy where the prototype has amber-dark: small amber text clears no contrast floor (`tokens.md`).
+  // Navy where the prototype has amber-dark: small amber text clears no contrast floor.
   return <span className="whitespace-nowrap text-xs font-bold text-navy">{day ? formatShortDay(day, {}, language) : '—'}</span>;
 }
 
@@ -44,10 +44,10 @@ export function FromLeadTag({ name }: { name: string }) {
   );
 }
 
-/** A card's small caps label (`Overall.html:11077`, `:11079`): *From leads (automatic)*, *Other action items*. */
+/** A card's small caps label (the agent-app prototype at `:11077`, `:11079`): *From leads (automatic)*, *Other action items*. */
 export const GROUP_LABEL = 'mb-1 mt-3.5 text-xs font-bold uppercase tracking-[0.03em] text-muted first:mt-0';
 
-/** The finalized state's green tag (`Overall.html:4309`): *✓ Finalized {date}*, the session's own day. */
+/** The finalized state's green tag (the agent-app prototype at `:4309`): *✓ Finalized {date}*, the session's own day. */
 export function FinalizedBadge({ date }: { date: string | null }) {
   const figures = useFigureLanguage();
   const t = useMessages(coachingSessionMessages).finalize;
@@ -118,7 +118,7 @@ export function GoalRow({
 /**
  * What a ratio line needs: the live read's row (`GET /activity/ratios?for=`) and the snapshot's frozen
  * row both carry it. A snapshot taken before rows carried `sides` says how far a balance leans and not
- * which way (`functional/coaching.md`, *What finalize freezes*).
+ * which way (*What finalize freezes*).
  */
 export interface RatioLineData {
   code: string;
@@ -188,7 +188,7 @@ export function RatioLine({ ratio }: { ratio: RatioLineData }) {
 }
 
 /**
- * *Ratios*, *Last 30 days* (`Overall.html:4215-4218`): the live card's and the frozen one's body.
+ * *Ratios*, *Last 30 days* (the agent-app prototype at `:4215-4218`): the live card's and the frozen one's body.
  * `rows` is `null` while it is read.
  */
 export function RatiosPanel({
@@ -221,7 +221,7 @@ export function RatiosPanel({
 /**
  * One of the three targets: its label in the cascade's words (ADR-0160 §4; P18.6-T2's cleanup, 2026-10-26) — the
  * Summary's and `/goals`', kept in both languages (§A.6). The prototype reads *Leads contacted*, *Appointments* and
- * *Closings* (`Overall.html:4223-4238`).
+ * *Closings* (the agent-app prototype at `:4223-4238`).
  */
 export function WeekChip({ target }: { target: SubPeriodTarget }) {
   const t = useMessages(coachingSessionMessages).activity;
@@ -258,7 +258,7 @@ export function WeekChip({ target }: { target: SubPeriodTarget }) {
 }
 
 /**
- * *Activity → view full dashboard* · *Last 7 days* (`Overall.html:4221-4254`, contradiction #6): the
+ * *Activity → view full dashboard* · *Last 7 days* (the agent-app prototype at `:4221-4254`, contradiction #6): the
  * three pro-rated targets, the section chips grouped as the Summary groups them (ADR-0064), and the
  * drill, a dialog in the page — *{name} — Activity Dashboard* · *Last 7 days · category breakdown* —
  * where the prototype opened a browser pop-up (`:10923-10953`). It opens on a finalized session too.
@@ -271,7 +271,7 @@ export function ActivityPanel({ name, week, error }: { name: string; week: Activ
   const targets = week?.targets ?? [];
   const sections = week?.sections ?? [];
 
-  // The heading, and the drill beside its words (`Overall.html:4221`).
+  // The heading, and the drill beside its words (the agent-app prototype at `:4221`).
   const heading = (
     <>
       {t.title}{' '}

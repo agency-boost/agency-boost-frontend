@@ -2,7 +2,7 @@ import { api } from './api-client';
 
 /**
  * **Install on the phone and notifications** (P19.41; ADR-0300; the 26 Nov report's R11, R12; UI-262 (26 Nov);
- * `functional/notifications.md`, *Push*). The server owns what is sent, when and to whom; this file owns what one
+ * *Push*). The server owns what is sent, when and to whom; this file owns what one
  * browser knows about itself — what kind of device it is, whether it runs from the Home Screen, what the browser's
  * permission says, and how many times it has been asked — and the API calls that keep its subscription.
  */

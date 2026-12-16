@@ -17,8 +17,8 @@ import { parse, renderable, sourceFiles, SRC, startOf } from '@test/copy-scan';
  *   code has a shape — `resource:action`, both snake_case — but so does a Tailwind variant
  *   (`md:hidden`) and so does a command (`pnpm seed:demo`), so the shape alone is not the test: the
  *   **resource** must be one of ours. The resources are those of every code this repository gates
- *   on, the three this criterion names, and, when the superproject is checked out around this
- *   repository, every code in the backend's catalog.
+ *   on, the three this criterion names, and, where the backend repository is cloned beside this
+ *   one, every code in the backend's catalog.
  * - **Spliced in from a value**: `This screen needs the {permission} permission` is how the one code
  *   that ever reached a screen got there (`require-session.tsx`, until P11-T6), and no literal scan
  *   can see it. So a value named `permission` or `permissions` — `{permission}`,
@@ -36,7 +36,7 @@ const SHAPE = /(?<![\w-])([a-z][a-z0-9]*(?:_[a-z0-9]+)*):([a-z][a-z0-9]*(?:_[a-z
 /** Named by the criterion, so they are held whatever else this repository gates on today. */
 const NAMED_RESOURCES = ['coaching_session', 'leader_notes', 'coaching_profile'] as const;
 
-/** The backend's catalog (`PERMISSIONS`), when this repository sits in the superproject. */
+/** The backend's catalog (`PERMISSIONS`), where the backend repository is cloned beside this one. */
 const CATALOG = join(SRC, '..', '..', 'backend', 'src', 'modules', 'rbac', 'permissions.ts');
 
 /** A prop, a parameter or a field under which a code is the gate it names. */
@@ -157,7 +157,7 @@ function gatedCodes(fileName: string, source: string): string[] {
   return codes;
 }
 
-/** The catalog's keys — `'coaching_session:read': [` — or none, outside the superproject. */
+/** The catalog's keys — `'coaching_session:read': [` — or none, where the backend is not cloned beside this one. */
 function catalogCodes(): string[] {
   if (!existsSync(CATALOG)) return [];
   return [...readFileSync(CATALOG, 'utf8').matchAll(/^\s*'([a-z][a-z0-9_]*:[a-z][a-z0-9_]*)':\s*\[/gm)].map((m) => m[1]);

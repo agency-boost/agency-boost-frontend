@@ -543,7 +543,7 @@ describe('UI-107 /recruitment/attack-plan on a phone', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Change' }));
     expect(nav.replace).toHaveBeenCalledWith('/recruitment/attack-plan', { scroll: false });
     const card = heading.closest('article')!;
-    expect(card).toHaveClass('bg-navy');
+    expect(card).toHaveClass('bg-secondary', 'text-secondary-contrast');
     expect(card).toHaveTextContent('Candidate profilePlan readyFresh graduate');
     const sections = [...document.querySelectorAll('[data-layout="phone-plan"] section[data-block]')];
     expect(sections.map((sec) => sec.querySelector('h3')!.textContent)).toEqual([

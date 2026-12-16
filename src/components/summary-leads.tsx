@@ -19,7 +19,7 @@ const LeadSheet = dynamic(() => import('@/components/lead-sheet').then((m) => m.
 
 /**
  * ***Leads yang perlu perhatian Anda*** (P10-T6; **P19.11-T5**, UX-13 of the client's brief of 2026-11-09) — *Leads that
- * need her* about a coachee (`Overall.html:4115-4116`): the member's **own** open leads, **what needs attention first**.
+ * need her* about a coachee (the agent-app prototype at `:4115-4116`): the member's **own** open leads, **what needs attention first**.
  *
  * - **The Leads screen's own card** (`LeadCard`), so what UX-9 and UX-10 change there changes here: the avatar with the
  *   ***Potensi*** badge — the lead promised for this month, the *closes this month* signal (UXQ4's default) — the NAME,
@@ -97,7 +97,7 @@ export function SummaryLeads({ leads, voice, today, hideWhenEmpty = false, onCha
               {unitHasSome ? t.leads.unitHasSome({ link: leadsLink }) : t.leads.noneYet({ link: leadsLink })}
             </p>
           ) : (
-            // The prototype's own empty line on a coachee's card (`Overall.html:10498`).
+            // The prototype's own empty line on a coachee's card (the agent-app prototype at `:10498`).
             <p className="text-sm text-muted">{t.leads.noneTheirs}</p>
           )}
         </div>

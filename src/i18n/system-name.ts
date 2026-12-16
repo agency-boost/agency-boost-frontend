@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 /**
- * ***Nama sistem*** — a KPM's own name for the app (P19.21-T4 AC-1; ADR-0274; `functional/branding.md`).
+ * ***Nama sistem*** — a KPM's own name for the app (P19.21-T4 AC-1; ADR-0274).
  *
  * **One place, not every message file.** The word *AgencyBoost* is written in a hundred messages across twenty-six
  * areas; a KPM that names the app *Dynamic Smart System* reads that name in each of them. Rather than ask every area to

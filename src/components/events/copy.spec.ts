@@ -20,7 +20,7 @@ import { ApiRequestError } from '@/lib/api-client';
  * or permission code.
  *
  * **Two of the prototype's verbatim strings carry *KPM*** and are allowed by name: the title's sub-line
- * (`Overall.html:10413`) and the audience line's issuer *KPM* (`:8532`, the event's data). The title was the
+ * (the agent-app prototype at `:10413`) and the audience line's issuer *KPM* (`:8532`, the event's data). The title was the
  * third, *KPM Events*, until P18.7-T9 AC-2 gave the page its nav item's words, *Event List*.
  * They go to the client with OD-39, as every such string has since ADR-0084. Anything else that says one
  * fails here.
@@ -29,7 +29,7 @@ import { ApiRequestError } from '@/lib/api-client';
  */
 const SIX_WORDS = /\boffice\b|\bKPM\b|reports? to|tagged to|untagged|unassigned|\bphase\s*(\d|\{)/i;
 
-/** The prototype's own, verbatim, with OD-39 (`Overall.html:10413`, `:8532`). */
+/** The prototype's own, verbatim, with OD-39 (the agent-app prototype at `:10413`, `:8532`). */
 const VERBATIM_KPM = new Set<string>([PROTOTYPE_COPY.title, PROTOTYPE_COPY.sub, 'KPM']);
 
 const MINE = [

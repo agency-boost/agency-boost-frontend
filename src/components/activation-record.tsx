@@ -17,7 +17,7 @@ import { cn } from '@/lib/cn';
 import { formatPercent, formatShortDay } from '@/lib/format';
 
 /**
- * **The coaching *Activation* tab** (`renderPersonActivationStatus`, `Overall.html:6464-6489`; P13-T9):
+ * **The coaching *Activation* tab** (`renderPersonActivationStatus`, the agent-app prototype at `:6464-6489`; P13-T9):
  * a person's whole checklist, read-only, in the form the prototype draws for Rina (`:4337-4342`) and for
  * the reader's own coaching (`:4574-4577`, D-coaching-me).
  *

@@ -95,7 +95,7 @@ describe('/activation, the hire’s own 90-Day Activation (P13-T4)', () => {
     show({ 'GET /activation/me': { body: activationView({ day: 102, window: 90, overdue: true }) } });
     await ready();
     expect(screen.getByText('Day').parentElement).toHaveTextContent('Day90+/90');
-    // The hire's page has no overdue state: the red tile is the leader's (`Overall.html:6801`).
+    // The hire's page has no overdue state: the red tile is the leader's (the agent-app prototype at `:6801`).
     expect(screen.getByText('Day').parentElement).toHaveAttribute('data-variant', 'plain');
   });
 

@@ -80,7 +80,7 @@ describe('/training/[categoryCode]/[moduleCode], a module’s page (P18.2-T1)', 
       show();
       await ready();
       const card = screen.getByRole('region', { name: 'Closing Techniques That Work' });
-      expect(card.className).toContain('bg-navy');
+      expect(card.className).toContain('bg-secondary');
       expect(within(card).getByText('Skill: Closing')).toBeInTheDocument();
       // *Closing* holds one module in the catalog the layout read: *1/1*, said in words to a screen reader.
       expect(within(card).getByText('1/1')).toHaveAttribute('aria-hidden', 'true');
@@ -98,7 +98,7 @@ describe('/training/[categoryCode]/[moduleCode], a module’s page (P18.2-T1)', 
       expect(screen.queryByText('Closing Techniques That Work.pdf')).not.toBeInTheDocument();
       // The accent's button, full width below 1024px and at the row's end from 1024px; navy words on it (I-542).
       const button = within(file).getByRole('button', { name: /^Open File/ });
-      expect(wears(button, 375).split(' ')).toEqual(expect.arrayContaining(['w-full', 'h-[52px]', 'bg-primary', 'text-primary-contrast']));
+      expect(wears(button, 375).split(' ')).toEqual(expect.arrayContaining(['w-full', 'h-[52px]', 'bg-action-on-secondary', 'text-action-on-secondary-contrast']));
       expect(wears(button, 1280).split(' ')).toEqual(expect.arrayContaining(['w-auto', 'h-12']));
     });
 
@@ -127,7 +127,7 @@ describe('/training/[categoryCode]/[moduleCode], a module’s page (P18.2-T1)', 
       await ready();
       const opened = within(tile('closing-techniques.pdf')).getByText('Opened');
       expect(opened).toHaveAttribute('data-opened');
-      expect(opened.className).toContain('text-on-navy-green');
+      expect(opened.className).toContain('text-on-secondary-success');
       expect(screen.queryByRole('img', { name: 'Opened' })).not.toBeInTheDocument();
       expect(within(tile('Closing in practice')).queryByText('Opened')).not.toBeInTheDocument();
     });
@@ -328,7 +328,7 @@ describe('/training/[categoryCode]/[moduleCode], a module’s page (P18.2-T1)', 
       await waitFor(() => expect(sent(calls, '/training/progress', 'GET')).toHaveLength(2));
     });
 
-    it('P18.2-T1 AC-7 moves freely, Done back to Not started included (`Overall.html:7905-7911`)', async () => {
+    it('P18.2-T1 AC-7 moves freely, Done back to Not started included (the agent-app prototype at `:7905-7911`)', async () => {
       const { calls } = show({
         [PAGE]: { body: modulePage({ status: 'done' }) },
         [PUT]: ({ body }) => ({ body: modulePage({ status: (body as { status: 'not_started' }).status }) }),
@@ -408,7 +408,7 @@ describe('/training/[categoryCode]/[moduleCode], a module’s page (P18.2-T1)', 
       show();
       const skeleton = screen.getByText('Loading this module…').parentElement!;
       const shapes = Array.from(skeleton.querySelectorAll('div')).map((d) => d.getAttribute('class') ?? '');
-      expect(shapes.some((c) => c.includes('bg-navy') && c.includes('rounded-[20px]'))).toBe(true);
+      expect(shapes.some((c) => c.includes('bg-secondary') && c.includes('rounded-[20px]'))).toBe(true);
       expect(shapes.some((c) => c.includes('bg-card') && c.includes('rounded-[20px]'))).toBe(true);
       expect(shapes.some((c) => c.includes('grid-cols-[minmax(0,1fr)_300px]'))).toBe(true);
     });
@@ -418,7 +418,7 @@ describe('/training/[categoryCode]/[moduleCode], a module’s page (P18.2-T1)', 
     show({ [PAGE]: { body: modulePage({ description: 'Ajak nasabah memutuskan hari ini' }) } });
     await ready();
     const line = screen.getByText('Ajak nasabah memutuskan hari ini');
-    expect(line).toHaveClass('text-on-navy-muted');
+    expect(line).toHaveClass('text-secondary-muted');
     expect(line.previousElementSibling).toHaveTextContent('Closing Techniques That Work');
   });
 });

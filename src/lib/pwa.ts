@@ -9,7 +9,7 @@
  *   itself; `pwa.spec.ts` holds it to the stylesheet's token.
  * - **The icon** (D-15): Boost holding the phone on the brand's orange, filling most of the tile, his head near the
  *   top and his body cropped by the bottom edge, no words; the maskable pair keeps him inside the central 80%.
- *   Generated from `revisions/2026-10-30-ui-v1/brand/boost-phone.png`, its peach circle taken out.
+ *   Generated from the UI V1 brand artwork, its peach circle taken out.
  */
 export const APP_NAME = 'AgencyBoost';
 

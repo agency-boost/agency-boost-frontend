@@ -3,7 +3,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Support sessions** (P18.10-T6; `nfr/security-and-privacy.md`, *Impersonation*; ADR-0206): *Act as another user*
+ * **Support sessions** (P18.10-T6; *Impersonation*; ADR-0206): *Act as another user*
  * (`/admin/impersonate/[userId]`), where a session is started. It only looks (P19.4-T2): the choice of *Setup* or
  * *Look only* (ADR-0162) and *Approve a support session to write* (`/admin/impersonation/[sessionId]`, now a redirect)
  * are retired with their words. The banner drawn during one is `support-banner.ts`'.

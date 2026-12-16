@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **`/join`** (P18.10-T4, public and account; `functional/org-hierarchy.md`, *Invites*, *Redemption*, *Accepting an
+ * **`/join`** (P18.10-T4, public and account; *Invites*, *Redemption*, *Accepting an
  * invite*): a leader's link or QR, and a leader's invite to one person, read before anybody signs in — for somebody
  * signed out, with no office, or already in one. **Link-only since P19.32-T1** (ADR-0291 §1; UI-219 (24 Nov)): the code
  * field, its hint and *Use a different code* are gone, with every word that named a code.

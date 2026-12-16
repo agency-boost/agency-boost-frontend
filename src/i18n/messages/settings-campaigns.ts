@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Pengaturan › Campaigns, in words** (P18.10-T4; P19.25-T5, ADR-0282; `functional/campaigns.md`): the filter
+ * **Pengaturan › Campaigns, in words** (P18.10-T4; P19.25-T5, ADR-0282): the filter
  * *Semua · Struktural · Musiman*, a campaign's row — its line and its tag —, ⋯, *+ Tambah campaign*, the two notes under
  * the list, and the add-and-edit form with its requirements. *Changed 2026-11-20 (P19.25-T5 AC-1):* the *Production club
  * tiers* tab and its words — the carrier's tiers and MOC — are gone (*"no Production club"*; *"MOC / Club: not shown
@@ -10,7 +10,7 @@ import { kept } from '@/i18n/kept';
  * controls — *Save*, *Cancel*, *Edit*, *Archive*, *Restore*, *Remove*, *Show archived*, *Code*, *Description* — are
  * `settings.ts`'; the agents' words a campaign shares — *Seasonal*, *Structural*, *Not measured yet* — are `campaigns.ts`'.
  *
- * **English is the source**, as built (the prototype's *+ Create campaign* is an `alert()`, `KPM_Owner.html:1681`). The
+ * **English is the source**, as built (the prototype's *+ Create campaign* is an `alert()`, the KPM Owner prototype at `:1681`). The
  * Indonesian is the approved glossary's — *Judul · Jenis* (§B.4), *KPM ini* (§B.9), *Belum ada apa pun di sini.* (§B.5),
  * a comparison's *minimal · lebih dari · maksimal · kurang dari · tepat* and *metrik · aturan · kriteria* as the API
  * writes them (§B.10) — with what it lacked proposed in the glossary for approval's §B.10; *Struktural* and *Musiman* are

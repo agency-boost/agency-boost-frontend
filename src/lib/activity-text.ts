@@ -3,7 +3,7 @@
  * and the template's activity section hold their field to it, so a reader hears the limit before a round trip.
  *
  * **The server's rule, mirrored** — `ACTIVITY_TEXT.SHORT_LABEL_MAX` in the backend's
- * `domain/constants/activity-taxonomy.ts` (`metrics-and-definitions.md`, *Activity types*), which the checkers enforce.
+ * `domain/constants/activity-taxonomy.ts` (*Activity types*), which the checkers enforce.
  * `activity-text.spec.ts` reads that file from disk and fails the day the two differ. The server's answer is the one that
  * counts.
  */

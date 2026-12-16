@@ -280,7 +280,7 @@ describe('a coachee’s Personal Summary tab (P11-T7 AC-4)', () => {
   });
 
   /*
-   * P18.2-T9: *Campaigns she's chasing* (`Overall.html:4121-4130`), the sign of P11-T7's review replaced — the
+   * P18.2-T9: *Campaigns she's chasing* (the agent-app prototype at `:4121-4130`), the sign of P11-T7's review replaced — the
    * coachee's chases, from the read `/summary`'s card makes for the member, as 🚀 chips.
    */
   it.each([

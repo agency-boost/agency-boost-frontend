@@ -149,7 +149,7 @@ describe('SidebarUserMenu', () => {
     expect(document.querySelector('[data-panduan], [data-account-views]')).toBeNull();
   });
 
-  it('P19.17-T3 (`DESIGN-RULES.md` *Names*) writes the name in capitals', () => {
+  it('P19.17-T3 (the design rules *Names*) writes the name in capitals', () => {
     setup();
     expect(screen.getByText('Platform Operator')).toHaveClass('uppercase');
   });

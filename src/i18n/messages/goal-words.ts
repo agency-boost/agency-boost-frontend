@@ -2,8 +2,8 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **A goal's words as `lib/goals.ts` writes them** (P18.10-T4, field selling; `functional/goals.md`,
- * `functional/summary.md`): the marker beside the APE produced — whose figure it is, and for which month
+ * **A goal's words as `lib/goals.ts` writes them** (P18.10-T4, field selling):
+ * the marker beside the APE produced — whose figure it is, and for which month
  * (`producedFrom`, ADR-0063 §5), on Goal Settings, the Summary, a coachee's two tabs and the Unit Dashboard alike — and
  * the months left in words (`monthsLeftInWords`, P18.7-T5 AC-5). **Its own area, apart from the calculator's**
  * (`goals.tsx`), because a dozen screens import `lib/goals.ts` for its money helpers: they carry these few words, not

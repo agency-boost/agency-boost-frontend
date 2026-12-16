@@ -11,7 +11,7 @@ import { PRODUCT_CATALOG_HREF } from '@/lib/product-catalog';
 
 /**
  * **Product Catalog** (`/product-catalog`, and its drawer at `/product-catalog/[productCode]`;
- * `Overall.html:3872-3883`, title `:10416`; P14-T7).
+ * the agent-app prototype at `:3872-3883`, title `:10416`; P14-T7).
  *
  * **A layout, so the grid is mounted once** for both addresses: opening a product pushes the drawer's
  * address over the grid and Back closes it, the grid where it was (D-urls). The pages beneath are

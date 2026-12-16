@@ -9,7 +9,7 @@ import { useOpenedOnce } from '@/lib/use-opened-once';
 import type { Blocked } from '@/components/kpm-template/analytics/analytics-publish-dialogs';
 
 /**
- * **The two dialogs, loaded the first time one opens** (the bundle, 2026-11-06; `performance-and-scale.md`): every
+ * **The two dialogs, loaded the first time one opens** (the bundle, 2026-11-06): every
  * section's page calls this hook, and only *Terbitkan* on *Advanced analytics* opens them — their words were the section
  * page's heaviest first-load module.
  */

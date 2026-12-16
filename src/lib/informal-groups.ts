@@ -2,8 +2,8 @@ import { api } from './api-client';
 
 /**
  * **Informal groups on ABs, and the monthly targets per AB group** (P19.17-T4;
- * [ADR-0270](../../../docs/04-adr/0270-informal-groups-belong-to-abs-and-targets-are-set-per-ab-group-per-month.md);
- * `functional/org-hierarchy.md`, *Informal groups*). The client for the KPM Overview, All members and Advanced
+ * ADR-0270;
+ * *Informal groups*). The client for the KPM Overview, All members and Advanced
  * analytics' *Informal group*, and the two dialogs they share (`components/groups/`).
  *
  * - **Only an AB carries a group**, one or none (*Tanpa group*); their AABs and agents follow them — moving an AB moves

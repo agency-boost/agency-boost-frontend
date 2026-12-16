@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn';
 import type { TierCode } from '@/lib/gamification';
 
-/** Each tier's medal: its face and its rim (`tokens.md`, *Gamification tokens*). Whole class names, for the compiler. */
+/** Each tier's medal: its face and its rim (*Gamification tokens*). Whole class names, for the compiler. */
 const MEDAL: Record<TierCode, { face: string; rim: string }> = {
   BRONZE: { face: 'fill-tier-bronze-medal', rim: 'fill-tier-bronze-medal-dark' },
   SILVER: { face: 'fill-tier-silver-medal', rim: 'fill-tier-silver-medal-dark' },

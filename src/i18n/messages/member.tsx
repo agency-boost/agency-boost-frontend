@@ -4,7 +4,7 @@ import { kept } from '@/i18n/kept';
 
 /**
  * **One member** — `/people/members/[membershipId]`, the prototype's person modal as a page (P18.10-T4, people and
- * forum; `functional/org-hierarchy.md`, *Changing what somebody is*, *Removing somebody*): their details, their unit,
+ * forum; *Changing what somebody is*, *Removing somebody*): their details, their unit,
  * their tags, a role change, a removal, and who reports to them. **Since P19.12-T5** (ADR-0248 §1; the client's message
  * of 11 November 2026, item 9): one card *Posisi di tim* (*Peran · Ubah*, *Melapor ke · Ganti*, *Grup informal · Ubah*),
  * *Data pribadi* folded with *Lengkapi data*, and *Keluarkan dari KPM* last — the long explanations gone.

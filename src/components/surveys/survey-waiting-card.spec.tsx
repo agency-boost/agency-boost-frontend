@@ -32,6 +32,12 @@ describe('P19.40-T2 AC-1 Home’s SURVEI MENUNGGU card (ADR-0299 §4; R9, the ow
     expect(card).toHaveTextContent('SURVEI MENUNGGU');
     expect(card).toHaveTextContent('±2 menit · sampai 31 Des');
     expect(screen.getByRole('link', { name: 'Isi Survei NPS KPM Q4 2026' })).toHaveAttribute('href', '/surveys/run-q4');
+    // fix-brand-colors: on the KPM's secondary, the eyebrow and the facts read the tokens derived from it, never on-navy.
+    expect(screen.getByText('SURVEI MENUNGGU')).toHaveClass('text-on-secondary-accent');
+    expect(screen.getByText('±2 menit · sampai 31 Des')).toHaveClass('text-secondary-muted');
+    expect(card.innerHTML).not.toMatch(/on-navy-/);
+    // The button is the action colour, never the primary: on a secondary as red as the primary it vanished.
+    expect(card.querySelector('a')).toHaveClass('bg-action-on-secondary', 'text-action-on-secondary-contrast');
     const results = await axe(container, { rules: { 'color-contrast': { enabled: false } } });
     expect(results.violations.map((v) => v.id)).toEqual([]);
   });

@@ -19,7 +19,7 @@ import { Avatar } from './calendar-parts';
 
 /**
  * **The calendar's *Tugas*, its filter and its sources** (UI V1, 2026-10-30, UI-104 points 1 to 4 and 9;
- * `functional/calendar.md`, *UI V1*). A task is a date and no time — a lead's next action, or an open coaching action
+ * *UI V1*). A task is a date and no time — a lead's next action, or an open coaching action
  * item — read from its source on every read. One row everywhere: the Agenda's checklist under a day's header, the
  * centred popup a count pill opens, a compared person's group. The reader's own rows carry a checkbox, which completes
  * the item at its source (`CalendarTasksContext`); **nobody else's do** (*no checkboxes on other people's tasks*).
@@ -255,7 +255,7 @@ export function TaskRow({ task, mine, owner }: {
             className={cn(
               'flex h-[22px] w-[22px] items-center justify-center rounded-[6px] border-2 text-white peer-focus-visible:ring-2 peer-focus-visible:ring-focus-ring',
               // *Tugas* blue (UI-154), never green: a ticked box filled, an unticked one's edge — 7.99:1 on the card, where
-              // the grey `line` was 1.5:1, short of the 3:1 a control's edge needs (1.4.11; `tokens.md`).
+              // the grey `line` was 1.5:1, short of the 3:1 a control's edge needs (1.4.11).
               done ? 'border-tugas-ink bg-tugas-ink' : 'border-tugas-ink bg-card',
             )}
           >

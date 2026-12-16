@@ -17,7 +17,7 @@ import type { SampleName } from '@/lib/sample-data';
  * - **It is greyed**: the layout at reduced opacity in greyscale, so it never reads as the reader's own figures.
  * - **The next step is live**: one button, or — for somebody in no office — the two UI-166 gives (`NoKpmYet`).
  *
- * An explicit client request (D-37, UI-159 item 3), registered in `prototype-parity.md` as an *Improve*.
+ * An explicit client request (D-37, UI-159 item 3), registered in the parity register as an *Improve*.
  */
 export function SamplePreview({
   sample, action, message, className,

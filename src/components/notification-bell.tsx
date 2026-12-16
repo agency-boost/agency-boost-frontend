@@ -11,7 +11,7 @@ import { cn } from '@/lib/cn';
 import { useOpenedOnce } from '@/lib/use-opened-once';
 
 /**
- * **The popover, loaded the first time the bell is tapped** (the bundle, 2026-11-06; `performance-and-scale.md`): the
+ * **The popover, loaded the first time the bell is tapped** (the bundle, 2026-11-06): the
  * bell is in every page's shell, its list only after a tap (`notification-popover.tsx`).
  */
 const NotificationPopover = dynamic(

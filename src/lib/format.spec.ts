@@ -312,7 +312,7 @@ describe('formatRupiah, in full (P18.7-T1 AC-2)', () => {
   });
 });
 
-/** ADR-0167 §1, AC-2: the compact form, at each threshold and edge (`metrics-and-definitions.md` §B.25). */
+/** ADR-0167 §1, AC-2: the compact form, at each threshold and edge (the metric registry §B.25). */
 describe('formatRupiahCompact (P18.7-T1 AC-2)', () => {
   it.each([
     [0, 'Rp 0'],
@@ -989,8 +989,8 @@ describe('P18.10-T3 AC-3 input in each language', () => {
 });
 
 /**
- * **P18.10-T3 AC-6: no screen calls `Intl` or `toLocale*` to write a figure** (`components-and-patterns.md`,
- * *Formats*): `lib/format.ts` is the one module that does, so a figure is written in the reader's language by one
+ * **P18.10-T3 AC-6: no screen calls `Intl` or `toLocale*` to write a figure**
+ * (*Formats*): `lib/format.ts` is the one module that does, so a figure is written in the reader's language by one
  * table, and the same characters in every browser. Folding case (`toLocaleLowerCase`) is not writing a figure.
  */
 describe('P18.10-T3 AC-6 the guard: one module writes figures', () => {

@@ -321,7 +321,7 @@ function useFillToFoot(ref: RefObject<HTMLDivElement | null>, on: boolean) {
 }
 
 /**
- * A day's head: its weekday over its number — `28`, or `1 Okt` on the first of a month (`Calendar_Section.html:327-333`).
+ * A day's head: its weekday over its number — `28`, or `1 Okt` on the first of a month (the Calendar prototype at `:327-333`).
  * **Today** carries today's ink on its shade on a phone and the amber circle from 768px, never both (OD-252).
  */
 function DayHead({ day, today, current }: { day: string; today: boolean; current: boolean }) {

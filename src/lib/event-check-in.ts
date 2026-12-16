@@ -85,7 +85,7 @@ export interface OpenCheckIn {
  * ── The calls ───────────────────────────────────────────────────────────────────────────────────
  */
 
-// Each path written out in its call, where `scripts/check-api-consumers.py` reads it.
+// Each path written out in its call, where the API consumer gate reads it.
 
 export const readCheckInCode = (eventId: string) =>
   api<CheckInCode>(`/kpm/settings/events/${encodeURIComponent(eventId)}/check-in`);

@@ -19,7 +19,7 @@ import { readBranchInfo, updateBranchInfo, type BranchInfo } from '@/lib/tenant-
 const MONTHS = Array.from({ length: 12 }, (_, at) => at + 1);
 
 /**
- * What this office is (P4-T5, `KPM_Owner.html:1807-1812`; **P19.21-T3 AC-7**, `data-upload-pengaturan-*` frame 23: a
+ * What this office is (P4-T5, the KPM Owner prototype at `:1807-1812`; **P19.21-T3 AC-7**, `data-upload-pengaturan-*` frame 23: a
  * simple two-column form, the platform's fields grey).
  *
  * **Two fields are read-only, and the prototype is where that came from.** It disables

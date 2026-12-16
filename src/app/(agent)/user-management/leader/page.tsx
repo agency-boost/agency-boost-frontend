@@ -27,7 +27,7 @@ import {
 } from '@/lib/join';
 
 /**
- * Find Your Leader (`Overall.html:3517-3564`).
+ * Find Your Leader (the agent-app prototype at `:3517-3564`).
  *
  * Locked until an office is registered, as the prototype locks it — but by state rather
  * than a hidden card, and it says why instead of simply not being there.

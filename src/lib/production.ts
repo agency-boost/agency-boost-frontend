@@ -6,7 +6,7 @@ import { api, apiBlob } from '@/lib/api-client';
 
 /*
  * **The office's monthly production, as Data upload reads and writes it** — **in the columns of the KPM's template**
- * since P19.5-T2 (ADR-0214 §5, §9 to §12; `functional/production-ingest.md`, *Data contract*). There are no longer six
+ * since P19.5-T2 (ADR-0214 §5, §9 to §12; *Data contract*). There are no longer six
  * metrics fixed in code: every column is the template's, by its stable `kode`, read live from `view.config.columns`.
  */
 

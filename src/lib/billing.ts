@@ -5,7 +5,7 @@ import { api, apiBlob } from './api-client';
 import { dayInZone, OFFICE_TIME_ZONE } from './format';
 
 /**
- * **Langganan & akses** at `/admin/billing` (P19.23-T5; ADR-0279; `functional/billing.md`): the price list and the
+ * **Langganan & akses** at `/admin/billing` (P19.23-T5; ADR-0279): the price list and the
  * calculator's numbers, the one pure function that prices the calculator, *Langganan per KPM*, *Konfirmasi paket*,
  * *Buat PDF* and *Kirim penawaran*'s WhatsApp link.
  *
@@ -410,7 +410,7 @@ export function whatsappLink(phone: string | null, text: string): string {
   return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`;
 }
 
-// ---- The subscription's cost (ADR-0157 §6; `metrics-and-definitions.md` §B.16b) — the *Edit subscription* dialog's.
+// ---- The subscription's cost (ADR-0157 §6; the metric registry §B.16b) — the *Edit subscription* dialog's.
 
 /** An input a cost line needs: the price per leader, the maximum leaders, or the start and end dates. */
 export type CostInput = 'price' | 'limit' | 'dates';

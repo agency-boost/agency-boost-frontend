@@ -219,7 +219,7 @@ export function RosterImport({ kpmId }: { kpmId: string }) {
       <section className="flex flex-col gap-3 rounded-lg bg-secondary px-5 py-4 text-secondary-contrast md:flex-row md:items-center">
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-secondary-muted">{t.eyebrow}</p>
-          <h2 className="font-display text-xl font-bold text-primary">{t.title}</h2>
+          <h2 className="font-display text-xl font-bold text-primary-on-secondary">{t.title}</h2>
           <p className="text-sm">
             {t.line}{' · '}
             <button type="button" className={cn('underline', HIT_AREA)} aria-expanded={columnsOpen} onClick={() => setColumnsOpen((o) => !o)}>
@@ -230,7 +230,7 @@ export function RosterImport({ kpmId }: { kpmId: string }) {
         <div className="flex flex-col gap-2 max-md:w-full">
           <input ref={picker} type="file" accept=".xlsx,.csv" className="sr-only" tabIndex={-1} aria-hidden="true"
             onChange={(e) => void choose(e.target.files?.[0])} />
-          <Button className="min-h-11 rounded-pill" disabled={busy !== null} onClick={() => picker.current?.click()}>
+          <Button className="min-h-11 rounded-pill bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover" disabled={busy !== null} onClick={() => picker.current?.click()}>
             <LineIcon name="upload" className="h-4 w-4" />{busy === 'reading' ? t.reading : t.upload}
           </Button>
           <button type="button" onClick={() => void template()}

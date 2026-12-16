@@ -10,7 +10,7 @@ import type { ActivityRatio, RatioTerm } from '@/lib/activity';
 
 /**
  * Activity Ratios (P10-T2, P10-T3): the office's ratios over your last 30 days
- * (`Overall.html:2776-2782`, `:5197-5357`, `activity-management.md` §2.4).
+ * (the agent-app prototype at `:2776-2782`, `:5197-5357`).
  *
  * **Every number is the server's**, from the office's own definitions and benchmarks. The prototype
  * computes five hardcoded formulas in the page from `mockData`, so nothing an agent logs reaches it.
@@ -40,7 +40,7 @@ export default function ActivityRatioPage() {
 type ActivityWords = MessagesOf<typeof activityMessages.en>;
 
 /**
- * *What is this ratio?* — the prototype's hover tooltip (`Overall.html:5341-5348`), behind a tap on the row (UI-106):
+ * *What is this ratio?* — the prototype's hover tooltip (the agent-app prototype at `:5341-5348`), behind a tap on the row (UI-106):
  * what it measures, where the office's formula is still the platform's, and **the formula in words** — the office's
  * activity types by name, never by the numbers the log no longer draws.
  */

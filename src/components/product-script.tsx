@@ -9,7 +9,7 @@ import { hasScript, type CatalogScript } from '@/lib/product-catalog';
 
 /**
  * **A product's words, in the numbered blocks** — the catalog drawer's *Attack Plan* tab and the Sales
- * Attack Plan's result (`Overall.html:9726-9790`, `:10295-10348`), composed from the shared blocks
+ * Attack Plan's result (the agent-app prototype at `:9726-9790`, `:10295-10348`), composed from the shared blocks
  * (D-components). Every field is the office's approved words or the company's, as the server answered
  * them, and is rendered as text.
  *

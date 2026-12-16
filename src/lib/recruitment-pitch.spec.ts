@@ -95,7 +95,7 @@ describe('the pitch’s words', () => {
     expect([PITCH_COPY.missing, PITCH_COPY.uploaded, PITCH_COPY.complete]).toEqual(['Missing', 'Uploaded', 'Complete']);
   });
 
-  it('P18.7-T7 AC-1 are the prototype’s (`Recruitment_Section.html:681-818`), but for the client’s two lines', () => {
+  it('P18.7-T7 AC-1 are the prototype’s (the Recruitment prototype at `:681-818`), but for the client’s two lines', () => {
     // P18.7-T7 AC-1 (grey text rows 11 and 12): the client's words where the prototype's were.
     expect(PITCH_COPY.noFile).toBe('Not uploaded yet');
     expect(PITCH_COPY.updated('2.4 MB', '12 Sep 2026')).toBe('2.4 MB · updated 12 Sep 2026');

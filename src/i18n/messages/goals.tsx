@@ -4,7 +4,7 @@ import { kept } from '@/i18n/kept';
 import type { Voice } from './goal-words';
 
 /**
- * **Goal Settings' own words** (P18.10-T4, field selling; `functional/goals.md`): `/goals` and the calculator a coachee's
+ * **Goal Settings' own words** (P18.10-T4, field selling): `/goals` and the calculator a coachee's
  * *Goal Setting* tab mounts too (`components/goal-calculator.tsx`) — its five steps, their fields and tiles, *Save goal*
  * and its status, the cascade, the commitment, the disclaimer, and the states a plan can be in. The marker beside the
  * APE produced and the months left in words are `lib/goals.ts`' (`goal-words.ts`).
@@ -14,7 +14,7 @@ import type { Voice } from './goal-words';
  * the ⚡ the shared marker's (`auto-marker.tsx`, UI-020) — so this area no longer holds a status, an *auto* badge or a
  * per-month line.
  *
- * **English is the source** of the keys, the prototype's words as built (`Overall.html:2860-3070`, the coaching tool's
+ * **English is the source** of the keys, the prototype's words as built (the agent-app prototype at `:2860-3070`, the coaching tool's
  * `:5854-6104`); the Indonesian is the approved glossary's (OD-237; §B.0's voice), with the words it lacked added to the
  * glossary for approval's §B.10. **Kept English in both** (§A): the title; §A.4's Goal Settings KPI labels — *Annual APE
  * target*, *Annual savings target*, *APE already produced this year*, *APE target per month*, *Policies per month*,
@@ -37,7 +37,7 @@ type Strong = (words: string) => ReactNode;
 const cap = (word: string) => word.charAt(0).toUpperCase() + word.slice(1);
 
 const en = {
-  /** The page (`Overall.html:10405`): its title, kept (§A.2), and the prototype's line, verbatim. */
+  /** The page (the agent-app prototype at `:10405`): its title, kept (§A.2), and the prototype's line, verbatim. */
   title: kept('Goal Setting'),
   subtitle: "Turn your annual target into this month's activity numbers.",
   /** While the plan is read: *Loading your plan…*, *Loading her plan…*. */
@@ -47,7 +47,7 @@ const en = {
     <>{strong('Set by your leader')}{date ? ` on ${date}` : ''}. You can change it — it is your plan.</>
   ),
 
-  /** Step 1: the question, in the coaching tool's own words for somebody else's plan (`Overall.html:5860`). */
+  /** Step 1: the question, in the coaching tool's own words for somebody else's plan (the agent-app prototype at `:5860`). */
   target: { mine: "What's your APE target this year?", theirs: "What's their APE target this year?" },
   /** The button (`:2854-2862`); its status is the shared save state's (UI-019). */
   save: 'Save goal',
@@ -82,7 +82,7 @@ const en = {
   /** Step 3. */
   toPolicies: 'From APE to policy count',
   caseSize: 'Average case size (APE per policy)',
-  /** The prototype's 💡 tip, verbatim (`Overall.html:2971`), in a phone's ⓘ (grey text row 15). */
+  /** The prototype's 💡 tip, verbatim (the agent-app prototype at `:2971`), in a phone's ⓘ (grey text row 15). */
   caseSizeTip: 'APE per closing. Increase if one appointment often yields multiple policies.',
   policiesPerMonth: 'Policies per month',
   /** *Policies per month*'s unit, inside its tile. */
@@ -130,7 +130,7 @@ const en = {
   ),
   /** The retired section files' one admission that the cascade is an estimate (L-29). */
   disclaimer: 'Estimates for personal planning — assumptions vary per individual.',
-  /** The coaching tab's footer, verbatim (`Overall.html:4327`). */
+  /** The coaching tab's footer, verbatim (the agent-app prototype at `:4327`). */
   inSync: 'Changes here update instantly in Personal Summary and Coaching Session — all three stay in sync.',
 };
 

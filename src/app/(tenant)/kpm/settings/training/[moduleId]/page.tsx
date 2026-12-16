@@ -61,7 +61,7 @@ const formOf = (tree: TrainingCategoryRow[], moduleId: string): Form | null => {
 };
 
 /**
- * One training module (P5-T1) — the prototype's module modal (`KPM_Owner.html:1611-1638`) as a
+ * One training module (P5-T1) — the prototype's module modal (the KPM Owner prototype at `:1611-1638`) as a
  * page.
  *
  * **A page rather than a modal** because P5-T2 fills it with files, videos and links, and a route
@@ -293,7 +293,7 @@ export default function TrainingModulePage({
         )}
 
         {/*
-          * `Files · Videos · Links` (`KPM_Owner.html:1618-1630`), built in P5-T2.
+          * `Files · Videos · Links` (the KPM Owner prototype at `:1618-1630`), built in P5-T2.
           *
           * Its own Save, beside the module's: the title is a row in the office's staged
           * configuration and the content is files, which cannot be staged because their bytes go

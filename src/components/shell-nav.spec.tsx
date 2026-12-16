@@ -147,7 +147,7 @@ describe('the sidebar matches the prototype', () => {
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/kpm/overview');
   });
 
-  it('P18.1-T2: KPM › Strategic Leader Forum is live, with no pill (`KPM_Owner.html:887-890`)', async () => {
+  it('P18.1-T2: KPM › Strategic Leader Forum is live, with no pill (the KPM Owner prototype at `:887-890`)', async () => {
     route.path = '/leader-meetings/m-14';
     try {
       renderWithSession(<TenantShell title="x">body</TenantShell>, { me: OWNER });

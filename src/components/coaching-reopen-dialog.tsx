@@ -14,7 +14,7 @@ import { reopenSession, type CoachingSession } from '@/lib/coaching';
  */
 
 /**
- * The longest reason the server keeps (`functional/coaching.md`, *Data contract*). A validation limit, not a
+ * The longest reason the server keeps (*Data contract*). A validation limit, not a
  * domain constant: its source is the backend's reopen DTO (`coaching-session.dto.ts`), carried as `maxLength`.
  */
 const REASON_MAX = 500;

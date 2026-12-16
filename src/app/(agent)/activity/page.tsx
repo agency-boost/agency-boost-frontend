@@ -19,7 +19,7 @@ import { activityMessages } from '@/i18n/messages/activity';
  * already settled it before anything beneath it mounts.
  *
  * Neither a screen nor a placeholder: it renders no data, calls no endpoint and shows no sign.
- * `scripts/lib/screens.py` reads it as live, and the manual map's `/activity` *(redirect)* row
+ * Tooling reads it as live, and the manual map's `/activity` *(redirect)* row
  * names the log's chapters, which is where its reader ends up.
  */
 export default function ActivityIndex() {

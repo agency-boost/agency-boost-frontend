@@ -33,7 +33,7 @@ interface SubTab {
 /**
  * **The heading over all four tabs: the nav item's words** (P18.7-T9 AC-2; ADR-0167 §10, OD-205; the client's UI
  * review, UI-027: menu *User management* over a page titled *Register KPM*). The prototype's own title for the module
- * (`Overall.html:10414`, *User Management*). Each tab still names its page.
+ * (the agent-app prototype at `:10414`, *User Management*). Each tab still names its page.
  */
 export const USER_MANAGEMENT_TITLE = kept('User Management');
 
@@ -43,14 +43,14 @@ export const USER_MANAGEMENT_TITLE = kept('User Management');
  */
 const SUBTABS: readonly SubTab[] = [
   // Hidden from an Agent, who holds neither permission this screen's two halves need.
-  // `roles-and-permissions.md:372` calls it "the single largest leak in the prototype" —
+  // The permission matrix calls it "the single largest leak in the prototype" —
   // an Agent issuing codes that tag joiners to themselves, and pulling untagged members
   // into a unit they do not have — and the API has always refused both. Only the tab
   // strip and the screen did not. Gated on the pool rather than the invite because the
   // invite permission goes away with P3.2-T1, and this one decides the same thing.
   { href: '/user-management/add', tab: 'add', needs: 'member:search_untagged_pool' },
   // Hidden from anybody who cannot read an inbox — an Agent. The prototype hides it by
-  // role (`User_Management_Section.html:996`); we hide it by the permission that decides
+  // role (the User Management prototype at `:996`); we hide it by the permission that decides
   // the same thing, so it survives P3.1-T8 replacing the role with a ladder reference.
   { href: '/user-management/pending', tab: 'pending', needs: 'leader_request:read_inbox' },
   { href: '/user-management/leader', tab: 'leader' },

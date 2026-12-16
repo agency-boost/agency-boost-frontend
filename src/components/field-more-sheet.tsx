@@ -144,7 +144,7 @@ export function MoreSheet({
               <span className="text-xs font-semibold leading-tight text-navy">{t.changePhoto}</span>
             </Link>
             <span className="min-w-0 flex-1 leading-snug">
-              {/* P19.17-T3 (`DESIGN-RULES.md`, *Names*; `lainnya-owner-mobile`): a person's name in capitals. */}
+              {/* P19.17-T3 (the design rules, *Names*; `lainnya-owner-mobile`): a person's name in capitals. */}
               <b
                 // The Super Admin's alone: every other reader's sheet is drawn exactly as before (P19.2-T1 AC-2's digests).
                 data-account-name={superAdmin ? '' : undefined}

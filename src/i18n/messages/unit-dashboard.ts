@@ -3,12 +3,12 @@ import { kept } from '@/i18n/kept';
 import type { RosterStatus } from '@/lib/coaching';
 
 /**
- * **The Unit Dashboard's words** (P18.10-T4, coaching and unit; `functional/unit-dashboard.md`, *The module's own
+ * **The Unit Dashboard's words** (P18.10-T4, coaching and unit; *The module's own
  * strings*): the period switch, the four tiles, *Your team's roster* as a table and as a phone's cards — its groups,
  * totals, marks, pills and drills — a row's detail, *Update production*, and the states the prototype lacks; with the
  * sentences `lib/unit-dashboard.ts` builds from the server's figures.
  *
- * **English is the source** of the keys: the prototype's strings verbatim (`Overall.html:3888-3949`, `:6906-7622`;
+ * **English is the source** of the keys: the prototype's strings verbatim (the agent-app prototype at `:3888-3949`, `:6906-7622`;
  * D-copy) and the module's own (L-01), **none of OD-39's six words** in either language — no *office*, no *KPM* — but the
  * one sentence after *+ Add agent* that says who approves a transfer. The Indonesian is the approved glossary's (OD-237;
  * §B.0), reusing the words the office's screens settled — *agen langsung*, *Unit {name}*, *Belum diunggah*, *dari target
@@ -27,10 +27,10 @@ import type { RosterStatus } from '@/lib/coaching';
  * @moved app/(agent)/unit/
  */
 const en = {
-  /** *Last 7 days · This month · This year* (`Overall.html:3895-3897`), a group named *Period*. */
+  /** *Last 7 days · This month · This year* (the agent-app prototype at `:3895-3897`), a group named *Period*. */
   periods: { '7d': 'Last 7 days', month: 'This month', year: 'This year' },
   period: 'Period',
-  /** The strings `Overall.html` draws, verbatim (D-copy). */
+  /** The strings the agent-app prototype draws, verbatim (D-copy). */
   prototype: {
     title: kept('Unit Dashboard'),
     roster: 'Your team’s roster',

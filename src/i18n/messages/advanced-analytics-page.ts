@@ -3,10 +3,10 @@ import { kept } from '@/i18n/kept';
 
 /**
  * **The KPM's *Advanced analytics* page** — the tab bar, *Demografi*, *MAPA driver*, *Analisa kuantitatif*, *Informal
- * group* and *Event* (P19.5-T3, P19.22; ADR-0215, ADR-0275; `functional/advanced-analytics.md`). *NPS* and *Kualitatif*
+ * group* and *Event* (P19.5-T3, P19.22; ADR-0215, ADR-0275). *NPS* and *Kualitatif*
  * are `surveys.ts`'s; their two tab names are here, so the bar is one catalogue's.
  *
- * **The words are the approved mockups'** (`revisions/2026-11-19/files/UI/mockups/advanced-analytics-*-stopmotion-2026-11-19`,
+ * **The words are the approved mockups'** (their stop motions of 19 November,
  * the brief of 19 November, part B and C), verbatim: *Demografi · MAPA driver · NPS · Kuantitatif · Kualitatif · Informal
  * group · Event*; *Analisa kuantitatif*, never *Analitik*; *Informal group*, never *Perbaikan sub-group*.
  */

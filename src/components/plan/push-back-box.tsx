@@ -2,7 +2,7 @@ import { cn } from '@/lib/cn';
 import type { ScriptSize } from './script-blocks';
 
 /**
- * **The push-back box** (D-components; `.objection-box`, `Overall.html:9752-9759`, `:10318-10325`): what
+ * **The push-back box** (D-components; `.objection-box`, the agent-app prototype at `:9752-9759`, `:10318-10325`): what
  * the customer says, in quotation marks, and the reply.
  *
  * Props only — the labels too — so the Recruitment Attack Plan (**P17-T3**, its second user) answers a

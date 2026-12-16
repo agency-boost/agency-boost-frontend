@@ -2,14 +2,14 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **User Management** (P18.10-T4, new hires and activation; `functional/org-hierarchy.md`, *Joining an office*,
+ * **User Management** (P18.10-T4, new hires and activation; *Joining an office*,
  * *Invites*, *Deciding, and pulling somebody in*, *Changing what somebody is*, *Removing somebody*): the four screens of
  * one journey and the tab row over them — *Register KPM* (`/user-management/kpm`), *Find Your Leader* (`…/leader`), *Add
  * New Agents* (`…/add`) and *Pending Requests* (`…/pending`). The request inbox the last draws is `requests.ts`'; a role
  * change's sentence `org.ts`'; the leader limit's refusal and its ask `leader-limit.tsx`'.
  *
- * **English is the source**: the prototype's words where it draws them (`Overall.html:3480-3631`,
- * `User_Management_Section.html`), the client's grey text (P18.7-T7 AC-1, rows 1–7), and ours. The Indonesian is the
+ * **English is the source**: the prototype's words where it draws them (the agent-app prototype at `:3480-3631`,
+ * the User Management prototype), the client's grey text (P18.7-T7 AC-1, rows 1–7), and ours. The Indonesian is the
  * approved glossary's — *Batal · Konfirmasi · Kirim permintaan · Salin tautan* (§B.1), *Menambahkan… · Mengirim…*,
  * *Permintaan terkirim* (§B.2), *Nama · Peran · Alasan* (§B.4), *Belum ada yang melapor kepada Anda.* (§B.5); *office* is
  * *KPM*, *reports to* *melapor ke* and *tagged to* *di-tag ke* (§B.9); *Keluarkan* for removing a member (§B.10) — with
@@ -38,7 +38,7 @@ const en = {
   /** Why *Find Your Leader* is locked, and the card in its place. */
   registerFirst: 'Register an office first',
 
-  /** *Register KPM* (`Overall.html:3480-3509`). */
+  /** *Register KPM* (the agent-app prototype at `:3480-3509`). */
   kpm: {
     subtitle: 'Find the KPM your branch belongs to.',
     loading: 'Loading your office…',
@@ -87,7 +87,7 @@ const en = {
     send: 'Send the request',
   },
 
-  /** *Find Your Leader* (`Overall.html:3517-3564`; the grey text's rows 1–3; ADR-0170 §6). */
+  /** *Find Your Leader* (the agent-app prototype at `:3517-3564`; the grey text's rows 1–3; ADR-0170 §6). */
   leader: {
     subtitle: 'Search leaders in your KPM and request to be tagged.',
     loading: 'Loading your leader…',
@@ -115,7 +115,7 @@ const en = {
     topOfKpm: 'You are at the top of the KPM — you have no leader',
   },
 
-  /** *Add New Agents* (`Overall.html:3574-3596`; the grey text's rows 4–6). */
+  /** *Add New Agents* (the agent-app prototype at `:3574-3596`; the grey text's rows 4–6). */
   add: {
     subtitle: 'Invite new people or tag existing agents to your team.',
     inviteTitle: 'Invite someone',
@@ -181,7 +181,7 @@ const en = {
     columns: { name: 'Name', code: 'Code', status: 'Status' },
   },
 
-  /** *Pending Requests* (`Overall.html:3625-3631`; the grey text's row 7). */
+  /** *Pending Requests* (the agent-app prototype at `:3625-3631`; the grey text's row 7). */
   pending: {
     subtitle: 'Approve or decline agents who requested to be tagged to you.',
     heading: 'Incoming requests',

@@ -2,12 +2,12 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The KPM Overview's own words** (P19.19, the second version; ADR-0272; `functional/kpm-overview.md`): the page's six
+ * **The KPM Overview's own words** (P19.19, the second version; ADR-0272): the page's six
  * sections (`components/overview/*`), the words `lib/kpm-overview.ts` builds, the compliance card's list and the override
  * of a final campaign standing it opens (`components/overview/standing-override.tsx`, `lib/standing-override.ts`), the
  * setup card, *Sudah sesuai*, and the directory's *Last activity* (`daysAgoWords`).
  *
- * **The Indonesian is the approved mockup's, verbatim** (`revisions/2026-11-19/files/UI/mockups/kpm-overview-v2-*`): *Semua
+ * **The Indonesian is the approved mockup's, verbatim**: *Semua
  * group*, *Pemakaian AgencyBoost*, *Sudah pakai AgencyBoost*, *Belum pernah pakai*, *Pakai > 14 hari lalu*, *n orang di
  * timnya*, *Lihat semua (n) ›*, *terendah dulu*, *Belum selesai* / *Sudah selesai*, *Total KPM*, *target bulanan*,
  * *Produksi 6 bulan*. **English is the source** of the keys. **Kept in both languages**: *Overview*, *Leader*, *Agent*,

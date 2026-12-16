@@ -11,7 +11,7 @@ import {
 } from '@/lib/campaigns';
 
 /**
- * The pieces the card, the dialog and the Summary's rows share (`Overall.html:8023-8074`, `:8177-8222`).
+ * The pieces the card, the dialog and the Summary's rows share (the agent-app prototype at `:8023-8074`, `:8177-8222`).
  */
 
 /** The poster's fill, a token for each of the server's palette names: the prototype's seven hexes (row 44). */

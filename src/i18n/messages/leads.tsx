@@ -3,13 +3,13 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Leads Management's own words** (P18.10-T4, field selling; `functional/leads.md`): `/leads`, the leads table the
+ * **Leads Management's own words** (P18.10-T4, field selling): `/leads`, the leads table the
  * coaching session's *Leads* card mounts too (`components/leads-table.tsx`) — its columns, its cards and the phone's
  * edit sheet, its search and filters, its ⋮ menu, its questions and toasts, the closed cards — the lead's details
  * dialog (`components/lead-details-dialog.tsx`), and why `lib/leads.ts` holds the 📞 and WhatsApp. The attention flags'
  * words are their own area's (`lead-flags.ts`), which Personal Summary's *Leads that need you* reads without this one.
  *
- * **English is the source** of the keys, the prototype's words as built (`Overall.html:2787-2846`, `:5432-5707`, the
+ * **English is the source** of the keys, the prototype's words as built (the agent-app prototype at `:2787-2846`, `:5432-5707`, the
  * coaching card's `:10809-10901`); the Indonesian is the approved glossary's (OD-237; §B.0's voice), with the words it
  * lacked added to the glossary for approval's §B.10. **Kept English** (§A): the title, *lead* / *leads* in their English
  * plural (§B.0 rule 8), *follow up*, *closing*, *pipeline*, *recruitment*, and the two types' names — *Sales* (§A.3) and
@@ -25,7 +25,7 @@ import { kept } from '@/i18n/kept';
  * @moved components/client-age-gender.tsx
  */
 const en = {
-  /** The page (`Overall.html:2787-2790`). */
+  /** The page (the agent-app prototype at `:2787-2790`). */
   title: kept('Leads Management'),
   subtitle: 'Track and follow up on your sales and recruitment leads.',
 
@@ -33,7 +33,7 @@ const en = {
   yourLeads: 'Your leads',
   /** The table's wait, named for the list: *Loading your leads…*. */
   loadingList: ({ caption }: { caption: string }) => `Loading ${caption.toLowerCase()}…`,
-  /** The columns (`Overall.html:2805-2813`); *Row* is said, not drawn. */
+  /** The columns (the agent-app prototype at `:2805-2813`); *Row* is said, not drawn. */
   columns: {
     row: 'Row',
     name: 'Lead name',
@@ -64,7 +64,7 @@ const en = {
     sales: kept('Sales'),
     recruitment: kept('Recruit'),
   },
-  /** The coaching card's words for the two outcomes (`Overall.html:10867-10881`). */
+  /** The coaching card's words for the two outcomes (the agent-app prototype at `:10867-10881`). */
   outcomes: {
     won: 'Won',
     lost: 'Lost',
@@ -72,7 +72,7 @@ const en = {
 
   /** A name too short to post, said beneath it: the server's rule in the reader's words. */
   shortName: ({ min }: { min: number }) => `A lead’s name must be at least ${min} characters.`,
-  /** The coaching card's words for a name not given at all (`Overall.html:10894`). */
+  /** The coaching card's words for a name not given at all (the agent-app prototype at `:10894`). */
   noName: 'Enter a name first.',
   namePlaceholder: 'First Last',
   selectType: 'Select type',
@@ -135,11 +135,11 @@ const en = {
   noType: 'No type yet',
   close: 'Close',
 
-  /** The empty list: the coaching card has one line whatever narrowed it (`Overall.html:10815`). */
+  /** The empty list: the coaching card has one line whatever narrowed it (the agent-app prototype at `:10815`). */
   noneMatch: 'No leads match.',
   noneYet: 'No leads yet — add your first one above.',
 
-  /** `/leads`' search and filters (P18.7-T4 AC-2), the coaching card's own words (`Overall.html:4258-4266`). */
+  /** `/leads`' search and filters (P18.7-T4 AC-2), the coaching card's own words (the agent-app prototype at `:4258-4266`). */
   searchAndFilter: 'Search and filter leads',
   search: 'Search leads',
   searchPlaceholder: 'Search leads…',
@@ -148,14 +148,14 @@ const en = {
   byStatus: 'Filter by status',
   allStatuses: 'All statuses',
   add: '+ Add lead',
-  /** The toolbar's count (`Overall.html:2791`); narrowed, what matched. */
+  /** The toolbar's count (the agent-app prototype at `:2791`); narrowed, what matched. */
   count: ({ n, narrowed }: { n: number; narrowed: boolean }) =>
     `${n} active lead${n === 1 ? '' : 's'}${narrowed ? (n === 1 ? ' matches' : ' match') : ''}`,
   showMore: 'Show more',
 
-  /** The prototype's own questions (`Overall.html:5666-5675`), each naming what its button does (F-72). */
+  /** The prototype's own questions (the agent-app prototype at `:5666-5675`), each naming what its button does (F-72). */
   confirm: {
-    /** In a session, the coaching card's own (`Overall.html:10867-10870`). */
+    /** In a session, the coaching card's own (the agent-app prototype at `:10867-10870`). */
     asOutcome: ({ outcome, who }: { outcome: string; who: string }) =>
       `Mark as ${outcome}? ${who} will move to Closed leads as "${outcome}". You can still find them there afterward.`,
     thisLeadCapital: 'This lead',
@@ -169,7 +169,7 @@ const en = {
       + 'stage. Continue?',
     changeType: 'Change the type',
   },
-  /** The prototype's toasts after a write lands (`Overall.html:10835-10901`). */
+  /** The prototype's toasts after a write lands (the agent-app prototype at `:10835-10901`). */
   notices: {
     movedTo: ({ name, type }: { name: string; type: string }) => `${name} moved to ${type}.`,
     statusTo: ({ name, stage }: { name: string; stage: string }) => `${name}'s status updated to "${stage}".`,
@@ -177,7 +177,7 @@ const en = {
     markedAs: ({ name, outcome }: { name: string; outcome: string }) => `${name} marked as ${outcome}.`,
   },
 
-  /** The two closed cards (`Overall.html:2824-2842`). */
+  /** The two closed cards (the agent-app prototype at `:2824-2842`). */
   closed: {
     title: 'Closed leads',
     won: '✓ Successful',

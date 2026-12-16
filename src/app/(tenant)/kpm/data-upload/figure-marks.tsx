@@ -6,7 +6,7 @@ import type { MetricCell, MonthRow, UploadUnit } from '@/lib/production';
 
 /**
  * **A figure as Data upload writes it** (P19.21-T1 AC-3): money as **exact rupiah**, *Rp 2.135.400* — never rounded to
- * *jt* here (`DATA-DEFINITIONS.md`, *APE, FYP*) — a percentage with the places the file gave, a count as a count. In the
+ * *jt* here (the 19 November data definitions, *APE, FYP*) — a percentage with the places the file gave, a count as a count. In the
  * figures' language, which the caller passes (`useFigureLanguage()`).
  */
 export function formatFigure(unit: UploadUnit, value: number, figures: Language): string {

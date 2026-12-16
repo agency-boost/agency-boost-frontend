@@ -32,7 +32,7 @@ const MONTH_PILL = 'inline-flex items-center gap-0.5 rounded-pill px-1.5 text-2x
 const TUGAS_PILL = 'bg-tugas text-tugas-ink';
 
 /**
- * Month (`Calendar_Section.html:346-349`, `:1007-1074`; P12-T3).
+ * Month (the Calendar prototype at `:346-349`, `:1007-1074`; P12-T3).
  *
  * **One read feeds both views** (contradiction 9). The prototype's month was a second, hardcoded object
  * that disagreed with its week — an entry only it had, one it lacked, no travel, and the days of the

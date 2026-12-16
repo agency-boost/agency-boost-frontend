@@ -46,7 +46,7 @@ import {
 } from '@/lib/tenant-config';
 
 /**
- * How the office measures its agents (P4-T2, `KPM_Owner.html:1451-1490`).
+ * How the office measures its agents (P4-T2, the KPM Owner prototype at `:1451-1490`).
  *
  * **A formula is two lists of activity types, shown by name.** The prototype writes them
  * as `6 / (4+5)` — item numbers — which is unreadable and, worse, breaks the moment
@@ -127,7 +127,7 @@ function sectionOf(taxonomy: readonly ActivityCategoryRow[], codes: readonly str
  * A balance's formula: its two sides, each named by what it counts, and how agents read it.
  *
  * The prototype's *Selling side* / *Recruitment side* and its *−100% to +100%* sentence
- * (`KPM_Owner.html:4190-4192`) were right for the one balance it had. An office's own counts
+ * (the KPM Owner prototype at `:4190-4192`) were right for the one balance it had. An office's own counts
  * something else, and agents now read every balance as two shares, so the names come from the
  * ratio's codes and the sentence says what agents see (P13.1-T6).
  */

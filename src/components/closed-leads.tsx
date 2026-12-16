@@ -28,7 +28,7 @@ export interface ClosedCard {
 }
 
 /**
- * The two lists below the table: what was won, and what was not (`Overall.html:2824-2842`).
+ * The two lists below the table: what was won, and what was not (the agent-app prototype at `:2824-2842`).
  *
  * **The record, not the work.** The table is leads still open; these are how the year has gone, and
  * somewhere to reopen from when a lead comes back. Each row is the name over *Sales · {stage}*

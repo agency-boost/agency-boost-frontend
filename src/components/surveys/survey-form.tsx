@@ -17,7 +17,7 @@ import {
 import { useSurveyWords } from './survey-words';
 
 /**
- * **`/surveys/[runId]` — the form** (C-R6, C-R8, C-R9; ADR-0216 §5; `survey-reminder-user-2026-11-03.html`, `form()` and
+ * **`/surveys/[runId]` — the form** (C-R6, C-R8, C-R9; ADR-0216 §5; the 3 November survey reminder user mockup, `form()` and
  * `thanks()`): one question a screen.
  *
  * - **The head**: ✕ — *"Tersimpan. Lanjutkan dari Lainnya."* as it closes — and *Tersimpan otomatis*; the run's name; a

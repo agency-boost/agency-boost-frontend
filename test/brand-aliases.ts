@@ -1,5 +1,5 @@
 /**
- * **The brand tokens, read as the colours they replaced** (P19.6-T1 AC-1; ADR-0218 §6; `tokens.md`, *Brand tokens*).
+ * **The brand tokens, read as the colours they replaced** (P19.6-T1 AC-1; ADR-0218 §6; *Brand tokens*).
  *
  * The sweep renamed every brand use of amber and navy to a semantic token — `bg-amber` became `bg-primary`, `text-white`
  * on a navy fill became `text-secondary-contrast` — and gave each token **today's colour as its default**
@@ -9,6 +9,12 @@
  * *is* the token it is read as, so the reading cannot hide a colour that moved.
  */
 export const BRAND_ALIASES: ReadonlyArray<readonly [semantic: string, before: string]> = [
+  // fix-brand-colors: the words, status and lines on a secondary surface, read as the on-navy colours they replaced.
+  ['on-secondary-accent', 'on-navy-orange'],
+  ['on-secondary-success', 'on-navy-green'],
+  ['on-secondary-alert', 'on-navy-red'],
+  ['on-secondary-lavender', 'on-navy-lavender'],
+  ['on-secondary-line', 'on-navy-line'],
   ['primary-on-secondary', 'amber'],
   ['primary-contrast', 'navy'],
   ['primary-hover', 'amber-dark'],

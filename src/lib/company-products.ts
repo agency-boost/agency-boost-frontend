@@ -4,7 +4,7 @@ import { api } from './api-client';
 import type { RateTableView } from './product-data';
 
 /**
- * **A company's product page** (P19.37; ADR-0296; R7; `functional/proposal.md`, *The product page*): *Aktif*, a premium
+ * **A company's product page** (P19.37; ADR-0296; R7; *The product page*): *Aktif*, a premium
  * table in the package's long format (*Unggah* → *lama → baru* → *Terapkan*), *Ilustrasi & manfaat*, *Laporan agen*, and
  * the premium calculation the sales tools and *Uji coba* call. Every route checks who may read and who may manage the
  * company on its own, so what a screen hides is never the control.

@@ -10,7 +10,7 @@ const lead = (over: Record<string, unknown> = {}) => ({
 });
 
 /**
- * *From leads (automatic)* is derived on every read of an open session (`functional/coaching.md`, *The
+ * *From leads (automatic)* is derived on every read of an open session (*The
  * draft*), and every read is audited: the workspace reads it again only after a lead write that leaves
  * it saying something the lead no longer does (P11-T8 AC-9).
  */

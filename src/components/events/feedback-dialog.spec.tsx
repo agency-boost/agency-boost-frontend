@@ -240,7 +240,7 @@ describe('the Feedback Summary card (P18.2-T6 AC-5)', () => {
     expect(screen.getByRole('heading', { name: 'PRULink briefing — Feedback Summary' })).toBeInTheDocument();
     const nps = document.querySelector('[data-part="nps"]')!;
     expect(nps.querySelector('strong')).toHaveTextContent('100');
-    // *"· 1 response"*, singular for one (`functional/events.md`, *The module's own strings*).
+    // *"· 1 response"*, singular for one (*The module's own strings*).
     expect(nps).toHaveTextContent('100 NPS = % Promoters (9–10) − % Detractors (0–6) · 1 response · 1 awaiting attendance confirmation');
     expect(nps).not.toHaveTextContent('1 responses');
   });

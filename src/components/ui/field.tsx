@@ -65,7 +65,7 @@ export function Field({
 }: {
   /**
    * Usually a string. `ReactNode` because a label may carry a badge — *Months left this year* with
-   * an `auto` chip beside it (`Overall.html:2913`) — and a badge inside the `<label>` is how the
+   * an `auto` chip beside it (the agent-app prototype at `:2913`) — and a badge inside the `<label>` is how the
    * prototype does it and how it stays on the same line as the words it qualifies.
    */
   label: React.ReactNode;
@@ -222,7 +222,7 @@ export function ReadOnlyField({
  *
  * `default` is a form field: a 40px box you can see. **`cell` is a table cell you can type into** —
  * transparent until you touch it, revealing a hairline on hover and an amber ring on focus
- * (`Overall.html:453-467`). `components-and-patterns.md` has specified that treatment for the data
+ * (the agent-app prototype at `:453-467`). The design system has specified that treatment for the data
  * table since Phase 1; there was no way to express it, so the leads screen shipped 40px boxes in every
  * cell of every row and the table read as a form rather than as a list.
  *
@@ -331,7 +331,7 @@ export function TextInput({
 
 /**
  * `Rp` and `%` inside the box, as the prototype's `.input-affix` has them
- * (`Overall.html:669-682`).
+ * (the agent-app prototype at `:669-682`).
  *
  * **Not appended to the label.** *"Annual APE target (Rp)"* makes the unit part of the question's
  * name, which is what a screen reader then reads back, and it leaves the field itself saying nothing
@@ -444,7 +444,7 @@ export function ColorInput({
 }
 
 /**
- * A switch, in the prototype's own shape (`KPM_Owner.html:435-441`).
+ * A switch, in the prototype's own shape (the KPM Owner prototype at `:435-441`).
  *
  * **One control, not a badge and a button.** The module list showed a *Published* badge beside an
  * *Unpublish* button, which is two things answering one question — and whichever a reader trusted,
@@ -571,7 +571,7 @@ export function Textarea({
 const BUTTON_BASE =
   `inline-flex h-10 ${BUTTON_TOUCH} items-center justify-center rounded-md px-4 text-md font-semibold`;
 /**
- * A row's own action: text, not a box (`KPM_Owner.html:289-292`).
+ * A row's own action: text, not a box (the KPM Owner prototype at `:289-292`).
  *
  * Still a real `<button>` — only the paint changes, so the focus ring, the keyboard and the
  * accessible role all stay. `inline-flex` with no height or padding so it sits on the text
@@ -595,13 +595,13 @@ const BUTTON_VARIANT = {
    * chip, segmented option or toggle stays navy, and so does the nav: those say what is chosen,
    * not what a press will do. A selection is never painted with this variant.
    *
-   * **Navy text, not the prototype's white** (`.btn-primary`, `Overall.html:2244`). White on amber
+   * **Navy text, not the prototype's white** (`.btn-primary`, the agent-app prototype at `:2244`). White on amber
    * is 2.23:1 and fails WCAG AA 1.4.3; navy on amber is 6.31:1, and on the amber-dark hover 4.71:1.
-   * `a11y.spec.tsx` pins all three. Registered in `prototype-parity.md`.
+   * `a11y.spec.tsx` pins all three. Registered in the parity register.
    */
   primary: 'bg-primary text-primary-contrast hover:bg-primary-hover',
   secondary: 'border border-hairline bg-card text-navy',
-  // The prototype's `.btn-danger` (`Overall.html:2244-2245`): transparent, with an
+  // The prototype's `.btn-danger` (the agent-app prototype at `:2244-2245`): transparent, with an
   // alert-red border and alert-red text. Deliberately quieter than the primary — a
   // destructive action should not be the most inviting thing on the card.
   danger: 'border-[1.5px] border-alert bg-transparent text-alert hover:bg-alert/5',
@@ -613,7 +613,7 @@ const BUTTON_VARIANT = {
    */
   inlineDanger: 'text-muted underline-offset-2 hover:text-alert hover:underline',
   /**
-   * A glyph in a table row: `✓ ✕ 🗑` (`Overall.html:489-498`).
+   * A glyph in a table row: `✓ ✕ 🗑` (the agent-app prototype at `:489-498`).
    *
    * Grey at rest like the inline variants and for the same reason, with the **hover** carrying the
    * meaning — green where it succeeds, red where it does not. Pass `tone` to say which; the glyph and
@@ -749,7 +749,7 @@ export function ButtonLink({
 }
 
 /**
- * `compact` is the prototype's own card: `padding:16px 20px` (`Overall.html:635`), snapped to the
+ * `compact` is the prototype's own card: `padding:16px 20px` (the agent-app prototype at `:635`), snapped to the
  * spacing scale. `default` is the roomier `--space-6` this product uses for a form.
  *
  * **A prop rather than `className="px-5 py-4"`**, because `twMerge` does not drop `p-6` when a caller

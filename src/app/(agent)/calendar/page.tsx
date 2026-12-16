@@ -11,7 +11,7 @@ import { useQuery } from '@/lib/use-query';
 const one = (value: string | string[] | undefined) => (typeof value === 'string' && value ? value : undefined);
 
 /**
- * Calendar (`AgencyBoost_Calendar_Section.html`; Phase 12): the reader's week and month, the people
+ * Calendar (the Calendar prototype; Phase 12): the reader's week and month, the people
  * they invite, and — for a leader — the calendars of the people they coach beside their own.
  *
  * Titled as the prototype titles it, *Calendar*, with no sub-line (`:276`). Every field role has one,
@@ -19,7 +19,7 @@ const one = (value: string | string[] | undefined) => (typeof value === 'string'
  * and the gate below is `calendar_entry:read`. The API answers only what the reader may read, whatever
  * this decides.
  *
- * **The address** (`route-registry.md`, `/calendar`): `view` (`agenda` · `three_days` · `week` · `month`; UI V1, UI-104 —
+ * **The address** (`/calendar`): `view` (`agenda` · `three_days` · `week` · `month`; UI V1, UI-104 —
  * Home's *Jadwal hari ini* opens `?view=agenda`, `agendaHref`), `date` (an office date
  * inside the period) and `entry` (an entry whose detail opens, on the week holding it) — the last two
  * are what a notice's row opens (ADR-0095). Anything unreadable is ignored for the default, never an

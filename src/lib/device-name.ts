@@ -3,7 +3,7 @@ import { SOURCE_LANGUAGE, type Language } from '@/i18n/language';
 import { accountMessages } from '@/i18n/messages/account';
 
 /*
- * **A device's name, apart from the list of sessions** (P4-T13; the bundle, 2026-11-06; `performance-and-scale.md`):
+ * **A device's name, apart from the list of sessions** (P4-T13; the bundle, 2026-11-06):
  * *Profil saya* names the reader's own device on its first paint and opens the list only on a tap, so the list loads
  * then. `components/session-list.tsx` re-exports this.
  */

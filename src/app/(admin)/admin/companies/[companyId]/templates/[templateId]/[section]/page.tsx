@@ -27,7 +27,7 @@ import { adminTemplateMessages } from '@/i18n/messages/admin-template';
 import { adminCompaniesConsoleMessages } from '@/i18n/messages/admin-companies-console';
 
 /*
- * **The two dialogs load the first time they open** (the bundle, 2026-11-06; `performance-and-scale.md`): a module's
+ * **The two dialogs load the first time they open** (the bundle, 2026-11-06): a module's
  * material from its row's *Materi*, and *Terapkan juga ke KPM yang sudah ada?* after a publish. Mounted from then on,
  * closed, as they always were (`useOpenedOnce`).
  */

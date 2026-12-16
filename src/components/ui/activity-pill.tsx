@@ -13,7 +13,7 @@ import { formatNumber } from '@/lib/format';
  * - **The count is the server's**, one per person per Asia/Jakarta day, the same as Activity Management (O-5). `null`
  *   or `0` is *Belum lapor*: a day nobody reported is not a day of zero activities to them.
  * - **Navy words on the accent** (5.9:1), not the mockups' white (2.38:1, under AA's 4.5:1 at 12px) — the house's
- *   amber-with-navy (`field.tsx`'s primary button). Registered in `prototype-parity.md`.
+ *   amber-with-navy (`field.tsx`'s primary button). Registered in the parity register.
  * - **`count`** writes the number alone (*5*), for a table cell whose header already says what it counts (Home's
  *   *Kmrn* / *Hari ini*); **`stacked`** breaks *Belum lapor* onto two lines there (12px), so the column stays 52px.
  * - **`onTint`**: on an orange-tinted or grey row, the grey pill is white, so it still reads as a pill.

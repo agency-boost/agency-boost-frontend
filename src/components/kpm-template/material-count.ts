@@ -4,7 +4,7 @@ import type { TemplateMaterial } from '@/lib/admin';
  * **What a section's page counts of a module's material without opening it** (ADR-0208 §1): kept apart from the dialog
  * that edits it (`template-module-material.tsx`), which the page loads only when a module's material is opened — a page
  * that imported this from there loaded the dialog, its uploads and its sandboxed preview in its first load (the bundle,
- * 2026-11-06; `performance-and-scale.md`).
+ * 2026-11-06).
  */
 
 /** A module's material as a template payload holds it: any of the three lists may be absent. */

@@ -36,7 +36,7 @@ const AgentSearchDialog = dynamic(
 
 /**
  * **The one shell, for every role** (P19.2-T1 AC-1, AC-2; UI-146, UI-147, UI-127, UI-128;
- * [ADR-0197](../../../docs/04-adr/0197-one-shell-for-every-role.md)) — every route, field, office, platform and shared.
+ * ADR-0197) — every route, field, office, platform and shared.
  * `TenantShell` and `AdminShell` are gone, and `RoleShell` no longer chooses between shells.
  *
  * - **What the role decides is which items appear** (D-20), never the chrome: the field menu by rung (ADR-0189), the

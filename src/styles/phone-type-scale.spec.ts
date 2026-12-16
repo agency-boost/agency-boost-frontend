@@ -20,9 +20,9 @@ const decl = (prop: string) => root.nodes.find((n) => n.type === 'decl' && n.pro
 
 /**
  * **The Super Admin's phone type scale** (P19.26-T0 AC-4; ADR-0283 §4, ADR-0284 §4;
- * `revisions/2026-11-21/BRIEF-ADJUSTMENTS-2026-11-21.md`, *One type scale*): the two sizes the scale lacked, as tokens,
+ * the brief of 21 November, *One type scale*): the two sizes the scale lacked, as tokens,
  * and the navy card's light orange. Every other size of the brief's table is a step the scale already has
- * (`tokens.md`, *The phone type scale*).
+ * (*The phone type scale*).
  */
 describe('the phone type scale’s tokens (P19.26-T0 AC-4)', () => {
   it('declares 15px (`text-row`) and 24px (`text-figure`), once, on `:root`', async () => {

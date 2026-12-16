@@ -3,7 +3,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The pages somebody meets before they are anybody** (P18.10-T4, public and account; `api/auth-and-sessions.md`, *The
+ * **The pages somebody meets before they are anybody** (P18.10-T4, public and account; *The
  * screens' own strings*): sign-in (`/login`) with the development accounts panel's own words, registration
  * (`/register`, on a leader's invite too), *Reset your password* (`/forgot-password`), *Choose a new password*
  * (`/reset-password/[token]`), *Verify your email* (`/verify-email/[token]`), and *Choose your own password*
@@ -51,6 +51,26 @@ const en = {
     signIn: 'Sign in',
     forgot: 'Forgot your password?',
     createAccount: 'Create an account',
+  },
+  /**
+   * **The two introduction videos on `/login`** (feat-login-video; the owner's approval of 15 Dec 2026): the cards under
+   * the form below 1024px, the panel beside it from 1024px. The videos are named by what they show, never by a role —
+   * an agent must not read one as a video about pushing them — and no running time is given.
+   */
+  videos: {
+    heading: `New to ${kept('AgencyBoost')}?`,
+    line: 'Watch 2 short videos: how a team grows together, and how to meet clients with data.',
+    team: 'Growing together as a team',
+    data: 'Arrive with data',
+    play: ({ title }: { title: string }) => `Play video: ${title}`,
+    panel: `${kept('AgencyBoost')} introduction videos`,
+    choose: 'Choose a video',
+    start: 'Play video',
+    soundOn: 'Turn sound on',
+    soundOff: 'Turn sound off',
+    pause: 'Pause',
+    resume: 'Play',
+    close: 'Close',
   },
   /** The development accounts panel's own words (development and staging only; ADR-0041). Not the accounts. */
   demo: {
@@ -212,6 +232,21 @@ const id: MessagesOf<typeof en> = {
     signIn: 'Masuk',
     forgot: 'Lupa kata sandi?',
     createAccount: 'Buat akun',
+  },
+  videos: {
+    heading: `Belum kenal ${kept('AgencyBoost')}?`,
+    line: 'Tonton 2 video singkat: cara tim tumbuh bersama, dan cara datang ke nasabah dengan data.',
+    team: 'Tumbuh bersama tim',
+    data: 'Datang dengan data',
+    play: ({ title }) => `Putar video: ${title}`,
+    panel: `Video pengenalan ${kept('AgencyBoost')}`,
+    choose: 'Pilih video',
+    start: 'Putar video',
+    soundOn: 'Nyalakan suara',
+    soundOff: 'Matikan suara',
+    pause: 'Jeda',
+    resume: 'Putar',
+    close: 'Tutup',
   },
   demo: {
     heading: 'Akun pengembangan',

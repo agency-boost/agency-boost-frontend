@@ -13,7 +13,7 @@ import { readPitchMaterials, type PitchMaterialsView, type PitchSlot } from '@/l
 import { usePhone } from '@/lib/use-phone';
 
 /**
- * The prototype's `.card-grid` (`Recruitment_Section.html:180`): two columns of at least 430px where
+ * The prototype's `.card-grid` (the Recruitment prototype at `:180`): two columns of at least 430px where
  * they fit, one where they do not. `min(100%, 430px)` is what keeps a 360px phone in one column with
  * nothing scrolling sideways — the prototype needs a media query for it (`:213`).
  */

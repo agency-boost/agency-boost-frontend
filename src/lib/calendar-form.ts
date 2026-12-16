@@ -136,7 +136,7 @@ export function toInput(form: EntryForm, inviteeIds: string[]): EntryInput {
 
 /**
  * A server refusal's `details.violations`, put under the fields they name. The server words each
- * violation as a sentence beginning with its field (`error-catalog.md`, `VALIDATION_FAILED`), in either language; one
+ * violation as a sentence beginning with its field (`VALIDATION_FAILED`), in either language; one
  * this cannot place is left to the dialog's banner, so nothing is lost. `words` are the sentences put in its place.
  */
 export function violationsToErrors(

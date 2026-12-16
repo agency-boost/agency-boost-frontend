@@ -13,7 +13,7 @@ import { cn } from '@/lib/cn';
 import { SectionError, SectionLoading } from './shared';
 
 /*
- * **Each section's screen loads when its tab is opened** (the 200 kB first-load budget; `performance-and-scale.md`): one
+ * **Each section's screen loads when its tab is opened** (the 200 kB first-load budget): one
  * tab is on the page at a time, and the four data tabs and the two survey screens are each heavier than the bar.
  */
 const loading = () => <SectionLoading />;

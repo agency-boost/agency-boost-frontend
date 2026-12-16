@@ -147,8 +147,8 @@ function errorSlots(form: PlaybookForm, vocab: RecruitmentVocabulary): Set<strin
  *
  * The playbook's check answers each as `{ field, message }` — `{ field: 'body.profiles.retiree.tagline',
  * message: 'Must not be empty.' }` (`recruitment-playbook-input.ts`). The rest of the API words a
- * violation as a sentence **beginning with the field's address** (`error-catalog.md`,
- * `VALIDATION_FAILED`), as the calendar's dialog reads them, and that is read too, so a refusal from the
+ * violation as a sentence **beginning with the field's address**
+ * (`VALIDATION_FAILED`), as the calendar's dialog reads them, and that is read too, so a refusal from the
  * DTO layer lands as well. Either way the address is a dotted path into the body, with or without its
  * leading `body.`, and `[2]` or `['fresh-grad']` read the same as `.2`.
  *

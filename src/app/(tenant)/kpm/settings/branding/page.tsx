@@ -22,7 +22,7 @@ import { useCan, useSession } from '@/lib/session';
  * then *Simpan*. Saved live: there is no draft to publish.
  *
  * - **Nama sistem** (AC-1): what this KPM calls the app. Its members read it wherever the app says *AgencyBoost* — every
- *   message, the sidebar's wordmark, their emails (`functional/branding.md`, *As built — P19.21-T4*). Emptied, the app is
+ *   message, the sidebar's wordmark, their emails (*As built — P19.21-T4*). Emptied, the app is
  *   *AgencyBoost* again.
  * - **Whoever holds `tenant_config:write`** — the Owner, an Admin, a core leader, the Super Admin inside the KPM; every
  *   other reader, and a view-as session, sees the same page with every input disabled and no *Simpan* — and the API

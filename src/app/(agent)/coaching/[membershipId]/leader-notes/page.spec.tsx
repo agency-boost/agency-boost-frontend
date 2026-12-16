@@ -41,7 +41,7 @@ const stage = (code: string, label: string, n: number, required: string[], displ
   ...row(code, label, displayOrder), stageOrder: n, requiredMilestoneCodes: required,
 });
 
-/** The company's defaults (`capability.ts`), in the prototype's words (`Overall.html:11192-11259`). */
+/** The company's defaults (`capability.ts`), in the prototype's words (the agent-app prototype at `:11192-11259`). */
 const M1 = 'SELLS_INDEPENDENTLY';
 const M2 = 'SELLS_OUTSIDE_NETWORK';
 const M3 = 'RECRUITS_QUALITY';
@@ -83,7 +83,7 @@ const GRIDS = [
   ]),
 ];
 const CATALOG = { stages: STAGES, milestones: MILESTONES, grids: GRIDS };
-/** The prototype's mock ticks for Rina (`Overall.html:11198`, `:11231-11239`): every selling skill but one. */
+/** The prototype's mock ticks for Rina (the agent-app prototype at `:11198`, `:11231-11239`): every selling skill but one. */
 const SELLING = ['LEADS_GEN', 'APPROACH', 'FACT_FINDING', 'PRODUCT_ADVISORY', 'PRESENTATION', 'AFTER_SALES'];
 
 const profile = (over: Record<string, unknown> = {}) => ({
@@ -134,7 +134,7 @@ const card = (name: string | RegExp) => screen.findByRole('region', { name });
 const sent = (calls: { url: string; init: RequestInit }[], method: string, fragment: string) =>
   calls.filter((c) => (c.init.method ?? 'GET') === method && c.url.endsWith(fragment));
 const bodyOf = (call: { init: RequestInit }) => JSON.parse(call.init.body as string);
-/** A toast says this, in the polite live region (`components-and-patterns.md`, *Toast*). */
+/** A toast says this, in the polite live region (*Toast*). */
 const toastSays = async (message: string) => {
   const text = await screen.findByText(message);
   expect(text.closest('[role="status"]')).toHaveAttribute('aria-live', 'polite');

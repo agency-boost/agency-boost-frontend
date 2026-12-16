@@ -2,7 +2,7 @@ import { OpeningLine, type ScriptSize } from '../script-blocks';
 
 /**
  * **Several opening lines, each under its own tag** (D-components; `.opening-tag`, `.opening-line`,
- * `Recruitment_Section.html:133-135`, logic `:567-570`). Its user is the Recruitment Attack Plan
+ * the Recruitment prototype at `:133-135`, logic `:567-570`). Its user is the Recruitment Attack Plan
  * (**P17-T3**): one line per motivation the candidate has.
  *
  * **The tag shows only when there is more than one line** (`:567-569`): a single line needs no label

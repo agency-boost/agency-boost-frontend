@@ -3,13 +3,13 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The calendar, in words** (P18.10-T4, events, campaigns and the calendar; `functional/calendar.md`, *The calendar's
+ * **The calendar, in words** (P18.10-T4, events, campaigns and the calendar; *The calendar's
  * own strings*): the entry types, the toolbar — *Today*, ‹ ›, *Week · Month* and a phone's *Agenda* and *Filters* — the
  * compare bar and its popover, the week's and the month's panes and a phone's agenda, an entry's name, the detail and
  * entry dialogs with *Block time*, the invite field, *Hide my personal activities*, and every refusal the calendar words
  * itself (`lib/calendar.ts`, `lib/calendar-form.ts`).
  *
- * **English is the source**: the prototype's words where it draws them (`AgencyBoost_Calendar_Section.html`; ADR-0096),
+ * **English is the source**: the Calendar prototype's words where it draws them (ADR-0096),
  * ours where it does not. The Indonesian is the approved glossary's — *Hari ini* (§B.7), *Ubah · Hapus · Tutup · Batal*
  * (§B.1), *Judul · Jenis · Tanggal* (§B.4), *Tampilan* and *Unit langsung* (§B.10) — with what it lacked proposed in the
  * glossary for approval's §B.10 (*Sibuk*, *Penyelenggara*, *Blok waktu*, *Rapat internal* …); a calendar is a *kalender*,

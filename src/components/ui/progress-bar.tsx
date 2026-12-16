@@ -8,7 +8,7 @@ import type { Status } from './status-pill';
 
 /**
  * Width is capped at 100%, but the *label* may exceed it — the prototype shows
- * attainment up to 999% (Overall.html:6303).
+ * attainment up to 999% (the agent-app prototype at :6303).
  *
  * A zero target renders the not-enough-data state rather than NaN%, which is what the
  * prototype does today (prototype-parity F-25). The percentage is half up in integers

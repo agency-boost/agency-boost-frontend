@@ -3,7 +3,7 @@ import { kept } from '@/i18n/kept';
 
 /**
  * **The Super Admin's companies** (`/admin/companies`, P3.1-T14, ADR-0018, ADR-0164, ADR-0185; P18.10-T6, area
- * "admin-template"; `functional/tenant-provisioning.md`, *The module's own strings*): the platform's built-in templates
+ * "admin-template"; *The module's own strings*): the platform's built-in templates
  * above the list, as one card (ADR-0185 §1) — the list itself the insurers, each opening its company page — each
  * company's slug, currency, time zone and state, *Edit*, *Suspend* and *Reactivate*; and *Add a company*, with what a
  * new company starts from.

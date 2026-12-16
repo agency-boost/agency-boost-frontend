@@ -2,12 +2,12 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The office's side of its events, in words** (P18.10-T4, events, campaigns and the calendar; `functional/events.md`,
+ * **The office's side of its events, in words** (P18.10-T4, events, campaigns and the calendar;
  * *The module's own strings*): what *View feedback* opens on a past row of Settings › Events — the roll call, the
  * *Feedback Summary* and the two tabs between them — and the picker *Chosen people* and *Chosen leaders* choose from
  * (`lib/events-admin.ts`). The *Feedback Summary* is also KPM Analytics' (the compliance tree's past event).
  *
- * **English is the source**: the Owner's prototype where it draws them (`KPM_Owner.html:1655`, `:3751-3795`), ours
+ * **English is the source**: the Owner's prototype where it draws them (the KPM Owner prototype at `:1655`, `:3751-3795`), ours
  * where it does not (D-rollcall, D-picker). The Indonesian is the approved glossary's — *Nama · Peran* (§B.4), *Hadir*
  * (§B.3), *Kehadiran tersimpan.* (§B.2), *Tidak hadir* and *menunggu konfirmasi* (§B.10) — with what it lacked proposed
  * in the glossary for approval's §B.10 (*Daftar hadir*, *Ringkasan masukan*, *Promotor*, *Detraktor* …). **Kept** (§A):
@@ -21,7 +21,7 @@ import { kept } from '@/i18n/kept';
  * @moved components/events/audience-picker.tsx
  */
 const en = {
-  /** The row's control (`KPM_Owner.html:1655`), and an answer's two lines (`:3767-3768`). */
+  /** The row's control (the KPM Owner prototype at `:1655`), and an answer's two lines (`:3767-3768`). */
   viewFeedback: 'View feedback',
   why: 'Why:',
   improve: 'How to improve:',
@@ -31,7 +31,7 @@ const en = {
   npsFormula: ({ promoterMin, scaleMax, scaleMin, detractorMax }: {
     promoterMin: string; scaleMax: string; scaleMin: string; detractorMax: string;
   }) => `= % Promoters (${promoterMin}–${scaleMax}) − % Detractors (${scaleMin}–${detractorMax})`,
-  /** *"· {n} responses"*, *"· 1 response"* (`functional/events.md`). */
+  /** *"· {n} responses"*, *"· 1 response"*. */
   responses: ({ n }: { n: number }) => `· ${n} ${n === 1 ? 'response' : 'responses'}`,
   /** Answers outside the NPS until a confirmation lands (contradiction 23; form 5). */
   awaiting: ({ n }: { n: number }) => `· ${n} awaiting attendance confirmation`,

@@ -39,7 +39,7 @@ describe('the favicon (P11-T8 AC-13, ADR-0086)', () => {
     /*
      * *Changed 2026-11-12 (P19.13-T2 AC-2; UI-196, ADR-0252):* the sidebar draws the app's icon (Boost holding a phone,
      * `/icons/icon-192.png`) where it drew this mark, so the mark is pinned here by its own five shapes — the prototype's
-     * (`Overall.html:2612-2617`) — rather than read from the shell. The favicon keeps it (ADR-0086); nothing asked to move it.
+     * (the agent-app prototype at `:2612-2617`) — rather than read from the shell. The favicon keeps it (ADR-0086); nothing asked to move it.
      */
     it('P11-T8 AC-13 is the prototype’s mark, node for node and line for line', () => {
       const shapes = (text: string) => [

@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **The KPM's Org tree** (P19.20-T3; ADR-0273 §4; `functional/org-hierarchy.md`, *The Org tree*) — `/people/org-tree`, the
+ * **The KPM's Org tree** (P19.20-T3; ADR-0273 §4; *The Org tree*) — `/people/org-tree`, the
  * Group Tree design (D-05) for the whole KPM at every size, and *Struktur saat ini* on Import people
  * (`components/org-tree/kpm-tree.tsx`).
  *

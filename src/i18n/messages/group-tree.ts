@@ -2,7 +2,7 @@ import { defineMessages, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 
 /**
- * **Group tree** — `/group-tree`, a leader's own downline (P18.10-T4, coaching and unit; `functional/org-hierarchy.md`,
+ * **Group tree** — `/group-tree`, a leader's own downline (P18.10-T4, coaching and unit;
  * *Group tree*): the page's title and line, its wait and its empty state. The tree itself, its cards, its layers and its
  * phone's list are the office's *Org Tree*'s (`org-tree.ts`), drawn by the same component.
  *

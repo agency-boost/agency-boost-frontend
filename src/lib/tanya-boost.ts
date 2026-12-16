@@ -1,7 +1,7 @@
 import { api } from './api-client';
 
 /**
- * ***Tanya Boost*** (P19.40-T3; ADR-0299 §5; R10; UI-261 (26 Nov); `functional/tanya-boost.md`): one question, one answer —
+ * ***Tanya Boost*** (P19.40-T3; ADR-0299 §5; R10; UI-261 (26 Nov)): one question, one answer —
  * short lines and the source line under them. Answered on the server from what the app holds, within the asker's role;
  * **nothing is stored** there, and nothing here either: the chat lives in the page while it is open.
  */

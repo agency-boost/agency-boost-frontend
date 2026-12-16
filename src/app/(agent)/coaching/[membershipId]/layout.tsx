@@ -15,7 +15,7 @@ import { Page } from '@/components/page';
  * it has read who this is: *Coaching Session* was the title, a tab and the way back at once, and said nothing of whom
  * the page is about. Where there is nobody to name — the address names nobody the reader coaches, the read failed, a
  * former coach on a past session — the shell titles the page *Coaching Session*, the prototype's for every coaching
- * view (`Overall.html:10407`). Gated as the roster is: `coaching_session:read`, and the API refuses a person outside
+ * view (the agent-app prototype at `:10407`). Gated as the roster is: `coaching_session:read`, and the API refuses a person outside
  * the reader's reach whatever this decides.
  */
 export default function CoachingPersonLayout({

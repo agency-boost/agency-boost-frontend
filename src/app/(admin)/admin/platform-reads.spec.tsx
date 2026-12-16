@@ -77,7 +77,7 @@ describe('P19.4-T3 AC-15 — KPM & data', () => {
     expect(screen.getByText('1 of 2')).toBeInTheDocument();
     expect(screen.getByText('Comparing KPMs needs at least 3')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /upload|unggah/i })).not.toBeInTheDocument();
-    // *Changed 2026-11-20 (P19.23-T4; ADR-0278; `route-registry.md`, Perusahaan & template):* *KPM & data* is no longer a
+    // *Changed 2026-11-20 (P19.23-T4; ADR-0278; Perusahaan & template):* *KPM & data* is no longer a
     // tab — the page stays for old links, under *Publish to KPMs*, which is current on it.
     expect(screen.queryByRole('link', { name: 'KPMs and data' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Publish to KPMs' })).toHaveAttribute('aria-current', 'page');

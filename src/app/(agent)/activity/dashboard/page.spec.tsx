@@ -110,6 +110,15 @@ describe('the Activity Dashboard (P10-T1)', () => {
     expect(screen.getByRole('tab', { name: 'Last 7 days' })).toHaveAttribute('aria-selected', 'true');
   });
 
+  it('keeps 10px between the views and the range picker at every size: from 768px they touched (md:mb-0)', async () => {
+    stubFetch({ ...config(), '/activity/dashboard': { body: WEEK } });
+    render();
+    await screen.findByText('Menghubungi prospek');
+    const views = screen.getByRole('navigation', { name: 'Activity management' });
+    expect(views).toHaveClass('mb-2.5');
+    expect(views.className).not.toMatch(/\bmd:mb-0\b/);
+  });
+
   it('AC-2: heads a day’s column with its weekday and date, most recent first', async () => {
     stubFetch({ ...config(), '/activity/dashboard': { body: WEEK } });
     render();
@@ -157,7 +166,7 @@ describe('the Activity Dashboard (P10-T1)', () => {
     render();
     await screen.findByText('Menghubungi prospek');
 
-    // `Overall.html:2752-2757`. Recruitment and Development have nothing in this range, and still
+    // The agent-app prototype at `:2752-2757`. Recruitment and Development have nothing in this range, and still
     // have their tiles: the grouping is the office's, not the answer's.
     await waitFor(() => expect(strip()).toEqual([
       ['Leads Generation', '12'], ['Selling', '7'], ['Recruitment', '0'], ['Development', '0'],
@@ -185,7 +194,7 @@ describe('the Activity Dashboard (P10-T1)', () => {
   });
 
   it('P10.1-T5 AC-6: the total row is drawn in 30-day mode only, as the prototype draws it', async () => {
-    // `renderDashboard` (`Overall.html:5101-5116`) adds it when `rangeMode === '30'`. I-135 had it on
+    // `renderDashboard` (the agent-app prototype at `:5101-5116`) adds it when `rangeMode === '30'`. I-135 had it on
     // every range, as an Improvement ADR-0062 §4 no longer licenses.
     stubFetch({
       ...config(),

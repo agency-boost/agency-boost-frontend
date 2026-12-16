@@ -45,7 +45,7 @@ interface Known {
 const options = (choices: readonly Choice[]) => choices.map((c) => ({ value: c.code, label: c.label }));
 
 /**
- * **The Recruitment Attack Plan** (`/recruitment/attack-plan`; `AgencyBoost_Recruitment_Section.html:288-353`,
+ * **The Recruitment Attack Plan** (`/recruitment/attack-plan`; the Recruitment prototype, `:288-353`,
  * logic `:512-621`; P17-T3): three questions about a candidate, then the plan — the profile, an opening line
  * for each motivation, the benefits to lead with, an answer to each hesitation, and the next action.
  *

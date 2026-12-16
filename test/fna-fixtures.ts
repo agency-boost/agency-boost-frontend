@@ -8,7 +8,7 @@ import { lead } from './proposal-fixtures';
  * `fna-explain.ts`: KARTIKA on the mockup's rates, the profiles on the 2 Dec tables), so a screen test reads the numbers
  * and the *Cara hitung* words the server sends: proteksi ±3,5 jt everywhere, pensiun ±15,3 jt, Strategi +4,7 jt; BUDI's
  * Langkah 0 and −1 jt; DEWI's *Lebih Rp 72 jt*; SLAMET's retired path; STEFAN's move. Shaped as
- * `functional/financial-needs-analysis.md`'s *Data contract*.
+ * the API's *Data contract*.
  */
 export const KARTIKA_ANSWERS: FnaAnswers = {"client": {"smoker": false, "married": true, "children": 2, "job": "employee", "dependants": true, "age": 43, "gender": "female"}, "cashflow": {"incomeMinor": 1500000000, "livingMinor": 1000000000, "installments": {"mortgage": {"amountMinor": 300000000, "yearsLeft": 12}, "vehicle": {"amountMinor": null, "yearsLeft": null}, "card": {"amountMinor": null, "yearsLeft": null}, "other": {"amountMinor": null, "yearsLeft": null}}, "creditCover": "yes"}, "emergency": {"savedMinor": 4000000000}, "protection": {"health": true, "income": false, "life": false}, "goals": [{"type": "education", "label": null, "targetMinor": 30000000000, "years": 8, "savedMinor": 2500000000, "loan": null}, {"type": "house", "label": null, "targetMinor": 50000000000, "years": 5, "savedMinor": 0, "loan": null}], "assets": [{"type": "deposit", "amountMinor": 5000000000, "debtMinor": null}, {"type": "gold", "amountMinor": null, "debtMinor": null}, {"type": "property", "amountMinor": 90000000000, "debtMinor": null}], "pension": {"retireAge": 55, "fundMinor": 6000000000, "incomeMinor": 0}, "legacy": {"prepared": false}};
 

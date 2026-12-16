@@ -55,8 +55,8 @@ export function useFigureLanguage(): Language {
 }
 
 /**
- * **A module's words in the reader's language** — how a screen asks for a message (`components-and-patterns.md`,
- * *Words*): `const t = useMessages(shellMessages)`, then `t.signOut`, or `t.withUnread({ name, unread })`.
+ * **A module's words in the reader's language** — how a screen asks for a message
+ * (*Words*): `const t = useMessages(shellMessages)`, then `t.signOut`, or `t.withUnread({ name, unread })`.
  */
 export function useMessages<E extends MessageTree>(area: MessageArea<E>): MessagesOf<E> {
   // P19.21-T4 (ADR-0274): the KPM's *Nama sistem* wherever a message says AgencyBoost (`system-name.ts`).

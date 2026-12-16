@@ -656,7 +656,7 @@ describe('ActivationChecklistEditor (P5-T3)', () => {
   });
 
   /*
-   * P18.2-T3 AC-6 (I-80; the carry at `functional/activation.md:1404-1407`): the badge is the office's own
+   * P18.2-T3 AC-6 (I-80; the activation spec's carry): the badge is the office's own
    * screen's, from the `live` the template read serves — *Auto* with the registry's sentence for a link
    * that completes the item, *Ticked by hand* for one that does not, and nothing on a manual item. It
    * said *Auto* for any link and *Ticked by the leader* for a manual item.
@@ -716,7 +716,7 @@ describe('ActivationChecklistEditor (P5-T3)', () => {
   });
 
   /*
-   * The prototype's sense — *"auto-complete when the agent does that action"* (`KPM_Owner.html:1528`)
+   * The prototype's sense — *"auto-complete when the agent does that action"* (the KPM Owner prototype at `:1528`)
    * — in the future tense, because nothing completes an item yet. It read *"…once the evaluator for
    * that link ships"*: our build, in a developer's words (P10.1-T2). On Edit and on Add alike.
    */
