@@ -76,7 +76,8 @@ export function FnaFindings({ analysis: a, why, onOpen }: { analysis: FnaAnalysi
   const moved = a.move?.chosen ? a.move.options.find((o) => o.to === a.move!.chosen) ?? null : null;
   const layerName = (k: LayerKey) => ({ health: t.q2.health, income: t.q2.income, life: t.q2.life }[k].replace(/^[abc] · /, ''));
   const missing = a.protection.layers.filter((l) => l.state === 'missing').map((l) => layerName(l.key));
-  const cashTone: Tone = cf.fix ? 'bad' : cf.spareTone === 'ok' ? 'ok' : 'warn';
+  // Money left but the cicilan above its limit is a warning (amber, as the staircase's strip), not a shortfall (owner, 16 Dec).
+  const cashTone: Tone = cf.fix ? (cf.spareJt > 0 ? 'warn' : 'bad') : cf.spareTone === 'ok' ? 'ok' : 'warn';
   const rows: Record<LadderKey, { tone: Tone; ok: boolean; sub: string; gap: string; wrap?: boolean }> = {
     cashflow: {
       tone: cashTone, ok: cashTone === 'ok',
@@ -118,7 +119,7 @@ export function FnaFindings({ analysis: a, why, onOpen }: { analysis: FnaAnalysi
             <span className="flex w-full items-center gap-2.5">
               <span aria-hidden="true" className={cn(ROW_MARK, 'text-card', key === 'cashflow' ? 'bg-success' : ROW_COLOUR[key])}>{i}</span>
               <span className="min-w-0 flex-1"><span className={cn(ROW_LABEL, 'whitespace-nowrap')}>{name}</span><span className={ROW_SUB}>{r.sub}</span></span>
-              <b className={cn('flex max-w-[52%] items-center text-right text-base font-semibold', r.ok ? 'text-success' : 'text-alert', !r.wrap && 'whitespace-nowrap')} data-fna-gap={key}>
+              <b className={cn('flex max-w-[52%] items-center text-right text-base font-semibold', r.ok ? 'text-success' : r.tone === 'warn' ? 'text-pill-amber-ink' : 'text-alert', !r.wrap && 'whitespace-nowrap')} data-fna-gap={key}>
                 {r.gap}{onOpen && key !== 'legacy' && <InfoTip text={why[`finding.${key}`]} name={name} />}
               </b>
             </span>
