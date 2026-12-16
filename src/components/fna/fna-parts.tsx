@@ -34,9 +34,24 @@ export function useFnaFigures() {
  * A card of ② (R8 *Update 27 Nov (4)*): the number badge, the title, one grey line. *Since 16 Dec (the owner's design
  * rules):* the badge is the card's only mark — no icon in a row — and every row starts under the title, on one left edge.
  */
+/**
+ * Each question card's badge in its tangga's colour — the colours of ③'s Temuan and Alur uang (owner, 16 Dec: *"samakan
+ * tonenya"* with Ko Stefan's prototype). Whole class names, for Tailwind to find.
+ */
+const CARD_BADGE: Record<string, string> = {
+  '0': '[&_[data-section-head]>span:first-child]:bg-success',
+  '1': '[&_[data-section-head]>span:first-child]:bg-signal-amber',
+  '2': '[&_[data-section-head]>span:first-child]:bg-primary',
+  '3a': '[&_[data-section-head]>span:first-child]:bg-success',
+  '3b': '[&_[data-section-head]>span:first-child]:bg-success',
+  '4': '[&_[data-section-head]>span:first-child]:bg-teal',
+  '5': '[&_[data-section-head]>span:first-child]:bg-lavender',
+};
+
 export function QuestionCard({ badge, title, sub, children, id }: { badge: string; title: string; sub: string; children: ReactNode; id?: string }) {
   return (
-    <SectionCard id={id} badge={badge} title={title} sub={sub} data-fna-card={badge} className="[&_h2]:text-lg [&_h2]:font-bold">
+    <SectionCard id={id} badge={badge} title={title} sub={sub} data-fna-card={badge}
+      className={cn('[&_h2]:text-lg [&_h2]:font-bold [&_[data-section-head]>span:first-child]:text-card', CARD_BADGE[badge])}>
       {/* The badge's 28px and its 10px gap. */}
       <div className="pl-[38px]">{children}</div>
     </SectionCard>

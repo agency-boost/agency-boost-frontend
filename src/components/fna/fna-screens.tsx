@@ -279,7 +279,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
             sub={(
               <>
                 {calcReady && calc?.analysis && <span className="block">{t.bar.perMonth}</span>}
-                {dirty && <SavedLine savedAt={savedAt} failed={failed} icon={false} className="whitespace-normal leading-tight" />}
+                {dirty && <SavedLine savedAt={savedAt} failed={failed} icon={false} className="block truncate leading-tight" />}
               </>
             )}
             className="lg:mt-4"
