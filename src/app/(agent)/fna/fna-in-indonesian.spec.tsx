@@ -31,7 +31,8 @@ const stubs = () => stubFetch({
   ...SHELL,
   'GET /leads?': { body: { rows: [KARTIKA_LEAD, BUDI], total: 2, page: 1, pageSize: 50 } },
   'GET /leads/l-kartika': { body: { ...KARTIKA_LEAD, history: [] } },
-  'GET /fna/leads/l-kartika': { body: { ...KARTIKA_CALC, leadId: 'l-kartika', version: 1, savedAt: '2026-11-27T03:00:00.000Z', answers: KARTIKA_ANSWERS, plan: DEFAULT_PLAN } },
+  'GET /fna/leads/l-kartika': { body: { ...KARTIKA_CALC, leadId: 'l-kartika', version: 1, savedAt: '2026-11-27T03:00:00.000Z', answers: KARTIKA_ANSWERS, plan: DEFAULT_PLAN, before: false, stored: null } },
+  'GET /fna/leads/l-kartika/draft': { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found.' } } },
   'POST /fna/calculate': (call) => {
     const body = call.body as { answers: unknown; plan: { allocation: { incomeMinor: number | null } } };
     return { body: body.answers ? KARTIKA_CALC : body.plan.allocation.incomeMinor ? ALONE_15_CALC : ALONE_EMPTY_CALC };

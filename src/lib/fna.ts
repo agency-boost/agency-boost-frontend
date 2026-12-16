@@ -343,8 +343,9 @@ export function withLeadAnswers(answers: FnaAnswers, shared: LeadClientAnswers |
 }
 
 /**
- * **What was typed, kept while the agent moves between screens of this tab** — in memory only, never the browser's
- * storage: a client's income and debts are personal data (PDP, UU 27/2022). A reload starts from the saved analysis.
+ * **What was typed and not yet saved as a report, kept while the agent moves between screens of this tab** — in memory only,
+ * never the browser's storage: a client's income and debts are personal data (PDP, UU 27/2022). *Since 14 Dec (R1)* a
+ * reload starts from the server's draft (`lib/fna-draft.ts`), which each change is also saved to.
  */
 const drafts = new Map<string, { answers: FnaAnswers; plan: FnaPlan }>();
 export const readDraft = (leadId: string) => drafts.get(leadId) ?? null;

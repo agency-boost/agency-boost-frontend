@@ -6,7 +6,7 @@ import AgentLayout from '@/app/(agent)/layout';
 import { makeMe, renderInIndonesian, renderInLayout, routeParams, stubFetch, type StubReply } from '@test/harness';
 import { FNA_PERMISSIONS, KARTIKA_ANSWERS, KARTIKA_CALC, KARTIKA_LEAD } from '@test/fna-fixtures';
 import { SHELL } from '@test/proposal-fixtures';
-import { writeDraft } from '@/lib/fna';
+import { DEFAULT_PLAN, writeDraft } from '@/lib/fna';
 import FnaLeadPage from './page';
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn(), search: '' }));
@@ -20,7 +20,9 @@ vi.mock('next/navigation', () => ({
 const ME = { membershipId: 'mem-rina', kpmId: 'kpm-1', orgLevelCode: 'AGENT', hierarchyRole: 'agent', status: 'active', isKpmOwner: false, isKpmAdmin: false, directCount: 0 } as const;
 const RINA = makeMe({ membership: { ...ME }, permissions: FNA_PERMISSIONS });
 const VIEWING = { ...makeMe({ membership: { ...ME }, permissions: ['fna:read', 'lead:read'] }), isImpersonating: true, impersonationReadOnly: true, impersonatedBy: 'u-root' };
-const SAVED = { ...KARTIKA_CALC, leadId: 'l-kartika', version: 1, savedAt: '2026-11-27T03:00:00.000Z', answers: KARTIKA_ANSWERS, plan: { strategy: { target: 2, livingMinor: null, retireAge: null }, allocation: { incomeMinor: null, livingMinor: null, installmentMinor: null, emergencyFillMonths: null, healthPremiumMinor: null, incomeCoverMinor: null, lifeCoverMinor: null, goals: null, retireAge: null, pensionTargetMinor: null, pensionFundMinor: null, returnPct: null, amountsMinor: null } } };
+const SAVED = { ...KARTIKA_CALC, leadId: 'l-kartika', version: 1, savedAt: '2026-11-27T03:00:00.000Z', answers: KARTIKA_ANSWERS, plan: DEFAULT_PLAN, before: false, stored: null };
+const NONE = { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found.' } } };
+const DRAFT = { ...KARTIKA_CALC, leadId: 'l-kartika', savedAt: '2026-12-14T08:42:00.000Z', step: 'hasil', answers: { ...KARTIKA_ANSWERS, cashflow: { ...KARTIKA_ANSWERS.cashflow, incomeMinor: 2_100_000_000 } }, plan: DEFAULT_PLAN };
 
 type Routes = Record<string, StubReply | StubReply[]>;
 function show(routes: Routes = {}, me: typeof RINA = RINA, search = '') {
@@ -29,6 +31,8 @@ function show(routes: Routes = {}, me: typeof RINA = RINA, search = '') {
     ...SHELL,
     'GET /leads/l-kartika': { body: { ...KARTIKA_LEAD, history: [] } },
     'GET /fna/leads/l-kartika': { body: SAVED },
+    'GET /fna/leads/l-kartika/draft': NONE,
+    'PUT /fna/leads/l-kartika/draft': { body: { leadId: 'l-kartika', savedAt: '2026-12-14T08:42:00.000Z' } },
     'POST /fna/calculate': { body: KARTIKA_CALC },
     'PUT /fna/leads/l-kartika': { body: { ...SAVED, version: 2 } },
     ...routes,
@@ -45,7 +49,7 @@ const bodies = (calls: { url: string; init: RequestInit }[], method: string, fra
  * the result's storyline; the sheets; *Simpan di lead*; a view-only session reads and cannot save.
  */
 describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
-  beforeEach(() => { nav.push.mockReset(); writeDraft('l-kartika', null); });
+  beforeEach(() => { nav.push.mockReset(); nav.back.mockReset(); writeDraft('l-kartika', null); });
   afterEach(() => vi.unstubAllGlobals());
 
   it('P19.39-T1 AC-2 one scrolling screen: the lead bare, Tentang klien, cards 0 · 1 · 2 · 3a · 3b · 4 · 5 in order', async () => {
@@ -251,6 +255,47 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
     });
   });
 
+  describe('R1 (14 Dec, UI-271) one draft per lead, saved as you go', () => {
+    const puts = (calls: { url: string; init: RequestInit }[]) => bodies(calls, 'PUT', '/fna/leads/l-kartika/draft');
+
+    it('the draft comes back before the saved report', async () => {
+      show({ 'GET /fna/leads/l-kartika/draft': { body: DRAFT } });
+      expect(await screen.findByRole('textbox', { name: 'Family income' })).toHaveValue('21');
+      expect(await screen.findByText('Saved automatically · 14 Dec, 15:42')).toBeInTheDocument();
+    });
+
+    it('a change is saved to the draft on its own; nothing is saved before one, nor to the report', async () => {
+      const { calls } = show();
+      const living = await screen.findByRole('textbox', { name: '− Living costs' });
+      expect(puts(calls)).toHaveLength(0);
+      await userEvent.clear(living);
+      await userEvent.type(living, '9');
+      await waitFor(() => expect(puts(calls).at(-1)?.answers.cashflow.livingMinor).toBe(900_000_000), { timeout: 3000 });
+      expect(puts(calls).at(-1)).toMatchObject({ step: 'pertanyaan', plan: DEFAULT_PLAN });
+      expect(calls.some((c) => c.init.method === 'PUT' && c.url.endsWith('/fna/leads/l-kartika'))).toBe(false);
+    });
+
+    it('leaving with a draft asks: Stay here keeps the screen, Leave goes; with nothing changed it just leaves', async () => {
+      show({ 'GET /fna/leads/l-kartika/draft': { body: DRAFT } });
+      await screen.findByText(/^Saved automatically/);
+      await userEvent.click(screen.getByRole('button', { name: /Client/ }));
+      const dialog = await screen.findByRole('dialog', { name: 'Leave?' });
+      expect(dialog).toHaveTextContent('The answers are saved as a draft.');
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Stay here' }));
+      expect(nav.push).not.toHaveBeenCalled();
+      await userEvent.click(document.querySelector('[data-flow-back]')!);
+      await userEvent.click(within(await screen.findByRole('dialog', { name: 'Leave?' })).getByRole('button', { name: 'Leave' }));
+      expect(nav.push.mock.calls.length + nav.back.mock.calls.length).toBe(1);
+    });
+
+    it('a saved report shows its own numbers: the server is not asked to work them out again until a change', async () => {
+      const { calls } = show({}, RINA, 'step=hasil');
+      await screen.findByText('REPORT ·', { exact: false });
+      expect(bodies(calls, 'POST', '/fna/calculate')).toHaveLength(0);
+      expect(screen.getByText(/^Saved on the lead · 27 Nov/)).toBeInTheDocument();
+    });
+  });
+
   it('axe: the questions and the result, populated', async () => {
     show();
     await screen.findByRole('heading', { name: '0 Money flow per month' });
@@ -270,6 +315,7 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
       ...SHELL,
       'GET /leads/l-kartika': { body: { ...KARTIKA_LEAD, history: [] } },
       'GET /fna/leads/l-kartika': { body: SAVED },
+      'GET /fna/leads/l-kartika/draft': NONE,
       'POST /fna/calculate': { body: KARTIKA_CALC },
     });
     renderInIndonesian(<FnaLeadPage params={routeParams({ leadId: 'l-kartika' })} />, { me: RINA });

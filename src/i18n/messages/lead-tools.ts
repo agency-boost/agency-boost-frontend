@@ -26,6 +26,7 @@ const en = {
     layers: { foundation: kept('Foundation'), growth: kept('Growth'), freedom: kept('Freedom') },
     none: 'No analysis for this lead yet.',
     add: 'New analysis',
+    draft: 'Draft · not saved yet', resume: 'Continue',
   },
   proposals: {
     heading: 'Proposal',
@@ -51,6 +52,7 @@ const id: MessagesOf<typeof en> = {
     layers: { foundation: kept('Foundation'), growth: kept('Growth'), freedom: kept('Freedom') },
     none: 'Belum ada analisa untuk lead ini.',
     add: 'Analisa baru',
+    draft: 'Draft · belum disimpan', resume: 'Lanjutkan',
   },
   proposals: {
     heading: 'Proposal',

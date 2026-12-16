@@ -387,6 +387,11 @@ const en = {
     downloaded: 'PDF downloaded',
     message: ({ name }: { name: string }) => `Hello ${name}, here is the summary of our Financial Needs Analysis.`,
   },
+  draft: {
+    saved: ({ when }: { when: string }) => `Saved automatically · ${when}`, onLead: ({ when }: { when: string }) => `Saved on the lead · ${when}`,
+    failed: 'Not saved yet. It is tried again at the next change.', when: ({ day, time }: { day: string; time: string }) => `${day}, ${time}`,
+    leave: 'Leave?', leaveDetail: 'The answers are saved as a draft.', stay: 'Stay here', go: 'Leave',
+  },
   states: {
     loading: 'Working it out', failed: 'The analysis could not be worked out.', retry: 'Try again', leadMissing: 'This lead is not yours, or no longer exists.',
     back: 'Back to Financial Needs Analysis',
@@ -779,6 +784,11 @@ const id: typeof en = {
     pdf: 'PDF', share: 'Bagikan', save: 'Simpan di lead', saved: 'Financial Needs Analysis tersimpan', saving: 'Menyimpan…',
     downloaded: 'PDF terunduh',
     message: ({ name }) => `Halo ${name}, ini ringkasan Financial Needs Analysis kita.`,
+  },
+  draft: {
+    saved: ({ when }) => `Tersimpan otomatis · ${when}`, onLead: ({ when }) => `Tersimpan di lead · ${when}`,
+    failed: 'Belum tersimpan. Dicoba lagi saat ada perubahan.', when: ({ day, time }) => `${day}, ${time}`,
+    leave: 'Keluar?', leaveDetail: 'Jawaban tersimpan sebagai draft.', stay: 'Tetap di sini', go: 'Keluar',
   },
   states: {
     loading: 'Menghitung', failed: 'Analisa belum bisa dihitung.', retry: 'Coba lagi', leadMissing: 'Lead ini bukan milik Anda, atau sudah tidak ada.',

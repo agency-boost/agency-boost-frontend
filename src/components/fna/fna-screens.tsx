@@ -3,9 +3,10 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { StepPills } from '@/components/plan/step-pills';
 import { LeadPicker } from '@/components/proposal/lead-picker';
+import { Dialog } from '@/components/ui/dialog';
 import { Button, ErrorBanner } from '@/components/ui/field';
 import { FLOW_BAR_ROOM, FlowActionBar, FlowBarButton, FlowBarIconButton } from '@/components/flow/flow-action-bar';
 import { LineIcon } from '@/components/ui/line-icon';
@@ -15,15 +16,19 @@ import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { ApiRequestError, toDisplayError, type ApiError } from '@/lib/api-client';
 import { whatsappLink } from '@/lib/billing';
-import { dayInZone, OFFICE_TIME_ZONE } from '@/lib/format';
+import { cn } from '@/lib/cn';
+import { dayInZone, formatOfficeTime, formatShortDay, OFFICE_TIME_ZONE } from '@/lib/format';
 import {
   calculateFna, DEFAULT_PLAN, FNA_CLIENT_HREF, fnaLeadHref, fnaPdf, jtNumber, readDraft, readFna, saveFna, startingAnswers, withLeadAnswers, writeDraft,
-  type FnaAnswers, type FnaLimits, type FnaPlan,
+  type FnaAnswers, type FnaLimits, type FnaPlan, type FnaSaved,
 } from '@/lib/fna';
+import { readFnaDraft } from '@/lib/fna-draft';
 import { readLead, setLeadClientAnswers, type Lead } from '@/lib/leads';
 import { saveFile } from '@/lib/save-file';
 import { useCan, useSession } from '@/lib/session';
-import { useFnaCalculation } from './use-fna-calculation';
+import { questionOf, useFnaCalculation } from './use-fna-calculation';
+import { useFnaDraft } from './use-fna-draft';
+import { useLeaveGuard } from './use-leave-guard';
 
 /**
  * **Each step's screen is fetched when it is drawn** (the bundle, 2026-11-30): ② *Pertanyaan*, ③ *Hasil* with its sheets
@@ -99,6 +104,11 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   const { toast, show } = useToast();
   const [lead, setLead] = useState<Lead | null>(null);
   const [draft, setDraft] = useState<{ answers: FnaAnswers; plan: FnaPlan } | null>(null);
+  /** Answers or choices not saved as a report yet: the draft (R1). */
+  const [dirty, setDirty] = useState(false);
+  /** The saved report as it was read: its numbers stand until something is changed (owner, 15 Dec). */
+  const [report, setReport] = useState<FnaSaved | null>(null);
+  const { savedAt, setSavedAt, failed, queue, flush, drop } = useFnaDraft(leadId, step);
   const [limits, setLimits] = useState<FnaLimits | null>(null);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
   const [missing, setMissing] = useState(false);
@@ -121,25 +131,34 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
         const read = await readLead(leadId);
         if (!live) return;
         setLead(read);
-        // The controls' bounds and starting values are the server's (`limits`, invariant §7): from the saved analysis'
-        // answer, else from one calculation with no answers (the Kalkulator's, which every reader may ask).
+        // The controls' bounds and starting values are the server's (`limits`, invariant §7): from the draft's or the saved
+        // analysis' answer, else from one calculation with no answers (the Kalkulator's, which every reader may ask).
         const limitsOf = async () => (await calculateFna(null, DEFAULT_PLAN)).limits;
         const held = readDraft(leadId);
         if (held) {
           const known = await limitsOf();
-          if (live) { setLimits(known); setDraft(held); }
+          if (live) { setLimits(known); setDraft(held); setDirty(true); }
           return;
         }
-        try {
-          const saved = await readFna(leadId);
+        // R1 (14 Dec): the draft first, then the saved report, then what the lead already knows.
+        const [left, saved] = await Promise.all([
+          readFnaDraft(leadId),
+          readFna(leadId).catch((err) => { if (err instanceof ApiRequestError && err.status === 404) return null; throw err; }),
+        ]);
+        if (!live) return;
+        if (left) {
+          setLimits(left.limits);
+          setDraft({ answers: withLeadAnswers(left.answers, read.clientAnswers, left.savedAt), plan: left.plan });
+          setDirty(true);
+          setSavedAt(left.savedAt);
+        } else if (saved) {
           // P19.42-T4 AC-3 (OD-618): an answer Proposal ② gave since the analysis was saved wins.
-          if (live) { setLimits(saved.limits); setDraft({ answers: withLeadAnswers(saved.answers, read.clientAnswers, saved.savedAt), plan: saved.plan ?? DEFAULT_PLAN }); }
-        } catch (err) {
-          if (!live) return;
-          if (err instanceof ApiRequestError && err.status === 404) {
-            const known = await limitsOf();
-            if (live) { setLimits(known); setDraft({ answers: startingAnswers(read, known), plan: DEFAULT_PLAN }); }
-          } else setLoadError(toDisplayError(err));
+          setLimits(saved.limits);
+          setDraft({ answers: withLeadAnswers(saved.answers, read.clientAnswers, saved.savedAt), plan: saved.plan });
+          setReport(saved);
+        } else {
+          const known = await limitsOf();
+          if (live) { setLimits(known); setDraft({ answers: startingAnswers(read, known), plan: DEFAULT_PLAN }); }
         }
       } catch (err) {
         if (!live) return;
@@ -148,7 +167,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
       }
     })();
     return () => { live = false; };
-  }, [leadId]);
+  }, [leadId, setSavedAt]);
 
   const answers = draft?.answers ?? null;
   const plan = draft?.plan ?? DEFAULT_PLAN;
@@ -156,13 +175,20 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   // UI-288: no Hasil and no PDF with *Pengeluaran hidup* 0 — its targets would all read *Cukup*.
   const livingMissing = !!answers && answers.cashflow.livingMinor <= 0;
   const resultReady = calcReady && !livingMissing;
-  const { calc, error: calcError, retry } = useFnaCalculation(answers, plan, calcReady);
-  const update = (next: { answers: FnaAnswers; plan: FnaPlan }) => { setDraft(next); writeDraft(leadId, next); };
+  const seed = useMemo(() => (report ? { key: questionOf(report.answers, report.plan), calc: report } : null), [report]);
+  const { calc, error: calcError, retry } = useFnaCalculation(answers, plan, calcReady, seed);
+  const update = (next: { answers: FnaAnswers; plan: FnaPlan }) => { setDraft(next); writeDraft(leadId, next); setDirty(true); queue(next); };
   const showResult = step === 'hasil' && resultReady;
+  // ③ reached from ② here: ‹ goes back to ②, which is not leaving.
+  const fromQuestions = useRef(false);
+  useEffect(() => { if (step === 'pertanyaan') fromQuestions.current = false; }, [step]);
+  const toResult = () => { fromQuestions.current = true; router.push(fnaLeadHref(leadId, 'hasil')); };
+  const guard = useLeaveGuard(dirty, (url, link) => url.pathname === fnaLeadHref(leadId)
+    || (link.hasAttribute('data-flow-back') && step === 'hasil' && fromQuestions.current));
   const goTo = (i: number) => {
-    if (i === 0) router.push(`${FNA_CLIENT_HREF}?leadId=${encodeURIComponent(leadId)}`);
+    if (i === 0) guard.leave(() => router.push(`${FNA_CLIENT_HREF}?leadId=${encodeURIComponent(leadId)}`));
     if (i === 1) router.push(fnaLeadHref(leadId));
-    if (i === 2 && resultReady) router.push(fnaLeadHref(leadId, 'hasil'));
+    if (i === 2 && resultReady) toResult();
   };
 
   if (missing) {
@@ -189,8 +215,11 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
     setActionError(null);
     try {
       if (what === 'save') {
+        await drop();
         const saved = await saveFna(leadId, answers, plan);
         writeDraft(leadId, null);
+        setDirty(false);
+        setReport(saved);
         setDraft({ answers: saved.answers, plan: saved.plan });
         show(t.actions.saved);
       } else if (what === 'pdf') {
@@ -219,7 +248,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
     <div className={FLOW_BAR_ROOM} data-fna-flow={showResult ? 'hasil' : 'pertanyaan'}>
       <div className="mb-3"><FnaSteps at={showResult ? 2 : 1} onStep={goTo} /></div>
       <div className="mb-3">
-        <LeadPicker selectedId={leadId} collapsed bare onSelect={() => undefined} onChange={() => router.push(FNA_CLIENT_HREF)} readOnly />
+        <LeadPicker selectedId={leadId} collapsed bare onSelect={() => undefined} onChange={() => guard.leave(() => router.push(FNA_CLIENT_HREF))} readOnly />
       </div>
       {calcError && (
         <div className="mb-3 flex flex-col gap-2"><ErrorBanner {...calcError} /><Button variant="secondary" className="min-h-11 w-fit" onClick={retry}>{t.states.retry}</Button></div>
@@ -242,7 +271,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
             sub={calcReady && calc?.analysis ? t.bar.perMonth : undefined}
             tone={calcReady && calc?.analysis && calc.analysis.cashflow.spareJt < 0 ? 'alert' : 'default'}
             data-fna-bar="pertanyaan">
-            <FlowBarButton disabled={livingMissing} onClick={() => { if (calcReady) router.push(fnaLeadHref(leadId, 'hasil')); else setNeedIncome(true); }}>
+            <FlowBarButton disabled={livingMissing} onClick={() => { if (calcReady) toResult(); else setNeedIncome(true); }}>
               {t.showResult}
             </FlowBarButton>
           </FlowActionBar>
@@ -252,6 +281,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
           <FnaResult name={lead.name} day={today} analysis={calc.analysis} patokan={calc.patokan} why={calc.why ?? {}} limits={limits} answers={answers} plan={plan}
             readOnly={!canSave} onPlan={(next) => update({ answers, plan: next })} />
           {actionError && <div className="mt-3"><ErrorBanner {...actionError} /></div>}
+          {dirty ? <SavedLine savedAt={savedAt} failed={failed} className="mt-3" /> : <SavedLine savedAt={report?.savedAt ?? null} onLead className="mt-3" />}
           {/*
             * P0-0 (2 Dec): *"Laporan siap / untuk NAME"* + round *PDF* and *Bagikan* icon buttons + *Simpan di lead* — the
             * compact bar in place of 19.39's floating action card, never full width.
@@ -267,9 +297,34 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
       ) : (
         <ResultWait />
       )}
+      {!showResult && dirty && <SavedLine savedAt={savedAt} failed={failed} className="mt-3" />}
+      {/* R1 (14 Dec): *Keluar? Jawaban tersimpan sebagai draft.* */}
+      <Dialog open={guard.asking} message={t.draft.leave} detail={t.draft.leaveDetail} confirmLabel={t.draft.go} cancelLabel={t.draft.stay}
+        onCancel={guard.stay} onConfirm={() => { void flush(); guard.confirm(); }} />
       <Toast toast={toast} />
     </div>
   );
+}
+
+/** *Tersimpan otomatis · 14 Des, 15.42* (UI-296), or that the last change is not saved yet. */
+function SavedLine({ savedAt, failed = false, onLead = false, className }: { savedAt: string | null; failed?: boolean; onLead?: boolean; className?: string }) {
+  const t = useMessages(fnaMessages).draft;
+  const when = useSavedWhen()(savedAt);
+  if (!when && !failed) return null;
+  return (
+    <p role="status" data-fna-saved="" className={cn('flex items-center gap-1.5 text-sm', failed ? 'font-semibold text-alert' : 'text-muted', className)}>
+      <LineIcon name={failed ? 'alert' : 'checkCircle'} className="h-4 w-4 shrink-0" />
+      {failed ? t.failed : (onLead ? t.onLead : t.saved)({ when: when! })}
+    </p>
+  );
+}
+
+/** A moment as *14 Des, 15.42*, in the reader's words. */
+function useSavedWhen() {
+  const t = useMessages(fnaMessages).draft;
+  const figures = useFigureLanguage();
+  return (iso: string | null) => (iso
+    ? t.when({ day: formatShortDay(dayInZone(OFFICE_TIME_ZONE, new Date(iso)), {}, figures), time: formatOfficeTime(iso, OFFICE_TIME_ZONE, figures) }) : null);
 }
 
 /**

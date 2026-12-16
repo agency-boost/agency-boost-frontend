@@ -12,6 +12,7 @@ import { leadToolsMessages } from '@/i18n/messages/lead-tools';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { dayInZone, formatMoneyInFull, formatShortDay, OFFICE_TIME_ZONE } from '@/lib/format';
+import { readFnaDraft } from '@/lib/fna-draft';
 import { fnaLeadHref, newProposalHref } from '@/lib/hrefs';
 import type { Lead } from '@/lib/leads';
 import { listProposals, PROPOSAL_HREF, proposalHref, proposalRowHref, type ProposalRow } from '@/lib/proposals';
@@ -36,7 +37,8 @@ export function layerOf(focus: number | null): 'foundation' | 'growth' | 'freedo
  *
  * - ***Financial Needs Analysis*** (compass, caps label): the saved analysis as a navy card — *Laporan <date>*, *Tangga n
  *   dari 5 · <layer>* and the staircase, › — opening the saved result; with none, *Belum ada analisa untuk lead ini.*;
- *   always ***+ Analisa baru***, which starts the analysis with this lead chosen, at ②.
+ *   always ***+ Analisa baru***, which starts the analysis with this lead chosen, at ② — or, with a draft left (R1, 14 Dec),
+ *   *Draft · belum disimpan* and ***Lanjutkan***, at the step it was left.
  * - ***Proposal*** (document, caps label, *Lihat semua (n)* to *Proposal saya* past three): the three newest — products ·
  *   date · premium, *Draf* or *Terkirim* — a draft resuming at its step, a sent one opening its PDF with *Kirim ulang*;
  *   with none, *Belum ada proposal untuk lead ini.*; on a Sales lead ***+ Buat proposal***, at ② with this lead chosen.
@@ -65,6 +67,16 @@ export function LeadToolsSections({ lead, className }: { lead: Pick<Lead, 'id' |
       .catch((err) => { if (live) setError(toDisplayError(err)); });
     return () => { live = false; };
   }, [lead.id, canReadProposals]);
+
+  // R1 (14 Dec): the three states — none, *Draft · belum disimpan*, saved. No answer leaves the section as the lead has it.
+  const [draft, setDraft] = useState<{ step: 'pertanyaan' | 'hasil' } | null>(null);
+  useEffect(() => {
+    setDraft(null);
+    if (!canReadFna) return undefined;
+    let live = true;
+    readFnaDraft(lead.id).then((left) => { if (live) setDraft(left); }).catch(() => undefined);
+    return () => { live = false; };
+  }, [lead.id, canReadFna]);
 
   const today = dayInZone(OFFICE_TIME_ZONE, new Date());
   const fna = lead.fna ?? null;
@@ -100,10 +112,16 @@ export function LeadToolsSections({ lead, className }: { lead: Pick<Lead, 'id' |
               {fna.ladder && <MiniStairs on={focus ?? 5} />}
               <LineIcon name="chevronRight" className="h-5 w-5 shrink-0" />
             </Link>
-          ) : (
+          ) : !draft && (
             <p data-lead-tools-empty="fna" className="mb-1.5 text-base text-muted">{t.fna.none}</p>
           )}
-          {canSaveFna && (
+          {draft && (
+            <div data-lead-tools-draft="" className="flex min-h-14 items-center gap-2.5 rounded-row bg-hover-row px-3 py-1.5">
+              <span className="min-w-0 flex-1 text-md font-semibold text-ink">{t.fna.draft}</span>
+              <Link href={fnaLeadHref(lead.id, draft.step)} data-lead-tools-resume="" className="inline-flex min-h-11 items-center px-1 text-md font-bold text-primary-ink hover:underline">{t.fna.resume}</Link>
+            </div>
+          )}
+          {canSaveFna && !draft && (
             <Link href={fnaLeadHref(lead.id)} data-lead-tools-add="fna" className={ADD}>
               <LineIcon name="plus" className="h-4 w-4" />
               {t.fna.add}

@@ -69,7 +69,9 @@ function show(c: Case, step: 'pertanyaan' | 'hasil', routes: Record<string, Stub
   const stub = stubFetch({
     ...SHELL,
     [`GET /leads/${c.who.id}`]: { body: { ...c.who, history: [] } },
-    [`GET /fna/leads/${c.who.id}`]: { body: { ...c.calc, leadId: c.who.id, version: 1, savedAt: SAVED_AT, answers: c.answers, plan: c.plan ?? DEFAULT_PLAN } },
+    [`GET /fna/leads/${c.who.id}`]: { body: { ...c.calc, leadId: c.who.id, version: 1, savedAt: SAVED_AT, answers: c.answers, plan: c.plan ?? DEFAULT_PLAN, before: false, stored: null } },
+    [`GET /fna/leads/${c.who.id}/draft`]: { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found.' } } },
+    [`PUT /fna/leads/${c.who.id}/draft`]: { body: { leadId: c.who.id, savedAt: SAVED_AT } },
     'POST /fna/calculate': { body: c.calc },
     [`PUT /leads/${c.who.id}/client-answers`]: { body: { clientAnswers: null } },
     ...routes,
