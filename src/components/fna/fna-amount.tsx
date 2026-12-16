@@ -10,7 +10,7 @@ import { useFnaFigures } from './fna-parts';
 
 /**
  * **The pencil's value box** (UI-293, 14 Dec): the number with its unit and a small pencil; a tap makes it a box of the
- * same size with a red focus ring, the number selected. Enter or a tap outside saves, Esc leaves it as it was, and so
+ * same size with a navy focus ring, the number selected. Enter or a tap outside saves, Esc leaves it as it was, and so
  * does an empty box.
  */
 export function PencilBox({ name, value, unit = 'jt', decimals = true, min = 0, max, tone, readOnly = false, onSave }: {
@@ -44,7 +44,7 @@ export function PencilBox({ name, value, unit = 'jt', decimals = true, min = 0, 
     if (next !== value) onSave(next);
   };
   return (
-    <span className={cn(size, 'border border-alert ring-[3px] ring-pill-red')}>
+    <span className={cn(size, 'border border-secondary ring-[3px] ring-secondary-100')}>
       {/* eslint-disable-next-line jsx-a11y/no-autofocus -- the tap on the pencil opened this box */}
       <input autoFocus aria-label={name} type="text" inputMode={decimals ? 'decimal' : 'numeric'} autoComplete="off" value={typed}
         onFocus={(e) => e.currentTarget.select()}

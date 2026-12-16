@@ -97,7 +97,7 @@ export function FnaSheet({ which, layer, leadId, analysis, patokan, why, company
   const href = (product: Parameters<typeof newProposalForHref>[1]) => (leadId && canPropose ? newProposalForHref(leadId, product) : null);
   return (
     <ResponsiveSheet open title={`${n} · ${name}`} onClose={onClose}>
-      <div data-fna-sheet={which}>
+      <div className="fna-neutral" data-fna-sheet={which}>
         {which === 'cashflow' && <CashflowBody {...common} />}
         {which === 'emergency' && <EmergencyBody {...common} readOnly={readOnly} onMove={(emergencyMove) => onPlan({ ...plan, emergencyMove })} />}
         {which === 'protection' && <ProtectionBody {...common} first={layer} companyName={companyName} href={href} readOnly={readOnly} onOptional={(jiwaOptional) => onPlan({ ...plan, jiwaOptional })} />}

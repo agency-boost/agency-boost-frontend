@@ -1,6 +1,5 @@
 'use client';
 
-import { LineIcon } from '@/components/ui/line-icon';
 import { useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
@@ -9,7 +8,7 @@ import {
   type InstallmentType, type Tangga,
 } from '@/lib/fna';
 import { PencilBox } from './fna-amount';
-import { ROW_COLOUR, useFnaFigures } from './fna-parts';
+import { ROW_COLOUR, ROW_LABEL, ROW_MARK, useFnaFigures } from './fna-parts';
 import { InfoTip } from './info-tip';
 
 /**
@@ -45,7 +44,7 @@ export function FnaFlow({ analysis, answers, patokan, plan, why, readOnly, onCha
   const w = t.flow;
   const f = useFnaFigures();
   const x = analysis.ideal;
-  const share = (jt: number) => `${x.incomeJt > 0 ? Math.round((jt / x.incomeJt) * 100) : 0}%`;
+  const share = (jt: number) => f.pct(x.incomeJt > 0 ? Math.round((jt / x.incomeJt) * 100) : 0);
   const money = (patch: Partial<FnaAnswers['cashflow']>) => onChange({ answers: { ...answers, cashflow: { ...answers.cashflow, ...patch } }, plan });
   const override = (key: Tangga, minor: number | null) => onChange({ answers, plan: { ...plan, overrides: { ...plan.overrides, [key]: minor } } });
   const bar = [
@@ -62,14 +61,12 @@ export function FnaFlow({ analysis, answers, patokan, plan, why, readOnly, onCha
   }) => {
     const tone = o.bad ? 'text-alert' : o.tone;
     return (
-      <li key={o.key} data-fna-flow-row={o.key} className="flex h-12 items-center gap-2 border-t border-divider first:border-t-0">
-        <span aria-hidden="true" className={cn('flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md text-sm font-extrabold text-card', o.colour)}>
-          {o.key === 'income' ? <LineIcon name="ti-coins" className="h-3.5 w-3.5" /> : o.badge}
-        </span>
+      <li key={o.key} data-fna-flow-row={o.key} className="flex min-h-14 items-center gap-2 border-t border-divider py-1.5 first:border-t-0">
+        <span aria-hidden="true" className={cn(ROW_MARK, 'mr-0.5 text-card', o.colour)}>{o.badge}</span>
         <span className="min-w-0 flex-1 leading-tight">
-          <span className="flex items-center text-md font-bold text-ink">{o.name}<InfoTip text={o.tip} name={o.name} /></span>
+          <span className={cn(ROW_LABEL, 'flex items-center whitespace-nowrap')}>{o.name}<InfoTip text={o.tip} name={o.name} /></span>
           {(o.label || o.reset) && (
-            <span className={cn('flex items-center gap-1.5 whitespace-nowrap text-sm', o.bad ? 'font-bold text-alert' : 'text-muted')}>
+            <span className={cn('flex items-center gap-1.5 whitespace-nowrap text-sm', o.bad ? 'font-semibold text-alert' : 'text-muted')}>
               {o.label}
               {o.reset && (
                 <button type="button" onClick={o.reset} aria-label={w.resetOne({ name: o.name })} data-fna-flow-reset={o.key}
@@ -78,7 +75,7 @@ export function FnaFlow({ analysis, answers, patokan, plan, why, readOnly, onCha
             </span>
           )}
         </span>
-        <span className={cn('w-10 shrink-0 text-right text-sm', o.bad ? 'font-bold text-alert' : o.tone ?? 'text-muted')}>{o.pct}</span>
+        <span className={cn('w-8 shrink-0 text-right text-sm', o.bad ? 'font-semibold text-alert' : o.tone ?? 'text-muted')}>{o.pct}</span>
         {o.save ? <PencilBox name={o.name} value={o.jt} tone={tone} readOnly={readOnly} onSave={o.save} />
           : <b className={cn('w-[104px] shrink-0 px-2 text-right text-row', tone ?? 'text-navy')}>{f.jt(o.jt)}</b>}
       </li>
@@ -92,26 +89,26 @@ export function FnaFlow({ analysis, answers, patokan, plan, why, readOnly, onCha
   };
 
   return (
-    <div className="rounded-lg bg-card p-3.5">
+    <div className="rounded-lg bg-card px-3.5 py-3">
       <div aria-hidden="true" data-fna-flow-bar="" className="mb-1.5 flex h-2.5 gap-0.5 overflow-hidden rounded-pill bg-hover-row">
         {bar.map((s) => <span key={s.key} className={ROW_COLOUR[s.key]} style={{ flexGrow: s.jt, flexBasis: 0 }} />)}
       </div>
       <ul aria-labelledby="fna-flow">
-        {row({ key: 'income', badge: '', colour: 'bg-navy', name: w.income, pct: '100%', jt: x.incomeJt, save: (v) => { if (v > 0) money({ incomeMinor: jtToMinor(v) }); } })}
+        {row({ key: 'income', badge: '+', colour: 'bg-signal-grey', name: w.income, pct: '100%', jt: x.incomeJt, save: (v) => { if (v > 0) money({ incomeMinor: jtToMinor(v) }); } })}
         {row({
           key: 'living', badge: '0', colour: ROW_COLOUR.living, name: w.living, label: w.max({ pct: patokan.livingMaxPct, amount: f.jt(x.livingMaxJt) }), bad: x.livingOver,
-          pct: `${x.livingPct}%`, jt: x.livingJt, tip: why['flow.living'], save: (v) => { if (v > 0) money({ livingMinor: jtToMinor(v) }); },
+          pct: f.pct(x.livingPct), jt: x.livingJt, tip: why['flow.living'], save: (v) => { if (v > 0) money({ livingMinor: jtToMinor(v) }); },
         })}
         {row({
           key: 'installment', badge: '0', colour: ROW_COLOUR.installment, name: w.installment, label: w.max({ pct: patokan.installmentMaxPct, amount: f.jt(x.installmentMaxJt) }),
-          bad: x.installmentOver, pct: `${x.installmentPct}%`, jt: x.installmentJt, tip: why['flow.installment'],
+          bad: x.installmentOver, pct: f.pct(x.installmentPct), jt: x.installmentJt, tip: why['flow.installment'],
           save: (v) => money({ installments: withInstallmentTotal(answers.cashflow.installments, jtToMinor(v)) }),
         })}
         {x.rows.map((r, i) => row({
           key: r.key, badge: String(i + 1), colour: ROW_COLOUR[r.key], name: t.tangga[r.key], ...stepLabel(r), pct: share(r.amountJt), jt: r.amountJt,
           tip: why[`flow.${r.key}`], save: (v) => override(r.key, jtToMinor(v)), reset: r.manual && !readOnly ? () => override(r.key, null) : undefined,
         }))}
-        {row({ key: 'left', badge: '=', colour: 'bg-signal-grey', name: w.left, pct: `${x.leftPct}%`, jt: x.leftJt, bad: x.leftJt < 0, tone: x.leftJt > 0 ? 'text-success' : 'text-muted' })}
+        {row({ key: 'left', badge: '=', colour: 'bg-signal-grey', name: w.left, pct: f.pct(x.leftPct), jt: x.leftJt, bad: x.leftJt < 0, tone: x.leftJt > 0 ? 'text-success' : 'text-muted' })}
       </ul>
       {(overCosts > 0 || overPencils > 0) && (
         <p role="status" data-fna-flow-over="" className="mt-2 rounded-row bg-pill-red px-3 py-2 text-base font-semibold text-pill-red-ink">
@@ -121,7 +118,7 @@ export function FnaFlow({ analysis, answers, patokan, plan, why, readOnly, onCha
       )}
       {!readOnly && x.rows.some((r) => r.manual) && (
         <button type="button" data-fna-flow-reset-all="" onClick={() => onChange({ answers, plan: { ...plan, overrides: NO_OVERRIDES } })}
-          className="mt-1 min-h-11 text-md font-bold text-primary-ink underline">{w.resetAll}</button>
+          className="mt-1 min-h-11 text-base font-semibold text-primary-ink underline">{w.resetAll}</button>
       )}
     </div>
   );

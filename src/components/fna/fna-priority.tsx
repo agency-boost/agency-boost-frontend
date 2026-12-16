@@ -39,7 +39,7 @@ export function PrioritySheet({ open, order, onSave, onClose }: { open: boolean;
         <button type="button" onClick={() => { onSave(draft); onClose(); }} className="min-h-11 rounded-pill bg-primary px-6 text-md font-bold text-primary-contrast">{w.save}</button>
       </div>
     )}>
-      <ol className="flex flex-col gap-2">
+      <ol className="fna-neutral flex flex-col gap-2">
         {locked(0, t.findings.cashflow, 'bg-secondary')}
         {locked(1, t.tangga.emergency, ROW_COLOUR.emergency)}
         {draft.map((key, i) => {

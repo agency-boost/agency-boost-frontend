@@ -6,13 +6,13 @@ import { useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import type { FnaAnalysis, FnaNextRow, FnaPatokan, NextKind } from '@/lib/fna';
-import { inSentence, RowButton, useFnaFigures } from './fna-parts';
+import { inSentence, ROW_LABEL, ROW_MARK, ROW_SUB, RowButton, useFnaFigures } from './fna-parts';
 
 const ICON: Record<NextKind, LineIconName> = {
   cashflow: 'ti-scale', starter: 'ti-wallet', emergency: 'ti-wallet', extra: 'arrowsRight', health: 'ti-heartbeat', income: 'ti-briefcase', life: 'ti-users',
   goal: 'ti-flag', pension: 'ti-armchair', legacy: 'ti-file-certificate',
 };
-const GROUP = { foundation: 'bg-pill-red text-pill-red-ink', growth: 'bg-pill-amber text-pill-amber-ink', safe: 'bg-pill-green text-pill-green-ink' } as const;
+const GROUP = { foundation: 'bg-secondary-50 text-navy', growth: 'bg-pill-amber text-pill-amber-ink', safe: 'bg-pill-green text-pill-green-ink' } as const;
 /** How many langkah show before *Lihat semua* (UI-290). */
 const FIRST = 5;
 
@@ -57,22 +57,22 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
     }
   };
   const chip = (kind: keyof typeof GROUP, label: string) => (
-    <span data-fna-priority-chip={kind} className={cn('ml-auto rounded-pill px-2.5 py-0.5 text-sm font-bold', GROUP[kind])}>{label}</span>
+    <span data-fna-priority-chip={kind} className={cn('ml-auto rounded-pill px-2.5 py-0.5 text-sm font-semibold', GROUP[kind])}>{label}</span>
   );
   const icon = (name: LineIconName, kind: keyof typeof GROUP) => (
-    <span aria-hidden="true" className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-md', GROUP[kind])}><LineIcon name={name} className="h-4 w-4" /></span>
+    <span aria-hidden="true" className={cn(ROW_MARK, GROUP[kind])}><LineIcon name={name} className="h-4 w-4" /></span>
   );
   const text = (title: string, line: string) => (
-    <span className="min-w-0 flex-1"><span className="block truncate text-md font-bold text-ink">{title}</span><span className="block text-sm leading-tight text-muted">{line}</span></span>
+    <span className="min-w-0 flex-1"><span className={ROW_LABEL}>{title}</span><span className={ROW_SUB}>{line}</span></span>
   );
 
   if (rows.length === 0) {
     return (
-      <div className="rounded-lg bg-card p-3.5" data-fna-next="safe">
+      <div className="rounded-lg bg-card px-3.5 py-3" data-fna-next="safe">
         <div className="flex items-center">{chip('safe', w.allSafe)}</div>
         <ul aria-labelledby="fna-next" className="mt-1">
           {[['refresh', w.recheck, ''], ['ti-chart-line', w.raise, w.raiseLine({ pct: f.num(patokan.inflationPct) })]].map(([name, title, line]) => (
-            <li key={title} className="flex min-h-12 items-center gap-2.5">{icon(name as LineIconName, 'safe')}{text(title, line)}</li>
+            <li key={title} className="flex min-h-14 items-center gap-2.5 border-t border-divider py-2 first:border-t-0">{icon(name as LineIconName, 'safe')}{text(title, line)}</li>
           ))}
         </ul>
       </div>
@@ -80,8 +80,8 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
   }
   const shown = all ? rows : rows.slice(0, FIRST);
   return (
-    <div className="rounded-lg bg-card p-3.5" data-fna-next="">
-      <div className="flex items-center">
+    <div className="rounded-lg bg-card px-3.5 py-3" data-fna-next="">
+      <div className="flex items-center pb-2">
         <span className="text-sm text-muted">{w.count({ n: shown.length, total: rows.length })}</span>
         {chip(rows[0].group, w.priority[rows[0].group])}
       </div>
@@ -89,13 +89,13 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
         {shown.map((r) => {
           const [title, line, value] = words(r);
           return (
-            <li key={`${r.kind}-${r.goal}`} className="mt-1.5">
+            <li key={`${r.kind}-${r.goal}`} className="border-t border-divider">
               <RowButton label={`${title} — ${[line, value].filter((x) => x && x !== '—').join(' · ')}`} onClick={() => onOpen(r)} data={{ 'data-fna-next-row': r.kind }}
-                className="rounded-row border border-hairline px-2.5 hover:bg-hover-row">
-                <span className="flex min-h-[46px] w-full items-center gap-2.5">
+                className="hover:bg-hover-row">
+                <span className="flex min-h-14 w-full items-center gap-2.5 py-2">
                   {icon(ICON[r.kind], r.safe && r.kind === 'pension' ? 'safe' : r.group)}
                   {text(title, line)}
-                  <b className="shrink-0 whitespace-nowrap text-base text-navy">{value}</b>
+                  <b className="shrink-0 whitespace-nowrap text-base font-semibold text-navy">{value}</b>
                   <LineIcon name="chevronRight" className="-ml-1 h-4 w-4 shrink-0 text-muted" />
                 </span>
               </RowButton>
@@ -104,7 +104,7 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
         })}
       </ul>
       {rows.length > FIRST && (
-        <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="mt-1 min-h-11 w-full text-center text-md font-bold text-primary-ink">
+        <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="-mb-1.5 min-h-11 w-full border-t border-divider text-center text-base font-semibold text-primary-ink">
           {all ? w.fewer({ n: FIRST }) : w.seeAll({ total: rows.length })}
         </button>
       )}

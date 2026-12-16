@@ -72,6 +72,8 @@ export function RowButton({ label, onClick, children, className, data }: {
 /** The scale's two row levels: the label (15 semibold navy) and the line under it (13 muted). A caption is `text-sm`. */
 export const ROW_LABEL = 'block text-row font-semibold text-navy';
 export const ROW_SUB = 'block text-base text-muted';
+/** A numbered or iconed mark before a row of ③: the questions' badge, so both screens' rows start on the same edge. */
+export const ROW_MARK = 'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-base font-extrabold';
 
 /** A row: the label with its grey line, the control on the right, and what belongs to the row under both (`children`). */
 export function QuestionRow({
@@ -262,7 +264,7 @@ const TONE_BADGE: Record<Tone | 'info', string> = {
 /** A finding's badge (R8 *(5)* item 3): ✓ green when ok — no number; the number tinted amber or red; grey not started. */
 export function ToneBadge({ n, tone }: { n: string; tone: Tone }) {
   return (
-    <span aria-hidden="true" className={cn('flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md text-sm font-extrabold', TONE_BADGE[tone])}>
+    <span aria-hidden="true" className={cn(ROW_MARK, TONE_BADGE[tone])}>
       {tone === 'ok' ? <LineIcon name="check" className="h-4 w-4" /> : n}
     </span>
   );
@@ -270,7 +272,7 @@ export function ToneBadge({ n, tone }: { n: string; tone: Tone }) {
 
 /**
  * **The staircase** (R8 *Staircase*, UI-263, UI-268): the three layers as soft caps above — Foundation (navy tint) ·
- * Growth (orange tint) · Freedom (green tint) — five steps rising, done navy with ✓, the focus orange with *di sini*,
+ * Growth (amber tint) · Freedom (green tint) — five steps rising, done navy with ✓, the focus outlined navy with *di sini*,
  * the rest dashed; under them the base strip *0 · Alur uang* with only its status.
  *
  * *Since 14 Dec (R11, UI-289):* the steps stand in the lead's `order`; the caps follow it — the three by default, *Growth &
@@ -285,34 +287,34 @@ export function Staircase({ done, focus, strip, order = TANGGA }: {
   strip: { kind: 'safe' } | { kind: 'minus' | 'zero'; words: string } | { kind: 'installment'; words: string };
 }) {
   const t = useMessages(fnaMessages);
-  const heights = ['h-[54px]', 'h-[74px]', 'h-[94px]', 'h-[114px]', 'h-[134px]'];
+  const heights = ['h-[62px]', 'h-[80px]', 'h-[98px]', 'h-[116px]', 'h-[134px]'];
   const merged = order[2] !== 'goals';
   const safe = strip.kind === 'safe';
   const red = strip.kind === 'minus' || strip.kind === 'zero';
   return (
     <figure aria-label={t.result.ladderLabel} className="m-0">
       {order[1] === 'protection' && <div aria-hidden="true" data-fna-bands={merged ? '2' : '3'} className="flex gap-1.5">
-        <span className="flex-[2] rounded-pill bg-secondary-50 py-1 text-center text-sm font-extrabold uppercase tracking-wide text-navy">{t.result.layers.foundation}</span>
-        {merged ? <span className="flex-[3] rounded-pill bg-pill-green py-1 text-center text-sm font-extrabold uppercase tracking-wide text-pill-green-ink">{t.result.layers.both}</span> : <>
-        <span className="flex-1 rounded-pill bg-primary-100 py-1 text-center text-sm font-extrabold uppercase tracking-wide text-primary-ink">{t.result.layers.growth}</span>
-        <span className="flex-[2] rounded-pill bg-pill-green py-1 text-center text-sm font-extrabold uppercase tracking-wide text-pill-green-ink">{t.result.layers.freedom}</span></>}
+        <span className="flex-[2] rounded-pill bg-secondary-50 py-1 text-center text-sm font-semibold text-navy">{t.result.layers.foundation}</span>
+        {merged ? <span className="flex-[3] rounded-pill bg-pill-green py-1 text-center text-sm font-semibold text-pill-green-ink">{t.result.layers.both}</span> : <>
+        <span className="flex-1 rounded-pill bg-pill-amber py-1 text-center text-sm font-semibold text-pill-amber-ink">{t.result.layers.growth}</span>
+        <span className="flex-[2] rounded-pill bg-pill-green py-1 text-center text-sm font-semibold text-pill-green-ink">{t.result.layers.freedom}</span></>}
       </div>}
-      <ol className="mt-2 flex h-[150px] items-end gap-1.5">
+      <ol className="mt-2 flex h-[150px] items-end gap-1">
         {order.map((key, k) => {
           const isDone = done[k];
           const here = focus === k + 1;
           return (
-            <li key={key} className="flex h-full flex-1 flex-col items-center justify-end">
-              {here && <span className="mb-1 whitespace-nowrap text-sm font-extrabold text-primary-ink">{t.result.here}</span>}
+            <li key={key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
+              {here && <span className="mb-1 whitespace-nowrap text-sm font-extrabold text-navy">{t.result.here}</span>}
               <span
                 className={cn(
                   'flex w-full flex-col items-center justify-between rounded-t-row rounded-b-sm px-0.5 pb-1.5 pt-2 text-md font-extrabold',
                   heights[k],
-                  isDone ? 'bg-secondary text-secondary-contrast' : here ? 'border-2 border-primary bg-primary-50 text-primary-ink' : 'border-2 border-dashed border-line text-muted',
+                  isDone ? 'bg-secondary text-secondary-contrast' : here ? 'border-2 border-secondary bg-secondary-50 text-navy' : 'border-2 border-dashed border-line text-muted',
                 )}
               >
                 {isDone ? <LineIcon name="check" className="h-4 w-4" /> : <span>{k + 1}</span>}
-                <span className="max-w-full truncate text-sm font-bold">{t.tangga[key]}</span>
+                <span className="max-w-full text-center text-sm font-semibold leading-tight">{t.tangga[key]}</span>
                 <span className="sr-only">{isDone ? `, ${t.findings.gap.complete}` : here ? `, ${t.result.here}` : ''}</span>
               </span>
             </li>
@@ -331,9 +333,9 @@ export function Staircase({ done, focus, strip, order = TANGGA }: {
   );
 }
 
-/** A section label on ③ (R8: *"labels 12/800 caps grey"*). */
+/** A section's title on ③ — the questions' card title: 16 bold navy (the owner's design rules, 16 Dec). */
 export function SectionLabel({ id, children }: { id?: string; children: ReactNode }) {
-  return <h2 id={id} className="mb-2 mt-5 text-sm font-extrabold uppercase tracking-wide text-muted">{children}</h2>;
+  return <h2 id={id} className="mb-2 mt-6 text-lg font-bold text-navy">{children}</h2>;
 }
 
 /** A thin bar with its fill: the emergency fund in ②, a goal's saved share, a finding's progress. */
@@ -348,7 +350,7 @@ export function Bar({ pct, tone = 'navy', className }: { pct: number; tone?: 'na
 
 /** Each row's colour in the bars and the Kalkulator (R8: *"The small square before each row = its colour in the bars"*). */
 export const ROW_COLOUR: Record<'living' | 'installment' | 'emergency' | 'protection' | 'goals' | 'pension' | 'legacy' | 'rest', string> = {
-  living: 'bg-secondary', installment: 'bg-signal-grey', emergency: 'bg-signal-amber', protection: 'bg-primary', goals: 'bg-success',
+  living: 'bg-secondary', installment: 'bg-signal-grey', emergency: 'bg-signal-amber', protection: 'bg-info', goals: 'bg-success',
   pension: 'bg-teal', legacy: 'bg-lavender', rest: 'bg-hover-row',
 };
 

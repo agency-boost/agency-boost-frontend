@@ -305,7 +305,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
             * P0-0 (2 Dec): *"Laporan siap / untuk NAME"* + round *PDF* and *Bagikan* icon buttons + *Simpan di lead* — the
             * compact bar in place of 19.39's floating action card, never full width.
             */}
-          <FlowActionBar role="group" aria-label={t.actions.label} data-fna-actions="" status={t.bar.ready} sub={t.bar.forName({ name: lead.name })}>
+          <FlowActionBar role="group" aria-label={t.actions.label} data-fna-actions="" className="lg:mt-4" status={t.bar.ready} sub={t.bar.forName({ name: lead.name })}>
             <FlowBarIconButton icon="ti-download" label={t.actions.pdf} disabled={!canDownload || working !== null} onClick={() => { void act('pdf'); }} />
             <FlowBarIconButton icon="ti-share" label={t.actions.share} disabled={!canDownload || working !== null} onClick={() => { void act('share'); }} />
             <FlowBarButton disabled={!canSave || working !== null || old} onClick={() => { void act('save'); }}>

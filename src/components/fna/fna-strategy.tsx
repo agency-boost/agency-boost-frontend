@@ -7,10 +7,8 @@ import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import { jtToMinor, type ConclusionPart, type FnaAnalysis, type FnaAnswers, type FnaLimits, type FnaPatokan, type FnaPlan, type FnaWhy, type LadderKey } from '@/lib/fna';
 import { PencilBox } from './fna-amount';
-import { ROW_COLOUR, useFnaFigures } from './fna-parts';
+import { ROW_COLOUR, ROW_LABEL, ROW_MARK, ROW_SUB, useFnaFigures } from './fna-parts';
 import { InfoTip } from './info-tip';
-
-const square = 'flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md text-sm font-extrabold text-card';
 
 /**
  * ***Strategi personal finance*** (UI-294, UI-295, 14 Dec): the tangga to reach, what it takes more a month — or that it is
@@ -27,19 +25,19 @@ export function FnaStrategy({ analysis, answers, plan, limits, why, conclusion, 
   const st = analysis.strategy;
   const order = analysis.ladder.order;
   const nameOf = (key: LadderKey) => (key === 'cashflow' ? t.findings.cashflow : t.tangga[key]);
-  const pencil = (icon: 'ti-coins' | 'ti-armchair', colour: string, name: string, line: string, box: React.ReactNode) => (
-    <li className="flex h-12 items-center gap-2 border-t border-divider">
-      <span aria-hidden="true" className={cn(square, colour)}><LineIcon name={icon} className="h-3.5 w-3.5" /></span>
-      <span className="min-w-0 flex-1 leading-tight"><span className="block text-md font-bold text-ink">{name}</span><span className="block text-sm text-muted">{line}</span></span>
+  const pencil = (mark: string, colour: string, name: string, line: string, box: React.ReactNode) => (
+    <li className="flex min-h-14 items-center gap-2.5 border-t border-divider py-1.5">
+      <span aria-hidden="true" className={cn(ROW_MARK, 'text-card', colour)}>{mark}</span>
+      <span className="min-w-0 flex-1 leading-tight"><span className={ROW_LABEL}>{name}</span><span className={ROW_SUB}>{line}</span></span>
       {box}
     </li>
   );
   return (
-    <div className="rounded-lg bg-card p-3.5">
+    <div className="rounded-lg bg-card px-3.5 py-3">
       <div role="group" aria-label={w.which} className="grid grid-cols-4 gap-1.5">
         {limits.strategyTargets.map((n) => (
           <button key={n} type="button" aria-pressed={st.target === n} disabled={readOnly} onClick={() => onChange({ answers, plan: { ...plan, strategy: { ...plan.strategy, target: n } } })}
-            className={cn('flex min-h-11 min-w-0 flex-col items-center justify-center rounded-row py-1 text-base font-bold', st.target === n ? 'bg-secondary text-secondary-contrast' : 'bg-hover-row text-navy')}>
+            className={cn('flex min-h-11 min-w-0 flex-col items-center justify-center rounded-row py-1 text-base font-semibold', st.target === n ? 'bg-secondary text-secondary-contrast' : 'bg-hover-row text-navy')}>
             <span className="text-sm opacity-80">{w.target({ n })}</span><span className="max-w-full truncate">{nameOf(order[n - 1])}</span>
           </button>
         ))}
@@ -55,16 +53,16 @@ export function FnaStrategy({ analysis, answers, plan, limits, why, conclusion, 
       <ul className="mt-1">
         {st.ladder.map((r, i) => (
           <li key={r.key} data-fna-strategy-row={r.key} data-beyond={i > st.target || undefined}
-            className={cn('flex h-[42px] items-center gap-2', i > 0 && 'border-t border-divider', i > st.target && 'opacity-40')}>
-            <span aria-hidden="true" className={cn(square, r.key === 'cashflow' ? 'bg-secondary' : ROW_COLOUR[r.key])}>{i}</span>
-            <span className="min-w-0 flex-1 leading-tight"><span className="block text-md font-bold text-ink">{nameOf(r.key)}</span><span className="block text-sm text-muted">{w.needs({ amount: f.jt(r.incomeJt) })}</span></span>
+            className={cn('flex min-h-14 items-center gap-2.5 py-1.5', i > 0 && 'border-t border-divider', i > st.target && 'opacity-40')}>
+            <span aria-hidden="true" className={cn(ROW_MARK, 'text-card', r.key === 'cashflow' ? ROW_COLOUR.living : ROW_COLOUR[r.key])}>{i}</span>
+            <span className="min-w-0 flex-1 leading-tight"><span className={ROW_LABEL}>{nameOf(r.key)}</span><span className={ROW_SUB}>{w.needs({ amount: f.jt(r.incomeJt) })}</span></span>
             {r.ok ? <span className="text-success"><LineIcon name="check" className="h-5 w-5" /><span className="sr-only">{t.findings.gap.enough}</span></span>
-              : <b className="text-md text-alert">+{f.jt(r.addJt)}</b>}
+              : <b className="text-base font-semibold text-alert">+{f.jt(r.addJt)}</b>}
           </li>
         ))}
-        {pencil('ti-coins', 'bg-navy', t.flow.income, w.follows, <PencilBox name={t.flow.income} value={analysis.cashflow.incomeJt} readOnly={readOnly}
+        {pencil('+', 'bg-signal-grey', t.flow.income, w.follows, <PencilBox name={t.flow.income} value={analysis.cashflow.incomeJt} readOnly={readOnly}
           onSave={(v) => { if (v > 0) onChange({ answers: { ...answers, cashflow: { ...answers.cashflow, incomeMinor: jtToMinor(v) } }, plan }); }} />)}
-        {!analysis.pension.retired && pencil('ti-armchair', ROW_COLOUR.pension, w.retire, w.retireLine({ amount: f.jt(st.pensionMonthlyJt) }),
+        {!analysis.pension.retired && pencil(String(order.indexOf('pension') + 1), ROW_COLOUR.pension, w.retire, w.retireLine({ amount: f.jt(st.pensionMonthlyJt) }),
           <PencilBox name={w.retire} value={st.retireAge} unit="th" decimals={false} min={answers.client.age} max={limits.retireAgeMax} readOnly={readOnly}
             onSave={(v) => onChange({ answers: { ...answers, pension: { ...answers.pension, retireAge: v } }, plan: { ...plan, strategy: { ...plan.strategy, retireAge: null } } })} />)}
       </ul>
@@ -75,9 +73,9 @@ export function FnaStrategy({ analysis, answers, plan, limits, why, conclusion, 
       )}
       {conclusion.length > 0 && (
         <section aria-labelledby="fna-conclusion" data-fna-conclusion="" className="mt-3 rounded-row bg-hover-row p-3">
-          <h3 id="fna-conclusion" className="mb-1.5 flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-wide text-muted"><LineIcon name="spark" className="h-4 w-4" />{w.conclusion}</h3>
+          <h3 id="fna-conclusion" className={cn(ROW_LABEL, 'mb-1')}>{w.conclusion}</h3>
           {conclusion.map((line, i) => (
-            <p key={i} className={cn('text-md leading-relaxed text-ink', i > 0 && 'mt-1.5')}>
+            <p key={i} className={cn('text-base leading-relaxed text-ink', i > 0 && 'mt-1.5')}>
               {line.map((part, j) => (part.strong ? <b key={j} className={cn(part.bad && 'text-alert')}>{part.text}</b> : <span key={j}>{part.text}</span>))}
             </p>
           ))}

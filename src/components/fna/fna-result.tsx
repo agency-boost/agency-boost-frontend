@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { LineIcon, type LineIconName } from '@/components/ui/line-icon';
+import { LineIcon } from '@/components/ui/line-icon';
 import { useLanguage, useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
@@ -13,7 +13,7 @@ import type {
 import { FnaFindings, FnaHero, useMoveTo } from './fna-findings';
 import { FnaFlow } from './fna-flow';
 import { FnaNext, goalNameOf } from './fna-next';
-import { inSentence, SectionLabel, useFnaFigures } from './fna-parts';
+import { inSentence, ROW_LABEL, ROW_SUB, SectionLabel, useFnaFigures } from './fna-parts';
 import { PrioritySheet } from './fna-priority';
 import { FnaSheet } from './fna-sheets';
 import { AssumptionsSheet, FnaStrategy } from './fna-strategy';
@@ -56,10 +56,9 @@ export function FnaResult({
   const good = a.good.map((g) => (g === 'assets'
     ? t.good.assets({ names: listOf(a.assets.items.map((x) => inSentence(t.assetTypes[x.type])), language) }) : t.good[g]));
   const option = a.move ? a.move.options.find((o) => o.to === a.move!.chosen) ?? a.move.options[0] : null;
-  const link = (icon: LineIconName, title: string, line: string, onClick: () => void, data: string) => (
-    <button type="button" onClick={onClick} data-fna-link={data} className="flex min-h-12 w-full items-center gap-2.5 text-left">
-      <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-pill-grey text-muted"><LineIcon name={icon} className="h-4 w-4" /></span>
-      <span className="min-w-0 flex-1"><span className="block text-md font-bold text-ink">{title}</span><span className="block truncate text-sm text-muted">{line}</span></span>
+  const link = (title: string, line: string, onClick: () => void, data: string) => (
+    <button type="button" onClick={onClick} data-fna-link={data} className="flex min-h-14 w-full items-center gap-2.5 py-2 text-left">
+      <span className="min-w-0 flex-1"><span className={ROW_LABEL}>{title}</span><span className={ROW_SUB}>{line}</span></span>
       <LineIcon name="chevronRight" className="h-5 w-5 shrink-0 text-muted" />
     </button>
   );
@@ -67,7 +66,7 @@ export function FnaResult({
     <div data-fna-result="" className="flex flex-col">
       <FnaHero name={name} day={day} client={answers.client} analysis={a} patokan={patokan} action={readOnly ? undefined : (
         <button type="button" onClick={() => setPriority(true)} data-fna-priority-open=""
-          className="-my-3 -mr-1 inline-flex min-h-11 items-center gap-1 whitespace-nowrap px-1 text-md font-bold text-primary-ink">
+          className="-my-3 -mr-1 inline-flex min-h-11 items-center gap-1 whitespace-nowrap px-1 text-base font-semibold text-primary-ink">
           <LineIcon name="ti-arrows-sort" className="h-4 w-4" />{t.priority.open}
         </button>
       )} />
@@ -79,7 +78,7 @@ export function FnaResult({
           <SectionLabel id="fna-good">{t.good.title}</SectionLabel>
           <ul aria-labelledby="fna-good" className="flex flex-wrap gap-1.5">
             {good.map((g) => (
-              <li key={g} className="inline-flex min-h-[30px] items-center gap-1 rounded-pill bg-pill-green px-2.5 text-base font-semibold text-pill-green-ink">
+              <li key={g} className="inline-flex min-h-[30px] items-center gap-1 rounded-pill bg-pill-green px-2.5 text-sm font-semibold text-pill-green-ink">
                 <LineIcon name="check" className="h-3.5 w-3.5" />{g}
               </li>
             ))}
@@ -97,9 +96,9 @@ export function FnaResult({
       <SectionLabel id="fna-strategy">{t.strategy.title}</SectionLabel>
       <FnaStrategy analysis={a} answers={answers} plan={plan} limits={limits} why={why} conclusion={conclusion} readOnly={readOnly} onChange={onChange} />
 
-      <div className="mt-5 rounded-lg bg-card px-3.5 py-0.5">
-        {link('adjust', t.assumptions.title, t.assumptions.line({ ret: f.num(patokan.investReturnPct), inf: f.num(patokan.inflationPct), years: patokan.pensionYears }), () => setAssumptions(true), 'assumptions')}
-        <div className={cn('border-t border-divider')}>{link('ti-calculator', t.calc.title, t.toCalc.sub, onCalculator, 'calculator')}</div>
+      <div className="mt-6 rounded-lg bg-card px-3.5 py-1">
+        {link(t.assumptions.title, t.assumptions.line({ ret: f.num(patokan.investReturnPct), inf: f.num(patokan.inflationPct), years: patokan.pensionYears }), () => setAssumptions(true), 'assumptions')}
+        <div className={cn('border-t border-divider')}>{link(t.calc.title, t.toCalc.sub, onCalculator, 'calculator')}</div>
       </div>
 
       <FnaSheet key={sheet ? `${sheet.which}-${sheet.layer}` : 'none'} which={sheet?.which ?? null} layer={sheet?.layer ?? null} leadId={leadId} analysis={a} patokan={patokan} why={why}
@@ -124,8 +123,8 @@ export function FnaOldReport({ name, day, when, report, onAgain, readOnly }: {
     <div data-fna-old="">
       <FnaHero name={name} day={day} client={report.answers.client} analysis={analysis} patokan={{ ...report.patokan, ...(report.stored?.patokan as Partial<FnaPatokan>) }} />
       <FnaFindings analysis={analysis} why={{}} />
-      <div className="mt-4 rounded-lg bg-card p-3.5">
-        <p className="text-md text-ink">{t.note({ when })}</p>
+      <div className="mt-4 rounded-lg bg-card px-3.5 py-3">
+        <p className="text-base text-ink">{t.note({ when })}</p>
         {!readOnly && <button type="button" onClick={onAgain} className="mt-2 min-h-11 rounded-pill bg-primary px-5 text-md font-bold text-primary-contrast">{t.again}</button>}
       </div>
     </div>

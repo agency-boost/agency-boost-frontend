@@ -353,7 +353,7 @@ function ClientSheet({ open, client, limits, onClose, onSave }: {
             return (
               <button key={job} type="button" role="radio" aria-checked={on} onClick={() => setDraft({ ...draft, job })}
                 className={cn('flex min-h-[60px] flex-col items-center justify-center rounded-row px-1.5 py-2 text-center',
-                  on ? 'bg-primary-50 ring-2 ring-primary' : 'bg-hover-row')}>
+                  on ? 'bg-primary-50 ring-2 ring-secondary' : 'bg-hover-row')}>
                 <span className={cn('text-md font-extrabold', on ? 'text-primary-ink' : 'text-ink')}>{name}</span>
                 <span className="text-sm leading-tight text-muted">{sub}</span>
               </button>
@@ -407,12 +407,13 @@ function GoalSheet({
           {onRemove && <button type="button" onClick={onRemove} className="min-h-11 px-3 text-md font-bold text-alert">{t.goal.remove}</button>}
         </div>
       }>
+      <div className="fna-neutral">
       <div role="group" aria-label={t.goal.type} className="mb-3 grid grid-cols-4 gap-2">
         {GOAL_TYPES.map((type) => {
           const on = kindChosen && draft.type === type;
           return (
             <button key={type} type="button" aria-pressed={on} onClick={() => { setDraft({ ...draft, type }); setKindChosen(true); }}
-              className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-2', on ? 'bg-primary-50 text-primary-ink ring-2 ring-primary' : 'bg-hover-row text-navy')}>
+              className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-2', on ? 'bg-primary-50 text-primary-ink ring-2 ring-secondary' : 'bg-hover-row text-navy')}>
               <LineIcon name={GOAL_ICON[type]} className="h-[22px] w-[22px]" />
               <span className={cn('text-sm', on ? 'font-extrabold' : 'font-semibold text-ink')}>{t.goalTypes[type]}</span>
             </button>
@@ -460,6 +461,7 @@ function GoalSheet({
           </div>
         </div>
       )}
+      </div>
     </ResponsiveSheet>
   );
 }
@@ -469,12 +471,12 @@ function AssetSheet({ open, chosen, onClose, onToggle }: { open: boolean; chosen
   const t = useMessages(fnaMessages);
   return (
     <ResponsiveSheet open={open} title={t.q3b.pick} onClose={onClose}>
-      <div className="grid grid-cols-3 gap-2">
+      <div className="fna-neutral grid grid-cols-3 gap-2">
         {ASSET_TYPES.map((type) => {
           const on = chosen.includes(type);
           return (
             <button key={type} type="button" aria-pressed={on} onClick={() => onToggle(type)}
-              className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-2', on ? 'bg-primary-50 text-primary-ink ring-2 ring-primary' : 'bg-hover-row text-navy')}>
+              className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-2', on ? 'bg-primary-50 text-primary-ink ring-2 ring-secondary' : 'bg-hover-row text-navy')}>
               <LineIcon name={ASSET_ICON[type]} className="h-[22px] w-[22px]" />
               <span className="text-center text-sm font-semibold text-ink">{t.assetTypes[type]}</span>
             </button>
