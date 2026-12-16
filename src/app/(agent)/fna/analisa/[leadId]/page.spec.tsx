@@ -71,7 +71,7 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
     expect(screen.getByText('13% of income · automatic')).toBeInTheDocument();
     expect(screen.getByText('67% of income')).toBeInTheDocument();
     // P19.44-T4 AC-1: *− Cicilan* is the total of the rows by type, worked out.
-    expect(document.querySelector('[data-fna-installment-total]')).toHaveTextContent('Total instalments3 jt');
+    expect(document.querySelector('[data-fna-installment-total]')).toHaveTextContent('− Instalments3 jt');
     // R5 (14 Dec): three months for everyone.
     expect(screen.getByText('/ 3 mo')).toBeInTheDocument();
   });

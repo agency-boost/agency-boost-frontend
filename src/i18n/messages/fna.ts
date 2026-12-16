@@ -56,10 +56,10 @@ const en = {
     income: 'Family income',
     living: '− Living costs',
     installment: '− Instalments',
-    perMonth: 'Per month', debt: 'Still owed', total: 'Total instalments',
+    perMonth: 'Per month', debt: 'Still owed',
     perMonthOf: ({ name }: { name: string }) => `${name}: per month`, debtOf: ({ name }: { name: string }) => `${name}: still owed`,
     installmentTypes: { mortgage: 'Mortgage', vehicle: 'Vehicle', card: 'Credit card & paylater', other: 'Other' },
-    creditCover: 'Mortgage life cover?', creditCoverOptions: { yes: 'Yes', no: 'No', unknown: 'Not sure' },
+    creditCover: 'Is the mortgage covered by credit life insurance?', creditCoverOptions: { yes: 'Yes', no: 'No', unknown: 'Not sure' },
     pctOf: ({ pct }: { pct: number }) => `${pct}% of income`,
     spare: '= Can be set aside',
     spareSub: ({ pct }: { pct: number }) => `${pct}% of income · automatic`,
@@ -92,7 +92,7 @@ const en = {
   q3b: {
     title: 'Assets & investments', sub: 'Amounts may be left empty', optional: 'optional', add: 'Add an asset',
     total: ({ amount }: A) => `Total ${amount}`, remove: ({ name }: { name: string }) => `Remove ${name}`, pick: 'Which asset?',
-    propertySub: 'mortgaged home · debt optional', debt: 'debt left', debtOf: ({ name }: { name: string }) => `${name}: debt left`,
+    propertySub: 'mortgaged home · debt optional', debt: 'Debt left', debtOf: ({ name }: { name: string }) => `${name}: debt left`,
   },
   assetTypes: { savings: 'Savings', deposit: 'Time deposit', mutual_fund: 'Mutual fund', bonds: 'Government bonds', stocks: 'Shares', crypto: 'Crypto', gold: 'Gold savings', property: 'Property', other: 'Other' },
   q4: {
@@ -403,10 +403,10 @@ const id: typeof en = {
     income: 'Penghasilan keluarga',
     living: '− Pengeluaran hidup',
     installment: '− Cicilan',
-    perMonth: 'Per bulan', debt: 'Sisa utang', total: 'Total cicilan',
+    perMonth: 'Per bulan', debt: 'Sisa utang',
     perMonthOf: ({ name }) => `${name}: per bulan`, debtOf: ({ name }) => `${name}: sisa utang`,
     installmentTypes: { mortgage: 'KPR', vehicle: 'Kendaraan', card: 'Kartu kredit & paylater', other: 'Lainnya' },
-    creditCover: 'Ada asuransi jiwa kredit?', creditCoverOptions: { yes: 'Sudah', no: 'Belum', unknown: 'Tidak tahu' },
+    creditCover: 'KPR sudah dilindungi asuransi jiwa kredit?', creditCoverOptions: { yes: 'Sudah', no: 'Belum', unknown: 'Tidak tahu' },
     pctOf: ({ pct }) => `${pct}% dari penghasilan`,
     spare: '= Bisa disisihkan',
     spareSub: ({ pct }) => `${pct}% dari penghasilan · otomatis`,
@@ -439,7 +439,7 @@ const id: typeof en = {
   q3b: {
     title: 'Aset & investasi', sub: 'Jumlah boleh dikosongkan', optional: 'opsional', add: 'Tambah aset',
     total: ({ amount }) => `Total ${amount}`, remove: ({ name }) => `Hapus ${name}`, pick: 'Aset apa?',
-    propertySub: 'rumah KPR · sisa utang opsional', debt: 'sisa utang', debtOf: ({ name }) => `${name}: sisa utang`,
+    propertySub: 'rumah KPR · sisa utang opsional', debt: 'Sisa utang', debtOf: ({ name }) => `${name}: sisa utang`,
   },
   assetTypes: { savings: 'Tabungan', deposit: 'Deposito', mutual_fund: 'Reksa dana', bonds: 'SBN / obligasi', stocks: 'Saham', crypto: 'Kripto', gold: 'Emas', property: 'Properti', other: 'Lainnya' },
   q4: {

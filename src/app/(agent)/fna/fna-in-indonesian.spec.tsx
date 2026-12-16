@@ -66,7 +66,7 @@ describe('P19.39 the Financial Needs Analysis in Indonesian, under axe', () => {
     expect(await screen.findByText('Alur uang per bulan')).toBeInTheDocument();
     await waitFor(() => expect(document.querySelector('[data-fna-spare="ok"]')).toHaveTextContent('2 jt'));
     for (const words of [
-      '= Bisa disisihkan', '− Cicilan', 'KPR', 'Kendaraan', 'Kartu kredit & paylater', 'Per bulan', 'Sisa utang', 'Total cicilan', 'Ada asuransi jiwa kredit?',
+      '= Bisa disisihkan', '− Cicilan', 'KPR', 'Kendaraan', 'Kartu kredit & paylater', 'Per bulan', 'Sisa utang', 'KPR sudah dilindungi asuransi jiwa kredit?',
       'Dana darurat saat ini', 'Tujuan', 'Aset & investasi', 'Pensiun di usia', 'Warisan',
       'Tentang klien', '43 th · Perempuan · Tidak merokok', 'Menikah · 2 anak · Karyawan',
     ]) {

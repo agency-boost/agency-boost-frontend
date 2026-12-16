@@ -514,14 +514,14 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       await questions();
       expect([...document.querySelectorAll('[data-fna-installment]')].map((r) => r.getAttribute('data-fna-installment'))).toEqual(['mortgage', 'vehicle', 'card']);
       const table = document.querySelector('[data-fna-installments]')!;
-      expect(table).toHaveTextContent(/^− CicilanPer bulanSisa utang/);
-      expect(document.querySelector('[data-fna-installment-total]')).toHaveTextContent('Total cicilan3 jt');
+      expect(table).toHaveTextContent(/^− Cicilan3 jtPer bulanSisa utang/);
+      expect(document.querySelector('[data-fna-installment-total]')).toHaveTextContent('− Cicilan3 jt');
       expect(screen.getByRole('textbox', { name: 'KPR: per bulan' })).toHaveValue('3');
       for (const name of ['Kendaraan', 'Kartu kredit & paylater']) {
         for (const column of ['per bulan', 'sisa utang']) {
           const box = screen.getByRole('textbox', { name: `${name}: ${column}` });
           expect(box).toHaveValue('');
-          expect(box).toHaveAttribute('placeholder', '–');
+          expect(box).toHaveAttribute('placeholder', '0');
           expect(box.parentElement).toHaveTextContent('jt');
         }
       }
@@ -536,13 +536,13 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       expect(screen.getByRole('textbox', { name: 'Lainnya: per bulan' })).toHaveValue('0,5');
     });
 
-    it('P19.44-T4 AC-1, AC-2 Ada asuransi jiwa kredit? stands under the KPR once it has an amount; Properti takes a sisa utang', async () => {
+    it('P19.44-T4 AC-1, AC-2 the asuransi jiwa kredit question closes − Cicilan once the KPR has an amount; Properti takes a sisa utang', async () => {
       const { calls } = show(KARTIKA, 'pertanyaan');
       await questions();
-      const cover = () => screen.queryByRole('radiogroup', { name: 'Ada asuransi jiwa kredit?' });
+      const cover = () => screen.queryByRole('radiogroup', { name: 'KPR sudah dilindungi asuransi jiwa kredit?' });
       expect(within(cover()!).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Sudah', 'Belum', 'Tidak tahu']);
       expect(within(cover()!).getByRole('radio', { name: 'Sudah' })).toHaveAttribute('aria-checked', 'true');
-      expect(document.querySelector('[data-fna-installment="mortgage"]')!.contains(cover())).toBe(true);
+      expect(document.querySelector('[data-fna-credit-cover]')!.contains(cover())).toBe(true);
 
       const kpr = screen.getByRole('textbox', { name: 'KPR: per bulan' });
       await userEvent.clear(kpr);
@@ -553,7 +553,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       await waitFor(() => expect(posted(calls).at(-1)!.answers.cashflow.installments.mortgage.amountMinor).toBe(200_000_000));
 
       expect(screen.getByRole('textbox', { name: 'Properti' })).toHaveValue('900');
-      expect(screen.getByRole('textbox', { name: 'Properti: sisa utang' })).toHaveAttribute('placeholder', 'sisa utang');
+      expect(screen.getByRole('textbox', { name: 'Properti: sisa utang' })).toHaveAttribute('placeholder', '0');
     });
 
     it('P19.44-T4 AC-5 the goal sheet’s Pakai KPR? adds Pinjaman, Tenor and Bunga — 8%, the Super Admin’s default', async () => {

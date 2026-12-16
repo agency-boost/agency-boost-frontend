@@ -37,7 +37,7 @@ export const INSTALLMENT_TYPES = ['mortgage', 'vehicle', 'card', 'other'] as con
 /** The rows ② asks (R4, 14 Dec): no *Lainnya* — an old analysis that has one keeps its row. */
 export const ASKED_INSTALLMENTS = ['mortgage', 'vehicle', 'card'] as const;
 export type InstallmentType = (typeof INSTALLMENT_TYPES)[number];
-/** ***Ada asuransi jiwa kredit?*** *Sudah · Belum · Tidak tahu* (P0-10 point 2). */
+/** ***KPR sudah dilindungi asuransi jiwa kredit?*** *Sudah · Belum · Tidak tahu* (P0-10 point 2). */
 export const CREDIT_COVER = ['yes', 'no', 'unknown'] as const;
 export type CreditCover = (typeof CREDIT_COVER)[number];
 export type MoveTarget = 'goals' | 'pension' | 'protection';

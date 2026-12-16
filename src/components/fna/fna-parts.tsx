@@ -81,12 +81,17 @@ export function QuestionRow({
         </span>
       )}
       <Label {...(labelFor ? { htmlFor: labelFor } : {})} className="min-w-0 flex-1">
-        <span className="block text-row font-bold text-ink">{label}</span>
+        <span className="block text-row font-bold text-navy">{label}</span>
         {sub ? <span className="block text-sm text-muted">{sub}</span> : null}
       </Label>
       {control}
     </div>
   );
+}
+
+/** A worked-out figure in the boxes' column: as wide as a box, its unit ending where theirs does. */
+export function RowFigure({ children }: { children: ReactNode }) {
+  return <b aria-live="polite" className="min-w-24 shrink-0 whitespace-nowrap pr-2.5 text-right text-lg font-extrabold text-navy">{children}</b>;
 }
 
 /**
@@ -103,7 +108,8 @@ export function JtBox({
   label: string;
   unit?: 'jt' | 'th' | '%';
   optional?: boolean;
-  size?: 'question' | 'compact';
+  /** *sub*: a sub-row's box — the main box's width, its number smaller. */
+  size?: 'question' | 'sub' | 'compact';
   /** *jt* shown in an empty box too (R4: *"every box shows jt"*). */
   unitAlways?: boolean;
   id?: string;
@@ -131,7 +137,7 @@ export function JtBox({
     <span
       className={cn(
         'flex shrink-0 items-center justify-end gap-1 rounded-row border border-hairline bg-card px-2.5 focus-within:border-input-focus',
-        size === 'question' ? 'h-11 w-24' : 'h-11 w-[88px]',
+        size === 'compact' ? 'h-11 w-[88px]' : 'h-11 w-24',
         readOnly && 'bg-hover-row',
       )}
     >
