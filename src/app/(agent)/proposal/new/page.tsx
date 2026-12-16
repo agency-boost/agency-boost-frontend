@@ -1,10 +1,11 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, useMemo } from 'react';
 import { Page } from '@/components/page';
-import { NewProposalFlow } from '@/components/proposal/flow-screens';
+import { NewProposalFlow, type ProposalStart } from '@/components/proposal/flow-screens';
 import { useMessages } from '@/i18n/language-provider';
 import { proposalMessages } from '@/i18n/messages/proposal';
+import { jtToMinor } from '@/lib/fna';
 import { FLOW_EXIT } from '@/lib/flow-shell';
 import { useQuery } from '@/lib/use-query';
 
@@ -28,9 +29,19 @@ function NewProposalAt() {
   const query = useQuery();
   const leadId = typeof query.leadId === 'string' && query.leadId !== '' ? query.leadId : null;
   const step = query.step === 'produk' ? 'produk' : 'data';
+  const { productId, plan, term, up } = query;
+  const product = useMemo((): ProposalStart | null => {
+    if (typeof productId !== 'string' || productId === '') return null;
+    const said = Object.entries({ productId, plan, term, up }).filter((e): e is [string, string] => typeof e[1] === 'string' && e[1] !== '');
+    const has = Object.fromEntries(said);
+    return {
+      productId, query: new URLSearchParams(has).toString(),
+      quote: { ...(has.plan ? { plan: has.plan } : {}), ...(has.term ? { payTerm: has.term } : {}), ...(Number(has.up) > 0 ? { upMinor: jtToMinor(Number(has.up)) } : {}) },
+    };
+  }, [productId, plan, term, up]);
   return (
     <Page title={t.title} permission="proposal:read" flow={{ exitHref: FLOW_EXIT.proposal }}>
-      <NewProposalFlow leadId={leadId} step={step} />
+      <NewProposalFlow leadId={leadId} step={step} product={product} />
     </Page>
   );
 }

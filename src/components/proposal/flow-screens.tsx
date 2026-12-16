@@ -3,7 +3,7 @@
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { StepPills } from '@/components/plan/step-pills';
 import { ErrorBanner } from '@/components/ui/field';
 import { FLOW_BAR_ROOM, FlowActionBar, FlowBarButton } from '@/components/flow/flow-action-bar';
@@ -81,9 +81,13 @@ function useReadOnly(may: boolean): boolean {
 type FlowStep = 'klien' | 'data' | 'produk';
 
 /** `/proposal/new` at a step, for one lead: ② by default, ③ with `step=produk`. */
-export function newProposalStepHref(leadId: string, step: 'data' | 'produk' = 'data'): string {
-  return step === 'produk' ? `${newProposalHref(leadId)}&step=produk` : newProposalHref(leadId);
+export function newProposalStepHref(leadId: string, step: 'data' | 'produk' = 'data', start: ProposalStart | null = null): string {
+  const product = start ? `&${start.query}` : '';
+  return `${newProposalHref(leadId)}${step === 'produk' ? '&step=produk' : ''}${product}`;
 }
+
+/** The product a new proposal starts with (`newProposalForHref`), its choices, and the address that says so. */
+export interface ProposalStart { productId: string; quote: Partial<QuoteSelection>; query: string }
 
 /**
  * **The step bar** (R2; P19.43-T1 AC-1): the step pills alone, right under ‹ *Proposal* — *‹ Kembali* is gone (§1.2 (2
@@ -201,8 +205,11 @@ const NO_DETAILS: ProposalClientDetails = { status: null, dependants: null, occu
  * the lead list, **no bar**, a tap going straight to ②. With it (the lead's card, its sheet, Home, Leads), ②; with
  * `step=produk`, ③ — the grid, *Belum ada produk / pilih minimal 1*, and **the first product makes the draft**, which
  * opens as a stored proposal at ③. ② is held here across the steps; nothing is written before the product.
+ *
+ * `product` (UI-291, 14 Dec): ***Buat proposal ›*** on a Financial Needs Analysis' product — ③ chooses it by itself, with
+ * the plan, the term and the UP its premium was read with; a lead whose ② is not answered yet goes through ② first.
  */
-export function NewProposalFlow({ leadId, step = 'data' }: { leadId: string | null; step?: 'data' | 'produk' }) {
+export function NewProposalFlow({ leadId, step = 'data', product = null }: { leadId: string | null; step?: 'data' | 'produk'; product?: ProposalStart | null }) {
   const router = useRouter();
   const readOnly = useReadOnly(useCan('proposal:create'));
   const today = dayInZone(OFFICE_TIME_ZONE, new Date());
@@ -245,9 +252,9 @@ export function NewProposalFlow({ leadId, step = 'data' }: { leadId: string | nu
       </div>
     );
   }
-  const goTo = (to: FlowStep) => router.push(to === 'klien' ? newProposalHref() : newProposalStepHref(leadId, to));
+  const goTo = (to: FlowStep) => router.push(to === 'klien' ? newProposalHref() : newProposalStepHref(leadId, to, product));
   return step === 'produk' ? (
-    <NewProductStep leadId={leadId} draft={held.draft} details={held.details} readOnly={readOnly} today={today} goTo={goTo} />
+    <NewProductStep leadId={leadId} draft={held.draft} details={held.details} readOnly={readOnly} today={today} goTo={goTo} product={product} />
   ) : (
     <DataStepView
       leadId={leadId}
@@ -306,8 +313,9 @@ function DataStepView({
  * with *Lihat proposal* held. A product chosen makes the draft — the lead, ②, the details and that product, one write —
  * and opens it at ③.
  */
-function NewProductStep({ leadId, draft, details, readOnly, today, goTo }: {
+function NewProductStep({ leadId, draft, details, readOnly, today, goTo, product: start }: {
   leadId: string; draft: InsuredDraft; details: ProposalClientDetails; readOnly: boolean; today: string; goTo: (step: FlowStep) => void;
+  product: ProposalStart | null;
 }) {
   const t = useMessages(proposalFlowMessages);
   const router = useRouter();
@@ -318,7 +326,7 @@ function NewProductStep({ leadId, draft, details, readOnly, today, goTo }: {
   const [making, setMaking] = useState(false);
 
   // ③ needs ②: an address opened without it (a reload) goes back to ②, which starts from the lead again.
-  useEffect(() => { if (!input) router.replace(newProposalStepHref(leadId)); }, [input, leadId, router]);
+  useEffect(() => { if (!input) router.replace(newProposalStepHref(leadId, 'data', start)); }, [input, leadId, router, start]);
   useEffect(() => {
     let live = true;
     proposalCatalog(age)
@@ -327,18 +335,28 @@ function NewProductStep({ leadId, draft, details, readOnly, today, goTo }: {
     return () => { live = false; };
   }, [age]);
 
-  const make = async (product: CatalogProduct) => {
+  const make = async (product: Pick<CatalogProduct, 'productId'>, quote?: ProposalStart['quote']) => {
     if (!input || making || readOnly) return;
     setMaking(true);
     setError(null);
     try {
-      const made = await startProposal({ leadId, insured: input, client: { details: cleanDetails(details) }, items: [{ productId: product.productId }] });
+      const made = await startProposal({ leadId, insured: input, client: { details: cleanDetails(details) }, items: [{ productId: product.productId, ...(quote ? { quote } : {}) }] });
       router.replace(proposalHref(made.id, 'produk'));
     } catch (err) {
       setError(toDisplayError(err));
       setMaking(false);
     }
   };
+  // *Buat proposal ›* from an analysis: its product, once, when the catalogue says this insured may have it.
+  const started = useRef(false);
+  useEffect(() => {
+    if (!start || started.current || !input || readOnly) return;
+    const found = catalog?.find((p) => p.productId === start.productId);
+    if (!found) return;
+    started.current = true;
+    void make(found, start.quote);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, when the catalogue is read
+  }, [catalog, start, readOnly]);
 
   return (
     <div data-proposal-step="produk" data-proposal-new="produk" className={cn('flex flex-col gap-3', FLOW_BAR_ROOM)}>
