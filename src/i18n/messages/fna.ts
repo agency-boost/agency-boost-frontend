@@ -494,7 +494,7 @@ const id: typeof en = {
       short: ({ amount }) => `Kurang ${amount}`,
       shortMonthly: ({ amount }) => `Kurang ${amount}/bln`,
       shortPension: ({ amount }) => `Kurang ±${amount}`,
-      none: 'Belum ada', enough: 'Cukup', complete: 'Lengkap', fits: 'Terjangkau', dash: '—', ready: 'Ada',
+      none: 'Belum ada', enough: 'Cukup', complete: 'Lengkap', fits: 'Bisa tercapai', dash: '—', ready: 'Ada',
       over: ({ amount }) => `Lebih ${amount}`,
       moved: ({ amount, to }) => `${amount} dipindah ke ${to}`,
       pensionCovered: 'Penghasilan pensiun menutup biaya hidup',
@@ -504,7 +504,7 @@ const id: typeof en = {
   good: {
     title: 'Sudah baik',
     installment: 'Cicilan aman', saving: 'Menabung rutin', health: 'Biaya rumah sakit', income: 'Sakit kritis', life: 'Santunan jiwa',
-    emergency: 'Dana darurat cukup', goals: 'Tujuan terjangkau', pension: 'Pensiun tercapai', legacy: 'Warisan disiapkan',
+    emergency: 'Dana darurat cukup', goals: 'Tujuan bisa tercapai', pension: 'Pensiun tercapai', legacy: 'Warisan disiapkan',
     assets: ({ names }) => `Punya ${names}`,
   },
   flow: {
