@@ -12,7 +12,7 @@ const ICON: Record<NextKind, LineIconName> = {
   cashflow: 'ti-scale', starter: 'ti-wallet', emergency: 'ti-wallet', extra: 'arrowsRight', health: 'ti-heartbeat', income: 'ti-briefcase', life: 'ti-users',
   goal: 'ti-flag', pension: 'ti-armchair', legacy: 'ti-file-certificate',
 };
-const GROUP = { foundation: 'bg-secondary-50 text-navy', growth: 'bg-pill-amber text-pill-amber-ink', safe: 'bg-pill-green text-pill-green-ink' } as const;
+const GROUP = { foundation: 'bg-primary-50 text-primary-ink', growth: 'bg-pill-amber text-pill-amber-ink', safe: 'bg-pill-green text-pill-green-ink' } as const;
 /** How many langkah show before *Lihat semua* (UI-290). */
 const FIRST = 5;
 
@@ -89,13 +89,13 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
         {shown.map((r) => {
           const [title, line, value] = words(r);
           return (
-            <li key={`${r.kind}-${r.goal}`} className="border-t border-divider">
+            <li key={`${r.kind}-${r.goal}`} className="mt-1.5 overflow-hidden rounded-row border border-hairline first:mt-0">
               <RowButton label={`${title} — ${[line, value].filter((x) => x && x !== '—').join(' · ')}`} onClick={() => onOpen(r)} data={{ 'data-fna-next-row': r.kind }}
                 className="hover:bg-hover-row">
-                <span className="flex min-h-14 w-full items-center gap-2.5 py-2">
-                  {icon(ICON[r.kind], r.safe && r.kind === 'pension' ? 'safe' : r.group)}
+                <span className="flex min-h-14 w-full items-center gap-2.5 px-2.5 py-2">
+                  {icon(ICON[r.kind], r.safe && r.kind === 'pension' ? 'safe' : 'foundation')}
                   {text(title, line)}
-                  <b className="shrink-0 whitespace-nowrap text-base font-semibold text-navy">{value}</b>
+                  <b className="shrink-0 whitespace-nowrap text-base font-bold text-navy">{value}</b>
                   <LineIcon name="chevronRight" className="-ml-1 h-4 w-4 shrink-0 text-muted" />
                 </span>
               </RowButton>
@@ -104,7 +104,7 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
         })}
       </ul>
       {rows.length > FIRST && (
-        <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="-mb-1.5 min-h-11 w-full border-t border-divider text-center text-base font-semibold text-primary-ink">
+        <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="-mb-1.5 mt-1 min-h-11 w-full text-center text-base font-semibold text-primary-ink">
           {all ? w.fewer({ n: FIRST }) : w.seeAll({ total: rows.length })}
         </button>
       )}

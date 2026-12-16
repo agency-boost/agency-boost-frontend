@@ -786,9 +786,6 @@ h3 {
   --color-secondary-ink: var(--color-navy);
   --color-secondary-50: color-mix(in srgb, var(--color-navy) 8%, #ffffff);
   --color-secondary-100: color-mix(in srgb, var(--color-navy) 16%, #ffffff);
-  --color-primary-ink: var(--color-navy);
-  --color-primary-50: var(--color-secondary-50);
-  --color-primary-100: var(--color-secondary-100);
   --color-focus-ring: var(--color-navy);
 }
 

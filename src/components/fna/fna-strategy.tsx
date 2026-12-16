@@ -34,18 +34,19 @@ export function FnaStrategy({ analysis, answers, plan, limits, why, conclusion, 
   );
   return (
     <div className="rounded-lg bg-card px-3.5 py-3">
-      <div role="group" aria-label={w.which} className="grid grid-cols-4 gap-1.5">
+      <div role="group" aria-label={w.which} className="flex flex-wrap gap-1.5">
         {limits.strategyTargets.map((n) => (
           <button key={n} type="button" aria-pressed={st.target === n} disabled={readOnly} onClick={() => onChange({ answers, plan: { ...plan, strategy: { ...plan.strategy, target: n } } })}
-            className={cn('flex min-h-11 min-w-0 flex-col items-center justify-center rounded-row py-1 text-base font-semibold', st.target === n ? 'bg-secondary text-secondary-contrast' : 'bg-hover-row text-navy')}>
-            <span className="text-sm opacity-80">{w.target({ n })}</span><span className="max-w-full truncate">{nameOf(order[n - 1])}</span>
+            className={cn('inline-flex min-h-10 items-center whitespace-nowrap rounded-pill border px-3.5 text-sm font-bold',
+              st.target === n ? 'border-secondary bg-secondary text-secondary-contrast' : 'border-line bg-card text-navy hover:bg-hover-row')}>
+            {w.target({ n })} · {nameOf(order[n - 1])}
           </button>
         ))}
       </div>
       <div className="mt-3 flex flex-wrap items-baseline justify-between gap-x-3" data-fna-strategy-result="" aria-live="polite">
         <span className="flex items-center">
-          {st.addJt > 0 ? <b className="text-xl font-extrabold text-alert">{w.add({ amount: f.rp(st.addJt) })}</b>
-            : <b className="flex items-center gap-1 text-xl font-extrabold text-success">{w.enough}<LineIcon name="check" className="h-5 w-5" /></b>}
+          {st.addJt > 0 ? <b className="text-2xl font-extrabold text-alert">{w.add({ amount: f.rp(st.addJt) })}</b>
+            : <b className="flex items-center gap-1 text-2xl font-extrabold text-success">{w.enough}<LineIcon name="check" className="h-5 w-5" /></b>}
           <InfoTip text={why.strategy} name={w.title} />
         </span>
         <span className="text-sm text-muted">{w.upTo({ n: st.target, name: nameOf(st.targetKey) })}</span>
@@ -54,7 +55,7 @@ export function FnaStrategy({ analysis, answers, plan, limits, why, conclusion, 
         {st.ladder.map((r, i) => (
           <li key={r.key} data-fna-strategy-row={r.key} data-beyond={i > st.target || undefined}
             className={cn('flex min-h-14 items-center gap-2.5 py-1.5', i > 0 && 'border-t border-divider', i > st.target && 'opacity-40')}>
-            <span aria-hidden="true" className={cn(ROW_MARK, 'text-card', r.key === 'cashflow' ? ROW_COLOUR.living : ROW_COLOUR[r.key])}>{i}</span>
+            <span aria-hidden="true" className={cn(ROW_MARK, 'text-card', r.key === 'cashflow' ? 'bg-success' : ROW_COLOUR[r.key])}>{i}</span>
             <span className="min-w-0 flex-1 leading-tight"><span className={ROW_LABEL}>{nameOf(r.key)}</span><span className={ROW_SUB}>{w.needs({ amount: f.jt(r.incomeJt) })}</span></span>
             {r.ok ? <span className="text-success"><LineIcon name="check" className="h-5 w-5" /><span className="sr-only">{t.findings.gap.enough}</span></span>
               : <b className="text-base font-semibold text-alert">+{f.jt(r.addJt)}</b>}
@@ -73,7 +74,7 @@ export function FnaStrategy({ analysis, answers, plan, limits, why, conclusion, 
       )}
       {conclusion.length > 0 && (
         <section aria-labelledby="fna-conclusion" data-fna-conclusion="" className="mt-3 rounded-row bg-hover-row p-3">
-          <h3 id="fna-conclusion" className={cn(ROW_LABEL, 'mb-1')}>{w.conclusion}</h3>
+          <h3 id="fna-conclusion" className="mb-1.5 text-xs font-bold uppercase tracking-wider text-muted">✦ {w.conclusion}</h3>
           {conclusion.map((line, i) => (
             <p key={i} className={cn('text-base leading-relaxed text-ink', i > 0 && 'mt-1.5')}>
               {line.map((part, j) => (part.strong ? <b key={j} className={cn(part.bad && 'text-alert')}>{part.text}</b> : <span key={j}>{part.text}</span>))}

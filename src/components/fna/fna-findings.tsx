@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 import { formatCalendarDay } from '@/lib/format';
 import { TANGGA, type FnaAnalysis, type FnaClient, type FnaPatokan, type FnaWhy, type LadderKey, type LayerKey, type Tone } from '@/lib/fna';
 import { goalNameOf } from './fna-next';
-import { ROW_LABEL, ROW_SUB, RowButton, SectionLabel, Staircase, ToneBadge, useFnaFigures } from './fna-parts';
+import { ROW_COLOUR, ROW_LABEL, ROW_MARK, ROW_SUB, RowButton, SectionLabel, Staircase, useFnaFigures } from './fna-parts';
 import { InfoTip } from './info-tip';
 
 /**
@@ -32,18 +32,18 @@ export function FnaHero({ name, day, client: c, analysis: a, patokan, action }: 
       : cf.spareJt === 0 ? { kind: 'zero' as const, words: t.result.zero({ amount: f.rp(0) }) }
         : { kind: 'installment' as const, words: t.result.installmentHigh({ pct: cf.installmentPct, max: patokan.installmentMaxPct }) };
   return (
-    <header className="rounded-lg bg-card px-3.5 py-3">
+    <header className="rounded-lg bg-gradient-to-b from-primary-100 via-primary-50 to-card px-3.5 py-3">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-muted">{t.result.report({ date: formatCalendarDay(day, figures) })}</p>
+        <p className="text-sm font-bold uppercase tracking-wider text-primary-ink">{t.result.report({ date: formatCalendarDay(day, figures) })}</p>
         {action}
       </div>
-      <h2 className="mt-1.5 text-lg font-bold uppercase text-navy">{name}</h2>
+      <h2 className="mt-1.5 text-lg font-extrabold uppercase text-navy">{name}</h2>
       <p className="text-base text-muted">{t.result.meta({ age: c.age, status: (c.married ? t.about.married : t.about.single).toLowerCase(), children: t.about.children({ n: c.children }) })}</p>
       <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 [&>span]:whitespace-nowrap" data-fna-focus={cf.fix ? '0' : String(focus ?? '')}>
         {cf.fix ? (
           <><span className="text-base text-muted">{t.result.focusNow}</span><span className="text-xl font-extrabold text-alert">{t.result.focusZero}</span></>
         ) : focus === null ? <span className="text-xl font-extrabold text-navy">{t.result.allDone}</span> : (
-          <><span className="text-xl font-extrabold text-navy">{t.result.tangga({ n: focus })}</span><span className="text-base text-muted">{t.result.of5}</span></>
+          <><span className="text-2xl font-extrabold text-navy">{t.result.tangga({ n: focus })}</span><span className="text-base text-muted">{t.result.of5}</span></>
         )}
         {a.priorityChanged && <span data-fna-priority-changed="" className="self-center whitespace-nowrap rounded-pill border border-hairline bg-card px-2 py-0.5 text-sm font-semibold text-muted">{t.priority.changed}</span>}
       </p>
@@ -116,7 +116,7 @@ export function FnaFindings({ analysis: a, why, onOpen }: { analysis: FnaAnalysi
           const name = key === 'cashflow' ? t.findings.cashflow : t.tangga[key];
           const body = (
             <span className="flex w-full items-center gap-2.5">
-              <ToneBadge n={String(i)} tone={r.tone} />
+              <span aria-hidden="true" className={cn(ROW_MARK, 'text-card', key === 'cashflow' ? 'bg-success' : ROW_COLOUR[key])}>{i}</span>
               <span className="min-w-0 flex-1"><span className={cn(ROW_LABEL, 'whitespace-nowrap')}>{name}</span><span className={ROW_SUB}>{r.sub}</span></span>
               <b className={cn('flex max-w-[52%] items-center text-right text-base font-semibold', r.ok ? 'text-success' : 'text-alert', !r.wrap && 'whitespace-nowrap')} data-fna-gap={key}>
                 {r.gap}{onOpen && key !== 'legacy' && <InfoTip text={why[`finding.${key}`]} name={name} />}

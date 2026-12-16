@@ -459,7 +459,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
     it('R16 Strategi: Tangga 4, Tambah Rp 24,4 jt, each tangga’s income, Usia pensiun with its pencil, hemat, and Kesimpulan', async () => {
       const { calls } = show(VICTOR, 'hasil');
       await result();
-      expect(within(screen.getByRole('group', { name: 'Mau sampai tangga mana?' })).getByRole('button', { pressed: true })).toHaveTextContent('Tangga 4Pensiun');
+      expect(within(screen.getByRole('group', { name: 'Mau sampai tangga mana?' })).getByRole('button', { pressed: true })).toHaveTextContent('Tangga 4 · Pensiun');
       expect(document.querySelector('[data-fna-strategy-result]')).toHaveTextContent('Tambah Rp 24,4 jt / bln');
       expect(document.querySelector('[data-fna-strategy-row="protection"]')).toHaveTextContent('Butuh penghasilan 93,2 jt');
       expect(document.querySelector('[data-fna-strategy-row="pension"]')).toHaveTextContent('Butuh penghasilan 124,4 jt+24,4 jt');

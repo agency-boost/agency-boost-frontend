@@ -294,10 +294,10 @@ export function Staircase({ done, focus, strip, order = TANGGA }: {
   return (
     <figure aria-label={t.result.ladderLabel} className="m-0">
       {order[1] === 'protection' && <div aria-hidden="true" data-fna-bands={merged ? '2' : '3'} className="flex gap-1.5">
-        <span className="flex-[2] rounded-pill bg-secondary-50 py-1 text-center text-sm font-semibold text-navy">{t.result.layers.foundation}</span>
-        {merged ? <span className="flex-[3] rounded-pill bg-pill-green py-1 text-center text-sm font-semibold text-pill-green-ink">{t.result.layers.both}</span> : <>
-        <span className="flex-1 rounded-pill bg-pill-amber py-1 text-center text-sm font-semibold text-pill-amber-ink">{t.result.layers.growth}</span>
-        <span className="flex-[2] rounded-pill bg-pill-green py-1 text-center text-sm font-semibold text-pill-green-ink">{t.result.layers.freedom}</span></>}
+        <span className="flex-[2] rounded-pill py-1 text-center text-xs font-bold uppercase tracking-wider bg-secondary-50 text-navy">{t.result.layers.foundation}</span>
+        {merged ? <span className="flex-[3] rounded-pill py-1 text-center text-xs font-bold uppercase tracking-wider bg-pill-green text-pill-green-ink">{t.result.layers.both}</span> : <>
+        <span className="flex-1 rounded-pill py-1 text-center text-xs font-bold uppercase tracking-wider bg-pill-red text-pill-red-ink">{t.result.layers.growth}</span>
+        <span className="flex-[2] rounded-pill py-1 text-center text-xs font-bold uppercase tracking-wider bg-pill-green text-pill-green-ink">{t.result.layers.freedom}</span></>}
       </div>}
       <ol className="mt-2 flex h-[150px] items-end gap-1">
         {order.map((key, k) => {
@@ -305,12 +305,12 @@ export function Staircase({ done, focus, strip, order = TANGGA }: {
           const here = focus === k + 1;
           return (
             <li key={key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
-              {here && <span className="mb-1 whitespace-nowrap text-sm font-extrabold text-navy">{t.result.here}</span>}
+              {here && <span className="mb-1 whitespace-nowrap text-sm font-extrabold text-primary-ink">{t.result.here}</span>}
               <span
                 className={cn(
                   'flex w-full flex-col items-center justify-between rounded-t-row rounded-b-sm px-0.5 pb-1.5 pt-2 text-md font-extrabold',
                   heights[k],
-                  isDone ? 'bg-secondary text-secondary-contrast' : here ? 'border-2 border-secondary bg-secondary-50 text-navy' : 'border-2 border-dashed border-line text-muted',
+                  isDone ? 'bg-secondary text-secondary-contrast' : here ? 'border-2 border-primary bg-card text-primary-ink' : 'border-2 border-dashed border-line text-muted',
                 )}
               >
                 {isDone ? <LineIcon name="check" className="h-4 w-4" /> : <span>{k + 1}</span>}
@@ -333,9 +333,9 @@ export function Staircase({ done, focus, strip, order = TANGGA }: {
   );
 }
 
-/** A section's title on ③ — the questions' card title: 16 bold navy (the owner's design rules, 16 Dec). */
+/** A section's title on ③ — *TEMUAN*, *LANGKAH BERIKUTNYA*: small, upper case, spaced and muted, as Ko Stefan's prototype (owner, 16 Dec). */
 export function SectionLabel({ id, children }: { id?: string; children: ReactNode }) {
-  return <h2 id={id} className="mb-2 mt-6 text-lg font-bold text-navy">{children}</h2>;
+  return <h2 id={id} className="mb-2 mt-6 text-sm font-bold uppercase tracking-wider text-muted">{children}</h2>;
 }
 
 /** A thin bar with its fill: the emergency fund in ②, a goal's saved share, a finding's progress. */
@@ -350,7 +350,7 @@ export function Bar({ pct, tone = 'navy', className }: { pct: number; tone?: 'na
 
 /** Each row's colour in the bars and the Kalkulator (R8: *"The small square before each row = its colour in the bars"*). */
 export const ROW_COLOUR: Record<'living' | 'installment' | 'emergency' | 'protection' | 'goals' | 'pension' | 'legacy' | 'rest', string> = {
-  living: 'bg-secondary', installment: 'bg-signal-grey', emergency: 'bg-signal-amber', protection: 'bg-info', goals: 'bg-success',
+  living: 'bg-secondary', installment: 'bg-signal-grey', emergency: 'bg-signal-amber', protection: 'bg-primary', goals: 'bg-success',
   pension: 'bg-teal', legacy: 'bg-lavender', rest: 'bg-hover-row',
 };
 
