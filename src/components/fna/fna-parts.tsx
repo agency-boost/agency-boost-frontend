@@ -96,15 +96,16 @@ export function QuestionRow({
  */
 export function JtBox({
   value, onChange, label, unit = 'jt', optional = false, size = 'question', id, readOnly = false, decimals = true, confirmAbove = null,
-  placeholder,
+  placeholder, unitAlways = false,
 }: {
   value: number | null;
   onChange: (value: number | null) => void;
   label: string;
   unit?: 'jt' | 'th' | '%';
   optional?: boolean;
-  /** `tiny`: a cicilan's *sisa __ th*, two digits. */
-  size?: 'question' | 'compact' | 'tiny';
+  size?: 'question' | 'compact';
+  /** *jt* shown in an empty box too (R4: *"every box shows jt"*). */
+  unitAlways?: boolean;
   id?: string;
   readOnly?: boolean;
   decimals?: boolean;
@@ -130,7 +131,7 @@ export function JtBox({
     <span
       className={cn(
         'flex shrink-0 items-center justify-end gap-1 rounded-row border border-hairline bg-card px-2.5 focus-within:border-input-focus',
-        size === 'question' ? 'h-11 w-24' : size === 'tiny' ? 'h-11 w-14 px-1.5' : 'h-11 w-[88px]',
+        size === 'question' ? 'h-11 w-24' : 'h-11 w-[88px]',
         readOnly && 'bg-hover-row',
       )}
     >
@@ -162,7 +163,7 @@ export function JtBox({
           size === 'question' ? 'text-lg' : 'text-md',
         )}
       />
-      {(!optional || typed !== '') && <span aria-hidden="true" className="text-sm font-semibold text-muted">{unit}</span>}
+      {(!optional || unitAlways || typed !== '') && <span aria-hidden="true" className="text-sm font-semibold text-muted">{unit}</span>}
     </span>
   );
   // One wrapper whether or not the guard is on, so the input is never remounted when the first answer brings it (a

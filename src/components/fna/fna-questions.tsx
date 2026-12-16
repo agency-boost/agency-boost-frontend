@@ -11,7 +11,7 @@ import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import { dayInZone, OFFICE_TIME_ZONE } from '@/lib/format';
 import {
-  ASSET_TYPES, CREDIT_COVER, DEFAULT_PLAN, dependantsByDefault, GOAL_TYPES, INSTALLMENT_TYPES, JOBS, jtToMinor, minorToJt,
+  ASKED_INSTALLMENTS, ASSET_TYPES, CREDIT_COVER, DEFAULT_PLAN, dependantsByDefault, GOAL_TYPES, JOBS, jtToMinor, minorToJt, NO_INSTALLMENTS,
   type AssetType, type CreditCover, type FnaAnalysis, type FnaAnswers, type FnaClient, type FnaGoal, type FnaLimits, type FnaPatokan,
   type GoalType, type InstallmentType, type Job,
 } from '@/lib/fna';
@@ -31,8 +31,8 @@ export const ASSET_ICON: Record<AssetType, LineIconName> = {
 /**
  * **② Pertanyaan — one scrolling screen, facts only** (P19.39-T1 AC-2; R8 *Update 27 Nov (2)–(4)*; *since P19.44*, P0-1,
  * P0-3, P0-10): *Tentang klien* — the shared summary card (`SummaryCard`, 19.43) with its *Pekerjaan* — and *Ubah*; 0 *Alur
- * uang per bulan* with ***− Cicilan*** by type (*KPR · Kendaraan · Kartu kredit & paylater · Lainnya*, each a jt box and
- * *sisa __ th*, the total worked out) and *Ada asuransi jiwa kredit?* under the KPR; 1 *Dana darurat* (its bar capped at
+ * uang per bulan* with ***− Cicilan*** as one small table (*since 14 Dec*, R4: *KPR · Kendaraan · Kartu kredit & paylater*,
+ * each *Per bulan* and *Sisa utang* in jt, the total worked out) and *Ada asuransi jiwa kredit?* under the KPR; 1 *Dana darurat* (its bar capped at
  * 100%); 2 *Proteksi* — *a · Kesehatan · Rawat inap selain BPJS*; 3a *Tujuan*; 3b *Aset & investasi* (*Properti* with its
  * *sisa utang*); 4 *Pensiun* — on the retired path *Penghasilan pensiun / bulan* and *Tabungan untuk hari tua*, no age;
  * 5 *Warisan*. Every figure beside a box is the server's (`analysis`), never worked out here; each jt box asks *"Maksud Anda
@@ -83,6 +83,8 @@ export function FnaQuestions({
     cashflow: { ...answers.cashflow, installments: { ...answers.cashflow.installments, [type]: { ...answers.cashflow.installments[type], ...patch } } },
   });
   const mortgage = answers.cashflow.installments.mortgage;
+  // R4: no *Lainnya* — but an amount an older analysis has there stays in sight, as it counts in the total.
+  const installmentRows: InstallmentType[] = [...ASKED_INSTALLMENTS, ...((answers.cashflow.installments.other?.amountMinor ?? 0) > 0 ? ['other' as const] : [])];
 
   return (
     <div className="flex flex-col gap-3" data-fna-questions="">
@@ -109,33 +111,26 @@ export function FnaQuestions({
         {answers.cashflow.livingMinor <= 0 && !readOnly && (
           <p role="status" data-fna-need-living="" className="-mt-1 pb-2 text-right text-sm font-semibold text-alert">{t.needLiving}</p>
         )}
-        {/* P0-10 point 1: *− Cicilan* the worked-out total, then one row per type. */}
-        <div className="flex min-h-[52px] items-center gap-2.5 border-t border-divider py-2" data-fna-installments="">
-          <span className="min-w-0 flex-1">
-            <span className="block text-row font-bold text-ink">{t.q0.installment}</span>
-            {cf && <span className="block text-sm text-muted">{t.q0.installmentSub({ pct: cf.installmentPct })}</span>}
-          </span>
-          <b className="w-24 pr-3 text-right text-lg font-extrabold text-navy" aria-live="polite">{cf ? f.jt(cf.installmentJt) : '—'}</b>
-        </div>
-        <div className="mb-1 ml-3.5 border-l-2 border-divider pl-2.5">
-          {INSTALLMENT_TYPES.map((type, i) => {
-            const row = answers.cashflow.installments[type];
+        {/* R4 (14 Dec): one small table — *Per bulan · Sisa utang* — and the worked-out total. */}
+        <div className="border-t border-divider py-2" data-fna-installments="">
+          <div aria-hidden="true" className="flex items-center gap-2 pb-1">
+            <span className="min-w-0 flex-1 text-row font-bold text-ink">{t.q0.installment}</span>
+            <span className="w-[88px] text-center text-sm font-bold text-muted">{t.q0.perMonth}</span>
+            <span className="w-[88px] text-center text-sm font-bold text-muted">{t.q0.debt}</span>
+          </div>
+          {installmentRows.map((type) => {
+            const row = answers.cashflow.installments[type] ?? NO_INSTALLMENTS[type];
             const name = t.q0.installmentTypes[type];
             return (
-              <div key={type} data-fna-installment={type}>
-                <div className={cn('flex items-center gap-2 py-1', i > 0 && 'border-t border-dashed border-divider')}>
-                  <label htmlFor={`${ids}-inst-${type}`} className="min-w-0 flex-1">
-                    <span className="block truncate text-md font-bold text-ink">{name}</span>
-                    {type === 'card' && <span className="block truncate text-sm text-muted">{t.q0.cardSub}</span>}
-                  </label>
-                  <JtBox id={`${ids}-inst-${type}`} size="compact" optional label={name} readOnly={readOnly} confirmAbove={guard}
+              <div key={type} data-fna-installment={type} className="border-t border-dashed border-divider">
+                <div className="flex items-start gap-2 py-1">
+                  <label htmlFor={`${ids}-inst-${type}`} className="flex min-h-11 min-w-0 flex-1 items-center text-md font-semibold leading-tight text-ink">{name}</label>
+                  <JtBox id={`${ids}-inst-${type}`} size="compact" optional placeholder="–" label={t.q0.perMonthOf({ name })} readOnly={readOnly} confirmAbove={guard} unitAlways
                     value={row.amountMinor === null ? null : minorToJt(row.amountMinor)}
                     onChange={(v) => setInstallment(type, { amountMinor: v === null || v === 0 ? null : jtToMinor(v) })} />
-                  <span className="flex shrink-0 items-center gap-1 text-sm text-muted">
-                    <span aria-hidden="true">{t.q0.yearsLeft}</span>
-                    <JtBox size="tiny" optional unit="th" decimals={false} placeholder="–" label={t.q0.yearsLeftOf({ name })} readOnly={readOnly}
-                      value={row.yearsLeft} onChange={(v) => setInstallment(type, { yearsLeft: v === null ? null : Math.min(limits.goalYearsMax, Math.max(0, Math.round(v))) })} />
-                  </span>
+                  <JtBox size="compact" optional placeholder="–" label={t.q0.debtOf({ name })} readOnly={readOnly} unitAlways
+                    value={row.debtMinor === null ? null : minorToJt(row.debtMinor)}
+                    onChange={(v) => setInstallment(type, { debtMinor: v === null || v === 0 ? null : jtToMinor(v) })} />
                 </div>
                 {type === 'mortgage' && (mortgage.amountMinor ?? 0) > 0 && (
                   <ClientRow label={t.q0.creditCover} labelId={`${ids}-credit`}>
@@ -147,6 +142,11 @@ export function FnaQuestions({
               </div>
             );
           })}
+          <div className="flex min-h-11 items-center gap-2 border-t border-divider" data-fna-installment-total="">
+            <span className="min-w-0 flex-1 text-row font-bold text-ink">{t.q0.total}</span>
+            <b className="w-[88px] text-center text-lg font-extrabold text-navy" aria-live="polite">{cf ? f.jt(cf.installmentJt) : '—'}</b>
+            <span className="w-[88px]" />
+          </div>
         </div>
         <div className="mt-1 flex items-center gap-2.5 rounded-row bg-hover-row px-3 py-2.5" aria-live="polite">
           <span className="min-w-0 flex-1">

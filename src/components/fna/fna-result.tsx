@@ -7,7 +7,7 @@ import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import { formatCalendarDay } from '@/lib/format';
 import {
-  jtToMinor, type FnaAnalysis, type FnaAnswers, type FnaLimits, type FnaPatokan, type FnaPlan, type LayerKey, type Tone,
+  jtToMinor, type FnaAnalysis, type FnaAnswers, type FnaLimits, type FnaPatokan, type FnaPlan, type FnaWhy, type LayerKey, type Tone,
 } from '@/lib/fna';
 import { FnaAllocationCalculator, StepBox } from './fna-allocation';
 import { inSentence, ROW_COLOUR, RowButton, SectionLabel, Staircase, ToneBadge, useFnaFigures } from './fna-parts';
@@ -29,7 +29,7 @@ const LETTER: Record<LayerKey, string> = { health: 'a', income: 'b', life: 'c' }
 export function FnaResult({
   name, day, analysis, patokan, why, limits, answers, plan, onPlan, readOnly,
 }: {
-  name: string; day: string; analysis: FnaAnalysis; patokan: FnaPatokan; why: Record<string, string>; answers: FnaAnswers; plan: FnaPlan;
+  name: string; day: string; analysis: FnaAnalysis; patokan: FnaPatokan; why: Record<string, FnaWhy>; answers: FnaAnswers; plan: FnaPlan;
   /** *Pensiun di usia*'s top and the Kalkulator's bounds — the server's `limits` (invariant §7). */
   limits: FnaLimits;
   onPlan: (plan: FnaPlan) => void; readOnly: boolean;
@@ -126,7 +126,7 @@ export function FnaResult({
     if (key === 'pension') return t.flow.notes.need({ amount: f.jt(pe.monthlyJt) });
     return t.flow.notes.legacy;
   };
-  const flowWhy: Record<string, string | undefined> = {
+  const flowWhy: Record<string, FnaWhy | undefined> = {
     living: why['flow.living'], emergency: why['flow.emergency'], protection: why['flow.protection'], goals: why['flow.goals'], pension: why['flow.pension'],
   };
   const bar = (side: 'nowJt' | 'idealJt') => a.flow.rows.filter((r) => r[side] > 0);
@@ -138,7 +138,7 @@ export function FnaResult({
   const moveTo = (o: NonNullable<typeof moveOption>) => (o.to === 'goals' && o.goal !== null
     ? t.next.extraTo.goal({ name: (a.goals.goals[o.goal].label?.trim() || t.goalTypes[a.goals.goals[o.goal].type]).toLowerCase() })
     : o.to === 'pension' ? t.next.extraTo.pension : t.next.extraTo.protection);
-  const stepRow = (kind: StepKind): [string, string, string | undefined] => {
+  const stepRow = (kind: StepKind): [string, string, FnaWhy | undefined] => {
     if (kind === 'cashflow') {
       const fix = cf.fix!;
       return [t.next.cashflow, cf.installmentOver
@@ -169,10 +169,9 @@ export function FnaResult({
       why['step.pension'] ?? why['finding.pension']];
   };
 
-  // No strategy yet: the server's start (its Tangga, `st.target`) is what a change starts from.
-  const setStrategy = (patch: Partial<NonNullable<FnaPlan['strategy']>>) =>
-    onPlan({ ...plan, strategy: { ...(plan.strategy ?? { target: st.target, livingMinor: null, retireAge: null }), ...patch } });
-  const targetName = { 2: t.tangga.protection, 3: t.tangga.goals, 4: t.tangga.pension } as const;
+  const setStrategy = (patch: Partial<FnaPlan['strategy']>) =>
+    onPlan({ ...plan, strategy: { ...plan.strategy, ...patch } });
+  const targetName = { 2: t.tangga.protection, 3: t.tangga.goals, 4: t.tangga.pension, 5: t.tangga.legacy } as const;
 
   return (
     <div data-fna-result="" className="flex flex-col">

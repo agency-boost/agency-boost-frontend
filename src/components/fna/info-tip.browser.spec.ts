@@ -112,7 +112,7 @@ describe.skipIf(!CHROME)('P19.44-T5 AC-2 the ⓘ popover, in a real browser', ()
       expect(o.tip.width).toBeLessThanOrEqual(TIP.MAX_WIDTH + 0.5);
       expect(o.tip.left).toBeGreaterThanOrEqual(TIP.EDGE - 0.5);
       expect(o.innerWidth - o.tip.right).toBeGreaterThanOrEqual(TIP.EDGE - 0.5);
-      expect(o.text).toMatch(/^CARA HITUNG/);
+      expect(o.text).not.toMatch(/CARA HITUNG/);
       if (o.side === 'below') expect(o.tip.top).toBeGreaterThanOrEqual(o.trigger.bottom);
       else expect(o.tip.bottom).toBeLessThanOrEqual(o.trigger.top);
       // Nothing moved, wrapped or grew.

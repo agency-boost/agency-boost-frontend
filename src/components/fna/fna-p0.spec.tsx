@@ -10,7 +10,7 @@ import {
   RINA_ANSWERS, RINA_CALC, SLAMET_ANSWERS, SLAMET_CALC, STEFAN_ANSWERS, STEFAN_CALC,
 } from '@test/fna-fixtures';
 import { BUDI, lead, SHELL } from '@test/proposal-fixtures';
-import { DEFAULT_PLAN, EMPTY_ALLOCATION, writeDraft, type FnaAnswers, type FnaCalculation, type FnaPlan } from '@/lib/fna';
+import { DEFAULT_PLAN, writeDraft, type FnaAnswers, type FnaCalculation, type FnaPlan } from '@/lib/fna';
 import type { Lead } from '@/lib/leads';
 import { FnaClientStep, FnaLeadFlow } from './fna-screens';
 
@@ -40,7 +40,7 @@ const RINA: Case = { who: lead({ id: 'l-rina', name: 'Rina Puspita' }), answers:
 /** STEFAN KURNIAWAN as the owner's case saves him: the extra moved to the DP goal, Strategi at Tangga 4. */
 const STEFAN: Case = {
   who: lead({ id: 'l-stefan', name: 'Stefan Kurniawan' }), answers: STEFAN_ANSWERS, calc: STEFAN_CALC,
-  plan: { strategy: { target: 4, livingMinor: null, retireAge: null }, allocation: EMPTY_ALLOCATION, emergencyMove: 'goals' },
+  plan: { ...DEFAULT_PLAN, emergencyMove: 'goals' },
 };
 
 /**
@@ -259,7 +259,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       expect(sheet.querySelector('[data-fna-protection-row="health"]')).not.toHaveTextContent(/±Rp 0 jt/);
       // Its ⓘ: the server's words for a premium no table gives.
       const tip = within(premium).getByRole('button', { name: 'Cara hitung a Kesehatan' });
-      expect(document.getElementById(tip.getAttribute('aria-describedby')!)).toHaveTextContent(SLAMET_CALC.why['premium.income']);
+      expect(document.getElementById(tip.getAttribute('aria-describedby')!)).toHaveTextContent(SLAMET_CALC.why['premium.income'].result);
     });
 
     it('P19.44-T2 AC-4 Langkah 4 Atur rencana pensiun: lebih lambat, lebih hemat, pakai aset, Tambah penghasilan last', async () => {
@@ -447,22 +447,31 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
   });
 
   describe('P19.44-T4 questions that capture a real client (P0-10)', () => {
-    it('P19.44-T4 AC-1 − Cicilan by type: KPR · Kendaraan · Kartu kredit & paylater · Lainnya, each a jt box and sisa __ th; the total worked out', async () => {
+    it('R4 (14 Dec) − Cicilan is one table: KPR · Kendaraan · Kartu kredit & paylater, Per bulan and Sisa utang in jt; the total worked out', async () => {
       show(KARTIKA, 'pertanyaan');
       await questions();
-      expect([...document.querySelectorAll('[data-fna-installment]')].map((r) => r.getAttribute('data-fna-installment'))).toEqual(['mortgage', 'vehicle', 'card', 'other']);
-      const total = document.querySelector('[data-fna-installments]')!;
-      expect(total).toHaveTextContent('− Cicilan');
-      expect(total).toHaveTextContent('20% · jumlah otomatis');
-      expect(total).toHaveTextContent('3 jt');
-      expect(screen.getByRole('textbox', { name: 'KPR' })).toHaveValue('3');
-      expect(screen.getByRole('textbox', { name: 'KPR: sisa tahun' })).toHaveValue('12');
-      for (const name of ['Kendaraan', 'Kartu kredit & paylater', 'Lainnya']) {
-        expect(screen.getByRole('textbox', { name })).toHaveValue('');
-        expect(screen.getByRole('textbox', { name })).toHaveAttribute('placeholder', 'opsional');
-        expect(screen.getByRole('textbox', { name: `${name}: sisa tahun` })).toHaveValue('');
+      expect([...document.querySelectorAll('[data-fna-installment]')].map((r) => r.getAttribute('data-fna-installment'))).toEqual(['mortgage', 'vehicle', 'card']);
+      const table = document.querySelector('[data-fna-installments]')!;
+      expect(table).toHaveTextContent(/^− CicilanPer bulanSisa utang/);
+      expect(document.querySelector('[data-fna-installment-total]')).toHaveTextContent('Total cicilan3 jt');
+      expect(screen.getByRole('textbox', { name: 'KPR: per bulan' })).toHaveValue('3');
+      for (const name of ['Kendaraan', 'Kartu kredit & paylater']) {
+        for (const column of ['per bulan', 'sisa utang']) {
+          const box = screen.getByRole('textbox', { name: `${name}: ${column}` });
+          expect(box).toHaveValue('');
+          expect(box).toHaveAttribute('placeholder', '–');
+          expect(box.parentElement).toHaveTextContent('jt');
+        }
       }
-      expect(document.querySelector('[data-fna-installment="card"]')).toHaveTextContent('bunga tertinggi · lunasi dulu');
+      expect(table).not.toHaveTextContent(/Lainnya|th/);
+    });
+
+    it('R4 an older analysis with a Lainnya amount keeps its row: it counts in the total', async () => {
+      const answers = structuredClone(KARTIKA_ANSWERS);
+      answers.cashflow.installments.other = { amountMinor: 50_000_000, debtMinor: null };
+      show({ ...KARTIKA, answers }, 'pertanyaan');
+      await questions();
+      expect(screen.getByRole('textbox', { name: 'Lainnya: per bulan' })).toHaveValue('0,5');
     });
 
     it('P19.44-T4 AC-1, AC-2 Ada asuransi jiwa kredit? stands under the KPR once it has an amount; Properti takes a sisa utang', async () => {
@@ -473,7 +482,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       expect(within(cover()!).getByRole('radio', { name: 'Sudah' })).toHaveAttribute('aria-checked', 'true');
       expect(document.querySelector('[data-fna-installment="mortgage"]')!.contains(cover())).toBe(true);
 
-      const kpr = screen.getByRole('textbox', { name: 'KPR' });
+      const kpr = screen.getByRole('textbox', { name: 'KPR: per bulan' });
       await userEvent.clear(kpr);
       expect(cover()).toBeNull();
       await waitFor(() => expect(posted(calls).at(-1)!.answers.cashflow.installments.mortgage.amountMinor).toBeNull());
@@ -578,10 +587,11 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
         const tip = within(li).getByRole('button', { name: `Cara hitung ${name}` });
         const words = document.getElementById(tip.getAttribute('aria-describedby')!)!;
         expect(words).toHaveAttribute('role', 'tooltip');
-        expect(words).toHaveTextContent('CARA HITUNG');
-        expect(words).toHaveTextContent(KARTIKA_CALC.why[`finding.${key}`]);
+        // R7 (14 Dec): the result, the story, the formula in words, then in numbers — no *CARA HITUNG*.
+        const w = KARTIKA_CALC.why[`finding.${key}`];
+        expect(words.textContent).toBe([w.result, w.story, w.words, w.numbers].join(''));
       }
-      expect(KARTIKA_CALC.why['finding.pension']).toBe('Biaya hidup Rp 10 jt × 12 × 25 th = Rp 3,0 M (maks 70% gaji). Dikurangi dana pensiun + aset investasi Rp 60 jt.');
+expect(KARTIKA_CALC.why['finding.pension'].words).toBe('Biaya hidup × 12 × 25 − sudah punya');
       expect(findingRow('legacy').closest('li')!.querySelector('[data-info-tip]')).toBeNull();
     });
 

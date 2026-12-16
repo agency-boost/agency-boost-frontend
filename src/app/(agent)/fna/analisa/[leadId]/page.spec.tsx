@@ -61,14 +61,15 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
     expect(screen.getByText('Married · 2 children · Employee')).toBeInTheDocument();
   });
 
-  it('P19.39-T1 AC-2 Bisa disisihkan is the server’s 2 jt, green, 13% of income; living 67%, instalments 20% (worked out from the rows); the emergency bar 3 / 6', async () => {
+  it('P19.39-T1 AC-2 Bisa disisihkan is the server’s 2 jt, green, 13% of income; living 67%, the instalments’ total worked out from the rows; the emergency bar 3 / 3', async () => {
     show();
     await waitFor(() => expect(document.querySelector('[data-fna-spare="ok"]')).toHaveTextContent('2 jt'));
     expect(screen.getByText('13% of income · automatic')).toBeInTheDocument();
     expect(screen.getByText('67% of income')).toBeInTheDocument();
     // P19.44-T4 AC-1: *− Cicilan* is the total of the rows by type, worked out.
-    expect(screen.getByText('20% · total worked out')).toBeInTheDocument();
-    expect(screen.getByText('/ 6 mo')).toBeInTheDocument();
+    expect(document.querySelector('[data-fna-installment-total]')).toHaveTextContent('Total instalments3 jt');
+    // R5 (14 Dec): three months for everyone.
+    expect(screen.getByText('/ 3 mo')).toBeInTheDocument();
   });
 
   it('P19.39-T1 AC-2 typing a jt box asks the server again with the minor units (the cursor’s box keeps what was typed)', async () => {

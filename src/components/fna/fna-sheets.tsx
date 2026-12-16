@@ -6,7 +6,7 @@ import { LineIcon } from '@/components/ui/line-icon';
 import { useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
-import type { FnaAnalysis, FnaAnswers, FnaPatokan, LayerKey, MoveTarget, StepKind as Kind, Tone } from '@/lib/fna';
+import type { FnaAnalysis, FnaAnswers, FnaPatokan, FnaWhy, LayerKey, MoveTarget, StepKind as Kind, Tone } from '@/lib/fna';
 import { Bar, useFnaFigures } from './fna-parts';
 import { InfoTip } from './info-tip';
 import { Segitiga } from './segitiga';
@@ -45,7 +45,7 @@ function Why({ children }: { children: ReactNode }) {
  */
 function Tiles({ now, target, pct, tone, gap, above, tip, tipName }: {
   now: [string, string, string]; target: [string, string, string]; pct: number; tone: Tone; gap: ReactNode;
-  above?: string | null; tip?: string; tipName?: string;
+  above?: string | null; tip?: FnaWhy; tipName?: string;
 }) {
   const tile = (x: [string, string, string], cls: string, withTip: boolean) => (
     <div className={cn('rounded-lg px-3 py-2.5', cls)}>
@@ -84,7 +84,7 @@ function useLayerWords() {
  * retired path's two tiles. Each calculated tile and line has its ⓘ.
  */
 export function FindingSheet({ open, which, analysis, answers, patokan, why, onClose }: {
-  open: boolean; which: FindingKey | null; analysis: FnaAnalysis; answers: FnaAnswers; patokan: FnaPatokan; why: Record<string, string>; onClose: () => void;
+  open: boolean; which: FindingKey | null; analysis: FnaAnalysis; answers: FnaAnswers; patokan: FnaPatokan; why: Record<string, FnaWhy>; onClose: () => void;
 }) {
   const t = useMessages(fnaMessages);
   const f = useFnaFigures();
@@ -142,7 +142,6 @@ export function FindingSheet({ open, which, analysis, answers, patokan, why, onC
   }
   if (which === 'protection') {
     const pr = a.protection;
-    const p = patokan;
     const missing = pr.layers.filter((l) => l.state === 'missing');
     const names = (k: LayerKey) => s.protection.layerName[k];
     title = `2 · ${t.tangga.protection}`;
@@ -171,16 +170,10 @@ export function FindingSheet({ open, which, analysis, answers, patokan, why, onC
                   <>
                     <p className="ml-9 mt-1 flex items-center text-md"><span className="mr-1 text-muted">{s.protection.target}</span>
                       <b className="text-navy">{l.key === 'health' ? s.protection.healthTarget : l.key === 'income'
-                        ? s.protection.incomeTarget({ from: f.rp(l.coverJt ?? 0), to: f.jt(l.coverMaxJt ?? 0) }) : `±${f.rp(l.coverJt ?? 0)}`}</b>
+                        ? f.rp(l.coverJt ?? 0) : `±${f.rp(l.coverJt ?? 0)}`}</b>
                       {l.key !== 'health' && <InfoTip text={why[`cover.${l.key}`]} name={names(l.key)} />}
                     </p>
-                    {l.key !== 'health' && (
-                      <p className="ml-9 text-base"><span className="text-muted">{s.protection.count}</span>{' '}
-                        {l.key === 'income' ? s.protection.incomeCount({ yearly: f.rp(pr.yearlyIncomeJt), from: p.ciCoverYears, to: p.ciCoverYearsMax })
-                          : s.protection.lifeCount({ yearly: f.rp(pr.yearlyIncomeJt), n: p.lifeCoverYears })}</p>
-                    )}
-                    <p className="ml-9 text-base"><span className="text-muted">{s.protection.reason}</span>{' '}
-                      {l.key === 'health' ? s.protection.healthReason : l.key === 'income' ? s.protection.incomeReason({ from: p.ciCoverYears, to: p.ciCoverYearsMax }) : s.protection.lifeReason({ n: p.lifeCoverYears })}</p>
+                    <p className="ml-9 text-base text-muted">{why[`cover.${l.key}`]?.story}</p>
                   </>
                 )}
               </li>
@@ -225,7 +218,7 @@ export function FindingSheet({ open, which, analysis, answers, patokan, why, onC
       );
     } else {
       title = `4 · ${t.tangga.pension} · ${s.pension.sub({ age: pe.retireAge, n: pe.yearsLeft })}`;
-      const R = ({ n, label, value, last, tip, tipName }: { n: string; label: ReactNode; value: string; last?: boolean; tip?: string; tipName?: string }) => (
+      const R = ({ n, label, value, last, tip, tipName }: { n: string; label: ReactNode; value: string; last?: boolean; tip?: FnaWhy; tipName?: string }) => (
         <div className={cn('flex items-center gap-2 py-1.5', !last && 'border-b border-divider')}>
           <span aria-hidden="true" className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-hover-row text-sm font-extrabold text-navy">{n}</span>
           <span className="flex-1 text-md">{label}</span>
@@ -304,7 +297,7 @@ function Option({ name, value, plus, minus, first, chosen, onPick, tag }: {
 }
 
 /** One line on grey: *Butuh*, *Muat*, *Cicilan* or *Lebih* against its basis. */
-function Basis({ label, value, right, tip, tipName }: { label: string; value: string; right: string; tip?: string; tipName?: string }) {
+function Basis({ label, value, right, tip, tipName }: { label: string; value: string; right: string; tip?: FnaWhy; tipName?: string }) {
   return (
     <div className="flex items-baseline gap-2 rounded-row bg-hover-row px-3 py-2.5" data-fna-basis="">
       <span className="text-base text-muted">{label}</span><b className="flex items-center text-lg text-navy">{value}{tip !== undefined && <InfoTip text={tip} name={tipName ?? label} />}</b>
@@ -329,7 +322,7 @@ function Basis({ label, value, right, tip, tipName }: { label: string; value: st
  * - **4 *Atur rencana pensiun*** — *Pensiun lebih lambat*, *Hidup pensiun lebih hemat*, *Pakai aset*, *Tambah penghasilan* last.
  */
 export function StepSheet({ open, kind, analysis, answers, patokan, why, fill, onFill, onMove, readOnly, onClose }: {
-  open: boolean; kind: StepKind | null; analysis: FnaAnalysis; answers: FnaAnswers; patokan: FnaPatokan; why: Record<string, string>;
+  open: boolean; kind: StepKind | null; analysis: FnaAnalysis; answers: FnaAnswers; patokan: FnaPatokan; why: Record<string, FnaWhy>;
   fill: number; onFill: (months: number) => void; onMove: (to: MoveTarget | null) => void; readOnly: boolean; onClose: () => void;
 }) {
   const t = useMessages(fnaMessages);
@@ -548,7 +541,7 @@ export function StepSheet({ open, kind, analysis, answers, patokan, why, fill, o
  * its ⓘ; *Diperlukan*, *− Penghasilan sekarang*, the highlighted *Tambahan diperlukan*. Uses the current *Ubah biaya hidup*
  * and *Pensiun di usia*. No scroll.
  */
-export function BreakdownSheet({ open, analysis, patokan, why, onClose }: { open: boolean; analysis: FnaAnalysis; patokan: FnaPatokan; why: Record<string, string>; onClose: () => void }) {
+export function BreakdownSheet({ open, analysis, patokan, why, onClose }: { open: boolean; analysis: FnaAnalysis; patokan: FnaPatokan; why: Record<string, FnaWhy>; onClose: () => void }) {
   const t = useMessages(fnaMessages);
   const f = useFnaFigures();
   const st = analysis.strategy;
