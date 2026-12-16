@@ -109,6 +109,10 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   const figures = useFigureLanguage();
   const jtWords = (x: number) => (Math.round(x * 10) < 0 ? `−${jtNumber(-x, figures)} jt` : `${jtNumber(x, figures)} jt`);
 
+  // Opened at `?step=hasil` with the living costs missing (UI-288): back to ②.
+  const sendBack = step === 'hasil' && !!draft && draft.answers.cashflow.livingMinor <= 0;
+  useEffect(() => { if (sendBack) router.replace(fnaLeadHref(leadId)); }, [sendBack, leadId, router]);
+
   useEffect(() => {
     let live = true;
     setLoadError(null);
@@ -149,13 +153,16 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   const answers = draft?.answers ?? null;
   const plan = draft?.plan ?? DEFAULT_PLAN;
   const calcReady = !!answers && answers.cashflow.incomeMinor > 0;
+  // UI-288: no Hasil and no PDF with *Pengeluaran hidup* 0 — its targets would all read *Cukup*.
+  const livingMissing = !!answers && answers.cashflow.livingMinor <= 0;
+  const resultReady = calcReady && !livingMissing;
   const { calc, error: calcError, retry } = useFnaCalculation(answers, plan, calcReady);
   const update = (next: { answers: FnaAnswers; plan: FnaPlan }) => { setDraft(next); writeDraft(leadId, next); };
-  const showResult = step === 'hasil' && calcReady;
+  const showResult = step === 'hasil' && resultReady;
   const goTo = (i: number) => {
     if (i === 0) router.push(`${FNA_CLIENT_HREF}?leadId=${encodeURIComponent(leadId)}`);
     if (i === 1) router.push(fnaLeadHref(leadId));
-    if (i === 2 && calcReady) router.push(fnaLeadHref(leadId, 'hasil'));
+    if (i === 2 && resultReady) router.push(fnaLeadHref(leadId, 'hasil'));
   };
 
   if (missing) {
@@ -220,7 +227,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
       {!showResult ? (
         <>
           <FnaQuestions answers={answers} analysis={calcReady ? calc?.analysis ?? null : null} readOnly={!canSave}
-            patokan={calc?.patokan ?? null} limits={limits}
+            patokan={calc?.patokan ?? null} limits={limits} focusLiving={step === 'hasil' && calcReady && livingMissing}
             onChange={(next) => update({ answers: next, plan })}
             // P19.42-T4 AC-3 (OD-618): *Tentang klien* kept on the lead, so Proposal ② starts from it. A failure keeps
             // the analysis as typed: the lead answers next time.
@@ -235,7 +242,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
             sub={calcReady && calc?.analysis ? t.bar.perMonth : undefined}
             tone={calcReady && calc?.analysis && calc.analysis.cashflow.spareJt < 0 ? 'alert' : 'default'}
             data-fna-bar="pertanyaan">
-            <FlowBarButton onClick={() => { if (calcReady) router.push(fnaLeadHref(leadId, 'hasil')); else setNeedIncome(true); }}>
+            <FlowBarButton disabled={livingMissing} onClick={() => { if (calcReady) router.push(fnaLeadHref(leadId, 'hasil')); else setNeedIncome(true); }}>
               {t.showResult}
             </FlowBarButton>
           </FlowActionBar>

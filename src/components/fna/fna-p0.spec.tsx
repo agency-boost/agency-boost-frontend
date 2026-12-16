@@ -413,7 +413,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       expect(stepRows().map((r) => r.getAttribute('data-fna-step-row'))).toEqual(['cashflow', 'starter', 'protection', 'goals', 'pension']);
       const [zero, starter] = stepRows();
       expect(zero).toHaveAttribute('aria-label', 'Atur ulang cicilan & pengeluaran: lihat pilihan — Cicilan 42% → maks 30% (Rp 3,6 jt)');
-      expect(zero.closest('li')!.querySelector('[aria-hidden="true"]')).toHaveTextContent('0');
+      expect(zero.closest('li')!.querySelector('[aria-hidden="true"]')).toHaveTextContent('1');
       expect(zero.closest('li')!.querySelector('[aria-hidden="true"]')).toHaveClass('bg-pill-red');
       expect(starter).toHaveAttribute('aria-label', 'Dana darurat awal 1 bulan: lihat pilihan — Rp 13 jt · kurang Rp 8 jt');
       expect(document.body).not.toHaveTextContent(/Sisihkan Rp 6,1 jt/);
@@ -491,7 +491,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Ubah Rumah' }));
       const sheet = within(await screen.findByRole('dialog', { name: 'Ubah tujuan' }));
       expect(sheet.queryByRole('textbox', { name: 'Pinjaman' })).toBeNull();
-      await userEvent.click(within(sheet.getByRole('group', { name: 'Pakai KPR?' })).getByRole('button', { name: 'Sudah' }));
+      await userEvent.click(within(sheet.getByRole('group', { name: 'Pakai KPR?' })).getByRole('button', { name: 'Ya' }));
       expect(sheet.getByRole('textbox', { name: 'Pinjaman' })).toBeInTheDocument();
       expect(sheet.getByRole('group', { name: 'Tenor' })).toHaveTextContent('15');
       expect(sheet.getByRole('textbox', { name: 'Bunga' })).toHaveValue('8');

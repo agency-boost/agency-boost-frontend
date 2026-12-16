@@ -10,7 +10,7 @@ import {
   jtToMinor, type FnaAnalysis, type FnaAnswers, type FnaLimits, type FnaPatokan, type FnaPlan, type LayerKey, type Tone,
 } from '@/lib/fna';
 import { FnaAllocationCalculator, StepBox } from './fna-allocation';
-import { ROW_COLOUR, RowButton, SectionLabel, Staircase, ToneBadge, useFnaFigures } from './fna-parts';
+import { inSentence, ROW_COLOUR, RowButton, SectionLabel, Staircase, ToneBadge, useFnaFigures } from './fna-parts';
 import { BreakdownSheet, FindingSheet, StepSheet, type FindingKey, type StepKind } from './fna-sheets';
 import { InfoTip } from './info-tip';
 
@@ -82,7 +82,7 @@ export function FnaResult({
     },
     {
       key: 'goals', n: '3', name: t.tangga.goals, tone: a.goals.tone, ok: a.goals.done, why: 'finding.goals',
-      sub: a.goals.goals.length === 0 ? t.findings.sub.noGoals : t.findings.sub.goals({ amount: f.rp(a.goals.ableJt) }),
+      sub: a.goals.goals.length === 0 ? t.findings.sub.noGoals : t.findings.sub.goals({ amount: f.rp(a.goals.monthlyJt) }),
       gap: a.goals.goals.length === 0 ? t.findings.gap.dash : a.goals.done ? t.findings.gap.fits : t.findings.gap.shortMonthly({ amount: f.rp(a.goals.gapJt) }),
     },
     rv ? {
@@ -92,8 +92,8 @@ export function FnaResult({
       gap: rv.covered ? t.findings.gap.pensionCovered : t.findings.gap.lastsTo({ age: rv.lastsToAge ?? c.age }),
     } : {
       key: 'pension' as const, n: '4', name: t.tangga.pension, tone: pe.tone, ok: pe.done, why: 'finding.pension',
-      sub: t.findings.sub.pension({ amount: f.rpM(pe.hasJt) }),
-      gap: pe.done ? t.findings.gap.enough : t.findings.gap.shortPension({ amount: f.rpM(pe.gapJt) }),
+      sub: t.findings.sub.pension({ amount: f.rp(pe.hasJt) }),
+      gap: pe.done ? t.findings.gap.enough : t.findings.gap.shortPension({ amount: f.rp(pe.gapJt) }),
     },
     {
       key: 'legacy', n: '5', name: t.tangga.legacy, tone: a.legacy.tone, ok: a.legacy.prepared, why: '',
@@ -104,7 +104,7 @@ export function FnaResult({
 
   // ---- Sudah baik.
   const good = a.good.map((g) => (g === 'assets'
-    ? t.good.assets({ names: listOf(a.assets.items.map((x) => t.assetTypes[x.type].toLowerCase()), language) })
+    ? t.good.assets({ names: listOf(a.assets.items.map((x) => inSentence(t.assetTypes[x.type])), language) })
     : t.good[g]));
 
   // ---- Alur uang.
@@ -333,7 +333,7 @@ export function FnaResult({
                   <RowButton label={`${t.next.open({ name: title })} — ${line}`} onClick={() => setStep(s.kind)} data={{ 'data-fna-step-row': s.kind }} className="min-h-[60px] py-3">
                     <span className="flex w-full items-center gap-3">
                       <span aria-hidden="true" className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-base font-extrabold',
-                        s.tangga === 0 ? 'bg-pill-red text-pill-red-ink' : 'bg-primary-50 text-primary-ink')}>{s.tangga}</span>
+                        s.tangga === 0 ? 'bg-pill-red text-pill-red-ink' : 'bg-primary-50 text-primary-ink')}>{i + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-row font-bold">{title}</span>
                         <span className="block text-base text-muted">{line}<InfoTip text={tip} name={title} /></span>

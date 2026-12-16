@@ -39,7 +39,7 @@ export const ASSET_ICON: Record<AssetType, LineIconName> = {
  * Rp 1,4 M?"* above the server's threshold.
  */
 export function FnaQuestions({
-  answers, onChange, analysis, patokan, limits, readOnly, onClientAnswered,
+  answers, onChange, analysis, patokan, limits, readOnly, focusLiving = false, onClientAnswered,
 }: {
   answers: FnaAnswers;
   onChange: (next: FnaAnswers) => void;
@@ -52,6 +52,8 @@ export function FnaQuestions({
    */
   limits: FnaLimits;
   readOnly: boolean;
+  /** Opened at `?step=hasil` with *Pengeluaran hidup* missing (UI-288): its box takes the focus. */
+  focusLiving?: boolean;
   /**
    * ***Tentang klien › Simpan*** (P19.42-T4 AC-3; OD-618): the age (or the date of birth it came from), the gender and
    * *Merokok* answered — the caller keeps them on the lead, so Proposal ② starts from them.
@@ -66,6 +68,10 @@ export function FnaQuestions({
   const [assetsOpen, setAssetsOpen] = useState(false);
   const set = (patch: Partial<FnaAnswers>) => onChange({ ...answers, ...patch });
   const guard = limits.confirmAboveJt;
+  // UI-288: sent back from Hasil without the living costs — the box is where the agent types next.
+  useEffect(() => {
+    if (focusLiving) document.getElementById(`${ids}-living`)?.focus();
+  }, [focusLiving, ids]);
   const c = answers.client;
   const cf = analysis?.cashflow ?? null;
   const em = analysis?.emergency ?? null;
@@ -98,6 +104,10 @@ export function FnaQuestions({
         <QuestionRow label={t.q0.living} sub={cf ? t.q0.pctOf({ pct: cf.livingPct }) : undefined} labelFor={`${ids}-living`}
           control={<JtBox id={`${ids}-living`} label={t.q0.living} value={minorToJt(answers.cashflow.livingMinor)} readOnly={readOnly} confirmAbove={guard}
             onChange={(v) => set({ cashflow: { ...answers.cashflow, livingMinor: jtToMinor(v ?? 0) } })} />} />
+        {/* UI-288: required and above 0 — Dana darurat and Pensiun are worked out from it. */}
+        {answers.cashflow.livingMinor <= 0 && !readOnly && (
+          <p role="status" data-fna-need-living="" className="-mt-1 pb-2 text-right text-sm font-semibold text-alert">{t.needLiving}</p>
+        )}
         {/* P0-10 point 1: *− Cicilan* the worked-out total, then one row per type. */}
         <div className="flex min-h-[52px] items-center gap-2.5 border-t border-divider py-2" data-fna-installments="">
           <span className="min-w-0 flex-1">
@@ -425,7 +435,7 @@ function GoalSheet({
         <QuestionRow label={t.goal.have} labelFor={`${ids}-have`}
           control={<JtBox id={`${ids}-have`} label={t.goal.have} value={minorToJt(draft.savedMinor)} confirmAbove={confirmAbove} onChange={(v) => setDraft({ ...draft, savedMinor: jtToMinor(v ?? 0) })} />} />
         <QuestionRow label={t.goal.kpr}
-          control={<YesNo label={t.goal.kpr} value={loan !== null} onChange={(on) => setDraft({ ...draft, loan: on ? newLoan : null })} />} />
+          control={<YesNo label={t.goal.kpr} words={{ no: t.goal.kprNo, yes: t.goal.kprYes }} value={loan !== null} onChange={(on) => setDraft({ ...draft, loan: on ? newLoan : null })} />} />
         {loan && (
           <div data-fna-goal-loan="">
             <QuestionRow label={t.goal.loan} labelFor={`${ids}-loan`}

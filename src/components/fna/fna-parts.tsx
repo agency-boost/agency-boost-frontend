@@ -19,11 +19,13 @@ import { jtNumber, jtOrM, readJt, TANGGA, type Tone } from '@/lib/fna';
 export function useFnaFigures() {
   const language = useFigureLanguage();
   // A true minus (U+2212) before a negative figure, as the server's words write it: *−1 jt*, *−Rp 1 jt*.
-  const jt = (x: number) => (Math.round(x * 10) < 0 ? `−${jtNumber(-x, language)} jt` : `${jtNumber(x, language)} jt`);
-  const rp = (x: number) => (Math.round(x * 10) < 0 ? `−Rp ${jtNumber(-x, language)} jt` : `Rp ${jt(x)}`);
-  const rpM = (x: number) => { const v = jtOrM(x, language); return `Rp ${v.value} ${v.unit}`; };
+  // R7 (14 Dec): from 1.000 jt an amount is written in M with one decimal, on every screen as in the PDF.
+  const plain = (x: number) => { const v = jtOrM(x, language); return `${v.value} ${v.unit}`; };
+  const minus = (x: number) => Math.round(x * 10) < 0;
+  const jt = (x: number) => (minus(x) ? `−${plain(-x)}` : plain(x));
+  const rp = (x: number) => (minus(x) ? `−Rp ${plain(-x)}` : `Rp ${plain(x)}`);
   const num = (x: number) => jtNumber(x, language);
-  return { language, jt, rp, rpM, num };
+  return { language, jt, rp, num };
 }
 
 /**
@@ -115,7 +117,7 @@ export function JtBox({
   placeholder?: string;
 }) {
   const t = useMessages(fnaMessages);
-  const { language, rpM } = useFnaFigures();
+  const { language, rp } = useFnaFigures();
   const shown = (v: number | null) => (v === null ? '' : jtNumber(v, language));
   const [typed, setTyped] = useState(() => shown(value));
   const focused = useRef(false);
@@ -168,14 +170,17 @@ export function JtBox({
   return (
     <span className="flex shrink-0 flex-col items-end">
       {box}
-      {ask && <span role="status" data-jt-guard="" className="mt-0.5 whitespace-nowrap text-sm font-semibold text-pill-amber-ink">{t.guard.confirm({ amount: rpM(value) })}</span>}
+      {ask && <span role="status" data-jt-guard="" className="mt-0.5 whitespace-nowrap text-sm font-semibold text-pill-amber-ink">{t.guard.confirm({ amount: rp(value) })}</span>}
     </span>
   );
 }
 
-/** ***Belum / Sudah*** (128 × 44): a choice of two, the chosen navy. */
-export function YesNo({ value, onChange, label, readOnly = false }: { value: boolean; onChange: (v: boolean) => void; label: string; readOnly?: boolean }) {
-  const t = useMessages(fnaMessages).q2;
+/** ***Belum / Sudah*** (128 × 44) — or *Tidak / Ya* by `words`: a choice of two, the chosen navy. */
+export function YesNo({ value, onChange, label, words, readOnly = false }: {
+  value: boolean; onChange: (v: boolean) => void; label: string; words?: { no: string; yes: string }; readOnly?: boolean;
+}) {
+  const own = useMessages(fnaMessages).q2;
+  const t = words ?? own;
   return (
     <span role="group" aria-label={label} className="flex w-32 shrink-0 rounded-row bg-hover-row p-0.5">
       {[false, true].map((v) => (
@@ -311,3 +316,7 @@ export const ROW_COLOUR: Record<'living' | 'installment' | 'emergency' | 'protec
   living: 'bg-secondary', installment: 'bg-signal-grey', emergency: 'bg-signal-amber', protection: 'bg-primary', goals: 'bg-success',
   pension: 'bg-teal', legacy: 'bg-lavender', rest: 'bg-hover-row',
 };
+
+/** A kind inside a sentence: lower case, an abbreviation kept (*SBN / obligasi*; UI-283). */
+export const inSentence = (name: string): string =>
+  name.split(' ').map((w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase())).join(' ');

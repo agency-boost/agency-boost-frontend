@@ -171,7 +171,7 @@ export function FindingSheet({ open, which, analysis, answers, patokan, why, onC
                   <>
                     <p className="ml-9 mt-1 flex items-center text-md"><span className="mr-1 text-muted">{s.protection.target}</span>
                       <b className="text-navy">{l.key === 'health' ? s.protection.healthTarget : l.key === 'income'
-                        ? s.protection.incomeTarget({ from: f.rp(l.coverJt ?? 0), to: f.jt(l.coverMaxJt ?? 0) }) : `±${f.rpM(l.coverJt ?? 0)}`}</b>
+                        ? s.protection.incomeTarget({ from: f.rp(l.coverJt ?? 0), to: f.jt(l.coverMaxJt ?? 0) }) : `±${f.rp(l.coverJt ?? 0)}`}</b>
                       {l.key !== 'health' && <InfoTip text={why[`cover.${l.key}`]} name={names(l.key)} />}
                     </p>
                     {l.key !== 'health' && (
@@ -238,11 +238,11 @@ export function FindingSheet({ open, which, analysis, answers, patokan, why, onC
             <R n="1" label={s.pension.livingNow} value={s.pension.perMonth({ amount: f.rp(pe.livingJt) })} />
             <R n="2" label={s.pension.need({ pct: patokan.pensionIncomePct })} value={s.pension.perMonth({ amount: f.rp(pe.needMonthlyJt) })} tip={why['pension.need']} tipName={s.pension.need({ pct: patokan.pensionIncomePct })} />
             <R n="3" label={s.pension.year} value={f.rp(pe.yearlyJt)} />
-            <R n="4" label={s.pension.fund({ n: patokan.pensionYears })} value={`±${f.rpM(pe.fundNeededJt)}`} tip={why['pension.fund']} tipName={s.pension.fund({ n: patokan.pensionYears })} />
-            <R n="5" label={s.pension.has} value={`− ${f.rpM(pe.hasJt)}`} tip={why['pension.has']} tipName={s.pension.has} last />
+            <R n="4" label={s.pension.fund({ n: patokan.pensionYears })} value={`±${f.rp(pe.fundNeededJt)}`} tip={why['pension.fund']} tipName={s.pension.fund({ n: patokan.pensionYears })} />
+            <R n="5" label={s.pension.has} value={`− ${f.rp(pe.hasJt)}`} tip={why['pension.has']} tipName={s.pension.has} last />
             <div className="flex items-center gap-2 border-t-[1.5px] border-ink py-2">
               <span aria-hidden="true" className="w-5 text-center font-extrabold">=</span>
-              <b className="flex-1 text-md">{s.pension.short}</b><b className="text-row text-alert">±{f.rpM(pe.gapJt)}</b>
+              <b className="flex-1 text-md">{s.pension.short}</b><b className="text-row text-alert">±{f.rp(pe.gapJt)}</b>
             </div>
             <R n="6" label={s.pension.time} value={s.pension.monthsValue({ n: pe.months })} />
             <R n="7" label={s.pension.flat({ n: pe.months })} value={s.pension.perMonth({ amount: `±${f.rp(pe.flatMonthlyJt)}` })} last />
@@ -469,9 +469,9 @@ export function StepSheet({ open, kind, analysis, answers, patokan, why, fill, o
                 <td className="py-2"><b className="mr-2 text-primary-ink">{LETTER[l.key]}</b><span className="font-semibold">{names(l.key).replace(/^[abc] /, '')}</span>
                   <span className="block pl-5 text-sm text-muted">{sub[l.key]}</span></td>
                 <td className="py-2 text-right font-bold text-navy">
-                  <span className="inline-flex items-center justify-end">{l.coverJt === null ? s.protection.healthSub : f.rpM(l.coverJt)}
+                  <span className="inline-flex items-center justify-end">{l.coverJt === null ? s.protection.healthSub : f.rp(l.coverJt)}
                     {l.coverJt !== null && <InfoTip text={why[`cover.${l.key}`]} name={`${names(l.key)} · ${s.protection.headCover}`} />}</span>
-                  {l.cappedFromJt !== null && <span className="block text-sm font-normal text-muted">{s.protection.capped({ amount: f.rpM(l.coverJt ?? 0) })}</span>}
+                  {l.cappedFromJt !== null && <span className="block text-sm font-normal text-muted">{s.protection.capped({ amount: f.rp(l.coverJt ?? 0) })}</span>}
                 </td>
                 <td className="py-2 text-right font-bold text-navy">
                   {l.premiumJt === null
@@ -521,7 +521,7 @@ export function StepSheet({ open, kind, analysis, answers, patokan, why, fill, o
     const options: [string, string, string, string][] = [
       ...(later ? [[s.pension.laterOption({ age: later.retireAge }), s.pension.perMonth({ amount: `±${f.rp(later.monthlyJt)}` }), s.pension.laterPlus({ n: later.retireAge - pe.retireAge }), s.pension.laterMinus] as [string, string, string, string]] : []),
       ...(leaner ? [[s.pension.leanerOption({ amount: f.rp(leaner.livingJt) }), s.pension.perMonth({ amount: `±${f.rp(leaner.monthlyJt)}` }), s.pension.leanerPlus, s.pension.leanerMinus] as [string, string, string, string]] : []),
-      ...(useAssets ? [[s.pension.assetsOption({ amount: f.rpM(useAssets.assetsJt) }), s.pension.perMonth({ amount: `±${f.rp(useAssets.monthlyJt)}` }), s.pension.assetsPlus, s.pension.assetsMinus] as [string, string, string, string]] : []),
+      ...(useAssets ? [[s.pension.assetsOption({ amount: f.rp(useAssets.assetsJt) }), s.pension.perMonth({ amount: `±${f.rp(useAssets.monthlyJt)}` }), s.pension.assetsPlus, s.pension.assetsMinus] as [string, string, string, string]] : []),
       [s.pension.moreOption, s.pension.perMonth({ amount: `+${f.rp(pe.monthlyJt)}` }), s.pension.morePlus, s.pension.moreMinus],
     ];
     body = (
