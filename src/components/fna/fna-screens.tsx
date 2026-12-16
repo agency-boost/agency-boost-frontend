@@ -275,13 +275,10 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
             * minus (`tone="alert"`).
             */}
           <FlowActionBar
-            status={calcReady && calc?.analysis ? t.bar.spare({ amount: jtWords(calc.analysis.cashflow.spareJt) }) : undefined}
-            sub={(
-              <>
-                {calcReady && calc?.analysis && <span className="block">{t.bar.perMonth}</span>}
-                {dirty && <SavedLine savedAt={savedAt} failed={failed} icon={false} className="block truncate leading-tight" />}
-              </>
-            )}
+            status={calcReady && calc?.analysis ? (
+              <>{t.bar.spare({ amount: jtWords(calc.analysis.cashflow.spareJt) })} <span className="font-semibold text-muted">{t.bar.perMonth}</span></>
+            ) : undefined}
+            sub={dirty ? <SavedLine savedAt={savedAt} failed={failed} icon={false} className="block truncate" /> : undefined}
             className="lg:mt-4"
             tone={calcReady && calc?.analysis && calc.analysis.cashflow.spareJt < 0 ? 'alert' : 'default'}
             data-fna-bar="pertanyaan">

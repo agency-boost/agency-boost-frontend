@@ -140,7 +140,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       show(BUDI_CASE, 'pertanyaan');
       await questions();
       const status = document.querySelector('[data-fna-bar="pertanyaan"] [data-flow-bar-status] strong')!;
-      expect(status.textContent).toMatch(/^Bisa disisihkan [−-]1 jt$/);
+      expect(status.textContent).toMatch(/^Bisa disisihkan [−-]1 jt per bulan$/);
       expect(status).toHaveClass('text-alert');
       expect(document.querySelector('[data-fna-spare="bad"]')).toHaveTextContent(/[−-]1 jt/);
     });

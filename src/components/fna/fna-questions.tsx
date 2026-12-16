@@ -19,6 +19,9 @@ import { AddButton, Inset, JtBox, NumberStepper, Over, Progress, QuestionCard, Q
 import { useFnaCalculation } from './use-fna-calculation';
 
 /** The goal grid's icons, in its order (R8 *Update 27 Nov (3)*: the 4×2 grid). */
+/** The goals bought on credit: a house (*Pakai KPR?*) or a vehicle (*Pakai kredit?*); no other goal asks it (owner, 16 Dec). */
+const FINANCED: readonly GoalType[] = ['house', 'vehicle'];
+
 export const GOAL_ICON: Record<GoalType, LineIconName> = {
   education: 'ti-school', house: 'ti-home', vehicle: 'ti-car', wedding: 'ti-heart', worship: 'ti-moon', holiday: 'ti-plane',
   business: 'ti-briefcase', other: 'ti-dots',
@@ -213,9 +216,18 @@ export function FnaQuestions({
               value={a.amountMinor === null ? null : minorToJt(a.amountMinor)}
               onChange={(v) => setAsset({ amountMinor: v === null ? null : jtToMinor(v) })} />
           );
+          const control = readOnly ? value : (
+            <span className="flex items-center gap-1">
+              {value}
+              <button type="button" aria-label={t.q3b.remove({ name })} onClick={() => set({ assets: answers.assets.filter((x) => x.type !== a.type) })}
+                className="-mr-2 flex h-11 w-9 items-center justify-center text-muted hover:text-alert">
+                <LineIcon name="trash" className="h-4 w-4" />
+              </button>
+            </span>
+          );
           return (
             <QuestionRow key={a.type} first={i === 0} label={name} labelFor={`${ids}-asset-${a.type}`}
-              sub={a.type === 'property' ? t.q3b.propertySub : undefined} control={value}>
+              sub={a.type === 'property' ? t.q3b.propertySub : undefined} control={control}>
               {/* P0-10 point 2: *Properti* takes its value and an optional *sisa utang*. */}
               {a.type === 'property' && (
                 <Inset className="flex items-center gap-2">
@@ -412,7 +424,7 @@ function GoalSheet({
         {GOAL_TYPES.map((type) => {
           const on = kindChosen && draft.type === type;
           return (
-            <button key={type} type="button" aria-pressed={on} onClick={() => { setDraft({ ...draft, type }); setKindChosen(true); }}
+            <button key={type} type="button" aria-pressed={on} onClick={() => { setDraft({ ...draft, type, loan: FINANCED.includes(type) ? draft.loan : null }); setKindChosen(true); }}
               className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-2', on ? 'bg-primary-50 text-primary-ink ring-2 ring-secondary' : 'bg-hover-row text-navy')}>
               <LineIcon name={GOAL_ICON[type]} className="h-[22px] w-[22px]" />
               <span className={cn('text-sm', on ? 'font-extrabold' : 'font-semibold text-ink')}>{t.goalTypes[type]}</span>
@@ -433,9 +445,11 @@ function GoalSheet({
           control={<NumberStepper label={t.goal.when} value={draft.years} min={1} max={limits.goalYearsMax} fewer={t.goal.fewer} more={t.goal.more} onChange={(years) => setDraft({ ...draft, years })} />} />
         <QuestionRow label={t.goal.have} labelFor={`${ids}-have`}
           control={<JtBox id={`${ids}-have`} label={t.goal.have} value={minorToJt(draft.savedMinor)} confirmAbove={confirmAbove} onChange={(v) => setDraft({ ...draft, savedMinor: jtToMinor(v ?? 0) })} />} />
-        <QuestionRow label={t.goal.kpr}
-          control={<YesNo label={t.goal.kpr} words={{ no: t.goal.kprNo, yes: t.goal.kprYes }} value={loan !== null} onChange={(on) => setDraft({ ...draft, loan: on ? newLoan : null })} />} />
-        {loan && (
+        {FINANCED.includes(draft.type) && (
+          <QuestionRow label={draft.type === 'house' ? t.goal.kpr : t.goal.credit}
+            control={<YesNo label={draft.type === 'house' ? t.goal.kpr : t.goal.credit} words={{ no: t.goal.kprNo, yes: t.goal.kprYes }} value={loan !== null} onChange={(on) => setDraft({ ...draft, loan: on ? newLoan : null })} />} />
+        )}
+        {loan && FINANCED.includes(draft.type) && (
           <div data-fna-goal-loan="">
             <QuestionRow label={t.goal.loan} labelFor={`${ids}-loan`}
               control={<JtBox id={`${ids}-loan`} label={t.goal.loan} value={minorToJt(loan.amountMinor)} confirmAbove={confirmAbove} onChange={(v) => setLoan({ amountMinor: jtToMinor(v ?? 0) })} />} />

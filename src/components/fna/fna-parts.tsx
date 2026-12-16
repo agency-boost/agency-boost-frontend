@@ -176,7 +176,7 @@ export function JtBox({
   const box = (
     <span
       className={cn(
-        'flex shrink-0 items-center justify-end gap-1 rounded-row border border-hairline bg-card px-2.5 focus-within:border-input-focus',
+        'flex shrink-0 items-center justify-end gap-1 rounded-row border border-hairline bg-card px-2.5 focus-within:border-secondary has-[input:focus-visible]:outline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-1 has-[input:focus-visible]:outline-secondary',
         size === 'compact' ? 'h-11 w-[88px]' : 'h-11 w-24',
         readOnly && 'bg-hover-row',
       )}
@@ -205,7 +205,7 @@ export function JtBox({
           else if (read !== null) onChange(decimals ? read : Math.round(read));
         }}
         className={cn(
-          'w-0 min-w-0 flex-1 bg-transparent text-center font-extrabold text-navy outline-none placeholder:text-sm placeholder:font-normal placeholder:text-muted',
+          'w-0 min-w-0 flex-1 bg-transparent text-center font-extrabold text-navy outline-none focus-visible:outline-none placeholder:text-sm placeholder:font-normal placeholder:text-muted',
           size === 'question' ? 'text-lg' : 'text-md',
         )}
       />
