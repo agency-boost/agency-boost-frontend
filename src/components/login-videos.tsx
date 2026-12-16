@@ -115,14 +115,14 @@ export function LoginVideoPanel() {
     <section
       aria-label={t.panel}
       data-login-video-panel=""
-      className="relative hidden flex-col items-center justify-center gap-5 overflow-hidden bg-secondary px-8 py-10 text-secondary-contrast lg:col-start-1 lg:row-start-1 lg:flex"
+      className="relative hidden flex-col items-center justify-center gap-5 overflow-hidden bg-secondary px-8 py-8 text-secondary-contrast lg:col-start-1 lg:row-start-1 lg:flex"
     >
       <span aria-hidden="true" className="pointer-events-none absolute -left-40 -top-52 h-[32.5rem] w-[32.5rem] rounded-full bg-secondary-hover/55" />
       <div className="relative text-center">
         <p className="text-sm font-semibold uppercase tracking-[0.08em] text-primary-on-secondary">{t.heading}</p>
         <p className="mt-1 text-xl font-bold">{current.name === 'team' ? t.team : t.data}</p>
       </div>
-      <div className="relative aspect-[9/16] h-[min(78vh,720px)] max-w-full overflow-hidden rounded-[20px] bg-ink shadow-modal">
+      <div className="relative aspect-[9/16] h-[min(calc(100dvh-13rem),34rem)] max-w-full overflow-hidden rounded-[20px] bg-ink shadow-modal">
         {playing ? (
           <video
             key={current.src}
