@@ -44,6 +44,9 @@ const FnaAllocationCalculator = dynamic(
 );
 
 
+/** ③'s bar below 640px: three buttons leave its words ~80px, cut to *Laporan …* — so the buttons alone, across the bar. */
+const BUTTONS_ONLY_ON_PHONE = 'max-sm:[&_[data-flow-bar-status]]:hidden max-sm:[&_[data-flow-bar-actions]]:flex-1 max-sm:[&_[data-floating-bar-pill]]:pl-1.5';
+
 /** The questions' cards while the lead and its analysis are read. */
 function QuestionsWait() {
   const t = useMessages(fnaMessages).states;
@@ -305,10 +308,10 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
             * P0-0 (2 Dec): *"Laporan siap / untuk NAME"* + round *PDF* and *Bagikan* icon buttons + *Simpan di lead* — the
             * compact bar in place of 19.39's floating action card, never full width.
             */}
-          <FlowActionBar role="group" aria-label={t.actions.label} data-fna-actions="" className="lg:mt-4" status={t.bar.ready} sub={t.bar.forName({ name: lead.name })}>
+          <FlowActionBar role="group" aria-label={t.actions.label} data-fna-actions="" className={cn('lg:mt-4', BUTTONS_ONLY_ON_PHONE)} status={t.bar.ready} sub={t.bar.forName({ name: lead.name })}>
             <FlowBarIconButton icon="ti-download" label={t.actions.pdf} disabled={!canDownload || working !== null} onClick={() => { void act('pdf'); }} />
             <FlowBarIconButton icon="ti-share" label={t.actions.share} disabled={!canDownload || working !== null} onClick={() => { void act('share'); }} />
-            <FlowBarButton disabled={!canSave || working !== null || old} onClick={() => { void act('save'); }}>
+            <FlowBarButton className="max-sm:flex-1" disabled={!canSave || working !== null || old} onClick={() => { void act('save'); }}>
               {working === 'save' ? t.actions.saving : t.actions.save}
             </FlowBarButton>
           </FlowActionBar>
