@@ -31,6 +31,14 @@ const KEPT: Record<string, { tokens: string[]; why: string }> = {
     tokens: ['bg-navy'],
     why: 'the ⓘ *Cara hitung* popover is navy with white words, and its arrow (P0-8; ADR-0304 §7; R7)',
   },
+  'components/fna/fna-flow.tsx': {
+    tokens: ['bg-navy'],
+    why: 'the category colour of *Penghasilan* in *Alur uang*, apart from *Pengeluaran hidup*’s secondary',
+  },
+  'components/fna/fna-strategy.tsx': {
+    tokens: ['bg-navy'],
+    why: 'the same category colour of *Penghasilan*, in *Strategi*',
+  },
   'components/ui/role-badge.tsx': {
     tokens: ['text-amber-deep', 'bg-navy/10', 'bg-navy-soft/[0.12]'],
     why: 'role cues: the AB is amber as a role, not as the brand (§7)',
