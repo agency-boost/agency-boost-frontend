@@ -22,6 +22,10 @@ export function FnaHero({ name, day, client: c, analysis: a, patokan, action }: 
   const figures = useFigureLanguage();
   const f = useFnaFigures();
   const cf = a.cashflow;
+  // `done` and `focus` name the tangga 1–5; the staircase shows them at their place in the lead's order (R11).
+  const order = a.ladder.order ?? TANGGA;
+  const done = order.map((key) => a.ladder.done[TANGGA.indexOf(key)]);
+  const focus = a.ladder.focus === null ? null : order.indexOf(TANGGA[a.ladder.focus - 1]) + 1;
   // The base strip (P0-4): never *Perlu dicek*.
   const strip = !cf.fix ? { kind: 'safe' as const }
     : cf.spareJt < 0 ? { kind: 'minus' as const, words: t.result.minus({ amount: f.rp(-cf.spareJt) }) }
@@ -35,15 +39,15 @@ export function FnaHero({ name, day, client: c, analysis: a, patokan, action }: 
       </div>
       <h2 className="mt-1.5 text-row font-bold uppercase text-ink">{name}</h2>
       <p className="text-md text-muted">{t.result.meta({ age: c.age, status: (c.married ? t.about.married : t.about.single).toLowerCase(), children: t.about.children({ n: c.children }) })}</p>
-      <p className="mt-3 flex items-baseline gap-2" data-fna-focus={cf.fix ? '0' : String(a.ladder.focus ?? '')}>
+      <p className="mt-3 flex items-baseline gap-2" data-fna-focus={cf.fix ? '0' : String(focus ?? '')}>
         {cf.fix ? (
           <><span className="text-md text-muted">{t.result.focusNow}</span><span className="text-2xl font-extrabold text-alert">{t.result.focusZero}</span></>
-        ) : a.ladder.focus === null ? <span className="text-2xl font-extrabold text-navy">{t.result.allDone}</span> : (
-          <><span className="text-2xl font-extrabold text-navy">{t.result.tangga({ n: a.ladder.focus })}</span><span className="text-md text-muted">{t.result.of5}</span></>
+        ) : focus === null ? <span className="text-2xl font-extrabold text-navy">{t.result.allDone}</span> : (
+          <><span className="text-2xl font-extrabold text-navy">{t.result.tangga({ n: focus })}</span><span className="text-md text-muted">{t.result.of5}</span></>
         )}
         {a.priorityChanged && <span data-fna-priority-changed="" className="self-center whitespace-nowrap rounded-pill border border-hairline bg-card px-2 py-0.5 text-sm font-bold text-muted">{t.priority.changed}</span>}
       </p>
-      <div className="mt-3"><Staircase done={a.ladder.done} focus={cf.fix ? null : a.ladder.focus} strip={strip} order={a.ladder.order ?? TANGGA} /></div>
+      <div className="mt-3"><Staircase done={done} focus={cf.fix ? null : focus} strip={strip} order={order} /></div>
     </header>
   );
 }

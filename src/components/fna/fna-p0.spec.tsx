@@ -394,8 +394,8 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       expect(total).toBeGreaterThan(5);
       expect(stepRows()).toHaveLength(5);
       expect(document.querySelector('[data-fna-priority-chip]')).toHaveTextContent('Prioritas 1');
-      expect(stepRow('health')).toHaveAttribute('aria-label', 'Proteksi kesehatan — PRUWell Medical · ± Rp 1,1 jt / bln · Rawat inap');
-      expect(stepRow('life')).toHaveAttribute('aria-label', 'Proteksi jiwa — PRUCinta · ± Rp 5,3 jt / bln · ± 16,2 M');
+      expect(stepRow('health')).toHaveAttribute('aria-label', 'Proteksi kesehatan — PRUWell Medical · ±1,1 jt/bln · Rawat inap');
+      expect(stepRow('life')).toHaveAttribute('aria-label', 'Proteksi jiwa — PRUCinta · ±5,3 jt/bln · ± 16,2 M');
       await userEvent.click(screen.getByRole('button', { name: `Lihat semua (${total})` }));
       expect(stepRows()).toHaveLength(total);
     });
@@ -421,6 +421,8 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       expect([...document.querySelectorAll('[data-fna-flow-row]')].map((r) => r.getAttribute('data-fna-flow-row'))).toEqual(['income', 'living', 'installment', ...order.slice(1), 'left']);
       expect(kinds()[0]).toBe('goal');
       expect(document.querySelector('[data-fna-bands]')).toBeNull();
+      // Tujuan done at place 2, Proteksi the focus at place 3: `done` and `focus` name the tangga, not the place.
+      expect(document.querySelector('[data-fna-focus]')).toHaveTextContent('Tangga 3dari 5');
       await userEvent.click(findingRow('protection'));
       expect(await screen.findByRole('dialog', { name: '3 · Proteksi' })).toBeInTheDocument();
     });

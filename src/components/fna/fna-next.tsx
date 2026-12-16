@@ -43,7 +43,7 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
       case 'extra': return [w.extra, moveTo(), f.jt(em.extraJt)];
       case 'health': case 'income': case 'life': {
         const l = a.protection.layers.find((x) => x.key === r.kind)!;
-        return [w.layer[r.kind], l.premiumJt === null ? w.noProduct({ company: companyName ?? '' }) : w.product({ name: l.rate?.productName ?? '', amount: f.rp(l.premiumJt) }),
+        return [w.layer[r.kind], l.premiumJt === null ? w.noProduct({ company: companyName ?? '' }) : w.product({ name: l.rate?.productName ?? '', amount: f.jt(l.premiumJt) }),
           r.kind === 'health' ? t.calc.inpatientShort : `${r.kind === 'life' ? '± ' : ''}${f.jt(l.coverJt ?? 0)}`];
       }
       case 'goal': {
@@ -63,7 +63,7 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
     <span aria-hidden="true" className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-md', GROUP[kind])}><LineIcon name={name} className="h-4 w-4" /></span>
   );
   const text = (title: string, line: string) => (
-    <span className="min-w-0 flex-1"><span className="block truncate text-md font-bold text-ink">{title}</span><span className="block truncate text-sm text-muted">{line}</span></span>
+    <span className="min-w-0 flex-1"><span className="block truncate text-md font-bold text-ink">{title}</span><span className="block text-sm leading-tight text-muted">{line}</span></span>
   );
 
   if (rows.length === 0) {
