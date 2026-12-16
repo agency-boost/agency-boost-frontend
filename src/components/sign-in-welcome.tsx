@@ -9,7 +9,8 @@ import { cn } from '@/lib/cn';
  * centred from 768px. `relative` and clipped, for the soft shapes behind it.
  */
 export const SIGN_IN_PAGE = 'relative mx-auto flex min-h-screen w-full max-w-md flex-col justify-center overflow-hidden px-5 py-10 '
-  + 'max-md:justify-start max-md:pt-6 max-lg:static max-lg:overflow-visible lg:col-start-2 lg:row-start-1';
+  + 'max-md:justify-start max-md:pt-6 max-lg:static max-lg:overflow-visible lg:col-start-2 lg:row-start-1 '
+  + 'lg:max-w-none lg:items-center lg:py-8 lg:[&>*]:w-full lg:[&>*]:max-w-md';
 
 /**
  * **The page round the column** (feat-login-video; the prototype approved 15 Dec 2026): one column below 1024px, where
@@ -44,8 +45,8 @@ export function SignInWelcome() {
       <span className="pointer-events-none absolute -right-28 top-40 h-72 w-72 rounded-full bg-hairline/60 md:max-lg:-right-44 md:max-lg:top-64 md:max-lg:h-[520px] md:max-lg:w-[520px] md:max-lg:bg-card/70" />
       {/* The tablet's third: a peach disc low on the left, so the long page's lower half is not bare. */}
       <span data-sign-in-disc="low" className="pointer-events-none absolute -bottom-40 -left-52 hidden h-[480px] w-[480px] rounded-full bg-primary/[0.09] md:max-lg:block" />
-      <div className="relative mx-auto mb-4 h-[11.5rem] w-[15rem] md:h-[13.5rem] md:w-[17rem]">
-        <Boost pose="pointing" size={200} priority className="absolute left-1/2 top-0 h-auto -translate-x-1/2 max-md:w-[168px]" />
+      <div className="relative mx-auto mb-4 h-[11.5rem] w-[15rem] md:h-[13.5rem] md:w-[17rem] lg:[@media(max-height:820px)]:h-[11.5rem] lg:[@media(max-height:820px)]:w-[15rem]">
+        <Boost pose="pointing" size={200} priority className="absolute left-1/2 top-0 h-auto -translate-x-1/2 max-md:w-[168px] lg:[@media(max-height:820px)]:w-[168px]" />
         {CARDS.map((card) => (
           <span
             key={card.icon}
