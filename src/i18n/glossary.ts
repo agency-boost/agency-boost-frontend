@@ -337,7 +337,7 @@ export const KEPT_ENGLISH = {
     'Response rate',
     // P19.39 (ADR-0298; R8 *Update 27 Nov (2)*; *Tangga*): the ladder's three layers, written in English
     // inside the Indonesian UI as the owner's stop motion and PDF do — *Foundation · Growth · Freedom*.
-    'Foundation', 'Growth', 'Freedom',
+    'Foundation', 'Growth', 'Freedom', 'Growth & Freedom',
   ],
   /**
    * For approval (§B.10, P18.10-T4, public and account): *Your account*'s *Pronoun* options — English pronouns, which only

@@ -377,3 +377,15 @@ export function readJt(typed: string, language: Language): number | null {
   const n = Number(cleaned);
   return Number.isFinite(n) && n >= 0 ? n : null;
 }
+
+/** The stored result over today's, section by section: an old one lacks what the sections gained since, never its numbers. */
+export function oldAnalysis(report: FnaSaved): FnaAnalysis | null {
+  const stored = report.stored?.result as Partial<FnaAnalysis> | null | undefined;
+  if (!report.before || !stored || !report.analysis) return null;
+  const now = report.analysis;
+  return {
+    ...now, priorityChanged: false, move: stored.move ?? null,
+    ladder: { ...now.ladder, ...stored.ladder }, cashflow: { ...now.cashflow, ...stored.cashflow }, emergency: { ...now.emergency, ...stored.emergency },
+    protection: { ...now.protection, ...stored.protection }, goals: { ...now.goals, ...stored.goals }, pension: { ...now.pension, ...stored.pension }, legacy: { ...now.legacy, ...stored.legacy },
+  };
+}

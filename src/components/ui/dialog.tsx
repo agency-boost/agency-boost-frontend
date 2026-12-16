@@ -37,6 +37,7 @@ export function Dialog({
   open,
   message,
   detail,
+  note,
   confirmLabel,
   cancelLabel,
   tone = 'primary',
@@ -47,6 +48,8 @@ export function Dialog({
   message: string;
   /** A grey line under the question — what it is about (P19.8-T3; MOB UI-169). Given, the question reads bold. */
   detail?: string;
+  /** A short green line under `detail` — *Tersimpan otomatis · 14 Des, 15.42* (the analysis' UI-296): words, never a control. */
+  note?: string;
   /** Says what will happen — *Delete lead*, *Discard counts* — never *OK*. */
   confirmLabel: string;
   /** *Cancel* in the reader's language where a caller names nothing else (P18.10-T4). */
@@ -129,6 +132,7 @@ export function Dialog({
           <div className="mb-4 min-h-0 overflow-y-auto overscroll-contain">
             <p id={messageId} className="text-lg font-bold leading-snug text-navy">{message}</p>
             <p id={detailId} className="mt-1.5 break-words text-sm text-muted">{detail}</p>
+            {note && <p className="mt-2 text-sm font-bold text-success">✓ {note}</p>}
           </div>
         )}
         <div className={cn('flex shrink-0 gap-2.5', !filled && 'justify-end')}>

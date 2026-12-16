@@ -6,7 +6,7 @@ import { LineIcon, type LineIconName } from '@/components/ui/line-icon';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
-import { jtNumber, jtOrM, readJt, TANGGA, type Tone } from '@/lib/fna';
+import { jtNumber, jtOrM, readJt, TANGGA, type Tangga, type Tone } from '@/lib/fna';
 
 /**
  * **The Financial Needs Analysis' shared parts** (P19.39; ADR-0298; R8 *Update 27 Nov (4)*: *"every question card uses
@@ -243,9 +243,12 @@ export function ToneBadge({ n, tone }: { n: string; tone: Tone }) {
  * **The staircase** (R8 *Staircase*, UI-263, UI-268): the three layers as soft caps above — Foundation (navy tint) ·
  * Growth (orange tint) · Freedom (green tint) — five steps rising, done navy with ✓, the focus orange with *di sini*,
  * the rest dashed; under them the base strip *0 · Alur uang* with only its status.
+ *
+ * *Since 14 Dec (R11, UI-289):* the steps stand in the lead's `order`; the caps follow it — the three by default, *Growth &
+ * Freedom* as one when only Tujuan and Pensiun changed places, none when Proteksi is not first.
  */
-export function Staircase({ done, focus, strip }: {
-  done: boolean[]; focus: number | null;
+export function Staircase({ done, focus, strip, order = TANGGA }: {
+  done: boolean[]; focus: number | null; order?: readonly Tangga[];
   /**
    * **The base strip** (P0-4): green *✓ Aman*; red *Minus Rp x jt / bln* below zero (or *Sisa Rp 0 / bln* at zero); amber
    * *Cicilan x% — maks 30%* when only the cicilan is too high — never *Perlu dicek*.
@@ -254,17 +257,19 @@ export function Staircase({ done, focus, strip }: {
 }) {
   const t = useMessages(fnaMessages);
   const heights = ['h-[54px]', 'h-[74px]', 'h-[94px]', 'h-[114px]', 'h-[134px]'];
+  const merged = order[2] !== 'goals';
   const safe = strip.kind === 'safe';
   const red = strip.kind === 'minus' || strip.kind === 'zero';
   return (
     <figure aria-label={t.result.ladderLabel} className="m-0">
-      <div aria-hidden="true" className="flex gap-1.5">
+      {order[1] === 'protection' && <div aria-hidden="true" data-fna-bands={merged ? '2' : '3'} className="flex gap-1.5">
         <span className="flex-[2] rounded-pill bg-secondary-50 py-1 text-center text-sm font-extrabold uppercase tracking-wide text-navy">{t.result.layers.foundation}</span>
+        {merged ? <span className="flex-[3] rounded-pill bg-pill-green py-1 text-center text-sm font-extrabold uppercase tracking-wide text-pill-green-ink">{t.result.layers.both}</span> : <>
         <span className="flex-1 rounded-pill bg-primary-100 py-1 text-center text-sm font-extrabold uppercase tracking-wide text-primary-ink">{t.result.layers.growth}</span>
-        <span className="flex-[2] rounded-pill bg-pill-green py-1 text-center text-sm font-extrabold uppercase tracking-wide text-pill-green-ink">{t.result.layers.freedom}</span>
-      </div>
+        <span className="flex-[2] rounded-pill bg-pill-green py-1 text-center text-sm font-extrabold uppercase tracking-wide text-pill-green-ink">{t.result.layers.freedom}</span></>}
+      </div>}
       <ol className="mt-2 flex h-[150px] items-end gap-1.5">
-        {TANGGA.map((key, k) => {
+        {order.map((key, k) => {
           const isDone = done[k];
           const here = focus === k + 1;
           return (

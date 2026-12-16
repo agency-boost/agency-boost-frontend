@@ -6,7 +6,6 @@ import { FNA_PERMISSIONS, KARTIKA_ANSWERS, KARTIKA_CALC } from '@test/fna-fixtur
 import { FlowActionBar, FlowBarButton } from '@/components/flow/flow-action-bar';
 import { DEFAULT_PLAN } from '@/lib/fna';
 import { FnaResult } from './fna-result';
-import { StepSheet } from './fna-sheets';
 import { placeTip, TIP } from './info-tip';
 
 vi.mock('next/navigation', () => ({
@@ -19,19 +18,6 @@ vi.mock('next/navigation', () => ({
 const ME = makeMe({ permissions: FNA_PERMISSIONS });
 const a = KARTIKA_CALC.analysis!;
 
-/** **Lihat pilihan · Proteksi** as the agent opens it at 375px: the sheet over the page, its table of b and c with an ⓘ on each santunan and premium. */
-function proteksiSheet(): string {
-  atWidth(375);
-  const sheet = createElement(StepSheet, {
-    open: true, kind: 'protection', analysis: a, answers: KARTIKA_ANSWERS, patokan: KARTIKA_CALC.patokan, why: KARTIKA_CALC.why,
-    fill: 12, onFill: () => undefined, onMove: () => undefined, readOnly: false, onClose: () => undefined,
-  } as ComponentProps<typeof StepSheet>);
-  const rendered = renderInIndonesian(sheet, { me: ME });
-  const html = document.body.innerHTML;
-  rendered.unmount();
-  return html;
-}
-
 /** **③ Hasil** with its compact bar: the result long enough to put a row's ⓘ just above the bar. */
 function hasil(): string {
   atWidth(375);
@@ -39,8 +25,8 @@ function hasil(): string {
     createElement(FlowBarButton, null, 'Simpan di lead'));
   const page = createElement('div', { className: 'px-4 pb-28' },
     createElement(FnaResult, {
-      name: 'IBU KARTIKA DEWANTI', day: '2026-12-02', analysis: a, patokan: KARTIKA_CALC.patokan, why: KARTIKA_CALC.why,
-      limits: KARTIKA_CALC.limits, answers: KARTIKA_ANSWERS, plan: DEFAULT_PLAN, onPlan: () => undefined, readOnly: false,
+      leadId: 'l-kartika', name: 'IBU KARTIKA DEWANTI', conclusion: KARTIKA_CALC.conclusion, companyName: KARTIKA_CALC.companyName, day: '2026-12-02', analysis: a, patokan: KARTIKA_CALC.patokan, why: KARTIKA_CALC.why,
+      limits: KARTIKA_CALC.limits, answers: KARTIKA_ANSWERS, plan: DEFAULT_PLAN, onChange: () => undefined, onCalculator: () => undefined, readOnly: false,
     } as ComponentProps<typeof FnaResult>),
     bar);
   const rendered = renderInIndonesian(page, { me: ME });
@@ -53,8 +39,8 @@ const SIZES = JSON.stringify({ maxWidth: TIP.MAX_WIDTH, edge: TIP.EDGE, gap: TIP
 /** The screen's own placing function, run in the page as it runs on the phone. */
 const PLACE = `const placeTip = ${placeTip.toString()};`;
 
-/** Every row, cell and table of the sheet — their boxes, rounded to a tenth of a pixel. */
-const BOXES = `(() => [...document.querySelectorAll('[data-fna-protection-table], [data-fna-protection-table] tr, [data-fna-protection-table] td, [data-fna-basis], [role="dialog"]')]
+/** Every row of *Alur uang* and *Temuan* — their boxes, rounded to a tenth of a pixel. */
+const BOXES = `(() => [...document.querySelectorAll('[data-fna-flow-row], [data-fna-flow-row] span, [data-fna-finding-row], [data-fna-next-row]')]
   .map((el) => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((n) => Math.round(n * 10) / 10).join(','); }))()`;
 
 /** Open one ⓘ's popover in the top layer, place it, and say where it is against its ⓘ, the screen and the bar. */
@@ -88,8 +74,8 @@ interface Opened {
 /**
  * **P19.44-T5 AC-2 — the ⓘ *Cara hitung* popover in a real browser** (P0-8 (2 Dec), *Look and behaviour*: *"It floats in
  * its own top layer, positioned from the ⓘ. It never goes into the page flow, so it must not push, wrap or resize any row,
- * grid cell, table, card, sheet or modal"* — the 2 Dec fix: the first version broke the Proteksi sheet). The sheet and the
- * result as React draws them, laid out by Chrome with the app's stylesheet at 375 × 812; the popover opened by the Popover
+ * grid cell, table, card, sheet or modal"* — the 2 Dec fix: the first version broke the Proteksi sheet). *Since 14 Dec (R15)* no sheet has an ⓘ: the rows are
+ * *Alur uang*'s and Temuan's. The result as React draws it, laid out by Chrome with the app's stylesheet at 375 × 812; the popover opened by the Popover
  * API and placed by the screen's own `placeTip`.
  */
 describe.skipIf(!CHROME)('P19.44-T5 AC-2 the ⓘ popover, in a real browser', () => {
@@ -97,17 +83,16 @@ describe.skipIf(!CHROME)('P19.44-T5 AC-2 the ⓘ popover, in a real browser', ()
   beforeAll(async () => { browser = await startBrowser(); }, process.env.CI ? 120_000 : 30_000);
   afterAll(async () => { await browser?.stop(); });
 
-  it('P19.44-T5 AC-2 opening each ⓘ of the Proteksi sheet changes no row, cell, table or the sheet itself; the popover is in the top layer, 8px inside the screen', async () => {
-    await browser.show(await pageFor(proteksiSheet()), 375, 812);
+  it('P19.44-T5 AC-2 opening each ⓘ of the result changes no row; the popover is in the top layer, 8px inside the screen', async () => {
+    await browser.show(await pageFor(hasil()), 375, 812);
     const before = await browser.tab.evaluate<string[]>(BOXES);
     expect(before.length).toBeGreaterThan(5);
-    const count = await browser.tab.evaluate<number>(`document.querySelectorAll('[role="dialog"] [data-info-tip]').length`);
-    // The Butuh line's, then b and c: santunan and premium each.
+    const count = await browser.tab.evaluate<number>(`document.querySelectorAll('[data-fna-flow-row] [data-info-tip]').length`);
     expect(count).toBeGreaterThanOrEqual(5);
     for (let i = 0; i < count; i += 1) {
-      const o = await browser.tab.evaluate<Opened>(OPEN('[role="dialog"]', i));
+      const o = await browser.tab.evaluate<Opened>(OPEN('[data-fna-flow-row]', i));
       expect(o.open).toBe(true);
-      // On top of the sheet and everything else: what is under the popover is the popover.
+      // On top of everything else: what is under the popover is the popover.
       expect(o.top).toBe(true);
       expect(o.tip.width).toBeLessThanOrEqual(TIP.MAX_WIDTH + 0.5);
       expect(o.tip.left).toBeGreaterThanOrEqual(TIP.EDGE - 0.5);
@@ -121,9 +106,9 @@ describe.skipIf(!CHROME)('P19.44-T5 AC-2 the ⓘ popover, in a real browser', ()
   });
 
   it('P19.44-T5 AC-1 the ⓘ is a 16px circle with a 44px tap area', async () => {
-    await browser.show(await pageFor(proteksiSheet()), 375, 812);
+    await browser.show(await pageFor(hasil()), 375, 812);
     const m = await browser.tab.evaluate<{ circle: number[]; area: number[] }>(`(() => {
-      const b = document.querySelector('[role="dialog"] [data-info-tip]');
+      const b = document.querySelector('[data-fna-flow-row] [data-info-tip]');
       const r = b.getBoundingClientRect();
       const area = b.lastElementChild.getBoundingClientRect();
       return { circle: [r.width, r.height], area: [area.width, area.height] };
@@ -134,10 +119,10 @@ describe.skipIf(!CHROME)('P19.44-T5 AC-2 the ⓘ popover, in a real browser', ()
 
   it('P19.44-T5 AC-2 near the bottom it flips above, clear of the compact bar; near the top it opens below', async () => {
     await browser.show(await pageFor(hasil()), 375, 812);
-    // A Langkah row's ⓘ brought to just above the bar, then a Temuan row's at the top of the screen.
+    // Pensiun's ⓘ brought to just above the bar, then a Temuan row's at the top of the screen.
     const last = await browser.tab.evaluate<number>(`(() => {
-      const all = document.querySelectorAll('[data-fna-step-row]');
-      const row = all[all.length - 1].parentElement;
+      const all = document.querySelectorAll('[data-fna-finding-row]');
+      const row = all[all.length - 2].parentElement;
       const bar = document.querySelector('[data-flow-bar] [data-floating-bar-pill]').getBoundingClientRect();
       window.scrollTo(0, row.getBoundingClientRect().top + window.scrollY - (bar.top - row.getBoundingClientRect().height - 4));
       return [...document.querySelectorAll('[data-info-tip]')].indexOf(row.querySelector('[data-info-tip]'));
@@ -155,13 +140,13 @@ describe.skipIf(!CHROME)('P19.44-T5 AC-2 the ⓘ popover, in a real browser', ()
     const high = await browser.tab.evaluate<Opened>(OPEN('body', first));
     expect(high.side).toBe('below');
     expect(high.tip.top).toBeGreaterThanOrEqual(high.trigger.bottom);
-    expect(high.text).toContain('Penghasilan Rp 15 jt − hidup Rp 10 jt − cicilan Rp 3 jt = Rp 2 jt (13%).');
+    expect(high.text).toContain('15 − 10 − 3 = 2 jt');
   });
 
   it('P19.44-T5 AC-2 one open at a time: opening a second ⓘ closes the first (popover="auto")', async () => {
-    await browser.show(await pageFor(proteksiSheet()), 375, 812);
+    await browser.show(await pageFor(hasil()), 375, 812);
     const both = await browser.tab.evaluate<boolean[]>(`(() => {
-      const triggers = document.querySelectorAll('[role="dialog"] [data-info-tip]');
+      const triggers = document.querySelectorAll('[data-fna-flow-row] [data-info-tip]');
       const tips = [...triggers].slice(0, 2).map((t) => document.getElementById(t.getAttribute('popovertarget')));
       tips[0].showPopover();
       tips[1].showPopover();

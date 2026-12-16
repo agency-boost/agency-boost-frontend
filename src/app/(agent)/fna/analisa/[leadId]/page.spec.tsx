@@ -106,67 +106,37 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
     expect(nav.push).toHaveBeenCalledWith('/fna/analisa/l-kartika?step=hasil');
   });
 
-  it('P19.39-T2 AC-1 ③ in order: header (Step 1 of 5, the staircase), Findings, Already good, Money flow, Strategy, Next steps, the calculator', async () => {
+  it('R9 (14 Dec) ③ in order: header (Step 2 of 5, the staircase), Findings, Already good, Next steps, Money flow, Strategy with its conclusion, the two link rows', async () => {
     show({}, RINA, 'step=hasil');
-    const result = await screen.findByText('REPORT ·', { exact: false });
-    expect(result).toBeInTheDocument();
-    expect(screen.getByText('Step 1')).toBeInTheDocument();
+    expect(await screen.findByText('REPORT ·', { exact: false })).toBeInTheDocument();
+    expect(screen.getAllByText('Step 2').length).toBeGreaterThan(0);
     const labels = [...document.querySelectorAll('[data-fna-result] h2')].map((h) => h.textContent);
-    expect(labels).toEqual(['Ibu Kartika Dewanti', 'Findings', 'Already good', 'Money flow · now vs ideal', 'Personal finance strategy', 'Next steps', 'Allocation calculator']);
+    expect(labels).toEqual(['Ibu Kartika Dewanti', 'Findings', 'Already good', 'Next steps', 'Money flow · ideal per month', 'Personal finance strategy']);
     // Each row is one button over the whole row (P0-8: the ⓘ beside it), named by the row and its gap.
     expect([...document.querySelectorAll('[data-fna-finding-row]')].map((r) => r.getAttribute('aria-label'))).toEqual([
-      'Money flow: see the detail — Rp 2 jt/mo left', 'Emergency fund: see the detail — Short Rp 38 jt', 'Protection: see the detail — Not yet',
+      'Money flow: see the detail — Rp 2 jt/mo left', 'Emergency fund: see the detail — Enough', 'Protection: see the detail — Not yet',
       'Goals: see the detail — Short Rp 9.2 jt/mo', 'Retirement: see the detail — Short ±Rp 2.9 M', 'Legacy: see the detail — Not yet',
     ]);
-    // P19.44-T6 AC-1: Strategi Tangga 2 +4,7 jt — the card one button, its words in its name.
-    expect(document.querySelector('[data-fna-strategy-card]')).toHaveAttribute('aria-label', 'To reach Protection, add income of Rp 4.7 jt — See the breakdown');
-    expect(screen.getByText('+Rp 4.7 jt')).toBeInTheDocument();
-    expect(screen.getByText('Or cut living costs by Rp 4.7 jt, to Rp 5.3 jt')).toBeInTheDocument();
-    expect([...document.querySelectorAll('[data-fna-step-row]')].map((r) => r.getAttribute('data-fna-step-row'))).toEqual(['emergency', 'protection', 'goals', 'pension']);
-    expect(screen.getByText('Move Rp 38 jt from the time deposit')).toBeInTheDocument();
-    // P19.44-T6 AC-1: Langkah 2 *Mulai b ±Rp 1,3 jt · total b + c ±Rp 3,5 jt*; Langkah 4 *Atur rencana pensiun · Usia 60 → ±Rp 10,1 jt*.
-    expect(screen.getByText('Start b ±Rp 1.3 jt · total b + c ±Rp 3.5 jt')).toBeInTheDocument();
-    expect(screen.getByText('Plan the retirement')).toBeInTheDocument();
-    expect(screen.getByText('Age 60 → ±Rp 10.1 jt / month')).toBeInTheDocument();
-    expect(screen.getByText('Needs not covered')).toBeInTheDocument();
-    expect(screen.getByText('Rp 31.2 jt / mo')).toBeInTheDocument();
+    expect([...document.querySelectorAll('[data-fna-next-row]')].map((r) => r.getAttribute('data-fna-next-row'))).toEqual(['cashflow', 'income', 'life', 'goal', 'goal']);
+    expect(document.querySelector('[data-fna-conclusion]')).not.toBeNull();
+    expect([...document.querySelectorAll('[data-fna-link]')].map((r) => r.getAttribute('data-fna-link'))).toEqual(['assumptions', 'calculator']);
     expect(screen.getByRole('group', { name: 'Financial Needs Analysis actions' })).toBeInTheDocument();
   });
 
-  it('P19.39-T2 AC-1 a finding opens its detail — 1 Dana darurat: Now / Target, 51%, short 38 jt, WHY and ADVICE; 4 Pensiun the receipt', async () => {
+  it('R15 (14 Dec) a finding opens its sheet — 4 Pensiun: the result, the story, the formula in words and numbers, the advice', async () => {
     show({}, RINA, 'step=hasil');
-    await userEvent.click(await screen.findByRole('button', { name: /^Emergency fund: see the detail/ }));
-    const sheet = await screen.findByRole('dialog', { name: '1 · Emergency fund' });
-    expect(sheet).toHaveTextContent('51%');
-    expect(sheet).toHaveTextContent('Short Rp 38 jt');
-    expect(sheet).toHaveTextContent('WHY');
-    expect(sheet).toHaveTextContent('Move Rp 38 jt from the Rp 50 jt time deposit.');
-    await userEvent.keyboard('{Escape}');
     await userEvent.click(await screen.findByRole('button', { name: /^Retirement: see the detail/ }));
-    const receipt = await screen.findByRole('dialog', { name: /4 · Retirement/ });
-    // P0-3: living costs × 12 × 25 = Rp 3 M; ±15,3 jt a month at 55, ±10,1 at 60.
-    expect(receipt).toHaveTextContent('±Rp 3 M');
-    expect(receipt).toHaveTextContent('±Rp 15.3 jt / mo');
-    expect(receipt).toHaveTextContent('Retire at 60: ±Rp 10.1 jt/month.');
+    const sheet = await screen.findByRole('dialog', { name: '4 · Retirement' });
+    const w = KARTIKA_CALC.why['sheet.pension'];
+    expect(sheet.querySelector('[data-fna-sheet-result]')).toHaveTextContent(w.result);
+    expect(sheet.querySelector('[data-fna-formula]')).toHaveTextContent(`${w.words}${w.numbers}`);
+    expect(sheet.querySelector('[data-fna-advice]')).toHaveTextContent('Start now; raise it 3% every year.');
   });
 
-  it('P19.39-T2 AC-3, P19.44-T2 AC-6/AC-7 the protection option sheet: needs ±3.5 jt (b 1.3 + c 2.2), b 540 jt ±1.3 jt and c 1.8 M ±2.2 jt — no budget', async () => {
-    show({}, RINA, 'step=hasil');
-    await userEvent.click(await screen.findByRole('button', { name: /^Protect income & life: see the options/ }));
-    const sheet = await screen.findByRole('dialog', { name: 'Protect income & life' });
-    expect(sheet.querySelector('[data-fna-basis]')).toHaveTextContent(/^Needs±Rp 3\.5 jt \/ month.*b 1\.3 \+ c 2\.2$/);
-    expect(sheet.querySelector('[data-fna-protection-row="income"]')).toHaveTextContent(/Rp 540 jt.*±Rp 1\.3 jt/);
-    expect(sheet.querySelector('[data-fna-protection-row="life"]')).toHaveTextContent(/Rp 1\.8 M.*±Rp 2\.2 jt/);
-    expect(sheet).toHaveTextContent('Total premium±Rp 3.5 jt');
-    expect(sheet.querySelector('[data-fna-protection-line]')).toHaveTextContent('Start with b Income (±Rp 1.3 jt), then c Life. Enough or not, see the Calculator.');
-    expect(sheet).toHaveTextContent('Estimate from the premium tables · female 43 yrs, non-smoker.');
-    expect(sheet).not.toHaveTextContent(/budget|What fits/);
-  });
-
-  it('P19.39-T2 AC-1 Strategi: Tangga 4 shows Pensiun di usia and asks the server with the plan', async () => {
+  it('P19.39-T2 AC-1 Strategi: another tangga asks the server with the plan', async () => {
     const { calls } = show({}, RINA, 'step=hasil');
-    await userEvent.click(await screen.findByRole('button', { name: /Step 4/ }));
-    await waitFor(() => expect(bodies(calls, 'POST', '/fna/calculate').some((b) => b.plan.strategy?.target === 4)).toBe(true));
+    await userEvent.click(await screen.findByRole('button', { name: /^Step 3/ }));
+    await waitFor(() => expect(bodies(calls, 'POST', '/fna/calculate').some((b) => b.plan.strategy?.target === 3)).toBe(true));
   });
 
   it('P19.39-T3 AC-1 Simpan di lead PUTs the answers and the plan and says so', async () => {
@@ -309,7 +279,7 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
     expect((await axe(document.body, { rules: { 'color-contrast': { enabled: false } } })).violations).toHaveLength(0);
   });
 
-  it('in Indonesian: the stop motion’s words — Alur uang per bulan, Bisa disisihkan, Temuan, Kurang Rp 38 jt, Simpan di lead', async () => {
+  it('in Indonesian: the stop motion’s words — Alur uang per bulan, Bisa disisihkan, Temuan, Simpan di lead', async () => {
     nav.search = 'step=hasil';
     stubFetch({
       ...SHELL,
@@ -319,13 +289,12 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
       'POST /fna/calculate': { body: KARTIKA_CALC },
     });
     renderInIndonesian(<FnaLeadPage params={routeParams({ leadId: 'l-kartika' })} />, { me: RINA });
-    expect(await screen.findByText('Tangga 1')).toBeInTheDocument();
+    expect(await screen.findAllByText('Tangga 2')).not.toHaveLength(0);
     expect(screen.getByText('dari 5')).toBeInTheDocument();
     expect(screen.getByText('Temuan')).toBeInTheDocument();
-    expect(screen.getByText('Kurang Rp 38 jt')).toBeInTheDocument();
-    expect(screen.getByText('Alur uang · sekarang vs ideal')).toBeInTheDocument();
+    expect(screen.getByText('Alur uang · ideal per bulan')).toBeInTheDocument();
     expect(screen.getByText('Strategi personal finance')).toBeInTheDocument();
-    expect(screen.getByText('Pindahkan Rp 38 jt dari deposito')).toBeInTheDocument();
+    expect(screen.getByText('Atur ulang pengeluaran')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Simpan di lead' })).toBeInTheDocument();
     expect(screen.getByText('Foundation')).toBeInTheDocument();
   });

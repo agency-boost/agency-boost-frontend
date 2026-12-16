@@ -19,7 +19,7 @@ import { whatsappLink } from '@/lib/billing';
 import { cn } from '@/lib/cn';
 import { dayInZone, formatOfficeTime, formatShortDay, OFFICE_TIME_ZONE } from '@/lib/format';
 import {
-  calculateFna, DEFAULT_PLAN, FNA_CLIENT_HREF, fnaLeadHref, fnaPdf, jtNumber, readDraft, readFna, saveFna, startingAnswers, withLeadAnswers, writeDraft,
+  calculateFna, DEFAULT_PLAN, FNA_CALCULATOR_HREF, FNA_CLIENT_HREF, fnaLeadHref, fnaPdf, jtNumber, readDraft, oldAnalysis, readFna, saveFna, startingAnswers, withLeadAnswers, writeDraft,
   type FnaAnswers, type FnaLimits, type FnaPlan, type FnaSaved,
 } from '@/lib/fna';
 import { readFnaDraft } from '@/lib/fna-draft';
@@ -37,6 +37,7 @@ import { useLeaveGuard } from './use-leave-guard';
  * a screen's code arrives, the skeleton that stands in for its read stands in for it.
  */
 const FnaQuestions = dynamic(() => import('./fna-questions').then((m) => m.FnaQuestions), { ssr: false, loading: () => <QuestionsWait /> });
+const FnaOldReport = dynamic(() => import('./fna-result').then((m) => m.FnaOldReport), { ssr: false, loading: () => <ResultWait /> });
 const FnaResult = dynamic(() => import('./fna-result').then((m) => m.FnaResult), { ssr: false, loading: () => <ResultWait /> });
 const FnaAllocationCalculator = dynamic(
   () => import('./fna-allocation').then((m) => m.FnaAllocationCalculator), { ssr: false, loading: () => <ResultWait /> },
@@ -108,6 +109,8 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   const [dirty, setDirty] = useState(false);
   /** The saved report as it was read: its numbers stand until something is changed (owner, 15 Dec). */
   const [report, setReport] = useState<FnaSaved | null>(null);
+  const [toCalc, setToCalc] = useState(false);
+  const savedWhen = useSavedWhen();
   const { savedAt, setSavedAt, failed, queue, flush, drop } = useFnaDraft(leadId, step);
   const [limits, setLimits] = useState<FnaLimits | null>(null);
   const [loadError, setLoadError] = useState<ApiError | null>(null);
@@ -179,6 +182,8 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   const { calc, error: calcError, retry } = useFnaCalculation(answers, plan, calcReady, seed);
   const update = (next: { answers: FnaAnswers; plan: FnaPlan }) => { setDraft(next); writeDraft(leadId, next); setDirty(true); queue(next); };
   const showResult = step === 'hasil' && resultReady;
+  // A report of the rules before 14 Dec keeps its own numbers until something is changed (owner, 15 Dec).
+  const old = !dirty && report !== null && calc === report && oldAnalysis(report) !== null;
   // ③ reached from ② here: ‹ goes back to ②, which is not leaving.
   const fromQuestions = useRef(false);
   useEffect(() => { if (step === 'pertanyaan') fromQuestions.current = false; }, [step]);
@@ -278,8 +283,16 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
         </>
       ) : calc?.analysis ? (
         <>
-          <FnaResult name={lead.name} day={today} analysis={calc.analysis} patokan={calc.patokan} why={calc.why ?? {}} limits={limits} answers={answers} plan={plan}
-            readOnly={!canSave} onPlan={(next) => update({ answers, plan: next })} />
+          {old ? (
+            <FnaOldReport name={lead.name} day={dayInZone(OFFICE_TIME_ZONE, new Date(report!.savedAt))} when={savedWhen(report!.savedAt) ?? ''} report={report!} readOnly={!canSave}
+              onAgain={() => { setReport(null); update({ answers, plan }); }} />
+          ) : (
+            <FnaResult leadId={leadId} name={lead.name} day={today} analysis={calc.analysis} patokan={calc.patokan} why={calc.why ?? {}} conclusion={calc.conclusion ?? []}
+              companyName={calc.companyName ?? null} limits={limits} answers={answers} plan={plan} readOnly={!canSave}
+              // *Ubah biaya hidup* left Strategi (UI-294): an old plan's own figure goes with the first change.
+              onChange={(next) => update({ ...next, plan: { ...next.plan, strategy: { ...next.plan.strategy, livingMinor: null, retireAge: null } } })}
+              onCalculator={() => { void flush(); setToCalc(true); }} />
+          )}
           {actionError && <div className="mt-3"><ErrorBanner {...actionError} /></div>}
           {dirty ? <SavedLine savedAt={savedAt} failed={failed} className="mt-3" /> : <SavedLine savedAt={report?.savedAt ?? null} onLead className="mt-3" />}
           {/*
@@ -289,7 +302,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
           <FlowActionBar role="group" aria-label={t.actions.label} data-fna-actions="" status={t.bar.ready} sub={t.bar.forName({ name: lead.name })}>
             <FlowBarIconButton icon="ti-download" label={t.actions.pdf} disabled={!canDownload || working !== null} onClick={() => { void act('pdf'); }} />
             <FlowBarIconButton icon="ti-share" label={t.actions.share} disabled={!canDownload || working !== null} onClick={() => { void act('share'); }} />
-            <FlowBarButton disabled={!canSave || working !== null} onClick={() => { void act('save'); }}>
+            <FlowBarButton disabled={!canSave || working !== null || old} onClick={() => { void act('save'); }}>
               {working === 'save' ? t.actions.saving : t.actions.save}
             </FlowBarButton>
           </FlowActionBar>
@@ -301,6 +314,9 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
       {/* R1 (14 Dec): *Keluar? Jawaban tersimpan sebagai draft.* */}
       <Dialog open={guard.asking} message={t.draft.leave} detail={t.draft.leaveDetail} confirmLabel={t.draft.go} cancelLabel={t.draft.stay}
         onCancel={guard.stay} onConfirm={() => { void flush(); guard.confirm(); }} />
+      <Dialog open={toCalc} message={t.toCalc.ask} detail={t.toCalc.detail({ name: lead.name })} confirmLabel={t.toCalc.open} cancelLabel={t.toCalc.cancel}
+        note={savedWhen(savedAt ?? report?.savedAt ?? null) ? t.draft.saved({ when: savedWhen(savedAt ?? report?.savedAt ?? null)! }) : undefined}
+        onCancel={() => setToCalc(false)} onConfirm={() => { setToCalc(false); router.push(`${FNA_CALCULATOR_HREF}?leadId=${encodeURIComponent(leadId)}`); }} />
       <Toast toast={toast} />
     </div>
   );
@@ -329,17 +345,39 @@ function useSavedWhen() {
 
 /**
  * ***Kalkulator alokasi* alone** (`/fna/kalkulator`; R8 *Update 27 Nov (fields + entry)*: *"langsung hitung · tanpa
- * pilih klien"*): only the calculator, starting empty, worked out on the server, **never saved to a lead**.
+ * pilih klien"*): only the calculator, starting empty, worked out on the server, **never saved to a lead**. *Since 14 Dec
+ * (UI-296)* with `leadId`, from that lead's Hasil: it starts from the lead's numbers — the draft, else the saved report.
  */
-export function FnaCalculatorAlone() {
+export function FnaCalculatorAlone({ leadId = null }: { leadId?: string | null }) {
   const t = useMessages(fnaMessages);
   const [plan, setPlan] = useState<FnaPlan>(DEFAULT_PLAN);
-  const { calc, error, retry } = useFnaCalculation(null, plan, true);
+  const [answers, setAnswers] = useState<FnaAnswers | null>(null);
+  const [name, setName] = useState('');
+  const [ready, setReady] = useState(leadId === null);
+  const [loadError, setLoadError] = useState<ApiError | null>(null);
+  useEffect(() => {
+    if (!leadId) return undefined;
+    let live = true;
+    (async () => {
+      try {
+        const [lead, from] = await Promise.all([readLead(leadId), (async () => readDraft(leadId) ?? await readFnaDraft(leadId) ?? await readFna(leadId))()]);
+        if (!live) return;
+        setName(lead.name);
+        setAnswers(from.answers);
+        setPlan(from.plan);
+        setReady(true);
+      } catch (err) { if (live) setLoadError(toDisplayError(err)); }
+    })();
+    return () => { live = false; };
+  }, [leadId]);
+  const { calc, error, retry } = useFnaCalculation(answers, plan, ready);
+  if (loadError) return <ErrorBanner {...loadError} />;
   if (error && !calc) return <div className="flex flex-col gap-3"><ErrorBanner {...error} /><Button variant="secondary" onClick={retry}>{t.states.retry}</Button></div>;
   if (!calc) return <ResultWait />;
   return (
     <div data-fna-calculator-alone="">
-      <FnaAllocationCalculator allocation={calc.allocation} input={plan.allocation} patokan={calc.patokan} why={calc.why ?? {}} limits={calc.limits} readOnly={false} alone
+      {leadId && <p className="mb-2 text-md text-muted">{t.toCalc.forLead({ name })}</p>}
+      <FnaAllocationCalculator allocation={calc.allocation} input={plan.allocation} patokan={calc.patokan} why={calc.why ?? {}} limits={calc.limits} readOnly={false} alone={leadId === null}
         onChange={(allocation) => setPlan({ ...plan, allocation })} />
     </div>
   );

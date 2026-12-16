@@ -1,0 +1,117 @@
+'use client';
+
+import { useState } from 'react';
+import { LineIcon, type LineIconName } from '@/components/ui/line-icon';
+import { useMessages } from '@/i18n/language-provider';
+import { fnaMessages } from '@/i18n/messages/fna';
+import { cn } from '@/lib/cn';
+import type { FnaAnalysis, FnaNextRow, FnaPatokan, NextKind } from '@/lib/fna';
+import { inSentence, RowButton, useFnaFigures } from './fna-parts';
+
+const ICON: Record<NextKind, LineIconName> = {
+  cashflow: 'ti-scale', starter: 'ti-wallet', emergency: 'ti-wallet', extra: 'arrowsRight', health: 'ti-heartbeat', income: 'ti-briefcase', life: 'ti-users',
+  goal: 'ti-flag', pension: 'ti-armchair', legacy: 'ti-file-certificate',
+};
+const GROUP = { foundation: 'bg-pill-red text-pill-red-ink', growth: 'bg-pill-amber text-pill-amber-ink', safe: 'bg-pill-green text-pill-green-ink' } as const;
+/** How many langkah show before *Lihat semua* (UI-290). */
+const FIRST = 5;
+
+/**
+ * ***Langkah berikutnya*** (UI-290, R10, 14 Dec): the server's rows in the lead's order — the first five, *Lihat semua* for
+ * the rest — with the product and its premium where the langkah has one, each opening its sheet. The colour is the kind of
+ * langkah (*Prioritas 1* foundation, *Prioritas 2* growth), never its place. Nothing left: *Semua aman* and two habits.
+ */
+export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOpen }: {
+  analysis: FnaAnalysis; patokan: FnaPatokan; companyName: string | null;
+  goalName: (i: number) => string; moveTo: () => string; onOpen: (row: FnaNextRow) => void;
+}) {
+  const t = useMessages(fnaMessages);
+  const w = t.next;
+  const f = useFnaFigures();
+  const [all, setAll] = useState(false);
+  const a = analysis;
+  const rows = a.next;
+  const monthly = (jt: number | null) => (jt === null ? '—' : w.perMonth({ amount: f.jt(jt) }));
+  const words = (r: FnaNextRow): [string, string, string] => {
+    const cf = a.cashflow;
+    const em = a.emergency;
+    switch (r.kind) {
+      case 'cashflow': return [cf.installmentOver ? w.installment : w.spending, w.cashflowLine({ living: cf.livingPct, installment: cf.installmentPct }),
+        cf.installmentOver ? w.max({ pct: patokan.installmentMaxPct }) : cf.livingOver ? w.max({ pct: patokan.livingMaxPct }) : t.calc.left({ amount: f.jt(cf.spareJt) })];
+      case 'starter': return [w.starter({ n: em.starter?.months ?? patokan.emergencyStarterMonths }), w.starterLine({ target: f.rp(em.starter?.targetJt ?? 0), gap: f.rp(em.starter?.gapJt ?? 0) }), monthly(r.monthlyJt)];
+      case 'emergency': return [w.emergency, w.emergencyLine({ n: em.targetMonths, amount: f.jt(em.targetJt) }), monthly(r.monthlyJt)];
+      case 'extra': return [w.extra, moveTo(), f.jt(em.extraJt)];
+      case 'health': case 'income': case 'life': {
+        const l = a.protection.layers.find((x) => x.key === r.kind)!;
+        return [w.layer[r.kind], l.premiumJt === null ? w.noProduct({ company: companyName ?? '' }) : w.product({ name: l.rate?.productName ?? '', amount: f.rp(l.premiumJt) }),
+          r.kind === 'health' ? t.calc.inpatientShort : `${r.kind === 'life' ? '± ' : ''}${f.jt(l.coverJt ?? 0)}`];
+      }
+      case 'goal': {
+        const g = a.goals.goals[r.goal ?? 0];
+        return [w.goal({ name: goalName(r.goal ?? 0) }), w.goalLine({ amount: f.jt(g.targetJt), years: g.years }), monthly(r.monthlyJt)];
+      }
+      // UI-273: covered by the split above, so it says *aman* and what to keep investing.
+      case 'pension': return r.safe ? [w.pensionSafe({ age: a.pension.retireAge }), w.pensionSafeLine({ amount: f.rp(a.pension.monthlyJt) }), '']
+        : [w.pension, w.pensionLine({ age: a.pension.retireAge, pct: f.num(patokan.inflationPct) }), monthly(r.monthlyJt)];
+      default: return [w.legacy, w.legacyLine, '—'];
+    }
+  };
+  const chip = (kind: keyof typeof GROUP, label: string) => (
+    <span data-fna-priority-chip={kind} className={cn('ml-auto rounded-pill px-2.5 py-0.5 text-sm font-bold', GROUP[kind])}>{label}</span>
+  );
+  const icon = (name: LineIconName, kind: keyof typeof GROUP) => (
+    <span aria-hidden="true" className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-md', GROUP[kind])}><LineIcon name={name} className="h-4 w-4" /></span>
+  );
+  const text = (title: string, line: string) => (
+    <span className="min-w-0 flex-1"><span className="block truncate text-md font-bold text-ink">{title}</span><span className="block truncate text-sm text-muted">{line}</span></span>
+  );
+
+  if (rows.length === 0) {
+    return (
+      <div className="rounded-lg bg-card p-3.5" data-fna-next="safe">
+        <div className="flex items-center">{chip('safe', w.allSafe)}</div>
+        <ul aria-labelledby="fna-next" className="mt-1">
+          {[['refresh', w.recheck, ''], ['ti-chart-line', w.raise, w.raiseLine({ pct: f.num(patokan.inflationPct) })]].map(([name, title, line]) => (
+            <li key={title} className="flex min-h-12 items-center gap-2.5">{icon(name as LineIconName, 'safe')}{text(title, line)}</li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+  const shown = all ? rows : rows.slice(0, FIRST);
+  return (
+    <div className="rounded-lg bg-card p-3.5" data-fna-next="">
+      <div className="flex items-center">
+        <span className="text-sm text-muted">{w.count({ n: shown.length, total: rows.length })}</span>
+        {chip(rows[0].group, w.priority[rows[0].group])}
+      </div>
+      <ul aria-labelledby="fna-next">
+        {shown.map((r) => {
+          const [title, line, value] = words(r);
+          return (
+            <li key={`${r.kind}-${r.goal}`} className="mt-1.5">
+              <RowButton label={`${title} — ${[line, value].filter((x) => x && x !== '—').join(' · ')}`} onClick={() => onOpen(r)} data={{ 'data-fna-next-row': r.kind }}
+                className="rounded-row border border-hairline px-2.5 hover:bg-hover-row">
+                <span className="flex min-h-[46px] w-full items-center gap-2.5">
+                  {icon(ICON[r.kind], r.safe && r.kind === 'pension' ? 'safe' : r.group)}
+                  {text(title, line)}
+                  <b className="shrink-0 whitespace-nowrap text-base text-navy">{value}</b>
+                  <LineIcon name="chevronRight" className="-ml-1 h-4 w-4 shrink-0 text-muted" />
+                </span>
+              </RowButton>
+            </li>
+          );
+        })}
+      </ul>
+      {rows.length > FIRST && (
+        <button type="button" aria-expanded={all} onClick={() => setAll(!all)} className="mt-1 min-h-11 w-full text-center text-md font-bold text-primary-ink">
+          {all ? w.fewer({ n: FIRST }) : w.seeAll({ total: rows.length })}
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** A goal's own label, else its kind, as it stands inside a sentence. */
+export const goalNameOf = (goals: FnaAnalysis['goals']['goals'], types: Record<string, string>) => (i: number): string =>
+  goals[i].label?.trim() || inSentence(types[goals[i].type]);
