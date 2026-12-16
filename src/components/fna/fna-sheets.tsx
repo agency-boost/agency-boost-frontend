@@ -49,7 +49,7 @@ function Product({ name, line, href, children }: { name: string | null; line: st
   const t = useMessages(fnaMessages).sheets;
   return (
     <div data-fna-product={name ?? ''} className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-row border border-hairline px-3 py-1.5">
-      <span className="min-w-[9rem] flex-1 py-1">{name && <b className="block text-md text-ink">{name}</b>}<span className="block text-base text-muted">{line}</span></span>
+      <span className="min-w-[7rem] flex-1 py-1">{name && <b className="block text-md text-ink">{name}</b>}<span className="block text-base text-muted">{line}</span></span>
       {name && href && (
         <Link href={href} className="inline-flex min-h-11 items-center whitespace-nowrap rounded-pill bg-primary px-4 text-base font-bold text-primary-contrast">{t.propose} ›</Link>
       )}
@@ -71,7 +71,7 @@ function Option({ name, value, plus, minus, first, chosen, onPick, tag }: {
   return (
     <div className={cn('py-2', !first && 'border-t border-divider', onPick && chosen && '-mx-2 rounded-row bg-primary-50 px-2')} data-fna-option="">
       {onPick ? (
-        <button type="button" role="radio" aria-checked={!!chosen} onClick={onPick} className="flex min-h-11 w-full items-baseline text-left">{head}</button>
+        <button type="button" role="radio" aria-checked={!!chosen} onClick={onPick} className="flex min-h-11 w-full items-center text-left">{head}</button>
       ) : head}
       <p className="mt-0.5 text-base text-success">+ {plus}</p>
       <p className="text-base text-alert">− {minus}</p>
@@ -221,7 +221,7 @@ function ProtectionBody({ analysis: a, why, first, companyName, href, readOnly, 
     : l.state === 'optional' ? s.optional : l.reason === 'retired' ? s.noWork : s.notNeeded);
   const result = (l: FnaLayer) => (l.key === 'health' ? s.healthTarget : l.coverJt === null ? '—' : `${l.key === 'life' ? '± ' : ''}${f.rp(l.coverJt)}`);
   const quote = (l: FnaLayer) => ({
-    productId: l.rate!.productId, plan: l.key === 'health' ? l.rate!.plan : null, payTermYears: l.rate!.payTermYears, upJt: l.key === 'health' ? null : l.coverJt,
+    productId: l.rate!.productId, plan: l.rate!.plan, payTermYears: l.rate!.payTermYears, upJt: l.key === 'health' ? null : l.coverJt,
   });
   return (
     <Template why={undefined} result={pr.done ? t.findings.gap.complete : pr.needJt > 0 ? s.needValue({ amount: f.rp(pr.needJt) }) : t.findings.gap.none}

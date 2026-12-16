@@ -36,7 +36,8 @@ function NewProposalAt() {
     const has = Object.fromEntries(said);
     return {
       productId, query: new URLSearchParams(has).toString(),
-      quote: { ...(has.plan ? { plan: has.plan } : {}), ...(has.term ? { payTerm: has.term } : {}), ...(Number(has.up) > 0 ? { upMinor: jtToMinor(Number(has.up)) } : {}) },
+      // A month's premium, as the analysis reads it.
+      quote: { frequency: 'monthly', ...(has.plan ? { plan: has.plan } : {}), ...(has.term ? { payTerm: has.term } : {}), ...(Number(has.up) > 0 ? { upMinor: jtToMinor(Number(has.up)) } : {}) },
     };
   }, [productId, plan, term, up]);
   return (

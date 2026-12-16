@@ -341,6 +341,14 @@ function NewProductStep({ leadId, draft, details, readOnly, today, goTo, product
     setError(null);
     try {
       const made = await startProposal({ leadId, insured: input, client: { details: cleanDetails(details) }, items: [{ productId: product.productId, ...(quote ? { quote } : {}) }] });
+      // A cover the premium table has no column for: the next one it has, else its largest, so a premium shows.
+      const item = made.items[0];
+      const asked = quote?.upMinor ?? null;
+      if (asked !== null && item?.quote?.state === 'up_not_in_table') {
+        const has = item.quote.choices.ups.filter((u) => u.available).map((u) => u.value).sort((a, b) => a - b);
+        const nearest = has.find((u) => u >= asked) ?? has[has.length - 1];
+        if (nearest !== undefined) await patchProposalItem(made.id, item.itemId, made.version, { quote: { upMinor: nearest } }).catch(() => undefined);
+      }
       router.replace(proposalHref(made.id, 'produk'));
     } catch (err) {
       setError(toDisplayError(err));
