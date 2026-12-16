@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SectionCard } from '@/components/flow/section-card';
-import { LineIcon, type LineIconName } from '@/components/ui/line-icon';
+import { LineIcon } from '@/components/ui/line-icon';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
@@ -25,30 +25,31 @@ export function useFnaFigures() {
   const jt = (x: number) => (minus(x) ? `−${plain(-x)}` : plain(x));
   const rp = (x: number) => (minus(x) ? `−Rp ${plain(-x)}` : `Rp ${plain(x)}`);
   const num = (x: number) => jtNumber(x, language);
-  return { language, jt, rp, num };
+  // A share as *20%*, a negative one with the true minus.
+  const pct = (x: number) => (x < 0 ? `−${-x}%` : `${x}%`);
+  return { language, jt, rp, num, pct };
 }
 
 /**
- * A card of ② (R8 *Update 27 Nov (4)*): the badge (0, 1, 2, 3a, 3b, 4, 5), the title, one grey line, an optional +.
- * *Since P19.44 (19.43-T1 AC-10):* drawn by the flows' shared **`SectionCard`**, so Proposal and the analysis have one card.
+ * A card of ② (R8 *Update 27 Nov (4)*): the number badge, the title, one grey line. *Since 16 Dec (the owner's design
+ * rules):* the badge is the card's only mark — no icon in a row — and every row starts under the title, on one left edge.
  */
-export function QuestionCard({
-  badge, title, sub, onAdd, addLabel, children, id,
-}: { badge: string; title: string; sub: string; onAdd?: () => void; addLabel?: string; children: ReactNode; id?: string }) {
+export function QuestionCard({ badge, title, sub, children, id }: { badge: string; title: string; sub: string; children: ReactNode; id?: string }) {
   return (
-    <SectionCard id={id} badge={badge} title={title} sub={sub} data-fna-card={badge}
-      actions={onAdd ? (
-        <button
-          type="button"
-          onClick={onAdd}
-          aria-label={addLabel}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-modal"
-        >
-          <LineIcon name="plus" className="h-5 w-5" />
-        </button>
-      ) : undefined}>
-      {children}
+    <SectionCard id={id} badge={badge} title={title} sub={sub} data-fna-card={badge} className="[&_h2]:text-lg [&_h2]:font-bold">
+      {/* The badge's 28px and its 10px gap. */}
+      <div className="pl-[38px]">{children}</div>
     </SectionCard>
+  );
+}
+
+/** ***+ Tambah tujuan*, *+ Tambah aset***: a quiet outline button under the list. */
+export function AddButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+  return (
+    <button type="button" onClick={onClick}
+      className="my-2 inline-flex min-h-11 items-center gap-1.5 rounded-row border border-line px-3.5 text-base font-semibold text-navy hover:bg-hover-row">
+      <LineIcon name="plus" className="h-4 w-4" />{children}
+    </button>
   );
 }
 
@@ -68,23 +69,45 @@ export function RowButton({ label, onClick, children, className, data }: {
   );
 }
 
-/** A row: the 36px icon, the label with its grey line, the control on the right. */
+/** The scale's two row levels: the label (15 semibold navy) and the line under it (13 muted). A caption is `text-sm`. */
+export const ROW_LABEL = 'block text-row font-semibold text-navy';
+export const ROW_SUB = 'block text-base text-muted';
+
+/** A row: the label with its grey line, the control on the right, and what belongs to the row under both (`children`). */
 export function QuestionRow({
-  icon, label, sub, control, first = false, labelFor,
-}: { icon?: LineIconName; label: ReactNode; sub?: ReactNode; control: ReactNode; first?: boolean; labelFor?: string }) {
+  label, sub, control, first = false, labelFor, children,
+}: { label: ReactNode; sub?: ReactNode; control?: ReactNode; first?: boolean; labelFor?: string; children?: ReactNode }) {
   const Label = labelFor ? 'label' : 'span';
   return (
-    <div className={cn('flex min-h-[60px] items-center gap-2.5 py-2', !first && 'border-t border-divider')}>
-      {icon && (
-        <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-row bg-primary-50 text-primary-ink">
-          <LineIcon name={icon} className="h-[18px] w-[18px]" />
-        </span>
-      )}
-      <Label {...(labelFor ? { htmlFor: labelFor } : {})} className="min-w-0 flex-1">
-        <span className="block text-row font-bold text-navy">{label}</span>
-        {sub ? <span className="block text-sm text-muted">{sub}</span> : null}
-      </Label>
-      {control}
+    <div className={cn('py-2.5', !first && 'border-t border-divider')}>
+      <div className="flex min-h-11 items-center gap-2.5">
+        <Label {...(labelFor ? { htmlFor: labelFor } : {})} className="min-w-0 flex-1">
+          <span className={ROW_LABEL}>{label}</span>
+          {sub ? <span className={ROW_SUB}>{sub}</span> : null}
+        </Label>
+        {control}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** A share past its limit: *90% dari penghasilan · batas 50%*, in the warning's amber. */
+export function Over({ children }: { children: ReactNode }) {
+  return <span data-fna-over-limit="" className="font-semibold text-pill-amber-ink">{children}</span>;
+}
+
+/** **What a row is made of** — the instalments by type, a property's debt: one step in, its boxes on the card's right edge. */
+export function Inset({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn('-mr-2 mt-1 rounded-row bg-hover-row py-1.5 pl-3 pr-2', className)}>{children}</div>;
+}
+
+/** **How far a saving is** — the emergency fund and every goal alike: one thin bar, *has / target* at its right. */
+export function Progress({ pct, done, has, target }: { pct: number; done: boolean; has: string; target: string }) {
+  return (
+    <div className="flex items-center gap-3 pb-1 pt-1.5" data-fna-progress="">
+      <Bar pct={pct} tone={done ? 'ok' : 'navy'} className="h-1.5" />
+      <span className="whitespace-nowrap text-sm text-muted"><b className={cn('font-semibold', done ? 'text-success' : 'text-navy')}>{has}</b>{' '}{target}</span>
     </div>
   );
 }
@@ -182,7 +205,7 @@ export function JtBox({
   );
 }
 
-/** ***Belum / Sudah*** (128 × 44) — or *Tidak / Ya* by `words`: a choice of two, the chosen navy. */
+/** ***Sudah / Belum*** (128 × 44), always in that order — or *Tidak / Ya* by `words`: a choice of two, the chosen navy. */
 export function YesNo({ value, onChange, label, words, readOnly = false }: {
   value: boolean; onChange: (v: boolean) => void; label: string; words?: { no: string; yes: string }; readOnly?: boolean;
 }) {
@@ -190,7 +213,7 @@ export function YesNo({ value, onChange, label, words, readOnly = false }: {
   const t = words ?? own;
   return (
     <span role="group" aria-label={label} className="flex w-32 shrink-0 rounded-row bg-hover-row p-0.5">
-      {[false, true].map((v) => (
+      {(words ? [false, true] : [true, false]).map((v) => (
         <button
           key={String(v)}
           type="button"

@@ -250,7 +250,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   };
 
   return (
-    <div className={FLOW_BAR_ROOM} data-fna-flow={showResult ? 'hasil' : 'pertanyaan'}>
+    <div className={cn('fna-neutral', FLOW_BAR_ROOM)} data-fna-flow={showResult ? 'hasil' : 'pertanyaan'}>
       <div className="mb-3"><FnaSteps at={showResult ? 2 : 1} onStep={goTo} /></div>
       <div className="mb-3">
         <LeadPicker selectedId={leadId} collapsed bare onSelect={() => undefined} onChange={() => guard.leave(() => router.push(FNA_CLIENT_HREF))} readOnly />
@@ -273,7 +273,13 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
             */}
           <FlowActionBar
             status={calcReady && calc?.analysis ? t.bar.spare({ amount: jtWords(calc.analysis.cashflow.spareJt) }) : undefined}
-            sub={calcReady && calc?.analysis ? t.bar.perMonth : undefined}
+            sub={(
+              <>
+                {calcReady && calc?.analysis && <span className="block">{t.bar.perMonth}</span>}
+                {dirty && <SavedLine savedAt={savedAt} failed={failed} icon={false} className="whitespace-normal leading-tight" />}
+              </>
+            )}
+            className="lg:mt-4"
             tone={calcReady && calc?.analysis && calc.analysis.cashflow.spareJt < 0 ? 'alert' : 'default'}
             data-fna-bar="pertanyaan">
             <FlowBarButton disabled={livingMissing} onClick={() => { if (calcReady) toResult(); else setNeedIncome(true); }}>
@@ -310,7 +316,6 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
       ) : (
         <ResultWait />
       )}
-      {!showResult && dirty && <SavedLine savedAt={savedAt} failed={failed} className="mt-3" />}
       {/* R1 (14 Dec): *Keluar? Jawaban tersimpan sebagai draft.* */}
       <Dialog open={guard.asking} message={t.draft.leave} detail={t.draft.leaveDetail} confirmLabel={t.draft.go} cancelLabel={t.draft.stay}
         onCancel={guard.stay} onConfirm={() => { void flush(); guard.confirm(); }} />
@@ -323,15 +328,15 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
 }
 
 /** *Tersimpan otomatis · 14 Des, 15.42* (UI-296), or that the last change is not saved yet. */
-function SavedLine({ savedAt, failed = false, onLead = false, className }: { savedAt: string | null; failed?: boolean; onLead?: boolean; className?: string }) {
+function SavedLine({ savedAt, failed = false, onLead = false, icon = true, className }: { savedAt: string | null; failed?: boolean; onLead?: boolean; icon?: boolean; className?: string }) {
   const t = useMessages(fnaMessages).draft;
   const when = useSavedWhen()(savedAt);
   if (!when && !failed) return null;
   return (
-    <p role="status" data-fna-saved="" className={cn('flex items-center gap-1.5 text-sm', failed ? 'font-semibold text-alert' : 'text-muted', className)}>
-      <LineIcon name={failed ? 'alert' : 'checkCircle'} className="h-4 w-4 shrink-0" />
+    <span role="status" data-fna-saved="" className={cn('flex items-center gap-1.5 text-sm', failed ? 'font-semibold text-alert' : 'text-muted', className)}>
+      {icon && <LineIcon name={failed ? 'alert' : 'checkCircle'} className="h-4 w-4 shrink-0" />}
       {failed ? t.failed : (onLead ? t.onLead : t.saved)({ when: when! })}
-    </p>
+    </span>
   );
 }
 

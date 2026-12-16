@@ -515,7 +515,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       expect([...document.querySelectorAll('[data-fna-installment]')].map((r) => r.getAttribute('data-fna-installment'))).toEqual(['mortgage', 'vehicle', 'card']);
       const table = document.querySelector('[data-fna-installments]')!;
       expect(table).toHaveTextContent(/^− Cicilan3 jtPer bulanSisa utang/);
-      expect(document.querySelector('[data-fna-installment-total]')).toHaveTextContent('− Cicilan3 jt');
+      expect(document.querySelector('[data-fna-installments]')).toHaveTextContent('− Cicilan3 jt');
       expect(screen.getByRole('textbox', { name: 'KPR: per bulan' })).toHaveValue('3');
       for (const name of ['Kendaraan', 'Kartu kredit & paylater']) {
         for (const column of ['per bulan', 'sisa utang']) {

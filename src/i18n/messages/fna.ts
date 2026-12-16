@@ -60,9 +60,9 @@ const en = {
     perMonthOf: ({ name }: { name: string }) => `${name}: per month`, debtOf: ({ name }: { name: string }) => `${name}: still owed`,
     installmentTypes: { mortgage: 'Mortgage', vehicle: 'Vehicle', card: 'Credit card & paylater', other: 'Other' },
     creditCover: 'Is the mortgage covered by credit life insurance?', creditCoverOptions: { yes: 'Yes', no: 'No', unknown: 'Not sure' },
-    pctOf: ({ pct }: { pct: number }) => `${pct}% of income`,
+    pctOf: ({ pct }: { pct: string }) => `${pct} of income`, pctOver: ({ pct, max }: { pct: string; max: number }) => `${pct} of income · limit ${max}%`,
     spare: '= Can be set aside',
-    spareSub: ({ pct }: { pct: number }) => `${pct}% of income · automatic`,
+    spareSub: ({ pct }: { pct: string }) => `${pct} of income · automatic`, short: 'Spending is more than the income',
   },
   q1: { title: 'Emergency fund', sub: 'Savings for the unexpected', row: 'Emergency fund now', monthsOf: ({ target }: { target: number }) => `/ ${target} mo` },
   q2: {
@@ -73,10 +73,9 @@ const en = {
   q3: {
     title: 'Goals', sub: 'Can be more than one', add: 'Add a goal',
     line: ({ amount, years }: A & { years: number }) => `${amount} · in ${years} yrs`,
-    saved: ({ amount }: A) => `already ${amount}`,
     edit: 'Change',
     editGoal: ({ name }: { name: string }) => `Change ${name}`,
-    empty: 'No goal yet. Tap + to add one.',
+    empty: 'No goal yet. Add the first one below.',
   },
   goal: {
     edit: 'Change goal', add: 'New goal', type: 'Kind of goal', name: 'Name of the goal',
@@ -407,9 +406,9 @@ const id: typeof en = {
     perMonthOf: ({ name }) => `${name}: per bulan`, debtOf: ({ name }) => `${name}: sisa utang`,
     installmentTypes: { mortgage: 'KPR', vehicle: 'Kendaraan', card: 'Kartu kredit & paylater', other: 'Lainnya' },
     creditCover: 'KPR sudah dilindungi asuransi jiwa kredit?', creditCoverOptions: { yes: 'Sudah', no: 'Belum', unknown: 'Tidak tahu' },
-    pctOf: ({ pct }) => `${pct}% dari penghasilan`,
+    pctOf: ({ pct }) => `${pct} dari penghasilan`, pctOver: ({ pct, max }) => `${pct} dari penghasilan · batas ${max}%`,
     spare: '= Bisa disisihkan',
-    spareSub: ({ pct }) => `${pct}% dari penghasilan · otomatis`,
+    spareSub: ({ pct }) => `${pct} dari penghasilan · otomatis`, short: 'Pengeluaran melebihi penghasilan',
   },
   q1: { title: 'Dana darurat', sub: 'Tabungan untuk hal tak terduga', row: 'Dana darurat saat ini', monthsOf: ({ target }) => `/ ${target} bln` },
   q2: {
@@ -420,10 +419,9 @@ const id: typeof en = {
   q3: {
     title: 'Tujuan', sub: 'Bisa lebih dari satu', add: 'Tambah tujuan',
     line: ({ amount, years }) => `${amount} · ${years} th lagi`,
-    saved: ({ amount }) => `sudah ${amount}`,
     edit: 'Ubah',
     editGoal: ({ name }) => `Ubah ${name}`,
-    empty: 'Belum ada tujuan. Ketuk + untuk menambah.',
+    empty: 'Belum ada tujuan. Tambahkan yang pertama di bawah.',
   },
   goal: {
     edit: 'Ubah tujuan', add: 'Tujuan baru', type: 'Jenis tujuan', name: 'Nama tujuan',

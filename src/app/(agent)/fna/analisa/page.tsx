@@ -24,8 +24,11 @@ function FnaClientAt() {
   const query = useQuery();
   const leadId = typeof query.leadId === 'string' && query.leadId !== '' ? query.leadId : null;
   return (
-    <Page title={FNA_NAME} permission="fna:read" flow={{ exitHref: FLOW_EXIT.fna }}>
-      <FnaClientStep leadId={leadId} />
-    </Page>
+    // The same 720px column as ② and ③, so the title and the steps keep their place.
+    <div className="mx-auto w-full max-w-[720px]">
+      <Page title={FNA_NAME} permission="fna:read" flow={{ exitHref: FLOW_EXIT.fna }}>
+        <FnaClientStep leadId={leadId} />
+      </Page>
+    </div>
   );
 }

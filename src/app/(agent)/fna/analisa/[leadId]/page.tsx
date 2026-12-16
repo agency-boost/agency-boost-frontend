@@ -25,8 +25,11 @@ function FnaLeadAt({ leadId }: { leadId: string }) {
   const query = useQuery();
   const step = query.step === 'hasil' ? 'hasil' : 'pertanyaan';
   return (
-    <Page title={FNA_NAME} permission="fna:read" flow={{ exitHref: FLOW_EXIT.fna }}>
-      <FnaLeadFlow leadId={leadId} step={step} />
-    </Page>
+    // The owner's design rules, 16 December: one column of at most 720px, centred — the title and the steps with it.
+    <div className="mx-auto w-full max-w-[720px]">
+      <Page title={FNA_NAME} permission="fna:read" flow={{ exitHref: FLOW_EXIT.fna }}>
+        <FnaLeadFlow leadId={leadId} step={step} />
+      </Page>
+    </div>
   );
 }
