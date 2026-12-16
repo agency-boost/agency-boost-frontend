@@ -96,7 +96,7 @@ const en = {
   assetTypes: { savings: 'Savings', deposit: 'Time deposit', mutual_fund: 'Mutual fund', bonds: 'Government bonds', stocks: 'Shares', crypto: 'Crypto', gold: 'Gold savings', property: 'Property', other: 'Other' },
   q4: {
     title: 'Retirement', sub: 'Fill in the facts; the need is worked out for you', age: 'Retire at age', ageSub: ({ n }: { n: number }) => `${n} years to go`,
-    fund: 'Retirement fund now', fundSub: 'BPJS JHT, DPLK, employer', fewer: 'One year earlier', more: 'One year later',
+    fund: 'Retirement fund balance now', fundSub: 'BPJS JHT, DPLK, employer', fewer: 'One year earlier', more: 'One year later',
     ageHint: 'retired already? change Work',
     retiredSub: 'Retired: the income and savings that remain', retiredIncome: 'Retirement income / month', retiredIncomeSub: 'pension, help from children',
     savings: 'Savings for old age', savingsSub: 'what is set aside to live on',
@@ -442,7 +442,7 @@ const id: typeof en = {
   assetTypes: { savings: 'Tabungan', deposit: 'Deposito', mutual_fund: 'Reksa dana', bonds: 'SBN / obligasi', stocks: 'Saham', crypto: 'Kripto', gold: 'Emas', property: 'Properti', other: 'Lainnya' },
   q4: {
     title: 'Pensiun', sub: 'Isi faktanya, kebutuhan dihitung otomatis', age: 'Pensiun di usia', ageSub: ({ n }) => `${n} tahun lagi`,
-    fund: 'Dana pensiun saat ini', fundSub: 'JHT BPJS, DPLK, kantor', fewer: 'Setahun lebih awal', more: 'Setahun lebih lambat',
+    fund: 'Saldo dana pensiun saat ini', fundSub: 'JHT BPJS, DPLK, kantor', fewer: 'Setahun lebih awal', more: 'Setahun lebih lambat',
     ageHint: 'sudah pensiun? ubah Pekerjaan',
     retiredSub: 'Sudah pensiun: penghasilan dan tabungan yang ada', retiredIncome: 'Penghasilan pensiun / bulan', retiredIncomeSub: 'pensiun, bantuan anak',
     savings: 'Tabungan untuk hari tua', savingsSub: 'yang disimpan untuk biaya hidup',

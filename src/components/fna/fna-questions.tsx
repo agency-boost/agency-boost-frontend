@@ -212,7 +212,7 @@ export function FnaQuestions({
           const name = t.assetTypes[a.type];
           const setAsset = (patch: Partial<FnaAnswers['assets'][number]>) => set({ assets: answers.assets.map((x) => (x.type === a.type ? { ...x, ...patch } : x)) });
           const value = (
-            <JtBox id={`${ids}-asset-${a.type}`} label={name} optional readOnly={readOnly} confirmAbove={guard}
+            <JtBox id={`${ids}-asset-${a.type}`} label={name} optional placeholder="0" unitAlways readOnly={readOnly} confirmAbove={guard}
               value={a.amountMinor === null ? null : minorToJt(a.amountMinor)}
               onChange={(v) => setAsset({ amountMinor: v === null ? null : jtToMinor(v) })} />
           );
