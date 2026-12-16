@@ -527,7 +527,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
     it('P19.44-T6 AC-3 STEFAN: Lebih Rp 260 jt moved to the DP goal, c Belum perlu, b ± perkiraan, Semua kebutuhan tertutup ✓ with Sisa 2,4 jt, Tangga 4 Sudah cukup', async () => {
       show(STEFAN, 'hasil');
       await result();
-      expect(findingRow('emergency')).toHaveAttribute('aria-label', 'Dana darurat: lihat detail — Lebih Rp 260 jt');
+      expect(findingRow('emergency')).toHaveAttribute('aria-label', 'Dana darurat: lihat detail — Rp 260 jt dipindah ke dana DP rumah kedua');
       expect(stepRows().map((r) => r.getAttribute('data-fna-step-row'))).toEqual(['extra', 'protection', 'pension']);
       expect(stepRows()[0]).toHaveAttribute('aria-label', 'Pindahkan kelebihan dana darurat: lihat pilihan — Rp 260 jt ke dana dp rumah kedua → Rp 13,9 jt jadi Rp 6,7 jt / bulan · dipakai');
       expect(within(screen.getByRole('group', { name: 'Mau sampai tangga mana?' })).getByRole('button', { pressed: true })).toHaveTextContent('Tangga 4');

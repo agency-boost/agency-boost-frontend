@@ -55,6 +55,14 @@ export function FnaResult({
       : cf.spareJt === 0 ? { kind: 'zero' as const, words: t.result.zero({ amount: f.rp(0) }) }
         : { kind: 'installment' as const, words: t.result.installmentHigh({ pct: cf.installmentPct, max: patokan.installmentMaxPct }) };
 
+  // ---- *Pindahkan kelebihan dana darurat* (P0-5): the option in use, else the first.
+  const move = a.move;
+  const moveOption = move ? move.options.find((o) => o.to === move.chosen) ?? move.options[0] ?? null : null;
+  const moveTo = (o: NonNullable<typeof moveOption>) => (o.to === 'goals' && o.goal !== null
+    ? t.next.extraTo.goal({ name: inSentence(a.goals.goals[o.goal].label?.trim() || t.goalTypes[a.goals.goals[o.goal].type]) })
+    : o.to === 'pension' ? t.next.extraTo.pension : t.next.extraTo.protection);
+  const moved = move?.chosen ? move.options.find((o) => o.to === move.chosen) ?? null : null;
+
   // ---- Temuan: one row per section, the questions' order and badges.
   const missingLayers = a.protection.layers.filter((l) => l.state === 'missing').map((l) => layerName(l.key));
   const cashTone: Tone = cf.fix ? 'bad' : cf.spareTone === 'ok' ? 'ok' : 'warn';
@@ -71,7 +79,9 @@ export function FnaResult({
       key: 'emergency', n: '1', name: t.tangga.emergency, tone: em.tone, ok: em.done, why: 'finding.emergency',
       sub: t.findings.sub.emergency({ n: f.num(Math.floor(em.months)), target: em.targetMonths }),
       // P0-5: above the target, *Lebih Rp y jt* in green — never *Kurang Rp −y*.
-      gap: em.extraJt > 0 ? t.findings.gap.over({ amount: f.rp(em.extraJt) }) : em.done ? t.findings.gap.enough : t.findings.gap.short({ amount: f.rp(em.gapJt) }),
+      // UI-274: once *Pakai saran ini* moved the extra, where it went.
+      gap: moved ? t.findings.gap.moved({ amount: f.rp(moved.amountJt), to: moveTo(moved) })
+        : em.extraJt > 0 ? t.findings.gap.over({ amount: f.rp(em.extraJt) }) : em.done ? t.findings.gap.enough : t.findings.gap.short({ amount: f.rp(em.gapJt) }),
     },
     {
       key: 'protection', n: '2', name: t.tangga.protection, tone: a.protection.tone, ok: a.protection.done, why: 'finding.protection',
@@ -133,11 +143,6 @@ export function FnaResult({
 
   // ---- Langkah berikutnya.
   const missing = a.protection.missing;
-  const move = a.move;
-  const moveOption = move ? move.options.find((o) => o.to === move.chosen) ?? move.options[0] ?? null : null;
-  const moveTo = (o: NonNullable<typeof moveOption>) => (o.to === 'goals' && o.goal !== null
-    ? t.next.extraTo.goal({ name: (a.goals.goals[o.goal].label?.trim() || t.goalTypes[a.goals.goals[o.goal].type]).toLowerCase() })
-    : o.to === 'pension' ? t.next.extraTo.pension : t.next.extraTo.protection);
   const stepRow = (kind: StepKind): [string, string, FnaWhy | undefined] => {
     if (kind === 'cashflow') {
       const fix = cf.fix!;
@@ -199,7 +204,7 @@ export function FnaResult({
               <span className="flex w-full items-center gap-2.5">
                 <ToneBadge n={r.n} tone={r.tone} />
                 <span className="min-w-0 flex-1"><span className="block text-row font-bold text-ink">{r.name}</span><span className="block truncate text-sm text-muted">{r.sub}</span></span>
-                <b className={cn('flex max-w-[55%] items-center text-right text-md', r.ok ? 'text-success' : 'text-alert', r.key !== 'pension' && 'whitespace-nowrap')} data-fna-gap={r.key}>
+                <b className={cn('flex max-w-[55%] items-center text-right text-md', r.ok ? 'text-success' : 'text-alert', r.key !== 'pension' && !(r.key === 'emergency' && moved) && 'whitespace-nowrap')} data-fna-gap={r.key}>
                   {r.gap}
                   {r.why && <InfoTip text={why[r.why]} name={r.name} />}
                 </b>
