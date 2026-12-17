@@ -29,7 +29,7 @@ const KEPT: Record<string, { tokens: string[]; why: string }> = {
   },
   'components/fna/info-tip.tsx': {
     tokens: ['bg-navy'],
-    why: 'the ⓘ *Cara hitung* popover is navy carrying on-navy orange *CARA HITUNG* and white words, and its arrow (P0-8; ADR-0304 §7)',
+    why: 'the ⓘ *Cara hitung* popover is navy with white words, and its arrow (P0-8; ADR-0304 §7; R7)',
   },
   'components/ui/role-badge.tsx': {
     tokens: ['text-amber-deep', 'bg-navy/10', 'bg-navy-soft/[0.12]'],

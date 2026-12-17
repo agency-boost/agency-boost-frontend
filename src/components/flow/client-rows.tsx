@@ -115,7 +115,7 @@ export function UmurRow({
 
 /**
  * **A small segmented control of two** (P0-1: *"2-segment"*): a radio group, the chosen one navy. *Since P19.44:* shared
- * with the analysis' *Status*, *Ada tanggungan?* and *Ada asuransi jiwa kredit?* (three, wider by `className`).
+ * with the analysis' *Status*, *Ada tanggungan?* and *KPR sudah dilindungi asuransi jiwa kredit?* (three, wider by `className`).
  */
 export function Segmented<T extends string | boolean>({ labelledBy, value, options, onChange, readOnly, className }: {
   labelledBy: string; value: T | null; options: [T, string][]; onChange: (v: T) => void; readOnly: boolean; className?: string;

@@ -11,18 +11,17 @@ import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import { dayInZone, OFFICE_TIME_ZONE } from '@/lib/format';
 import {
-  ASSET_TYPES, CREDIT_COVER, DEFAULT_PLAN, dependantsByDefault, GOAL_TYPES, INSTALLMENT_TYPES, JOBS, jtToMinor, minorToJt,
+  ASKED_INSTALLMENTS, ASSET_TYPES, CREDIT_COVER, DEFAULT_PLAN, dependantsByDefault, GOAL_TYPES, JOBS, jtToMinor, minorToJt, NO_INSTALLMENTS,
   type AssetType, type CreditCover, type FnaAnalysis, type FnaAnswers, type FnaClient, type FnaGoal, type FnaLimits, type FnaPatokan,
   type GoalType, type InstallmentType, type Job,
 } from '@/lib/fna';
-import { Bar, JtBox, NumberStepper, QuestionCard, QuestionRow, useFnaFigures, YesNo } from './fna-parts';
+import { GOAL_ICON } from './fna-icon';
+import { Inset, JtBox, NumberStepper, Over, Progress, QuestionCard, QuestionRow, RowFigure, useFnaFigures, YesNo } from './fna-parts';
 import { useFnaCalculation } from './use-fna-calculation';
 
-/** The goal grid's icons, in its order (R8 *Update 27 Nov (3)*: the 4×2 grid). */
-export const GOAL_ICON: Record<GoalType, LineIconName> = {
-  education: 'ti-school', house: 'ti-home', vehicle: 'ti-car', wedding: 'ti-heart', worship: 'ti-moon', holiday: 'ti-plane',
-  business: 'ti-briefcase', other: 'ti-dots',
-};
+/** The goals bought on credit: a house (*Pakai KPR?*) or a vehicle (*Pakai kredit?*); no other goal asks it (owner, 16 Dec). */
+const FINANCED: readonly GoalType[] = ['house', 'vehicle'];
+
 export const ASSET_ICON: Record<AssetType, LineIconName> = {
   savings: 'ti-pig-money', deposit: 'ti-building-bank', mutual_fund: 'ti-chart-pie', bonds: 'ti-file-certificate',
   stocks: 'ti-chart-line', crypto: 'ti-currency-bitcoin', gold: 'ti-coins', property: 'ti-building-estate', other: 'ti-dots',
@@ -31,15 +30,15 @@ export const ASSET_ICON: Record<AssetType, LineIconName> = {
 /**
  * **② Pertanyaan — one scrolling screen, facts only** (P19.39-T1 AC-2; R8 *Update 27 Nov (2)–(4)*; *since P19.44*, P0-1,
  * P0-3, P0-10): *Tentang klien* — the shared summary card (`SummaryCard`, 19.43) with its *Pekerjaan* — and *Ubah*; 0 *Alur
- * uang per bulan* with ***− Cicilan*** by type (*KPR · Kendaraan · Kartu kredit & paylater · Lainnya*, each a jt box and
- * *sisa __ th*, the total worked out) and *Ada asuransi jiwa kredit?* under the KPR; 1 *Dana darurat* (its bar capped at
+ * uang per bulan* with ***− Cicilan*** as a main row and its inset table (*since 14 Dec*, R4: *KPR · Kendaraan · Kartu kredit & paylater*,
+ * each *Per bulan* and *Sisa utang* in jt, the total worked out), closed by the KPR's *asuransi jiwa kredit* question; 1 *Dana darurat* (its bar capped at
  * 100%); 2 *Proteksi* — *a · Kesehatan · Rawat inap selain BPJS*; 3a *Tujuan*; 3b *Aset & investasi* (*Properti* with its
  * *sisa utang*); 4 *Pensiun* — on the retired path *Penghasilan pensiun / bulan* and *Tabungan untuk hari tua*, no age;
  * 5 *Warisan*. Every figure beside a box is the server's (`analysis`), never worked out here; each jt box asks *"Maksud Anda
  * Rp 1,4 M?"* above the server's threshold.
  */
 export function FnaQuestions({
-  answers, onChange, analysis, patokan, limits, readOnly, onClientAnswered,
+  answers, onChange, analysis, patokan, limits, readOnly, focusLiving = false, onClientAnswered,
 }: {
   answers: FnaAnswers;
   onChange: (next: FnaAnswers) => void;
@@ -52,11 +51,14 @@ export function FnaQuestions({
    */
   limits: FnaLimits;
   readOnly: boolean;
+  /** Opened at `?step=hasil` with *Pengeluaran hidup* missing (UI-288): its box takes the focus. */
+  focusLiving?: boolean;
   /**
    * ***Tentang klien › Simpan*** (P19.42-T4 AC-3; OD-618): the age (or the date of birth it came from), the gender and
-   * *Merokok* answered — the caller keeps them on the lead, so Proposal ② starts from them.
+   * *Merokok* answered — the caller keeps them on the lead, so Proposal ② starts from them — and *since 14 Dec (R2)* the
+   * whole sheet: *Status*, *Anak*, *Pekerjaan*, *Ada tanggungan?*.
    */
-  onClientAnswered?: (answered: { age: number; birthDate: string | null; gender: FnaClient['gender']; smoker: boolean }) => void;
+  onClientAnswered?: (answered: FnaClient & { birthDate: string | null }) => void;
 }) {
   const t = useMessages(fnaMessages);
   const f = useFnaFigures();
@@ -66,6 +68,10 @@ export function FnaQuestions({
   const [assetsOpen, setAssetsOpen] = useState(false);
   const set = (patch: Partial<FnaAnswers>) => onChange({ ...answers, ...patch });
   const guard = limits.confirmAboveJt;
+  // UI-288: sent back from Hasil without the living costs — the box is where the agent types next.
+  useEffect(() => {
+    if (focusLiving) document.getElementById(`${ids}-living`)?.focus();
+  }, [focusLiving, ids]);
   const c = answers.client;
   const cf = analysis?.cashflow ?? null;
   const em = analysis?.emergency ?? null;
@@ -76,6 +82,8 @@ export function FnaQuestions({
     cashflow: { ...answers.cashflow, installments: { ...answers.cashflow.installments, [type]: { ...answers.cashflow.installments[type], ...patch } } },
   });
   const mortgage = answers.cashflow.installments.mortgage;
+  // R4: no *Lainnya* — but an amount an older analysis has there stays in sight, as it counts in the total.
+  const installmentRows: InstallmentType[] = [...ASKED_INSTALLMENTS, ...((answers.cashflow.installments.other?.amountMinor ?? 0) > 0 ? ['other' as const] : [])];
 
   return (
     <div className="flex flex-col gap-3" data-fna-questions="">
@@ -85,7 +93,7 @@ export function FnaQuestions({
         sub={t.about.family({ status: c.married ? t.about.married : t.about.single, children: t.about.children({ n: c.children }), job: jobWord })}
         data-fna-about=""
         action={!readOnly ? (
-          <button type="button" onClick={() => setClientOpen(true)} className="min-h-11 rounded-pill px-3 text-md font-semibold text-primary-ink underline-offset-2 hover:underline">
+          <button type="button" onClick={() => setClientOpen(true)} className="-mr-2 min-h-11 rounded-pill px-2 text-base font-semibold text-primary-ink underline-offset-2 hover:underline">
             {t.about.change}
           </button>
         ) : undefined}
@@ -95,73 +103,76 @@ export function FnaQuestions({
         <QuestionRow first label={t.q0.income} labelFor={`${ids}-income`}
           control={<JtBox id={`${ids}-income`} label={t.q0.income} value={minorToJt(answers.cashflow.incomeMinor)} readOnly={readOnly} confirmAbove={guard}
             onChange={(v) => set({ cashflow: { ...answers.cashflow, incomeMinor: jtToMinor(v ?? 0) } })} />} />
-        <QuestionRow label={t.q0.living} sub={cf ? t.q0.pctOf({ pct: cf.livingPct }) : undefined} labelFor={`${ids}-living`}
+        <QuestionRow label={t.q0.living} labelFor={`${ids}-living`}
+          sub={!cf ? undefined : cf.livingOver && patokan ? <Over>{t.q0.pctOver({ pct: f.pct(cf.livingPct), max: patokan.livingMaxPct })}</Over> : t.q0.pctOf({ pct: f.pct(cf.livingPct) })}
           control={<JtBox id={`${ids}-living`} label={t.q0.living} value={minorToJt(answers.cashflow.livingMinor)} readOnly={readOnly} confirmAbove={guard}
-            onChange={(v) => set({ cashflow: { ...answers.cashflow, livingMinor: jtToMinor(v ?? 0) } })} />} />
-        {/* P0-10 point 1: *− Cicilan* the worked-out total, then one row per type. */}
-        <div className="flex min-h-[52px] items-center gap-2.5 border-t border-divider py-2" data-fna-installments="">
-          <span className="min-w-0 flex-1">
-            <span className="block text-row font-bold text-ink">{t.q0.installment}</span>
-            {cf && <span className="block text-sm text-muted">{t.q0.installmentSub({ pct: cf.installmentPct })}</span>}
-          </span>
-          <b className="w-24 pr-3 text-right text-lg font-extrabold text-navy" aria-live="polite">{cf ? f.jt(cf.installmentJt) : '—'}</b>
-        </div>
-        <div className="mb-1 ml-3.5 border-l-2 border-divider pl-2.5">
-          {INSTALLMENT_TYPES.map((type, i) => {
-            const row = answers.cashflow.installments[type];
-            const name = t.q0.installmentTypes[type];
-            return (
-              <div key={type} data-fna-installment={type}>
-                <div className={cn('flex items-center gap-2 py-1', i > 0 && 'border-t border-dashed border-divider')}>
-                  <label htmlFor={`${ids}-inst-${type}`} className="min-w-0 flex-1">
-                    <span className="block truncate text-md font-bold text-ink">{name}</span>
-                    {type === 'card' && <span className="block truncate text-sm text-muted">{t.q0.cardSub}</span>}
-                  </label>
-                  <JtBox id={`${ids}-inst-${type}`} size="compact" optional label={name} readOnly={readOnly} confirmAbove={guard}
-                    value={row.amountMinor === null ? null : minorToJt(row.amountMinor)}
-                    onChange={(v) => setInstallment(type, { amountMinor: v === null || v === 0 ? null : jtToMinor(v) })} />
-                  <span className="flex shrink-0 items-center gap-1 text-sm text-muted">
-                    <span aria-hidden="true">{t.q0.yearsLeft}</span>
-                    <JtBox size="tiny" optional unit="th" decimals={false} placeholder="–" label={t.q0.yearsLeftOf({ name })} readOnly={readOnly}
-                      value={row.yearsLeft} onChange={(v) => setInstallment(type, { yearsLeft: v === null ? null : Math.min(limits.goalYearsMax, Math.max(0, Math.round(v))) })} />
+            onChange={(v) => set({ cashflow: { ...answers.cashflow, livingMinor: jtToMinor(v ?? 0) } })} />}>
+          {/* UI-288: required and above 0 — Dana darurat and Pensiun are worked out from it. */}
+          {answers.cashflow.livingMinor <= 0 && !readOnly && (
+            <p role="status" data-fna-need-living="" className="text-right text-sm font-semibold text-alert">{t.needLiving}</p>
+          )}
+        </QuestionRow>
+        {/*
+          * R4 (14 Dec): *− Cicilan* is a main row — its worked-out total in the main figures' column — and its rows by type
+          * stand in the inset under it (*Per bulan · Sisa utang*), its boxes on the main column's right edge.
+          */}
+        <div data-fna-installments="">
+          <QuestionRow label={t.q0.installment}
+            sub={cf?.installmentOver && patokan ? <Over>{t.q0.pctOver({ pct: f.pct(cf.installmentPct), max: patokan.installmentMaxPct })}</Over> : undefined}
+            control={<RowFigure>{cf ? f.jt(cf.installmentJt) : '—'}</RowFigure>}>
+            <Inset>
+              <div aria-hidden="true" className="flex justify-end gap-2 pb-1 pt-1 text-center text-sm font-semibold uppercase text-muted">
+                <span className="w-24 whitespace-nowrap">{t.q0.perMonth}</span>
+                <span className="w-24 whitespace-nowrap">{t.q0.debt}</span>
+              </div>
+            {installmentRows.map((type) => {
+              const row = answers.cashflow.installments[type] ?? NO_INSTALLMENTS[type];
+              const name = t.q0.installmentTypes[type];
+              return (
+                <div key={type} data-fna-installment={type} className="flex flex-wrap items-start justify-end gap-x-2 gap-y-1 py-1">
+                  <label htmlFor={`${ids}-inst-${type}`} className="flex min-w-[5.5rem] flex-1 items-center self-stretch text-base leading-tight text-muted">{name}</label>
+                  <span className="flex items-start gap-2">
+                    <JtBox id={`${ids}-inst-${type}`} size="sub" optional placeholder="0" label={t.q0.perMonthOf({ name })} readOnly={readOnly} confirmAbove={guard} unitAlways
+                      value={row.amountMinor === null ? null : minorToJt(row.amountMinor)}
+                      onChange={(v) => setInstallment(type, { amountMinor: v === null || v === 0 ? null : jtToMinor(v) })} />
+                    <JtBox size="sub" optional placeholder="0" label={t.q0.debtOf({ name })} readOnly={readOnly} unitAlways
+                      value={row.debtMinor === null ? null : minorToJt(row.debtMinor)}
+                      onChange={(v) => setInstallment(type, { debtMinor: v === null || v === 0 ? null : jtToMinor(v) })} />
                   </span>
                 </div>
-                {type === 'mortgage' && (mortgage.amountMinor ?? 0) > 0 && (
-                  <ClientRow label={t.q0.creditCover} labelId={`${ids}-credit`}>
-                    <Segmented<CreditCover> labelledBy={`${ids}-credit`} value={answers.cashflow.creditCover} readOnly={readOnly} className="w-[13.5rem]"
-                      options={CREDIT_COVER.map((x) => [x, t.q0.creditCoverOptions[x]] as [CreditCover, string])}
-                      onChange={(creditCover) => set({ cashflow: { ...answers.cashflow, creditCover } })} />
-                  </ClientRow>
-                )}
+              );
+            })}
+            {/* Asked of the KPR only: the server leaves out no other debt for it. */}
+            {(mortgage.amountMinor ?? 0) > 0 && (
+              <div data-fna-credit-cover="" className="mt-1 flex flex-wrap items-center justify-end gap-x-2 gap-y-1 border-t border-line pb-0.5 pt-2">
+                <span id={`${ids}-credit`} className="min-w-[9rem] flex-1 text-base leading-tight text-muted">{t.q0.creditCover}</span>
+                <Segmented<CreditCover> labelledBy={`${ids}-credit`} value={answers.cashflow.creditCover} readOnly={readOnly} className="w-[15.5rem] border border-hairline bg-card"
+                  options={CREDIT_COVER.map((x) => [x, t.q0.creditCoverOptions[x]] as [CreditCover, string])}
+                  onChange={(creditCover) => set({ cashflow: { ...answers.cashflow, creditCover } })} />
               </div>
-            );
-          })}
+            )}
+            </Inset>
+          </QuestionRow>
         </div>
-        <div className="mt-1 flex items-center gap-2.5 rounded-row bg-hover-row px-3 py-2.5" aria-live="polite">
-          <span className="min-w-0 flex-1">
-            <span className="block text-row font-bold text-ink">{t.q0.spare}</span>
-            {cf && <span className="block text-sm text-muted">{t.q0.spareSub({ pct: cf.sparePct })}</span>}
-          </span>
-          <b data-fna-spare={spareTone ?? ''} className={cn('text-lg font-extrabold', spareTone === 'ok' ? 'text-success' : spareTone === 'warn' ? 'text-pill-amber-ink' : spareTone === 'bad' ? 'text-alert' : 'text-muted')}>
-            {cf ? f.jt(cf.spareJt) : '—'}
-          </b>
+        <div aria-live="polite">
+          <QuestionRow label={t.q0.spare} sub={cf ? t.q0.spareSub({ pct: f.pct(cf.sparePct) }) : undefined}
+            control={(
+              <b data-fna-spare={spareTone ?? ''} className={cn('whitespace-nowrap pr-2.5 text-lg font-extrabold', spareTone === 'ok' ? 'text-success' : spareTone === 'warn' ? 'text-pill-amber-ink' : spareTone === 'bad' ? 'text-alert' : 'text-muted')}>
+                {cf ? f.jt(cf.spareJt) : '—'}
+              </b>
+            )}>
+            {cf && cf.spareJt < 0 && <p data-fna-spare-short="" className="text-base font-semibold text-alert">{t.q0.short}</p>}
+          </QuestionRow>
         </div>
       </QuestionCard>
 
       <QuestionCard badge="1" title={t.q1.title} sub={t.q1.sub} id="fna-q1">
         <QuestionRow first icon="ti-shield" label={t.q1.row} labelFor={`${ids}-emergency`}
           control={<JtBox id={`${ids}-emergency`} label={t.q1.row} value={minorToJt(answers.emergency.savedMinor)} readOnly={readOnly} confirmAbove={guard}
-            onChange={(v) => set({ emergency: { savedMinor: jtToMinor(v ?? 0) } })} />} />
-        {em && (
-          <div className="mt-1.5 flex items-center gap-2">
-            {/* P0-5: capped at 100% — above the target, the bar is full, never past it. */}
-            <Bar pct={em.progressPct} tone={em.done ? 'ok' : 'warn'} />
-            <span className="whitespace-nowrap text-base text-muted">
-              <b className={em.done ? 'text-success' : 'text-pill-amber-ink'}>{f.num(Math.floor(em.months))}</b>{' '}
-              {t.q1.monthsOf({ target: em.targetMonths })}
-            </span>
-          </div>
-        )}
+            onChange={(v) => set({ emergency: { savedMinor: jtToMinor(v ?? 0) } })} />}>
+          {/* P0-5: capped at 100% — above the target, the bar is full, never past it. */}
+          {em && <Progress pct={em.progressPct} done={em.done} has={f.num(Math.floor(em.months))} target={t.q1.monthsOf({ target: em.targetMonths })} />}
+        </QuestionRow>
       </QuestionCard>
 
       <QuestionCard badge="2" title={t.q2.title} sub={t.q2.sub} id="fna-q2">
@@ -173,56 +184,59 @@ export function FnaQuestions({
           ))}
       </QuestionCard>
 
-      <QuestionCard badge="3a" title={t.q3.title} sub={t.q3.sub} id="fna-q3" onAdd={readOnly || answers.goals.length >= limits.goalsMax ? undefined : () => setGoalAt('new')} addLabel={t.q3.add}>
-        {answers.goals.length === 0 && <p className="py-2 text-md text-muted">{t.q3.empty}</p>}
+      <QuestionCard badge="3a" title={t.q3.title} sub={t.q3.sub} id="fna-q3" addLabel={t.q3.add}
+        onAdd={readOnly || answers.goals.length >= limits.goalsMax ? undefined : () => setGoalAt('new')}>
+        {answers.goals.length === 0 && <p className="py-2.5 text-base text-muted">{t.q3.empty}</p>}
         {answers.goals.map((g, i) => {
           const name = g.label?.trim() || t.goalTypes[g.type];
+          const target = f.rp(minorToJt(g.targetMinor));
           return (
-            <div key={i} className={cn('py-2', i > 0 && 'border-t border-divider')}>
-              <div className="flex items-center gap-2.5">
-                <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-row bg-primary-50 text-primary-ink"><LineIcon name={GOAL_ICON[g.type]} className="h-[18px] w-[18px]" /></span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-row font-bold text-ink">{name}</span>
-                  <span className="block text-sm text-muted">{t.q3.line({ amount: f.rp(minorToJt(g.targetMinor)), years: g.years })}</span>
-                </span>
-                {!readOnly && (
-                  <button type="button" onClick={() => setGoalAt(i)} aria-label={t.q3.editGoal({ name })} className="min-h-11 rounded-pill px-2 text-base font-semibold text-primary-ink">{t.q3.edit}</button>
-                )}
-              </div>
-              <div className="ml-[46px] mt-0.5 flex items-center gap-2">
-                <Bar pct={g.targetMinor > 0 ? (g.savedMinor / g.targetMinor) * 100 : 0} />
-                <span className="whitespace-nowrap text-base text-muted">{t.q3.saved({ amount: f.rp(minorToJt(g.savedMinor)) })}</span>
-              </div>
-            </div>
+            <QuestionRow key={i} first={i === 0} icon={GOAL_ICON[g.type]} label={name} sub={t.q3.line({ amount: target, years: g.years })}
+              control={!readOnly && (
+                <button type="button" onClick={() => setGoalAt(i)} aria-label={t.q3.editGoal({ name })} className="-mr-2 min-h-11 rounded-pill px-2 text-base font-semibold text-primary-ink underline-offset-2 hover:underline">{t.q3.edit}</button>
+              )}>
+              <Progress pct={g.targetMinor > 0 ? (g.savedMinor / g.targetMinor) * 100 : 0} done={g.targetMinor > 0 && g.savedMinor >= g.targetMinor}
+                has={f.rp(minorToJt(g.savedMinor))} target={`/ ${target}`} />
+            </QuestionRow>
           );
         })}
       </QuestionCard>
 
-      <QuestionCard badge="3b" title={t.q3b.title} sub={t.q3b.sub} id="fna-q3b" onAdd={readOnly ? undefined : () => setAssetsOpen(true)} addLabel={t.q3b.add}>
+      <QuestionCard badge="3b" title={t.q3b.title} sub={t.q3b.sub} id="fna-q3b" addLabel={t.q3b.add} onAdd={readOnly ? undefined : () => setAssetsOpen(true)}>
         {answers.assets.map((a, i) => {
           const name = t.assetTypes[a.type];
           const setAsset = (patch: Partial<FnaAnswers['assets'][number]>) => set({ assets: answers.assets.map((x) => (x.type === a.type ? { ...x, ...patch } : x)) });
           const value = (
-            <JtBox id={`${ids}-asset-${a.type}`} label={name} optional readOnly={readOnly} confirmAbove={guard}
+            <JtBox id={`${ids}-asset-${a.type}`} label={name} optional placeholder="0" unitAlways readOnly={readOnly} confirmAbove={guard}
               value={a.amountMinor === null ? null : minorToJt(a.amountMinor)}
               onChange={(v) => setAsset({ amountMinor: v === null ? null : jtToMinor(v) })} />
           );
+          const control = readOnly ? value : (
+            <span className="flex items-center gap-1">
+              {value}
+              <button type="button" aria-label={t.q3b.remove({ name })} onClick={() => set({ assets: answers.assets.filter((x) => x.type !== a.type) })}
+                className="-mr-2 flex h-11 w-9 items-center justify-center text-muted hover:text-alert">
+                <LineIcon name="trash" className="h-4 w-4" />
+              </button>
+            </span>
+          );
           return (
             <QuestionRow key={a.type} first={i === 0} icon={ASSET_ICON[a.type]} label={name} labelFor={`${ids}-asset-${a.type}`}
-              sub={a.type === 'property' ? t.q3b.propertySub : undefined}
-              control={a.type === 'property' ? (
-                // P0-10 point 2: *Properti* takes its value and an optional *sisa utang*.
-                <span className="flex shrink-0 flex-col items-end gap-1">
-                  {value}
-                  <JtBox size="compact" optional placeholder={t.q3b.debt} label={t.q3b.debtOf({ name })} readOnly={readOnly} confirmAbove={guard}
+              sub={a.type === 'property' ? t.q3b.propertySub : undefined} control={control}>
+              {/* P0-10 point 2: *Properti* takes its value and an optional *sisa utang*. */}
+              {a.type === 'property' && (
+                <Inset className="flex items-center gap-2">
+                  <label htmlFor={`${ids}-asset-debt`} className="min-w-0 flex-1 text-base text-muted">{t.q3b.debt}</label>
+                  <JtBox id={`${ids}-asset-debt`} size="sub" optional placeholder="0" unitAlways label={t.q3b.debtOf({ name })} readOnly={readOnly} confirmAbove={guard}
                     value={a.debtMinor === null ? null : minorToJt(a.debtMinor)}
                     onChange={(v) => setAsset({ debtMinor: v === null || v === 0 ? null : jtToMinor(v) })} />
-                </span>
-              ) : value} />
+                </Inset>
+              )}
+            </QuestionRow>
           );
         })}
         {analysis && answers.assets.some((a) => a.amountMinor !== null) && (
-          <p className="pt-1 text-right text-md font-bold text-navy">{t.q3b.total({ amount: f.rp(analysis.assets.totalJt) })}</p>
+          <p className="border-t border-divider py-2.5 text-right text-row font-semibold text-navy">{t.q3b.total({ amount: f.rp(analysis.assets.totalJt) })}</p>
         )}
       </QuestionCard>
 
@@ -267,7 +281,7 @@ export function FnaQuestions({
               incomeMinor: nowRetired && answers.pension.incomeMinor === 0 ? answers.cashflow.incomeMinor : answers.pension.incomeMinor,
             },
           });
-          if (!readOnly) onClientAnswered?.({ age: client.age, birthDate, gender: client.gender, smoker: client.smoker });
+          if (!readOnly) onClientAnswered?.({ ...client, birthDate });
           setClientOpen(false);
         }} />
       <GoalSheet
@@ -345,7 +359,7 @@ function ClientSheet({ open, client, limits, onClose, onSave }: {
             return (
               <button key={job} type="button" role="radio" aria-checked={on} onClick={() => setDraft({ ...draft, job })}
                 className={cn('flex min-h-[60px] flex-col items-center justify-center rounded-row px-1.5 py-2 text-center',
-                  on ? 'bg-primary-50 ring-2 ring-primary' : 'bg-hover-row')}>
+                  on ? 'bg-primary-50 ring-2 ring-secondary' : 'bg-hover-row')}>
                 <span className={cn('text-md font-extrabold', on ? 'text-primary-ink' : 'text-ink')}>{name}</span>
                 <span className="text-sm leading-tight text-muted">{sub}</span>
               </button>
@@ -399,12 +413,13 @@ function GoalSheet({
           {onRemove && <button type="button" onClick={onRemove} className="min-h-11 px-3 text-md font-bold text-alert">{t.goal.remove}</button>}
         </div>
       }>
+      <div>
       <div role="group" aria-label={t.goal.type} className="mb-3 grid grid-cols-4 gap-2">
         {GOAL_TYPES.map((type) => {
           const on = kindChosen && draft.type === type;
           return (
-            <button key={type} type="button" aria-pressed={on} onClick={() => { setDraft({ ...draft, type }); setKindChosen(true); }}
-              className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-2', on ? 'bg-primary-50 text-primary-ink ring-2 ring-primary' : 'bg-hover-row text-navy')}>
+            <button key={type} type="button" aria-pressed={on} onClick={() => { setDraft({ ...draft, type, loan: FINANCED.includes(type) ? draft.loan : null }); setKindChosen(true); }}
+              className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-lg px-0.5 py-2', on ? 'bg-primary-50 text-primary-ink ring-2 ring-secondary' : 'bg-hover-row text-navy')}>
               <LineIcon name={GOAL_ICON[type]} className="h-[22px] w-[22px]" />
               <span className={cn('text-sm', on ? 'font-extrabold' : 'font-semibold text-ink')}>{t.goalTypes[type]}</span>
             </button>
@@ -424,9 +439,11 @@ function GoalSheet({
           control={<NumberStepper label={t.goal.when} value={draft.years} min={1} max={limits.goalYearsMax} fewer={t.goal.fewer} more={t.goal.more} onChange={(years) => setDraft({ ...draft, years })} />} />
         <QuestionRow label={t.goal.have} labelFor={`${ids}-have`}
           control={<JtBox id={`${ids}-have`} label={t.goal.have} value={minorToJt(draft.savedMinor)} confirmAbove={confirmAbove} onChange={(v) => setDraft({ ...draft, savedMinor: jtToMinor(v ?? 0) })} />} />
-        <QuestionRow label={t.goal.kpr}
-          control={<YesNo label={t.goal.kpr} value={loan !== null} onChange={(on) => setDraft({ ...draft, loan: on ? newLoan : null })} />} />
-        {loan && (
+        {FINANCED.includes(draft.type) && (
+          <QuestionRow label={draft.type === 'house' ? t.goal.kpr : t.goal.credit}
+            control={<YesNo label={draft.type === 'house' ? t.goal.kpr : t.goal.credit} words={{ no: t.goal.kprNo, yes: t.goal.kprYes }} value={loan !== null} onChange={(on) => setDraft({ ...draft, loan: on ? newLoan : null })} />} />
+        )}
+        {loan && FINANCED.includes(draft.type) && (
           <div data-fna-goal-loan="">
             <QuestionRow label={t.goal.loan} labelFor={`${ids}-loan`}
               control={<JtBox id={`${ids}-loan`} label={t.goal.loan} value={minorToJt(loan.amountMinor)} confirmAbove={confirmAbove} onChange={(v) => setLoan({ amountMinor: jtToMinor(v ?? 0) })} />} />
@@ -452,6 +469,7 @@ function GoalSheet({
           </div>
         </div>
       )}
+      </div>
     </ResponsiveSheet>
   );
 }
@@ -466,7 +484,7 @@ function AssetSheet({ open, chosen, onClose, onToggle }: { open: boolean; chosen
           const on = chosen.includes(type);
           return (
             <button key={type} type="button" aria-pressed={on} onClick={() => onToggle(type)}
-              className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-2', on ? 'bg-primary-50 text-primary-ink ring-2 ring-primary' : 'bg-hover-row text-navy')}>
+              className={cn('flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-lg px-1 py-2', on ? 'bg-primary-50 text-primary-ink ring-2 ring-secondary' : 'bg-hover-row text-navy')}>
               <LineIcon name={ASSET_ICON[type]} className="h-[22px] w-[22px]" />
               <span className="text-center text-sm font-semibold text-ink">{t.assetTypes[type]}</span>
             </button>

@@ -336,19 +336,34 @@ describe.skipIf(!CHROME)('P19.13 the desktop page frame, measured in a real brow
     );
   });
 
-  it.each([1024, 1280, 1440, 1920])('P19.13-T4 AC-2, T5 AC-1 at %ipx /goals sits on the frame’s edges, its two columns ending within 120px of each other (UI-195)', async (px) => {
-    await browser.show(await pageFor(await goals(px)), px, 1600);
+  /*
+   * *Changed 2026-12-17* (the owner: *the numbered cards in order down the left, the cards with no number on the right*):
+   * `/goals`' columns no longer end within 120px of each other (UI-195), as Home's do not since ADR-0295. What is measured
+   * now: the two start on one line, and at the page's foot the right one — the result, the save, the commitment — is still
+   * whole in an 800px window, at the sidebar's top.
+   */
+  it.each([1024, 1280, 1440, 1920])('P19.13-T5 AC-1 at %ipx /goals sits on the frame’s edges, and its right column stays in view to the page’s foot', async (px) => {
+    await browser.show(await pageFor(await goals(px)), px, 800);
     // Goal Setting's own edges are the frame's too (T5 AC-1): read here, with its data, after the other layouts.
     const at = await browser.tab.evaluate<Frame>(FRAME);
     for (const kid of at.kids) {
       expect({ kid: kid.what, left: Math.round(kid.left), right: Math.round(kid.right) })
         .toEqual({ kid: kid.what, left: Math.round(at.frame.left), right: Math.round(at.frame.right) });
     }
-    const { steps, aside } = await browser.tab.evaluate<{ steps: number; aside: number }>(`(() => ({
-      steps: document.querySelector('[data-goal-steps]').getBoundingClientRect().bottom,
-      aside: document.querySelector('[data-goal-aside]').getBoundingClientRect().bottom,
-    }))()`);
-    expect(Math.abs(steps - aside)).toBeLessThanOrEqual(120);
+    const columns = `(() => {
+      const box = (at) => document.querySelector(at).getBoundingClientRect();
+      const steps = box('[data-goal-steps]'), aside = box('[data-goal-aside]');
+      return { scrolled: window.scrollY, steps: steps.top, aside: aside.top, foot: aside.bottom, sidebar: box('[data-sidebar]').top };
+    })()`;
+    type Columns = { scrolled: number; steps: number; aside: number; foot: number; sidebar: number };
+    const start = await browser.tab.evaluate<Columns>(columns);
+    expect(Math.abs(start.steps - start.aside)).toBeLessThanOrEqual(1);
+
+    await browser.tab.evaluate('window.scrollTo(0, document.documentElement.scrollHeight)');
+    const end = await browser.tab.evaluate<Columns>(columns);
+    expect(end.scrolled).toBeGreaterThan(start.aside);
+    expect(Math.abs(end.aside - end.sidebar)).toBeLessThanOrEqual(1);
+    expect(end.foot).toBeLessThanOrEqual(800);
   }, 60_000);
 
   /*

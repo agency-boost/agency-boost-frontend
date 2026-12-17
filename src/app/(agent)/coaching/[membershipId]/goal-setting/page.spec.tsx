@@ -230,7 +230,7 @@ describe('a coachee’s Goal Setting tab (P11-T7 AC-5)', () => {
     // The read-only pill is compact too (UX-7): never clipped in its fixed width.
     expect(shown.querySelector('dd')).toHaveTextContent(/^IDR 120M$/);
     expect(shown.querySelector('[data-figure-line="estimate"]')).toHaveTextContent(/^(Her|Their|His) own number$/);
-    expect(screen.queryByRole('button', { name: /^Use automatic/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Use admin figure/ })).not.toBeInTheDocument();
   });
 
   it('P11-T7 AC-5 an upload is hers and nobody’s to type: plain figures, no field, ⚡ and ⓘ, and no ADR-0084 six words', async () => {
@@ -242,7 +242,7 @@ describe('a coachee’s Goal Setting tab (P11-T7 AC-5)', () => {
     expect(figure).toHaveAttribute('data-read-only');
     expect(figure.className).not.toMatch(/\b(rounded-pill|border-line|bg-card)\b/);
     // UI-020: the upload's figure is automatic, ⚡, and its ⓘ says whose.
-    expect(await screen.findByRole('button', { name: 'Why APE already produced this year is automatic' }))
+    expect(await screen.findByRole('button', { name: 'Who corrected this figure' }))
       .toHaveAccessibleDescription('Corrected after the production upload, year to date as of Aug 2026');
     expect(screen.getByRole('main').textContent).not.toMatch(SIX_WORDS);
   });
@@ -261,9 +261,9 @@ describe('a coachee’s Goal Setting tab (P11-T7 AC-5)', () => {
 
   it('P11-T7 AC-11 keeps step 1’s savings copy as /goals has it', async () => {
     show();
-    await userEvent.click(await screen.findByRole('tab', { name: 'Calculate from savings target' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'From savings' }));
     expect(screen.getByRole('group', { name: 'Commission rate' })).toBeInTheDocument();
-    expect(screen.getAllByText('% of APE that becomes income / savings').some((el) => el.tagName === 'P')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Commission rate' })).toHaveAccessibleDescription('% of APE that becomes income / savings');
     expect(screen.getByText('That is an APE target of')).toBeInTheDocument();
   });
 

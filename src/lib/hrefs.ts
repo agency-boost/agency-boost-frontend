@@ -45,6 +45,18 @@ export function newProposalHref(leadId?: string): string {
   return leadId ? `/proposal/new?leadId=${encodeURIComponent(leadId)}` : '/proposal/new';
 }
 
+/**
+ * ***Buat proposal ›*** on the analysis' product (UI-291, 14 Dec): ③ *Produk* with that product chosen for this lead, with
+ * the plan, the term and the UP its premium was read with.
+ */
+export function newProposalForHref(leadId: string, product: { productId: string; plan: string | null; payTermYears: number | null; upJt: number | null }): string {
+  const query = new URLSearchParams({ leadId, step: 'produk', productId: product.productId });
+  if (product.plan) query.set('plan', product.plan);
+  if (product.payTermYears !== null) query.set('term', String(product.payTermYears));
+  if (product.upJt !== null) query.set('up', String(product.upJt));
+  return `/proposal/new?${query.toString()}`;
+}
+
 /** The Financial Needs Analysis' step ① (*Klien*), where a lead is chosen. */
 export const FNA_CLIENT_HREF = '/fna/analisa';
 
