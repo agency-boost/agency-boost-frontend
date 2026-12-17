@@ -15,7 +15,7 @@ import {
   type AssetType, type CreditCover, type FnaAnalysis, type FnaAnswers, type FnaClient, type FnaGoal, type FnaLimits, type FnaPatokan,
   type GoalType, type InstallmentType, type Job,
 } from '@/lib/fna';
-import { AddButton, Inset, JtBox, NumberStepper, Over, Progress, QuestionCard, QuestionRow, RowFigure, useFnaFigures, YesNo } from './fna-parts';
+import { Inset, JtBox, NumberStepper, Over, Progress, QuestionCard, QuestionRow, RowFigure, useFnaFigures, YesNo } from './fna-parts';
 import { useFnaCalculation } from './use-fna-calculation';
 
 /** The goal grid's icons, in its order (R8 *Update 27 Nov (3)*: the 4×2 grid). */
@@ -171,7 +171,7 @@ export function FnaQuestions({
       </QuestionCard>
 
       <QuestionCard badge="1" title={t.q1.title} sub={t.q1.sub} id="fna-q1">
-        <QuestionRow first label={t.q1.row} labelFor={`${ids}-emergency`}
+        <QuestionRow first icon="ti-shield" label={t.q1.row} labelFor={`${ids}-emergency`}
           control={<JtBox id={`${ids}-emergency`} label={t.q1.row} value={minorToJt(answers.emergency.savedMinor)} readOnly={readOnly} confirmAbove={guard}
             onChange={(v) => set({ emergency: { savedMinor: jtToMinor(v ?? 0) } })} />}>
           {/* P0-5: capped at 100% — above the target, the bar is full, never past it. */}
@@ -180,21 +180,22 @@ export function FnaQuestions({
       </QuestionCard>
 
       <QuestionCard badge="2" title={t.q2.title} sub={t.q2.sub} id="fna-q2">
-        {([['health', t.q2.health, t.q2.healthSub], ['income', t.q2.income, t.q2.incomeSub], ['life', t.q2.life, t.q2.lifeSub]] as const)
-          .map(([key, label, sub], i) => (
-            <QuestionRow key={key} first={i === 0} label={label} sub={sub}
+        {([['health', 'ti-building-hospital', t.q2.health, t.q2.healthSub], ['income', 'ti-heartbeat', t.q2.income, t.q2.incomeSub], ['life', 'ti-users', t.q2.life, t.q2.lifeSub]] as const)
+          .map(([key, icon, label, sub], i) => (
+            <QuestionRow key={key} first={i === 0} icon={icon} label={label} sub={sub}
               control={<YesNo label={label} value={answers.protection[key]} readOnly={readOnly}
                 onChange={(v) => set({ protection: { ...answers.protection, [key]: v } })} />} />
           ))}
       </QuestionCard>
 
-      <QuestionCard badge="3a" title={t.q3.title} sub={t.q3.sub} id="fna-q3">
+      <QuestionCard badge="3a" title={t.q3.title} sub={t.q3.sub} id="fna-q3" addLabel={t.q3.add}
+        onAdd={readOnly || answers.goals.length >= limits.goalsMax ? undefined : () => setGoalAt('new')}>
         {answers.goals.length === 0 && <p className="py-2.5 text-base text-muted">{t.q3.empty}</p>}
         {answers.goals.map((g, i) => {
           const name = g.label?.trim() || t.goalTypes[g.type];
           const target = f.rp(minorToJt(g.targetMinor));
           return (
-            <QuestionRow key={i} first={i === 0} label={name} sub={t.q3.line({ amount: target, years: g.years })}
+            <QuestionRow key={i} first={i === 0} icon={GOAL_ICON[g.type]} label={name} sub={t.q3.line({ amount: target, years: g.years })}
               // *Ubah* on the name's own line: its 44px centred there.
               control={!readOnly && (
                 <button type="button" onClick={() => setGoalAt(i)} aria-label={t.q3.editGoal({ name })} className="-mr-2 -mt-2.5 min-h-11 self-start rounded-pill px-2 text-base font-semibold text-primary-ink underline-offset-2 hover:underline">{t.q3.edit}</button>
@@ -204,10 +205,9 @@ export function FnaQuestions({
             </QuestionRow>
           );
         })}
-        {!readOnly && answers.goals.length < limits.goalsMax && <AddButton onClick={() => setGoalAt('new')}>{t.q3.add}</AddButton>}
       </QuestionCard>
 
-      <QuestionCard badge="3b" title={t.q3b.title} sub={t.q3b.sub} id="fna-q3b">
+      <QuestionCard badge="3b" title={t.q3b.title} sub={t.q3b.sub} id="fna-q3b" addLabel={t.q3b.add} onAdd={readOnly ? undefined : () => setAssetsOpen(true)}>
         {answers.assets.map((a, i) => {
           const name = t.assetTypes[a.type];
           const setAsset = (patch: Partial<FnaAnswers['assets'][number]>) => set({ assets: answers.assets.map((x) => (x.type === a.type ? { ...x, ...patch } : x)) });
@@ -226,7 +226,7 @@ export function FnaQuestions({
             </span>
           );
           return (
-            <QuestionRow key={a.type} first={i === 0} label={name} labelFor={`${ids}-asset-${a.type}`}
+            <QuestionRow key={a.type} first={i === 0} icon={ASSET_ICON[a.type]} label={name} labelFor={`${ids}-asset-${a.type}`}
               sub={a.type === 'property' ? t.q3b.propertySub : undefined} control={control}>
               {/* P0-10 point 2: *Properti* takes its value and an optional *sisa utang*. */}
               {a.type === 'property' && (
@@ -243,27 +243,26 @@ export function FnaQuestions({
         {analysis && answers.assets.some((a) => a.amountMinor !== null) && (
           <p className="border-t border-divider py-2.5 text-right text-row font-semibold text-navy">{t.q3b.total({ amount: f.rp(analysis.assets.totalJt) })}</p>
         )}
-        {!readOnly && <AddButton onClick={() => setAssetsOpen(true)}>{t.q3b.add}</AddButton>}
       </QuestionCard>
 
       <QuestionCard badge="4" title={t.q4.title} sub={retired ? t.q4.retiredSub : t.q4.sub} id="fna-q4">
         {retired ? (
           <>
             {/* P0-3, *Pekerjaan = Sudah pensiun*: only these two; *Pensiun di usia* hidden. */}
-            <QuestionRow first label={t.q4.retiredIncome} sub={t.q4.retiredIncomeSub} labelFor={`${ids}-pension-income`}
+            <QuestionRow first icon="ti-armchair" label={t.q4.retiredIncome} sub={t.q4.retiredIncomeSub} labelFor={`${ids}-pension-income`}
               control={<JtBox id={`${ids}-pension-income`} label={t.q4.retiredIncome} value={minorToJt(answers.pension.incomeMinor)} readOnly={readOnly} confirmAbove={guard}
                 onChange={(v) => set({ pension: { ...answers.pension, incomeMinor: jtToMinor(v ?? 0) } })} />} />
-            <QuestionRow label={t.q4.savings} sub={t.q4.savingsSub} labelFor={`${ids}-fund`}
+            <QuestionRow icon="ti-pig-money" label={t.q4.savings} sub={t.q4.savingsSub} labelFor={`${ids}-fund`}
               control={<JtBox id={`${ids}-fund`} label={t.q4.savings} value={minorToJt(answers.pension.fundMinor)} readOnly={readOnly} confirmAbove={guard}
                 onChange={(v) => set({ pension: { ...answers.pension, fundMinor: jtToMinor(v ?? 0) } })} />} />
           </>
         ) : (
           <>
             {/* P0-1: the years to the pension are usia pensiun − umur + 1 (KARTIKA, 43: 55 → 13). */}
-            <QuestionRow first label={t.q4.age} sub={`${t.q4.ageSub({ n: Math.max(1, answers.pension.retireAge - c.age + 1) })} · ${t.q4.ageHint}`}
+            <QuestionRow first icon="ti-calendar" label={t.q4.age} sub={`${t.q4.ageSub({ n: Math.max(1, answers.pension.retireAge - c.age + 1) })} · ${t.q4.ageHint}`}
               control={<NumberStepper label={t.q4.age} value={answers.pension.retireAge} min={Math.min(limits.retireAgeMax, c.age)} max={limits.retireAgeMax} fewer={t.q4.fewer} more={t.q4.more} readOnly={readOnly}
                 onChange={(v) => set({ pension: { ...answers.pension, retireAge: v } })} />} />
-            <QuestionRow label={t.q4.fund} sub={t.q4.fundSub} labelFor={`${ids}-fund`}
+            <QuestionRow icon="ti-armchair" label={t.q4.fund} sub={t.q4.fundSub} labelFor={`${ids}-fund`}
               control={<JtBox id={`${ids}-fund`} label={t.q4.fund} value={minorToJt(answers.pension.fundMinor)} readOnly={readOnly} confirmAbove={guard}
                 onChange={(v) => set({ pension: { ...answers.pension, fundMinor: jtToMinor(v ?? 0) } })} />} />
           </>
@@ -271,7 +270,7 @@ export function FnaQuestions({
       </QuestionCard>
 
       <QuestionCard badge="5" title={t.q5.title} sub={t.q5.sub} id="fna-q5">
-        <QuestionRow first label={t.q5.prepared} sub={t.q5.preparedSub}
+        <QuestionRow first icon="ti-scale" label={t.q5.prepared} sub={t.q5.preparedSub}
           control={<YesNo label={t.q5.prepared} value={answers.legacy.prepared} readOnly={readOnly} onChange={(v) => set({ legacy: { prepared: v } })} />} />
       </QuestionCard>
 
@@ -343,7 +342,7 @@ function ClientSheet({ open, client, limits, onClose, onSave }: {
   return (
     <ResponsiveSheet open={open} title={t.title} onClose={onClose}
       footer={<Button className="min-h-[52px] w-full rounded-pill text-lg" onClick={() => onSave(draft, birthDate)}>{t.save}</Button>}>
-      <div className="fna-neutral flex flex-col gap-3" data-fna-client-sheet="">
+      <div className="flex flex-col gap-3" data-fna-client-sheet="">
         <div data-client-rows="" className="rounded-lg border-[1.5px] border-hairline px-3">
           <UmurRow first age={draft.age} today={today} min={limits.ageMin} max={limits.ageMax} start={draft.age}
             onChange={({ age, birthDate: born }) => { setDraft({ ...draft, age }); setBirthDate(born); }} />
@@ -419,7 +418,7 @@ function GoalSheet({
           {onRemove && <button type="button" onClick={onRemove} className="min-h-11 px-3 text-md font-bold text-alert">{t.goal.remove}</button>}
         </div>
       }>
-      <div className="fna-neutral">
+      <div>
       <div role="group" aria-label={t.goal.type} className="mb-3 grid grid-cols-4 gap-2">
         {GOAL_TYPES.map((type) => {
           const on = kindChosen && draft.type === type;
@@ -485,7 +484,7 @@ function AssetSheet({ open, chosen, onClose, onToggle }: { open: boolean; chosen
   const t = useMessages(fnaMessages);
   return (
     <ResponsiveSheet open={open} title={t.q3b.pick} onClose={onClose}>
-      <div className="fna-neutral grid grid-cols-3 gap-2">
+      <div className="grid grid-cols-3 gap-2">
         {ASSET_TYPES.map((type) => {
           const on = chosen.includes(type);
           return (

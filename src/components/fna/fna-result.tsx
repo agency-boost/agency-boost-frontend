@@ -13,7 +13,7 @@ import type {
 import { FnaFindings, FnaHero, useMoveTo } from './fna-findings';
 import { FnaFlow } from './fna-flow';
 import { FnaNext, goalNameOf } from './fna-next';
-import { inSentence, ROW_LABEL, ROW_MARK, ROW_SUB, SectionLabel, useFnaFigures } from './fna-parts';
+import { inSentence, ROW_LABEL, ROW_SUB, SectionLabel, useFnaFigures } from './fna-parts';
 import { PrioritySheet } from './fna-priority';
 import { FnaSheet } from './fna-sheets';
 import { AssumptionsSheet, FnaStrategy } from './fna-strategy';
@@ -76,11 +76,10 @@ export function FnaResult({
       {good.length > 0 && (
         <>
           <SectionLabel id="fna-good">{t.good.title}</SectionLabel>
-          <ul aria-labelledby="fna-good" className="rounded-lg bg-card px-3.5 py-1">
-            {good.map((g, i) => (
-              <li key={g} className={cn('flex min-h-12 items-center gap-2.5 py-1.5', i > 0 && 'border-t border-divider')}>
-                <span aria-hidden="true" className={cn(ROW_MARK, 'bg-pill-green text-pill-green-ink')}><LineIcon name="check" className="h-4 w-4" /></span>
-                <span className={ROW_LABEL}>{g}</span>
+          <ul aria-labelledby="fna-good" className="flex flex-wrap gap-1.5">
+            {good.map((g) => (
+              <li key={g} className="inline-flex min-h-[30px] items-center gap-1 rounded-pill bg-pill-green px-2.5 text-base font-semibold text-pill-green-ink">
+                <LineIcon name="check" className="h-3.5 w-3.5" />{g}
               </li>
             ))}
           </ul>

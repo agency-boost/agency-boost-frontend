@@ -774,21 +774,6 @@ h3 {
   }
 }
 
-/*
- * **The Financial Needs Analysis is drawn in neutral navy** (the owner's design rules, 16 December): a KPM's red or amber
- * there read as a warning — a chosen *Belum*, a number badge, a link. Inside the analysis and its sheets a selection, a
- * badge, a tint and a link take the fixed navy; `--color-primary` itself stays the KPM's, for the main button alone.
- */
-.fna-neutral {
-  --color-secondary: var(--color-navy);
-  --color-secondary-hover: var(--color-navy-soft);
-  --color-secondary-contrast: #ffffff;
-  --color-secondary-ink: var(--color-navy);
-  --color-secondary-50: color-mix(in srgb, var(--color-navy) 8%, #ffffff);
-  --color-secondary-100: color-mix(in srgb, var(--color-navy) 16%, #ffffff);
-  --color-focus-ring: var(--color-navy);
-}
-
 @keyframes ab-quote-up {
   from {
     opacity: 0;

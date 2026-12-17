@@ -7,7 +7,7 @@ import { cn } from '@/lib/cn';
 import { formatCalendarDay } from '@/lib/format';
 import { TANGGA, type FnaAnalysis, type FnaClient, type FnaPatokan, type FnaWhy, type LadderKey, type LayerKey, type Tone } from '@/lib/fna';
 import { goalNameOf } from './fna-next';
-import { ROW_COLOUR, ROW_LABEL, ROW_MARK, ROW_SUB, RowButton, SectionLabel, Staircase, useFnaFigures } from './fna-parts';
+import { ROW_LABEL, ROW_SUB, RowButton, SectionLabel, Staircase, ToneBadge, useFnaFigures } from './fna-parts';
 import { InfoTip } from './info-tip';
 
 /**
@@ -117,9 +117,9 @@ export function FnaFindings({ analysis: a, why, onOpen }: { analysis: FnaAnalysi
           const name = key === 'cashflow' ? t.findings.cashflow : t.tangga[key];
           const body = (
             <span className="flex w-full items-center gap-2.5">
-              <span aria-hidden="true" className={cn(ROW_MARK, 'text-card', key === 'cashflow' ? 'bg-success' : ROW_COLOUR[key])}>{i}</span>
+              <ToneBadge n={String(i)} tone={r.tone} />
               <span className="min-w-0 flex-1"><span className={cn(ROW_LABEL, 'whitespace-nowrap')}>{name}</span><span className={ROW_SUB}>{r.sub}</span></span>
-              <b className={cn('flex max-w-[52%] items-center text-right text-base font-semibold', r.ok ? 'text-success' : r.tone === 'warn' ? 'text-pill-amber-ink' : 'text-alert', !r.wrap && 'whitespace-nowrap')} data-fna-gap={key}>
+              <b className={cn('flex max-w-[52%] items-center text-right text-md font-bold', r.ok ? 'text-success' : r.tone === 'warn' ? 'text-pill-amber-ink' : 'text-alert', !r.wrap && 'whitespace-nowrap')} data-fna-gap={key}>
                 {r.gap}{onOpen && key !== 'legacy' && <InfoTip text={why[`finding.${key}`]} name={name} />}
               </b>
             </span>

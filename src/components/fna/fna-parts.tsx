@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SectionCard } from '@/components/flow/section-card';
-import { LineIcon } from '@/components/ui/line-icon';
+import { LineIcon, type LineIconName } from '@/components/ui/line-icon';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
@@ -31,40 +31,32 @@ export function useFnaFigures() {
 }
 
 /**
- * A card of ② (R8 *Update 27 Nov (4)*): the number badge, the title, one grey line. *Since 16 Dec (the owner's design
- * rules):* the badge is the card's only mark — no icon in a row — and every row starts under the title, on one left edge.
+ * A card of ② (R8 *Update 27 Nov (4)*): the badge (0, 1, 2, 3a, 3b, 4, 5), the title, one grey line, an optional +.
+ * Drawn by the flows' shared **`SectionCard`**, so Proposal and the analysis have one card (the look staging had,
+ * kept on Ko Stefan's request of 17 Dec: the tinted badge and an icon on every row).
  */
-/**
- * Each question card's badge in its tangga's colour — the colours of ③'s Temuan and Alur uang (owner, 16 Dec: *"samakan
- * tonenya"* with Ko Stefan's prototype). Whole class names, for Tailwind to find.
- */
-const CARD_BADGE: Record<string, string> = {
-  '0': '[&_[data-section-head]>span:first-child]:bg-success',
-  '1': '[&_[data-section-head]>span:first-child]:bg-signal-amber',
-  '2': '[&_[data-section-head]>span:first-child]:bg-primary',
-  '3a': '[&_[data-section-head]>span:first-child]:bg-success',
-  '3b': '[&_[data-section-head]>span:first-child]:bg-success',
-  '4': '[&_[data-section-head]>span:first-child]:bg-teal',
-  '5': '[&_[data-section-head]>span:first-child]:bg-lavender',
-};
-
-export function QuestionCard({ badge, title, sub, children, id }: { badge: string; title: string; sub: string; children: ReactNode; id?: string }) {
+export function QuestionCard({
+  badge, title, sub, onAdd, addLabel, children, id,
+}: { badge: string; title: string; sub: string; onAdd?: () => void; addLabel?: string; children: ReactNode; id?: string }) {
   return (
     <SectionCard id={id} badge={badge} title={title} sub={sub} data-fna-card={badge}
-      className={cn('[&_h2]:text-lg [&_h2]:font-bold [&_[data-section-head]>span:first-child]:text-card', CARD_BADGE[badge])}>
-      {/* The badge's 28px and its 10px gap. */}
-      <div className="pl-[38px]">{children}</div>
+      actions={onAdd ? (
+        <button type="button" onClick={onAdd} aria-label={addLabel}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-modal">
+          <LineIcon name="plus" className="h-5 w-5" />
+        </button>
+      ) : undefined}>
+      {children}
     </SectionCard>
   );
 }
 
-/** ***+ Tambah tujuan*, *+ Tambah aset***: a quiet outline button under the list. */
-export function AddButton({ children, onClick }: { children: ReactNode; onClick: () => void }) {
+/** A row's 36px icon in its tinted square, as the questions draw it. */
+export function RowIcon({ name }: { name: LineIconName }) {
   return (
-    <button type="button" onClick={onClick}
-      className="my-2 inline-flex min-h-11 items-center gap-1.5 rounded-row border border-line px-3.5 text-base font-semibold text-navy hover:bg-hover-row">
-      <LineIcon name="plus" className="h-4 w-4" />{children}
-    </button>
+    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-row bg-primary-50 text-primary-ink">
+      <LineIcon name={name} className="h-[18px] w-[18px]" />
+    </span>
   );
 }
 
@@ -84,27 +76,31 @@ export function RowButton({ label, onClick, children, className, data }: {
   );
 }
 
-/** The scale's two row levels: the label (15 semibold navy) and the line under it (13 muted). A caption is `text-sm`. */
-export const ROW_LABEL = 'block text-row font-semibold text-navy';
-export const ROW_SUB = 'block text-base text-muted';
+/** The two row levels staging drew: the label (bold ink) and its grey line under it. */
+export const ROW_LABEL = 'block text-row font-bold text-ink';
+export const ROW_SUB = 'block text-sm text-muted';
 /** A numbered or iconed mark before a row of ③: the questions' badge, so both screens' rows start on the same edge. */
 export const ROW_MARK = 'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-base font-extrabold';
 
-/** A row: the label with its grey line, the control on the right, and what belongs to the row under both (`children`). */
+/**
+ * A row: the 36px icon, the label with its grey line, the control on the right, and what belongs to the row under them
+ * (`children`), starting under the label.
+ */
 export function QuestionRow({
-  label, sub, control, first = false, labelFor, children,
-}: { label: ReactNode; sub?: ReactNode; control?: ReactNode; first?: boolean; labelFor?: string; children?: ReactNode }) {
+  icon, label, sub, control, first = false, labelFor, children,
+}: { icon?: LineIconName; label: ReactNode; sub?: ReactNode; control?: ReactNode; first?: boolean; labelFor?: string; children?: ReactNode }) {
   const Label = labelFor ? 'label' : 'span';
   return (
-    <div className={cn('py-2.5', !first && 'border-t border-divider')}>
+    <div className={cn('py-2', !first && 'border-t border-divider')}>
       <div className="flex min-h-11 items-center gap-2.5">
+        {icon && <RowIcon name={icon} />}
         <Label {...(labelFor ? { htmlFor: labelFor } : {})} className="min-w-0 flex-1">
           <span className={ROW_LABEL}>{label}</span>
           {sub ? <span className={ROW_SUB}>{sub}</span> : null}
         </Label>
         {control}
       </div>
-      {children}
+      {children && <div className={icon ? 'pl-[46px]' : undefined}>{children}</div>}
     </div>
   );
 }
@@ -309,10 +305,10 @@ export function Staircase({ done, focus, strip, order = TANGGA }: {
   return (
     <figure aria-label={t.result.ladderLabel} className="m-0">
       {order[1] === 'protection' && <div aria-hidden="true" data-fna-bands={merged ? '2' : '3'} className="flex gap-1.5">
-        <span className="flex-[2] rounded-pill py-1 text-center text-xs font-bold uppercase tracking-wider bg-secondary-50 text-navy">{t.result.layers.foundation}</span>
-        {merged ? <span className="flex-[3] rounded-pill py-1 text-center text-xs font-bold uppercase tracking-wider bg-pill-green text-pill-green-ink">{t.result.layers.both}</span> : <>
-        <span className="flex-1 rounded-pill py-1 text-center text-xs font-bold uppercase tracking-wider bg-pill-red text-pill-red-ink">{t.result.layers.growth}</span>
-        <span className="flex-[2] rounded-pill py-1 text-center text-xs font-bold uppercase tracking-wider bg-pill-green text-pill-green-ink">{t.result.layers.freedom}</span></>}
+        <span className="flex-[2] rounded-pill py-1 text-center text-sm font-extrabold uppercase tracking-wide bg-secondary-50 text-navy">{t.result.layers.foundation}</span>
+        {merged ? <span className="flex-[3] rounded-pill py-1 text-center text-sm font-extrabold uppercase tracking-wide bg-pill-green text-pill-green-ink">{t.result.layers.both}</span> : <>
+        <span className="flex-1 rounded-pill py-1 text-center text-sm font-extrabold uppercase tracking-wide bg-primary-100 text-primary-ink">{t.result.layers.growth}</span>
+        <span className="flex-[2] rounded-pill py-1 text-center text-sm font-extrabold uppercase tracking-wide bg-pill-green text-pill-green-ink">{t.result.layers.freedom}</span></>}
       </div>}
       <ol className="mt-2 flex h-[150px] items-end gap-1">
         {order.map((key, k) => {
@@ -325,7 +321,7 @@ export function Staircase({ done, focus, strip, order = TANGGA }: {
                 className={cn(
                   'flex w-full flex-col items-center justify-between rounded-t-row rounded-b-sm px-0.5 pb-1.5 pt-2 text-md font-extrabold',
                   heights[k],
-                  isDone ? 'bg-secondary text-secondary-contrast' : here ? 'border-2 border-primary bg-card text-primary-ink' : 'border-2 border-dashed border-line text-muted',
+                  isDone ? 'bg-secondary text-secondary-contrast' : here ? 'border-2 border-primary bg-primary-50 text-primary-ink' : 'border-2 border-dashed border-line text-muted',
                 )}
               >
                 {isDone ? <LineIcon name="check" className="h-4 w-4" /> : <span>{k + 1}</span>}
@@ -350,7 +346,7 @@ export function Staircase({ done, focus, strip, order = TANGGA }: {
 
 /** A section's title on ③ — *TEMUAN*, *LANGKAH BERIKUTNYA*: small, upper case, spaced and muted, as Ko Stefan's prototype (owner, 16 Dec). */
 export function SectionLabel({ id, children }: { id?: string; children: ReactNode }) {
-  return <h2 id={id} className="mb-2 mt-6 text-sm font-bold uppercase tracking-wider text-muted">{children}</h2>;
+  return <h2 id={id} className="mb-2 mt-5 text-sm font-extrabold uppercase tracking-wide text-muted">{children}</h2>;
 }
 
 /** A thin bar with its fill: the emergency fund in ②, a goal's saved share, a finding's progress. */

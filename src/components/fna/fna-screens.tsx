@@ -253,7 +253,7 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
   };
 
   return (
-    <div className={cn('fna-neutral', FLOW_BAR_ROOM)} data-fna-flow={showResult ? 'hasil' : 'pertanyaan'}>
+    <div className={FLOW_BAR_ROOM} data-fna-flow={showResult ? 'hasil' : 'pertanyaan'}>
       <div className="mb-3"><FnaSteps at={showResult ? 2 : 1} onStep={goTo} /></div>
       <div className="mb-3">
         <LeadPicker selectedId={leadId} collapsed bare onSelect={() => undefined} onChange={() => guard.leave(() => router.push(FNA_CLIENT_HREF))} readOnly />

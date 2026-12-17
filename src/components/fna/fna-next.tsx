@@ -6,7 +6,7 @@ import { useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import type { FnaAnalysis, FnaNextRow, FnaPatokan, NextKind } from '@/lib/fna';
-import { inSentence, ROW_LABEL, ROW_MARK, ROW_SUB, RowButton, useFnaFigures } from './fna-parts';
+import { inSentence, ROW_LABEL, ROW_SUB, RowButton, useFnaFigures } from './fna-parts';
 
 const ICON: Record<NextKind, LineIconName> = {
   cashflow: 'ti-scale', starter: 'ti-wallet', emergency: 'ti-wallet', extra: 'arrowsRight', health: 'ti-heartbeat', income: 'ti-briefcase', life: 'ti-users',
@@ -60,7 +60,7 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
     <span data-fna-priority-chip={kind} className={cn('ml-auto rounded-pill px-2.5 py-0.5 text-sm font-semibold', GROUP[kind])}>{label}</span>
   );
   const icon = (name: LineIconName, kind: keyof typeof GROUP) => (
-    <span aria-hidden="true" className={cn(ROW_MARK, GROUP[kind])}><LineIcon name={name} className="h-4 w-4" /></span>
+    <span aria-hidden="true" className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-row', GROUP[kind])}><LineIcon name={name} className="h-[18px] w-[18px]" /></span>
   );
   const text = (title: string, line: string) => (
     <span className="min-w-0 flex-1"><span className={ROW_LABEL}>{title}</span><span className={ROW_SUB}>{line}</span></span>
@@ -89,14 +89,14 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
         {shown.map((r) => {
           const [title, line, value] = words(r);
           return (
-            <li key={`${r.kind}-${r.goal}`} className="mt-1.5 overflow-hidden rounded-row border border-hairline first:mt-0">
+            <li key={`${r.kind}-${r.goal}`} className="border-t border-divider first:border-t-0">
               <RowButton label={`${title} — ${[line, value].filter((x) => x && x !== '—').join(' · ')}`} onClick={() => onOpen(r)} data={{ 'data-fna-next-row': r.kind }}
                 className="hover:bg-hover-row">
-                <span className="flex min-h-14 w-full items-center gap-2.5 px-2.5 py-2">
+                <span className="flex min-h-[60px] w-full items-center gap-2.5 py-2">
                   {icon(ICON[r.kind], r.safe && r.kind === 'pension' ? 'safe' : 'foundation')}
                   {text(title, line)}
                   <b className="shrink-0 whitespace-nowrap text-base font-bold text-navy">{value}</b>
-                  <LineIcon name="chevronRight" className="-ml-1 h-4 w-4 shrink-0 text-muted" />
+                  <LineIcon name="chevronRight" className="h-5 w-5 shrink-0 text-primary-ink" />
                 </span>
               </RowButton>
             </li>
