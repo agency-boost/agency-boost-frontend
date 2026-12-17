@@ -1,20 +1,19 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { CoachingStatusTile } from '@/components/unit/coaching-status-tile';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { DEFAULT_SYSTEM_NAME, useSystemName } from '@/i18n/system-name';
 import { kpmOverviewMessages } from '@/i18n/messages/kpm-overview';
-import { cn } from '@/lib/cn';
 import { formatNumber, formatPercent } from '@/lib/format';
 import {
-  barWidth, visibleRows, BUCKET_TONE, STATUS_BUCKETS, type KpmOverviewView, type OverviewGroupRef, type StatusBucket,
-  type UsageCount,
+  barWidth, visibleRows, BUCKET_TONE, POWER_BUCKETS, POWER_TONE, STATUS_BUCKETS, type KpmOverviewView, type OverviewGroupRef,
+  type OverviewPerson, type UsageCount,
 } from '@/lib/kpm-overview';
-import { FilterTiles, PeopleTree, UsageTile } from './people-tree';
+import { FilterTiles, NewTag, PeopleTree, PowerTile, UsageTile } from './people-tree';
 
 /** A section's heading: *"1 · Pemakaian AgencyBoost"*, small and bold, as the mockup draws it. */
-export function SectionHeading({ id, children, aside }: { id: string; children: string; aside?: React.ReactNode }) {
+export function SectionHeading({ id, children, aside }: { id: string; children: string; aside?: ReactNode }) {
   return (
     <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
       <h2 id={id} className="text-md font-bold text-navy">{children}</h2>
@@ -108,42 +107,80 @@ export function UsageSection({
   );
 }
 
+/** One section's list: its tiles, what each person counts under, and the tile on their row. */
+interface PeopleList<K extends string> {
+  id: string;
+  section: string;
+  title: string;
+  aside?: ReactNode;
+  keys: readonly K[];
+  labels: Record<K, string>;
+  tones: Record<K, 'red' | 'amber' | 'green'>;
+  keyOf: (person: OverviewPerson) => K;
+  tile: (person: OverviewPerson) => ReactNode;
+  isNew?: boolean;
+}
+
 /**
- * **2 · Pemakaian per orang** and **3 · Coaching** (P19.19-T1 AC-3, AC-4): three tiles with their counts — *Belum
- * pernah …* (red, chosen first), *… > 14 hari lalu* (yellow), *… ≤ 14 hari* (green) — and the tree of whoever matches,
- * a leader whose team matches always shown with *"n orang di timnya"*.
+ * **2 · Pemakaian per orang**, **3 · Power user** (UI-304) and **4 · Coaching**: three tiles with their counts — red,
+ * chosen first; yellow; green — and the tree of whoever matches, their leaders greyed where they do not.
  */
-export function PeopleSection({ view, kind }: { view: KpmOverviewView; kind: 'usage' | 'coaching' }) {
-  const t = useMessages(kpmOverviewMessages);
-  const [bucket, setBucket] = useState<StatusBucket>('never');
-  const statusOf = (p: KpmOverviewView['people'][number]) => (kind === 'usage' ? p.usage.status : p.coaching.status);
-  const labels: Record<StatusBucket, string> = kind === 'usage'
-    ? { never: t.usageNever, lapsed: t.usageLapsed, recent: t.usageRecent }
-    : { never: t.coachingNever, lapsed: t.coachingLapsed, recent: t.coachingRecent };
+function PeopleListSection<K extends string>({ view, list }: { view: KpmOverviewView; list: PeopleList<K> }) {
+  const [chosen, setChosen] = useState<K>(list.keys[0]);
   const groups = view.groups.filter((g) => view.group === null || g.groupId === view.group.groupId);
-  const tree = visibleRows(view.people, groups, (p) => statusOf(p) === bucket);
-  const id = kind === 'usage' ? 'overview-people' : 'overview-coaching';
-  const title = kind === 'usage' ? t.peopleTitle : t.coachingTitle;
+  const tree = visibleRows(view.people, groups, (p) => list.keyOf(p) === chosen);
   return (
-    <section aria-labelledby={id} data-section={kind === 'usage' ? 'people' : 'coaching'}>
-      <SectionHeading id={id}>{title}</SectionHeading>
-      <div className={cn('overflow-hidden rounded-lg bg-card')}>
-        <FilterTiles
-          label={title}
-          value={bucket}
-          onChange={setBucket}
-          tiles={STATUS_BUCKETS.map((key) => ({
-            key, label: labels[key], tone: BUCKET_TONE[key], count: view.people.filter((p) => statusOf(p) === key).length,
-          }))}
-        />
-        <PeopleTree
-          label={labels[bucket]}
-          tree={tree}
-          tile={(p) => (kind === 'usage'
-            ? <UsageTile person={p} />
-            : <CoachingStatusTile status={p.coaching.status} days={p.coaching.days} />)}
-        />
+    <section aria-labelledby={list.id} data-section={list.section}>
+      <SectionHeading id={list.id} aside={list.aside}>{list.title}</SectionHeading>
+      <div className="relative">
+        {list.isNew && <NewTag today={view.today} />}
+        <div className="overflow-hidden rounded-lg bg-card">
+          <FilterTiles
+            label={list.title}
+            value={chosen}
+            onChange={setChosen}
+            tiles={list.keys.map((key) => ({
+              key, label: list.labels[key], tone: list.tones[key], count: view.people.filter((p) => list.keyOf(p) === key).length,
+            }))}
+          />
+          <PeopleTree key={chosen} label={list.labels[chosen]} tree={tree} tile={list.tile} />
+        </div>
       </div>
     </section>
+  );
+}
+
+/** Section 2, 3 or 4. */
+export function PeopleSection({ view, kind }: { view: KpmOverviewView; kind: 'usage' | 'power' | 'coaching' }) {
+  const t = useMessages(kpmOverviewMessages);
+  if (kind === 'power') {
+    return (
+      <PeopleListSection
+        view={view}
+        list={{
+          id: 'overview-power', section: 'power', title: t.powerTitle, keys: POWER_BUCKETS, tones: POWER_TONE, isNew: true,
+          aside: <span className="text-sm font-semibold text-muted">{t.powerRule}</span>,
+          labels: { never: t.powerNever, past: t.powerPast, now: t.powerNow },
+          keyOf: (p) => p.power.status,
+          tile: (p) => <PowerTile person={p} today={view.today} />,
+        }}
+      />
+    );
+  }
+  return (
+    <PeopleListSection
+      view={view}
+      list={kind === 'usage' ? {
+        id: 'overview-people', section: 'people', title: t.peopleTitle, keys: STATUS_BUCKETS, tones: BUCKET_TONE,
+        labels: { never: t.usageNever, lapsed: t.usageLapsed, recent: t.usageRecent },
+        keyOf: (p) => p.usage.status,
+        tile: (p) => <UsageTile person={p} />,
+      } : {
+        id: 'overview-coaching', section: 'coaching', title: t.coachingTitle, keys: STATUS_BUCKETS, tones: BUCKET_TONE,
+        labels: { never: t.coachingNever, lapsed: t.coachingLapsed, recent: t.coachingRecent },
+        keyOf: (p) => p.coaching.status,
+        tile: (p) => <CoachingStatusTile status={p.coaching.status} days={p.coaching.days} />,
+      }}
+    />
   );
 }

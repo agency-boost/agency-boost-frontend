@@ -3,20 +3,21 @@ import { kept } from '@/i18n/kept';
 import { SOURCE_LANGUAGE, type Language } from '@/i18n/language';
 import { kpmOverviewMessages } from '@/i18n/messages/kpm-overview';
 import { api } from './api-client';
+import { formatNumber, formatShortDay } from './format';
 import type { StandingOverride } from './standing-override';
 
 /**
  * **The KPM Overview, second version** (Phase 19.19; ADR-0272; the brief of 19 November,
  * *KPM Overview, new content* and *KPM Analytics: remove the page*): **usage first, then compliance, then results**, over
- * the KPM or one informal group, in six sections — **1** *Pemakaian AgencyBoost*, **2** *Pemakaian per orang*, **3**
- * *Coaching*, **4** *Compliance*, **5** *Performa vs target*, **6** *Produksi 6 bulan* — over three reads:
+ * the KPM or one informal group, in seven sections — **1** *Pemakaian AgencyBoost*, **2** *Pemakaian per orang*, **3**
+ * *Power user*, **4** *Coaching*, **5** *Compliance*, **6** *Performa vs target*, **7** *Produksi 6 bulan* — over three reads:
  *
- * - `GET /kpm/overview?group=` — sections 1, 2, 3 and 6, the filter's choices, and a new KPM's setup card;
- * - `GET /kpm/overview/performance?month=&group=` — section 5, the targets with what was achieved beside them;
- * - `GET /kpm/overview/compliance?group=&category=&item=` — section 4's cards, and the card a reader opens.
+ * - `GET /kpm/overview?group=` — sections 1 to 4 and 7, the filter's choices, and a new KPM's setup card;
+ * - `GET /kpm/overview/performance?month=&group=` — section 6, the targets with what was achieved beside them;
+ * - `GET /kpm/overview/compliance?group=&category=&item=` — section 5's cards, and the card a reader opens.
  *
  * **Every figure is the server's**: this file names the shapes, asks for them, and builds the one thing the page derives
- * from them — the trees of sections 2 and 3 and the compliance list, filtered by a tile (`visibleRows`).
+ * from them — the trees of sections 2 to 4 and the compliance list, filtered by a tile (`visibleRows`).
  *
  * Each interface is spelled out with named nested types, so `contract.spec.ts` can read its fields against
  * `backend/openapi.json`: it reads an interface's body up to the first `}`.
@@ -79,7 +80,15 @@ export interface PersonCoaching {
   days: number | null;
 }
 
-/** The three buckets sections 2 and 3 filter by, in the tiles' order. */
+/** *Power user* (UI-304): activity on 10 of the last 30 days now, in an earlier month (`lastMonth`, `YYYY-MM`), or never. */
+export type PowerBucket = 'never' | 'past' | 'now';
+export const POWER_BUCKETS: readonly PowerBucket[] = ['never', 'past', 'now'];
+export interface PersonPower {
+  status: PowerBucket;
+  lastMonth: string | null;
+}
+
+/** The three buckets sections 2 and 4 filter by, in the tiles' order. */
 export type StatusBucket = 'never' | 'lapsed' | 'recent';
 export const STATUS_BUCKETS: readonly StatusBucket[] = ['never', 'lapsed', 'recent'];
 
@@ -95,6 +104,9 @@ export interface OverviewPerson {
   depth: 0 | 1 | 2;
   leaderIds: string[];
   usage: PersonUsage;
+  power: PersonPower;
+  /** They have signed in at least once: *Belum pernah login* on the compliance lists when not. */
+  signedIn: boolean;
   coaching: PersonCoaching;
 }
 
@@ -104,7 +116,7 @@ export interface ChartMonth {
   apeMinor: number | null;
 }
 
-/** Section 6. */
+/** Section 7. */
 export interface OverviewProduction {
   currency: string;
   months: ChartMonth[];
@@ -240,10 +252,16 @@ export interface OverviewPerformanceView {
   canWrite: boolean;
 }
 
-/** The seven compliance cards, in the brief's order. */
-export type ComplianceCategory = 'training' | 'goals' | 'activity' | 'leads' | 'activation' | 'events' | 'campaigns';
+/** The five cards of 17 December 2026, each with *Caranya* and a reason or a detail under every name. */
+export type AdoptionCategory = 'homescreen' | 'notif' | 'calendar' | 'proposal' | 'fna';
+export const ADOPTION_CATEGORIES: readonly AdoptionCategory[] = ['homescreen', 'notif', 'calendar', 'proposal', 'fna'];
+export const isAdoption = (category: ComplianceCategory): category is AdoptionCategory =>
+  (ADOPTION_CATEGORIES as readonly ComplianceCategory[]).includes(category);
+
+/** The compliance cards: the brief's seven, then those five. */
+export type ComplianceCategory = 'training' | 'goals' | 'activity' | 'leads' | 'activation' | 'events' | 'campaigns' | AdoptionCategory;
 export const COMPLIANCE_CATEGORIES: readonly ComplianceCategory[] = [
-  'training', 'goals', 'activity', 'leads', 'activation', 'events', 'campaigns',
+  'training', 'goals', 'activity', 'leads', 'activation', 'events', 'campaigns', ...ADOPTION_CATEGORIES,
 ];
 
 /** The cards whose list has a picker: a module, an event, a campaign. */
@@ -267,6 +285,8 @@ export interface ComplianceCell {
   endedOn?: string | null;
   override?: StandingOverride | null;
   overridable?: boolean;
+  /** The five cards of 17 December 2026: how many items, proposals, analyses, devices, or times *Nanti saja*. */
+  count?: number;
   /** Goal Setting: somebody other than the person saved the goal (UI-307). */
   filledByOther?: boolean;
 }
@@ -357,19 +377,19 @@ const query = (params: Record<string, string | null | undefined>) =>
  * The paths are written out in each call: the API consumer gate finds a route by the literal inside `api(…)`.
  */
 
-/** Sections 1, 2, 3 and 6. */
+/** Sections 1 to 4 and 7. */
 export function readKpmOverview(group: string | null = null) {
   const qs = query({ group });
   return api<KpmOverviewView>(`/kpm/overview${qs ? `?${qs}` : ''}`);
 }
 
-/** Section 5, for a month. */
+/** Section 6, for a month. */
 export function readOverviewPerformance(month: string | null = null, group: string | null = null) {
   const qs = query({ month, group });
   return api<OverviewPerformanceView>(`/kpm/overview/performance${qs ? `?${qs}` : ''}`);
 }
 
-/** Section 4's cards, and with `category` the card a reader opens. */
+/** Section 5's cards, and with `category` the card a reader opens. */
 export function readOverviewCompliance(
   { group = null, category = null, item = null }: { group?: string | null; category?: ComplianceCategory | null; item?: string | null } = {},
 ) {
@@ -390,16 +410,16 @@ export const markSettingsReviewed = (page: ReviewedPage) =>
   api<SettingsReviewed>(`/kpm/settings/${page}/reviewed`, { method: 'PUT' });
 
 /*
- * ── The trees of sections 2, 3 and the compliance list ───────────────────────────────────────────
+ * ── The trees of sections 2 to 4 and the compliance list ───────────────────────────────────────────
  */
 
-/** A row the tree draws: the person, and how many in their team match the tile chosen (*"n di timnya"*). */
+/** A row the tree draws: the person, and their team's real size (*"n orang di timnya"*, UI-306). */
 export interface TreeRow {
   person: OverviewPerson;
-  /** The person matches the tile themselves. */
+  /** The person matches the tile themselves; a leader who does not is there for their team alone, greyed (UI-305). */
   matches: boolean;
-  /** For a leader: those in their team who match; 0 for an agent. */
-  inTeam: number;
+  /** Everybody under a leader in their AB group, whatever the tile; 0 for an agent. */
+  teamSize: number;
 }
 
 /** A group's header and its rows. */
@@ -411,17 +431,20 @@ export interface TreeGroup {
 
 /**
  * **The tree for a tile** (P19.19-T1 AC-3; the brief's §2): the people who match, and **every leader whose team has a
- * match — always shown, never greyed — with *"n di timnya"***. Grouped by informal group in the server's order; a group
+ * match**, greyed where they do not match themselves (R6 of 17 December 2026). Grouped by informal group in the server's order; a group
  * with nobody to show is left out.
  */
 export function visibleRows(
   people: readonly OverviewPerson[], groups: readonly OverviewGroupRef[], match: (p: OverviewPerson) => boolean,
 ): TreeGroup[] {
   const matched = new Set(people.filter(match).map((p) => p.membershipId));
-  const inTeam = new Map<string, number>();
+  const teamSize = new Map<string, number>();
+  const leads = new Set<string>();
   for (const p of people) {
-    if (!matched.has(p.membershipId)) continue;
-    for (const leader of p.leaderIds) inTeam.set(leader, (inTeam.get(leader) ?? 0) + 1);
+    for (const leader of p.leaderIds) {
+      teamSize.set(leader, (teamSize.get(leader) ?? 0) + 1);
+      if (matched.has(p.membershipId)) leads.add(leader);
+    }
   }
   return groups
     .map((g) => ({
@@ -429,29 +452,35 @@ export function visibleRows(
       name: g.name,
       rows: people
         .filter((p) => p.groupId === g.groupId)
-        .filter((p) => matched.has(p.membershipId) || (inTeam.get(p.membershipId) ?? 0) > 0)
-        .map((person) => ({ person, matches: matched.has(person.membershipId), inTeam: inTeam.get(person.membershipId) ?? 0 })),
+        .filter((p) => matched.has(p.membershipId) || leads.has(p.membershipId))
+        .map((person) => ({ person, matches: matched.has(person.membershipId), teamSize: teamSize.get(person.membershipId) ?? 0 })),
     }))
     .filter((g) => g.rows.length > 0);
 }
 
-/** How many rows a long list shows before *Lihat semua (n) ›* (the mockup's tablet frames: seven, so both columns end level). */
-export const PREVIEW_ROWS = 7;
+/** How many people a long list shows before *Lihat semua (n) ›* (the mockup of 17 December 2026). */
+export const PREVIEW_ROWS = 6;
 
-/** The first `limit` rows of a tree, across its groups, a group cut where the limit falls. */
+/** The first `limit` people who match, across the groups, with the leaders above them; greyed leaders are not counted. */
 export function firstRows(tree: readonly TreeGroup[], limit: number): TreeGroup[] {
   const out: TreeGroup[] = [];
   let left = limit;
   for (const group of tree) {
     if (left <= 0) break;
-    out.push({ ...group, rows: group.rows.slice(0, left) });
-    left -= group.rows.length;
+    let end = 0;
+    for (const [i, row] of group.rows.entries()) {
+      if (!row.matches) continue;
+      if (left === 0) break;
+      left -= 1;
+      end = i + 1;
+    }
+    if (end > 0) out.push({ ...group, rows: group.rows.slice(0, end) });
   }
   return out;
 }
 
-/** Every row of a tree. */
-export const rowCount = (tree: readonly TreeGroup[]) => tree.reduce((n, g) => n + g.rows.length, 0);
+/** Everybody in a tree who matches: the tile's own number. */
+export const rowCount = (tree: readonly TreeGroup[]) => tree.reduce((n, g) => n + g.rows.filter((r) => r.matches).length, 0);
 
 /** The words of *Done = {rule} · {period}*, in the reader's language. */
 type RuleWords = Pick<MessagesOf<(typeof kpmOverviewMessages)['en']>, 'ruleLine' | 'rule' | 'period'>;
@@ -477,6 +506,11 @@ export function complianceRule(
       if (item.eventPhase === undefined) return line(t.rule.events, period);
       return line(item.eventPhase === 'past' ? t.rule.eventPast : t.rule.eventUpcoming, period);
     }
+    case 'homescreen': return line(t.rule.homescreen, t.period.last30Days);
+    case 'notif': return line(t.rule.notif, t.period.now);
+    case 'calendar': return line(t.rule.calendar, t.period.anyTime);
+    case 'proposal': return line(t.rule.proposal, t.period.anyTime);
+    case 'fna': return line(t.rule.fna, t.period.anyTime);
     case 'campaigns': return item.campaign
       ? line(t.rule.campaign, t.period.campaign) : line(t.rule.campaigns, t.period.year({ year }));
   }
@@ -489,6 +523,55 @@ export function complianceTone(pct: number | null, thresholds: ComplianceThresho
   if (pct < thresholds.lowBelowPct) return 'red';
   return pct < thresholds.highFromPct ? 'amber' : 'green';
 }
+
+/** The line under a name on the five cards of 17 December 2026: why not, in red, or what they did, in grey. */
+export interface CellNote {
+  text: string;
+  tone: 'red' | 'grey';
+}
+
+/** What a cell of those cards says under the name; `null` on every other card. */
+export function adoptionNote(
+  category: ComplianceCategory, cell: ComplianceCell, person: Pick<OverviewPerson, 'signedIn'>, today: string,
+  t: Pick<MessagesOf<(typeof kpmOverviewMessages)['en']>, 'why' | 'did'>, language: Language,
+): CellNote | null {
+  if (!isAdoption(category)) return null;
+  const why = (text: string): CellNote => ({ text, tone: 'red' });
+  const did = (text: string): CellNote => ({ text, tone: 'grey' });
+  const n = formatNumber(cell.count ?? 0, {}, language);
+  const day = cell.on === null ? '' : formatShortDay(cell.on, {}, language);
+  const days = cell.on === null ? 0 : Math.round((Date.parse(cell.on) - Date.parse(today)) / -86_400_000);
+  if (cell.done) {
+    switch (category) {
+      case 'homescreen': return did(t.did.homescreen({ days }));
+      case 'notif': return did(t.did.notif({ n }));
+      case 'calendar': return did(t.did.calendar({ n, day }));
+      case 'proposal': return did(t.did.proposal({ n, day }));
+      case 'fna': return did(t.did.fna({ n, day }));
+    }
+  }
+  if (!person.signedIn) return why(t.why.neverSignedIn);
+  switch (cell.status) {
+    case 'lapsed': return why(t.why.iconLapsed({ days }));
+    case 'ios_not_installed': return why(t.why.iosNotInstalled);
+    case 'never': return why(t.why.neverFromIcon);
+    case 'blocked': return why(t.why.blocked);
+    case 'never_ask': return why(t.why.neverAsk);
+    case 'later': return why(t.why.later({ n }));
+    case 'turned_off': return why(t.why.turnedOff({ day }));
+    case 'not_asked': return why(t.why.notAsked);
+    case 'draft': return why(t.why.draft);
+    case 'not_saved': return why(t.why.notSaved);
+    case 'started': return why(t.why.started);
+    default: return why(category === 'calendar' ? t.why.noItem : t.why.neverMade);
+  }
+}
+
+/** The small *BARU* tag on what came on 17 December 2026 stays until this day (the spec: about 30 days from launch). */
+export const NEW_UNTIL = '2027-01-31';
+
+/** A power-user bucket's colour. */
+export const POWER_TONE: Record<PowerBucket, 'red' | 'amber' | 'green'> = { never: 'red', past: 'amber', now: 'green' };
 
 /** A usage or coaching bucket's colour: red never, yellow over 14 days, green within them. */
 export const BUCKET_TONE: Record<StatusBucket, 'red' | 'amber' | 'green'> = { never: 'red', lapsed: 'amber', recent: 'green' };

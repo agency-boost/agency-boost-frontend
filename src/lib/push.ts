@@ -95,6 +95,34 @@ export async function endThisDevice(): Promise<void> {
   await ended;
 }
 
+const OPENED_KEY = 'ab.push.opened';
+
+/**
+ * **The app started on this device** — `PUT /notifications/push/devices/:deviceId/opened`: from the Home Screen icon or a
+ * tab, and what stands between it and notifications. What *Home screen* and *Notifikasi* on the KPM Overview count. Told
+ * once per membership and office day, and again when any of it changes; a failure is forgotten and told the next time.
+ */
+export async function tellOpened(membershipId: string, now = new Date()): Promise<void> {
+  if (typeof window === 'undefined') return;
+  const { deviceId, askedCount, neverAsk } = readDeviceMemory();
+  const body = {
+    platform: deviceKindOf(navigator.userAgent, navigator.maxTouchPoints), standalone: isStandalone(),
+    permission: browserPermission(), askedCount: Math.min(askedCount, PUSH_ASK.MAX_ASKS), neverAsk,
+  };
+  const told = JSON.stringify([membershipId, deviceId, now.toISOString().slice(0, 10), body]);
+  try {
+    if (window.localStorage.getItem(OPENED_KEY) === told) return;
+  } catch {
+    // Storage that cannot be read: told again, which changes nothing but the time.
+  }
+  try {
+    await api<void>(`/notifications/push/devices/${encodeURIComponent(deviceId)}/opened`, { method: 'PUT', body });
+    window.localStorage.setItem(OPENED_KEY, told);
+  } catch {
+    // Never the reader's to see: the next opening tells it.
+  }
+}
+
 // --- The device ----------------------------------------------------------------------------------------------------
 
 /** R12's device table: Android, iPhone/iPad, a laptop, or something else. */

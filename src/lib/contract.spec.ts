@@ -313,6 +313,7 @@ const PAIRS: ReadonlyArray<[file: string, ours: string, theirs: string]> = [
   ['kpm-overview.ts', 'OverviewPerson', 'OverviewPersonDto'],
   ['kpm-overview.ts', 'PersonUsage', 'PersonUsageDto'],
   ['kpm-overview.ts', 'PersonCoaching', 'PersonCoachingDto'],
+  ['kpm-overview.ts', 'PersonPower', 'PersonPowerDto'],
   ['kpm-overview.ts', 'ChartMonth', 'ChartMonthDto'],
   ['kpm-overview.ts', 'OverviewProduction', 'OverviewProductionDto'],
   ['kpm-overview.ts', 'OverviewSetup', 'SetupDto'],

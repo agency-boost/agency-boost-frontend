@@ -26,16 +26,16 @@ const EVERY_GROUP = '';
  * laptop following its blocks): the page the Owner, the Admins and core leaders land on — **usage first, then compliance,
  * then results**.
  *
- * - **One control**, *Semua group ⌄* — the informal groups, *Tanpa group* — and no page-wide period: sections 1 to 3 read
- *   the last 30 days and today, section 5 has its own month, section 6 its six months. **A group filters the whole page**,
+ * - **One control**, *Semua group ⌄* — the informal groups, *Tanpa group* — and no page-wide period: sections 1 to 4 read
+ *   the last 30 days and today, section 6 has its own month, section 7 its six months. **A group filters the whole page**,
  *   chosen here or by tapping its row in section 1.
- * - **Two free columns that end level** on a tablet held sideways and on a laptop — left *1 Pemakaian AgencyBoost · 2
- *   Pemakaian per orang · 3 Coaching*, right *4 Compliance · 5 Performa vs target · 6 Produksi 6 bulan* — the long lists
- *   showing their first rows and *Lihat semua (n) ›* so neither runs on. **One column on a phone**, in the same order.
+ * - **Two free columns** on a tablet held sideways and on a laptop — left *1 Pemakaian AgencyBoost · 2 Pemakaian per
+ *   orang · 3 Power user · 4 Coaching · 5 Compliance*, right *6 Performa vs target · 7 Produksi 6 bulan*, which is long
+ *   (the owner, 2026-12-17) — the lists showing their first rows and *Lihat semua (n) ›*. **One column on a phone**, in the same order.
  * - A new KPM's ***Siapkan KPM*** card stands above the columns while any step is open; ***Pengaturan KPM ›*** below them
  *   while something on the settings pages waits for the Owner.
  * - **Its states** (L-01): the sections in outline while the read is on its way; an error with *Coba lagi*; a KPM with
- *   nobody yet reads *Belum ada data* in each section's place. Each of sections 4 and 5 reads on its own, with its own
+ *   nobody yet reads *Belum ada data* in each section's place. Each of sections 5 and 6 reads on its own, with its own
  *   wait and error, so one slow read never blanks the page.
  *
  * Inside the page's gate (`kpm_overview:read`): the request is never sent for somebody the screen is not drawn for; the
@@ -114,10 +114,11 @@ export function KpmOverview() {
                 <div className="min-w-0 space-y-5" data-column="left">
                   <UsageSection view={view} onGroup={setGroup} />
                   <PeopleSection key={`usage-${valueOf(view.group)}`} view={view} kind="usage" />
+                  <PeopleSection key={`power-${valueOf(view.group)}`} view={view} kind="power" />
                   <PeopleSection key={`coaching-${valueOf(view.group)}`} view={view} kind="coaching" />
+                  <ComplianceSection view={view} group={group} version={version} />
                 </div>
                 <div className="min-w-0 space-y-5" data-column="right">
-                  <ComplianceSection view={view} group={group} version={version} />
                   <PerformanceSection group={group} version={version} onRegroup={regroup} />
                   <ProductionChart production={view.production} />
                 </div>

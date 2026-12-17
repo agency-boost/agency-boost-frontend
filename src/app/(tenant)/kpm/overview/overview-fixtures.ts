@@ -10,7 +10,8 @@ export function person(membershipId: string, name: string, over: Partial<Overvie
   return {
     membershipId, name, role: 'agent', photoUrl: null, phone: '+6281200000001', groupId: 'grp-top',
     abMembershipId: 'mem-agus', depth: 1, leaderIds: ['mem-agus'],
-    usage: { status: 'recent', days: 1, usedInWindow: true }, coaching: { status: 'recent', days: 3 }, ...over,
+    usage: { status: 'recent', days: 1, usedInWindow: true }, coaching: { status: 'recent', days: 3 },
+    power: { status: 'never', lastMonth: null }, signedIn: true, ...over,
   };
 }
 
@@ -20,13 +21,15 @@ export function person(membershipId: string, name: string, over: Partial<Overvie
  * last used it 18 days ago.
  */
 export const PEOPLE: OverviewPerson[] = [
-  person('mem-agus', 'Agus Prasetyo', { role: 'ab', depth: 0, leaderIds: [], coaching: { status: 'never', days: null } }),
+  person('mem-agus', 'Agus Prasetyo', { role: 'ab', depth: 0, leaderIds: [], coaching: { status: 'never', days: null },
+    power: { status: 'now', lastMonth: '2026-11' },
+  }),
   person('mem-dewi', 'Dewi Lestari', {
     role: 'aab', leaderIds: ['mem-agus'], usage: { status: 'never', days: null, usedInWindow: false },
   }),
   person('mem-wahyu', 'Wahyu Saputra', {
     depth: 2, leaderIds: ['mem-agus', 'mem-dewi'], usage: { status: 'lapsed', days: 18, usedInWindow: true },
-    coaching: { status: 'lapsed', days: 27 },
+    coaching: { status: 'lapsed', days: 27 }, power: { status: 'past', lastMonth: '2026-10' },
   }),
   person('mem-lukman', 'Lukman Hakim', { usage: { status: 'never', days: null, usedInWindow: false }, phone: null }),
   person('mem-maya', 'Maya Halim', {
@@ -143,6 +146,26 @@ export function trainingSelected(): ComplianceView {
         const done = !['mem-dewi', 'mem-lukman'].includes(p.membershipId);
         return { membershipId: p.membershipId, status: done ? 'done' : 'not_started', done, on: null };
       }),
+    },
+  });
+}
+
+/** The twelve cards of 17 December 2026: the seven, then the five. */
+export function twelveCards(over: Partial<ComplianceView> = {}): ComplianceView {
+  const five = (['homescreen', 'notif', 'calendar', 'proposal', 'fna'] as const)
+    .map((category) => ({ category, count: 1, of: 5, pct: 20 }));
+  return complianceView({ cards: [...complianceView().cards, ...five], ...over });
+}
+
+/** The Home screen card opened: Agus opens it from the icon; Wahyu did long ago, the others never. */
+export function homescreenSelected(): ComplianceView {
+  return twelveCards({
+    selected: {
+      category: 'homescreen', item: null, done: 1, of: 5,
+      cells: PEOPLE.map((p) => (p.membershipId === 'mem-agus'
+        ? { membershipId: p.membershipId, status: 'opened', done: true, on: '2026-11-20' }
+        : p.membershipId === 'mem-wahyu' ? { membershipId: p.membershipId, status: 'lapsed', done: false, on: '2026-10-01' }
+          : { membershipId: p.membershipId, status: 'never', done: false, on: null })),
     },
   });
 }

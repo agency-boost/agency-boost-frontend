@@ -2,7 +2,9 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeMe, renderInIndonesian, renderWithSession, stubFetch, type StubReply } from '@test/harness';
-import { complianceView, eventsSelected, goalsSelected, overviewView, performanceView, trainingSelected } from './overview-fixtures';
+import {
+  complianceView, eventsSelected, goalsSelected, homescreenSelected, overviewView, performanceView, trainingSelected, twelveCards,
+} from './overview-fixtures';
 import KpmOverviewPage from './page';
 
 vi.mock('next/navigation', () => ({
@@ -57,7 +59,7 @@ describe('KPM Overview, second version (P19.19)', () => {
     vi.unstubAllGlobals();
   });
 
-  it('P19.19-T1 AC-1 is titled Overview over the office’s line, its one control the group filter, six sections in order', async () => {
+  it('P19.19-T1 AC-1 is titled Overview over the office’s line, its one control the group filter, seven sections in order', async () => {
     render();
     await loaded();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Overview$/);
@@ -66,12 +68,12 @@ describe('KPM Overview, second version (P19.19)', () => {
     await screen.findByText('Total KPM');
     const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
     expect(headings).toEqual([
-      '1 · AgencyBoost usage', '2 · Usage per person', '3 · Coaching',
-      '4 · Compliance', '5 · Performance vs target', '6 · Production, 6 months',
+      '1 · AgencyBoost usage', '2 · Usage per person', '3 · Power user', '4 · Coaching',
+      '5 · Compliance', '6 · Performance vs target', '7 · Production, 6 months',
     ]);
-    // Two columns: usage first on the left, compliance then results on the right.
-    expect(document.querySelector('[data-column="left"]')!.querySelectorAll('section')).toHaveLength(3);
-    expect(document.querySelector('[data-column="right"]')!.querySelectorAll('section')).toHaveLength(3);
+    // A laptop's two columns (the owner, 17 December 2026): Compliance under Coaching on the left, the results on the right.
+    expect(document.querySelector('[data-column="left"]')!.querySelectorAll('section')).toHaveLength(5);
+    expect(document.querySelector('[data-column="right"]')!.querySelectorAll('section')).toHaveLength(2);
   });
 
   it('P19.19-T1 AC-1 in Indonesian, the mockup’s words verbatim', async () => {
@@ -79,7 +81,7 @@ describe('KPM Overview, second version (P19.19)', () => {
     await screen.findByRole('region', { name: '1 · Pemakaian AgencyBoost' });
     expect(screen.getByText('Sudah pakai AgencyBoost')).toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: '1 · Pemakaian AgencyBoost' })).getByText('dari 5 anggota')).toBeInTheDocument();
-    for (const words of ['2 · Pemakaian per orang', '3 · Coaching', '4 · Compliance', '5 · Performa vs target', '6 · Produksi 6 bulan']) {
+    for (const words of ['2 · Pemakaian per orang', '3 · Power user', '4 · Coaching', '5 · Compliance', '6 · Performa vs target', '7 · Produksi 6 bulan']) {
       expect(screen.getByRole('heading', { name: words })).toBeInTheDocument();
     }
     expect(screen.getAllByText('Belum pernah pakai').length).toBeGreaterThan(0);
@@ -110,25 +112,58 @@ describe('KPM Overview, second version (P19.19)', () => {
     await loaded();
     const people = region(/Usage per person/);
     expect(within(people).getByRole('radio', { name: /Never used/ })).toHaveAttribute('aria-checked', 'true');
-    const rows = [...people.querySelectorAll('[data-person]')].map((r) => [r.getAttribute('data-person'), r.getAttribute('data-in-team')]);
-    // Agus is shown for his team (Dewi and Lukman), Dewi matches herself; Maya is in no row.
-    expect(rows).toEqual([['mem-agus', '2'], ['mem-dewi', '0'], ['mem-lukman', '0']]);
-    expect(within(people).getByText('2 in their team')).toBeInTheDocument();
+    const rows = [...people.querySelectorAll('[data-person]')].map((r) => [r.getAttribute('data-person'), r.getAttribute('data-team-size'), r.hasAttribute('data-context')]);
+    // Agus is there for his team, greyed, with no status and no WhatsApp; Dewi matches herself; Maya is in no row.
+    expect(rows).toEqual([['mem-agus', '3', true], ['mem-dewi', '1', false], ['mem-lukman', '0', false]]);
+    const agus = people.querySelector<HTMLElement>('[data-person="mem-agus"]')!;
+    expect(agus).toHaveTextContent('3 in their team');
+    expect(within(agus).queryByRole('link')).toBeNull();
+    expect(within(agus).queryByText('Used 1 day ago')).toBeNull();
     await userEvent.click(within(people).getByRole('radio', { name: /Used > 14 days ago/ }));
     expect([...people.querySelectorAll('[data-person]')].map((r) => r.getAttribute('data-person')))
       .toEqual(['mem-agus', 'mem-dewi', 'mem-wahyu']);
     expect(within(people).getByText('Used 18 days ago')).toBeInTheDocument();
   });
 
-  it('P19.19-T1 AC-4 section 3 is coaching, with its own tiles', async () => {
+  it('P19.19-T1 AC-4 section 4 is coaching, with its own tiles', async () => {
     render();
     await loaded();
-    const coaching = region(/^3 · Coaching$/);
+    const coaching = region(/^4 · Coaching$/);
     expect(within(coaching).getByRole('radio', { name: /Never coached/ })).toHaveAttribute('aria-checked', 'true');
     expect([...coaching.querySelectorAll('[data-person]')].map((r) => r.getAttribute('data-person'))).toEqual(['mem-agus']);
   });
 
-  it('P19.19-T3 AC-2 section 4: seven cards in the server’s order, each in its colour and over its people', async () => {
+  it('UI-304 section 3 is Power user: who never was, who was and when, who is', async () => {
+    render();
+    await loaded();
+    const power = region(/^3 · Power user$/);
+    const people = () => [...power.querySelectorAll('[data-person]:not([data-context])')].map((r) => r.getAttribute('data-person'));
+    expect(within(power).getByRole('radio', { name: /Never/ })).toHaveAttribute('aria-checked', 'true');
+    expect(people()).toEqual(['mem-dewi', 'mem-lukman', 'mem-maya']);
+    await userEvent.click(within(power).getByRole('radio', { name: /Was a power user/ }));
+    expect(people()).toEqual(['mem-wahyu']);
+    expect(within(power).getByText(/^Last in Oct/)).toBeInTheDocument();
+    await userEvent.click(within(power).getByRole('radio', { name: /Power user$/ }));
+    expect(people()).toEqual(['mem-agus']);
+  });
+
+  it('the five new cards open with the way there, and why not under each name', async () => {
+    render(OWNER, {
+      '/kpm/overview/compliance': { body: twelveCards() },
+      '/kpm/overview/compliance?category=homescreen': { body: homescreenSelected() },
+    });
+    const compliance = await screen.findByRole('region', { name: /Compliance/ });
+    await waitFor(() => expect(compliance.querySelectorAll('[data-card]')).toHaveLength(12));
+    await userEvent.click(within(compliance).getByRole('button', { name: /^Home screen/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Home screen · 1 of 5 done' });
+    expect(dialog.querySelector('[data-how-to]')).toHaveTextContent('How: Profile › Install the app');
+    expect(dialog.querySelector('[data-person="mem-wahyu"]')).toHaveTextContent('Last from the icon 50 days ago');
+    expect(dialog.querySelector('[data-person="mem-lukman"]')).toHaveTextContent('Never opened from the icon');
+    await userEvent.click(within(dialog).getByRole('radio', { name: /^\d+\s*Done/ }));
+    expect(dialog.querySelector('[data-person="mem-agus"]')).toHaveTextContent('From the icon · today');
+  });
+
+  it('P19.19-T3 AC-2 section 5: seven cards in the server’s order, each in its colour and over its people', async () => {
     render();
     const compliance = await screen.findByRole('region', { name: /Compliance/ });
     await waitFor(() => expect(compliance.querySelectorAll('[data-card]')).toHaveLength(7));
@@ -190,7 +225,7 @@ describe('KPM Overview, second version (P19.19)', () => {
     expect(said.map((n) => n.closest('[data-person]')!.getAttribute('data-person'))).toEqual(['mem-lukman']);
   });
 
-  it('P19.19-T2 AC-1, AC-2 section 5: its own month, › off on the office’s month; Total KPM, the group totals and each AB group', async () => {
+  it('P19.19-T2 AC-1, AC-2 section 6: its own month, › off on the office’s month; Total KPM, the group totals and each AB group', async () => {
     render();
     const performance = await screen.findByRole('region', { name: /Performance vs target/ });
     await within(performance).findByText('Total KPM');
@@ -224,7 +259,7 @@ describe('KPM Overview, second version (P19.19)', () => {
     expect(await screen.findByRole('dialog')).toBeInTheDocument();
   });
 
-  it('P19.19-T3 AC-1 section 6: a bar per month, a month without an upload “–” over a stub, named under the chart', async () => {
+  it('P19.19-T3 AC-1 section 7: a bar per month, a month without an upload “–” over a stub, named under the chart', async () => {
     render();
     await loaded();
     const chart = region(/Production, 6 months/);

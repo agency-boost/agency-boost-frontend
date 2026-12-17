@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { ImpersonationBanner } from '@/components/impersonation-banner';
+import { DeviceOpened } from '@/components/push/device-opened';
 import { SessionProvider } from '@/components/session-provider';
 import { messagesIn } from '@/i18n/catalogue';
 import { LANGUAGE_UNCHOSEN } from '@/i18n/language';
@@ -79,6 +80,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LanguageProvider>
           <SessionProvider>
             <ImpersonationBanner />
+            <DeviceOpened />
             {children}
           </SessionProvider>
         </LanguageProvider>
