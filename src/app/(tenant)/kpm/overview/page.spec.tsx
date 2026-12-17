@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeMe, renderInIndonesian, renderWithSession, stubFetch, type StubReply } from '@test/harness';
-import { complianceView, overviewView, performanceView, trainingSelected } from './overview-fixtures';
+import { complianceView, eventsSelected, goalsSelected, overviewView, performanceView, trainingSelected } from './overview-fixtures';
 import KpmOverviewPage from './page';
 
 vi.mock('next/navigation', () => ({
@@ -136,7 +136,7 @@ describe('KPM Overview, second version (P19.19)', () => {
       ['activity', 'red'], ['leads', 'amber'], ['events', 'amber'], ['activation', 'amber'], ['training', 'amber'],
       ['goals', 'green'], ['campaigns', 'grey'],
     ]);
-    expect(within(compliance).getByRole('button', { name: /^Events: 50%, 2 of 4 invited/ })).toBeInTheDocument();
+    expect(within(compliance).getByRole('button', { name: /^Events: 40%, 2 of 5 members/ })).toBeInTheDocument();
     expect(within(compliance).getByRole('button', { name: /^Activation: 50%, 1 of 2 new agents/ })).toBeInTheDocument();
     expect(within(compliance).getByRole('button', { name: /^Leads Mgmt: 40%, 2 of 5 members/ })).toBeInTheDocument();
   });
@@ -153,6 +153,41 @@ describe('KPM Overview, second version (P19.19)', () => {
     expect(within(dialog).getByRole('radio', { name: /Not done/ })).toHaveAttribute('aria-checked', 'true');
     expect([...dialog.querySelectorAll('[data-person]')].map((r) => r.getAttribute('data-person')))
       .toEqual(['mem-agus', 'mem-dewi', 'mem-lukman']);
+  });
+
+  it('UI-303 every list says what done means and over which period, on top', async () => {
+    render(OWNER, { '/kpm/overview/compliance?category=training': { body: trainingSelected() } });
+    const compliance = await screen.findByRole('region', { name: /Compliance/ });
+    await userEvent.click(await within(compliance).findByRole('button', { name: /^Training/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Training · 3 of 5 done' });
+    expect(dialog.querySelector('[data-compliance-rule]')).toHaveTextContent('Done = finished this module · any time');
+  });
+
+  it('UI-303 the events rule follows the event picked: attended a past one, registered for one to come', async () => {
+    render(OWNER, {
+      '/kpm/overview/compliance?category=events': { body: eventsSelected() },
+      '/kpm/overview/compliance?category=events&item=ev-past': { body: eventsSelected('ev-past') },
+    });
+    const compliance = await screen.findByRole('region', { name: /Compliance/ });
+    await userEvent.click(await within(compliance).findByRole('button', { name: /^Events/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Events · 2 of 5 done' });
+    const rule = () => dialog.querySelector('[data-compliance-rule]');
+    expect(rule()).toHaveTextContent('Done = attended, or registered for an event to come · year 2026');
+    await userEvent.click(within(dialog).getByRole('button', { name: /All events/ }));
+    await userEvent.click(await screen.findByText('Agency Day'));
+    await waitFor(() => expect(rule()).toHaveTextContent('Done = attendance at this event confirmed · year 2026'));
+  });
+
+  it('UI-307 a goal somebody else set says so under the name, and only there', async () => {
+    render(OWNER, { '/kpm/overview/compliance?category=goals': { body: goalsSelected() } });
+    const compliance = await screen.findByRole('region', { name: /Compliance/ });
+    await userEvent.click(await within(compliance).findByRole('button', { name: /^Goal Setting/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Goal Setting · 4 of 5 done' });
+    // Not done first: Dewi, whom nobody filled in for.
+    expect(within(dialog).queryByText('Filled in by a leader')).not.toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('radio', { name: /^\d+\s*Done/ }));
+    const said = within(dialog).getAllByText('Filled in by a leader');
+    expect(said.map((n) => n.closest('[data-person]')!.getAttribute('data-person'))).toEqual(['mem-lukman']);
   });
 
   it('P19.19-T2 AC-1, AC-2 section 5: its own month, › off on the office’s month; Total KPM, the group totals and each AB group', async () => {

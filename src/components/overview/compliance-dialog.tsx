@@ -11,7 +11,7 @@ import { kpmOverviewMessages } from '@/i18n/messages/kpm-overview';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { formatNumber } from '@/lib/format';
 import {
-  groupParam, MULTI_ITEM, readOverviewCompliance, visibleRows, type ComplianceCategory, type ComplianceCell,
+  complianceRule, groupParam, MULTI_ITEM, readOverviewCompliance, visibleRows, type ComplianceCategory, type ComplianceCell,
   type ComplianceView, type KpmOverviewView, type OverviewGroupRef, type OverviewPerson,
 } from '@/lib/kpm-overview';
 import { FilterTiles, PeopleTree, StatusTile } from './people-tree';
@@ -23,6 +23,9 @@ type Words = MessagesOf<(typeof kpmOverviewMessages)['en']>;
 /**
  * **A card's list** (P19.19-T3 AC-3): read for the card, and again for each item picked. The tree is the page's own
  * people, each drawn with their cell; a person the item does not apply to is shown only for their team, with no tile.
+ *
+ * **On top, the card's rule** (UI-303): *Selesai = … · periode*, for the item picked (`complianceRule`). On *Goal Setting*, a
+ * goal somebody else set says *Diisi oleh leader* under the name (UI-307).
  */
 export function ComplianceDialog({
   category, view, group: chosen, catalog, onClose,
@@ -63,11 +66,17 @@ export function ComplianceDialog({
   const title = selected
     ? t.dialogTitle({ name, done: formatNumber(selected.done, {}, figures), of: formatNumber(selected.of, {}, figures) })
     : name;
+  const rule = complianceRule(category, view.today.slice(0, 4), t, {
+    eventPhase: category === 'events' && selected?.item
+      ? read?.catalog.events.find((e) => e.id === selected.item)?.phase : undefined,
+    campaign: campaign !== null,
+  });
   const scope = view.group === null ? t.allGroups : view.group.name ?? t.noGroup;
 
   return (
     <Modal open title={title} description={category === 'training' ? `${t.perModule} · ${scope}` : scope} onClose={onClose} closeLabel={t.close}>
       <div data-compliance-dialog={category} className="flex flex-col gap-2">
+        <p data-compliance-rule className="text-sm text-muted">{rule}</p>
         {picker && (
           <PickerMenu
             label={t.pickItem}
@@ -100,6 +109,7 @@ export function ComplianceDialog({
               preview={false}
               label={want ? t.done : t.notDone}
               tree={tree}
+              note={(p) => (cellOf(p)?.done === want && cellOf(p)?.filledByOther ? t.filledByLeader : null)}
               tile={(p) => {
                 const cell = cellOf(p);
                 if (!cell || cell.done === null) return null;

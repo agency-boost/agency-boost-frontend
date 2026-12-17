@@ -72,8 +72,8 @@ const en = {
     code: ({ code }: { code: string }) => `${kept('KPM')} ${code}`,
     enter: ({ kpm }: { kpm: string }) => `Go inside ${kpm}`,
     notes: {
-      everUsed: 'Ever used = has logged an activity',
-      used14: 'Used in the last 14 days = logged an activity in the last 14 days',
+      everUsed: 'Ever used = has done something in the app themselves: an activity, a lead, a goal, a module',
+      used14: 'Used in the last 14 days = did so in the last 14 days',
       powerUsers: `${kept('Power user')} = activity on at least 10 of the last 30 days`,
       tap: `Tap a ${kept('KPM')} = go inside it as its owner`,
     },
@@ -297,8 +297,8 @@ const id: MessagesOf<typeof en> = {
     code: ({ code }) => `${kept('KPM')} ${code}`,
     enter: ({ kpm }) => `Masuk ke ${kpm}`,
     notes: {
-      everUsed: 'Pernah pakai = pernah mencatat aktivitas',
-      used14: 'Pakai 14 hari terakhir = mencatat aktivitas dalam 14 hari terakhir',
+      everUsed: 'Pernah pakai = pernah melakukan sesuatu sendiri di aplikasi: aktivitas, lead, goal, modul',
+      used14: 'Pakai 14 hari terakhir = melakukannya dalam 14 hari terakhir',
       powerUsers: `${kept('Power user')} = aktivitas minimal 10 hari dari 30 hari terakhir`,
       tap: `Ketuk ${kept('KPM')} = masuk sebagai owner`,
     },

@@ -35,17 +35,16 @@ const BAR: Record<'red' | 'amber' | 'green' | 'grey', string> = {
   red: 'bg-pill-red-ink', amber: 'bg-pill-amber-ink', green: 'bg-pill-green-ink', grey: 'bg-pill-grey-ink',
 };
 
-/** The people a card counts over: *anggota*, *agent baru* for Activation, *yang diundang* for Events. */
+/** The people a card counts over: *anggota*, and *agent baru* for Activation. Events count every member (UI-302). */
 function unitOf(category: ComplianceCategory, t: Words): string {
   if (category === 'activation') return t.unitNewAgents;
-  if (category === 'events') return t.unitInvited;
   return t.unitMembers;
 }
 
 /**
  * **4 · Compliance** (P19.19-T3 AC-2, AC-3; the brief's §6, moved from KPM Analytics): seven cards, **two to a row,
  * lowest % first** — a white card, a thin border, the orange icon square, the name with its % pill, *"x dari y
- * anggota"* (*agent baru* for Activation, *yang diundang* for Events) and a thin bar in the pill's colour: **red below
+ * anggota"* (*agent baru* for Activation) and a thin bar in the pill's colour: **red below
  * 34%, yellow below 67%, green from 67%**, the server's splits. **Tapping a card opens its list** — a centred card
  * *"<item> · x dari y selesai"* with *Belum selesai* (first) and *Sudah selesai*, and the Overview's tree with each
  * person's tile and WhatsApp. Training is per module (*Modul: … ⌄*, grouped as the Training page); Events and

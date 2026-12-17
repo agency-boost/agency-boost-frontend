@@ -114,7 +114,7 @@ export function complianceView(over: Partial<ComplianceView> = {}): ComplianceVi
     cards: [
       { category: 'activity', count: 1, of: 5, pct: 20 },
       { category: 'leads', count: 2, of: 5, pct: 40 },
-      { category: 'events', count: 2, of: 4, pct: 50 },
+      { category: 'events', count: 2, of: 5, pct: 40 },
       { category: 'activation', count: 1, of: 2, pct: 50 },
       { category: 'training', count: 3, of: 5, pct: 60 },
       { category: 'goals', count: 4, of: 5, pct: 80 },
@@ -143,6 +143,37 @@ export function trainingSelected(): ComplianceView {
         const done = !['mem-dewi', 'mem-lukman'].includes(p.membershipId);
         return { membershipId: p.membershipId, status: done ? 'done' : 'not_started', done, on: null };
       }),
+    },
+  });
+}
+
+/** The Goal Setting card opened: Dewi has none, Lukman's was filled in by his leader (UI-307). */
+export function goalsSelected(): ComplianceView {
+  return complianceView({
+    selected: {
+      category: 'goals', item: null, done: 4, of: 5,
+      cells: PEOPLE.map((p) => {
+        const done = p.membershipId !== 'mem-dewi';
+        return {
+          membershipId: p.membershipId, status: done ? 'set' : 'not_set', done, on: null,
+          ...(p.membershipId === 'mem-lukman' ? { filledByOther: true } : {}),
+        };
+      }),
+    },
+  });
+}
+
+/** The Events card opened on every event, or on the one named. */
+export function eventsSelected(item: string | null = null): ComplianceView {
+  const base = complianceView();
+  const event = (id: string, title: string, day: string, phase: 'upcoming' | 'past') => ({
+    id, title, startsAt: `${day}T02:00:00.000Z`, endsAt: `${day}T05:00:00.000Z`, startsOn: day, phase,
+  });
+  return complianceView({
+    catalog: { ...base.catalog, events: [event('ev-next', 'Kick Off', '2026-12-05', 'upcoming'), event('ev-past', 'Agency Day', '2026-10-10', 'past')] },
+    selected: {
+      category: 'events', item, done: 2, of: 5,
+      cells: PEOPLE.map((p, i) => ({ membershipId: p.membershipId, status: i < 2 ? 'done' : 'not_done', done: i < 2, on: null })),
     },
   });
 }

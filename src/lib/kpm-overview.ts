@@ -1,4 +1,4 @@
-import { messagesIn } from '@/i18n/catalogue';
+import { messagesIn, type MessagesOf } from '@/i18n/catalogue';
 import { kept } from '@/i18n/kept';
 import { SOURCE_LANGUAGE, type Language } from '@/i18n/language';
 import { kpmOverviewMessages } from '@/i18n/messages/kpm-overview';
@@ -66,7 +66,7 @@ export interface OverviewUsage {
   byGroup: GroupUsage[];
 }
 
-/** A person's last day logged: `never`, `lapsed` (> 14 days) or `recent` (≤ 14), and the days since. */
+/** The last day a person did anything in the app themselves (UI-301): `never`, `lapsed` (> 14 days) or `recent` (≤ 14), and the days since. */
 export interface PersonUsage {
   status: StatusBucket;
   days: number | null;
@@ -267,6 +267,8 @@ export interface ComplianceCell {
   endedOn?: string | null;
   override?: StandingOverride | null;
   overridable?: boolean;
+  /** Goal Setting: somebody other than the person saved the goal (UI-307). */
+  filledByOther?: boolean;
 }
 
 /** A module as Training's picker lists it. */
@@ -450,6 +452,35 @@ export function firstRows(tree: readonly TreeGroup[], limit: number): TreeGroup[
 
 /** Every row of a tree. */
 export const rowCount = (tree: readonly TreeGroup[]) => tree.reduce((n, g) => n + g.rows.length, 0);
+
+/** The words of *Done = {rule} · {period}*, in the reader's language. */
+type RuleWords = Pick<MessagesOf<(typeof kpmOverviewMessages)['en']>, 'ruleLine' | 'rule' | 'period'>;
+
+/**
+ * **What *done* means on a compliance card, and over which period** (UI-303; R4 of 17 December 2026) — written once,
+ * here. Each line says what the server counts (`reporting/compliance/*.category.ts`); a rule changed
+ * there is changed here. `item` is the event or campaign picked; with none the card's own figure, every one at once.
+ */
+export function complianceRule(
+  category: ComplianceCategory, year: string, t: RuleWords,
+  item: { eventPhase?: ComplianceEvent['phase']; campaign?: boolean } = {},
+): string {
+  const line = (rule: string, period: string) => t.ruleLine({ rule, period });
+  switch (category) {
+    case 'training': return line(t.rule.training, t.period.anyTime);
+    case 'goals': return line(t.rule.goals, t.period.year({ year }));
+    case 'activity': return line(t.rule.activity, t.period.last7Days);
+    case 'leads': return line(t.rule.leads, t.period.today);
+    case 'activation': return line(t.rule.activation, t.period.newAgents({ year }));
+    case 'events': {
+      const period = t.period.year({ year });
+      if (item.eventPhase === undefined) return line(t.rule.events, period);
+      return line(item.eventPhase === 'past' ? t.rule.eventPast : t.rule.eventUpcoming, period);
+    }
+    case 'campaigns': return item.campaign
+      ? line(t.rule.campaign, t.period.campaign) : line(t.rule.campaigns, t.period.year({ year }));
+  }
+}
 
 /** A compliance card's colour (P19.19-T3 AC-2): red below 34%, yellow below 67%, green from 67% — the server's splits. */
 export type ComplianceTone = 'red' | 'amber' | 'green' | 'grey';

@@ -93,11 +93,13 @@ export function UsageTile({ person }: { person: OverviewPerson }) {
  * WhatsApp* for a reader who may save one, nothing for the reader's own row.
  */
 export function PeopleTree({
-  tree, tile, preview = true, label,
+  tree, tile, note, preview = true, label,
 }: {
   tree: readonly TreeGroup[];
   /** The status tile a row draws: `null` for none (an item that does not apply to a leader shown for their team). */
   tile: (person: OverviewPerson) => ReactNode;
+  /** A grey line under the person's name — *Diisi oleh leader* (UI-307) — or `null`. */
+  note?: (person: OverviewPerson) => string | null;
   /** Show the first rows and *Lihat semua*; `false` draws every row (a dialog). */
   preview?: boolean;
   label: string;
@@ -121,6 +123,7 @@ export function PeopleTree({
                   person={row.person}
                   inTeam={row.inTeam}
                   tile={tile(row.person)}
+                  note={note?.(row.person) ?? null}
                   teamWords={row.inTeam > 0 ? t.inTeam({ n: formatNumber(row.inTeam, {}, figures) }) : null}
                 />
               ))}
@@ -145,8 +148,8 @@ export function PeopleTree({
 const INDENT = ['pl-3', 'pl-8', 'pl-14'] as const;
 
 function PersonRow({
-  person, inTeam, tile, teamWords,
-}: { person: OverviewPerson; inTeam: number; tile: ReactNode; teamWords: string | null }) {
+  person, inTeam, tile, note, teamWords,
+}: { person: OverviewPerson; inTeam: number; tile: ReactNode; note: string | null; teamWords: string | null }) {
   const { me } = useSession();
   const canSavePhone = useCan('member:update_phone');
   const [saved, setSaved] = useState<string | null>(null);
@@ -167,6 +170,7 @@ function PersonRow({
           <span className="uppercase">{person.name}</span>
         </p>
         {teamWords && <p className="text-xs text-muted">{teamWords}</p>}
+        {note && <p className="text-xs text-muted">{note}</p>}
       </div>
       {tile}
       {!self && (phone || canSavePhone) ? (
