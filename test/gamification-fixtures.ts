@@ -86,11 +86,12 @@ export const person = (membershipId: string, name: string, leader = false) => ({
 });
 
 export const row = (rank: number, name: string, points: number, leader = false, me = false): LeaderboardRow => ({
-  ...person(`m-${rank}`, name, leader), rank, points, me,
+  ...person(`m-${rank}`, name, leader), rank, points, closings: 0, recruits: 0, tie: null, active: true, tier: null, me,
 });
 
 export const BOARD: Leaderboard = {
-  period: 'month', from: '2026-11-01', to: '2026-11-30',
+  period: 'month', from: '2026-11-01', to: '2026-11-30', status: 'running', finalOn: '2026-12-04', today: '2026-11-26',
+  startedOn: '2026-11-24', previous: null, next: null, breakdown: 'own', canExport: false,
   rows: [
     row(1, 'Agus Setiawan', 148, true), row(2, 'Stefan Kurniawan', 137, true), row(3, 'Tan Irene Sutanto', 121, true),
     row(4, 'Bill S', 110, true), row(5, 'Grace Greina', 96), row(6, 'Sella Kumalasari', 88), row(7, 'Felicia Elvina', 84, false, true),

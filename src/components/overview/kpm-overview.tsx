@@ -11,6 +11,7 @@ import { toDisplayError, type ApiError } from '@/lib/api-client';
 import {
   groupParam, NO_GROUP, officeLine, readKpmOverview, type KpmOverviewView, type OverviewGroupRef,
 } from '@/lib/kpm-overview';
+import { ChampionsCard } from './champions-card';
 import { ComplianceSection } from './compliance-section';
 import { PerformanceSection } from './performance-section';
 import { ProductionChart } from './production-chart';
@@ -87,6 +88,7 @@ export function KpmOverview() {
     <>
       <PageHeader title={t.title} subtitle={view ? officeLine(view.office) : undefined} />
       <div data-overview="" className="pb-6">
+        <ChampionsCard />
         <div className="mb-3 flex min-h-11 items-center">{filter}</div>
         {error ? (
           <div className="rounded-lg bg-card p-4">

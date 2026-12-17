@@ -124,7 +124,7 @@ describe('the sidebar matches the prototype', () => {
    * P19.32-T3 (ADR-0291 §4; UI-221 (24 Nov)): a KPM's staff admin is not an agent and holds no field page's grant, so the
    * menu is the KPM's alone — KPM · People · Pengaturan — as the Super Admin's inside a KPM is: no field group at all.
    */
-  it('P19.32-T3 a staff admin: KPM · People · Pengaturan, and no field group whose pages would refuse them', () => {
+  it('P19.32-T3 a staff admin: Program’s Leaderboard alone (UI-303), KPM · People · Pengaturan, and no field group whose pages would refuse them', () => {
     route.path = '/kpm/overview';
     const staff = makeMe({
       membership: {
@@ -136,8 +136,9 @@ describe('the sidebar matches the prototype', () => {
     renderWithSession(<TenantShell title="x">body</TenantShell>, { me: staff });
     const labels = navLabels();
     expect(labels.filter((t) => ['Me', 'Activity', 'My team', 'Programs', 'KPM', 'People', 'Settings'].includes(t)))
-      .toEqual(['KPM', 'People', 'Settings']);
-    expect(screen.queryByRole('link', { name: 'Home' })).toBeNull();
+      .toEqual(['Programs', 'KPM', 'People', 'Settings']);
+    expect(screen.getByRole('link', { name: /Leaderboard/ })).toHaveAttribute('href', '/leaderboard');
+    for (const name of [/^Event/, /^Campaign/, /^Agency Update/, /^Home$/]) expect(screen.queryByRole('link', { name })).toBeNull();
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('href', '/kpm/overview');
   });
 

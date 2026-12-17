@@ -303,6 +303,9 @@ const PAIRS: ReadonlyArray<[file: string, ours: string, theirs: string]> = [
   ['recruitment-playbook.ts', 'PlaybookLimits', 'RecruitmentPlaybookLimitsDto'],
   // In a module of its own since 2026-11-06 (the bundle), which `tenant-config.ts` re-exports.
   ['signed-upload.ts', 'SignedUpload', 'SignedUploadDto'],
+  // The Leaderboard's history (UI-300 to UI-304): what every answer carries; the rest extend it, which `declaredFields` cannot follow.
+  ['gamification.ts', 'PeriodSpan', 'LeaderboardDto'],
+  ['gamification.ts', 'BreakdownLine', 'BreakdownLineDto'],
   // Phase 18: the platform's adoption; since P19.19 (ADR-0272) the KPM Overview's second version — the analytics' pairs
   // went with the page. *Red until `backend/openapi.json` is regenerated with the second version's DTOs* (the lead's step).
   ['kpm-overview.ts', 'KpmOverviewView', 'KpmOverviewDto'],

@@ -1,4 +1,5 @@
-import { api } from './api-client';
+import { api, apiBlob } from './api-client';
+import { formatMonthLong } from './format';
 
 /**
  * **Points, the streak, tiers, the leaderboard and *Bintang KPM*** (P19.35; ADR-0294; the 24 Nov brief R4–R8; UI-241,
@@ -18,7 +19,10 @@ export type FlameBand = 'grey' | 'yellow' | 'orange' | 'red' | 'purple' | 'blue'
 export type StreakState = 'none' | 'at_risk' | 'safe' | 'broken';
 export type PointSource =
   | 'activity_day' | 'lead' | 'sales_meeting' | 'coaching' | 'event_check_in' | 'training_module' | 'closing' | 'recruit';
-export type LeaderboardPeriod = 'month' | 'week';
+export type LeaderboardPeriod = 'week' | 'month' | 'year';
+/** *Berjalan* · *Sementara* · *Final* · *Belum ada data* (UI-301). */
+export type LeaderboardStatus = 'running' | 'provisional' | 'final' | 'empty';
+export type LeaderboardFormat = 'pdf' | 'xlsx';
 export type Recognition =
   | 'MOST_CLOSINGS' | 'MOST_PRESENTATIONS' | 'MOST_RECRUITS' | 'MOST_RECRUIT_PRESENTATIONS' | 'BEST_COACH' | 'LONGEST_STREAK';
 
@@ -152,13 +156,66 @@ export interface StreakSheet {
 export interface LeaderboardRow extends GamePerson {
   rank: number;
   points: number;
+  closings: number;
+  recruits: number;
+  /** Same points as the row above, and below it for this. */
+  tie: 'closings' | 'recruits' | 'later' | null;
+  /** `false`: they have left the KPM. */
+  active: boolean;
+  /** Their year's tier, on a year only. */
+  tier: string | null;
   me: boolean;
 }
 
-export interface Leaderboard {
+/** One period of the leaderboard (UI-300, UI-301). */
+export interface PeriodSpan {
   period: LeaderboardPeriod;
   from: string;
   to: string;
+  status: LeaderboardStatus;
+  /** The day it is locked. */
+  finalOn: string;
+}
+
+export interface BreakdownLine {
+  source: PointSource;
+  count: number;
+  each: number;
+  points: number;
+}
+
+/** `GET /gamification/leaderboard/breakdown` (UI-302). */
+export interface LeaderboardBreakdown extends PeriodSpan {
+  person: LeaderboardRow;
+  lines: BreakdownLine[];
+}
+
+/** Last month's first three (UI-303). */
+export interface Champions extends PeriodSpan {
+  rows: LeaderboardRow[];
+}
+
+export interface ChampionsAnswer {
+  champions: Champions | null;
+}
+
+/** A month's *Bintang KPM* (UI-304). */
+export interface MonthStars extends PeriodSpan {
+  month: string;
+  recognitions: RecognitionResult[];
+}
+
+export interface Leaderboard extends PeriodSpan {
+  /** The office's day. */
+  today: string;
+  /** The first day points count on this KPM's leaderboard. */
+  startedOn: string | null;
+  /** A day of the period before and after, or `null` where the arrow stops. */
+  previous: string | null;
+  next: string | null;
+  /** Whose breakdown the reader may open. */
+  breakdown: 'own' | 'all';
+  canExport: boolean;
   /** Best first; the first three are the podium. */
   rows: LeaderboardRow[];
   /** The reader's own row, wherever it is. */
@@ -209,14 +266,40 @@ export const readPointRules = () => api<PointRules>('/gamification/me/rules');
 export const readStreakSheet = (month?: string) =>
   api<StreakSheet>(month ? `/gamification/streak?month=${encodeURIComponent(month)}` : '/gamification/streak');
 
-export const readLeaderboard = (period: LeaderboardPeriod = 'month') =>
-  api<Leaderboard>(`/gamification/leaderboard?period=${period}`);
+/** The period holding `on`; today's without it. */
+export const readLeaderboard = (period: LeaderboardPeriod = 'month', on?: string | null) =>
+  api<Leaderboard>(on ? `/gamification/leaderboard?period=${period}&on=${encodeURIComponent(on)}` : `/gamification/leaderboard?period=${period}`);
+
+export const readLeaderboardBreakdown = (period: LeaderboardPeriod, on: string, membershipId: string) =>
+  api<LeaderboardBreakdown>(`/gamification/leaderboard/breakdown?period=${period}&on=${on}&membershipId=${encodeURIComponent(membershipId)}`);
+
+export const readChampions = () => api<ChampionsAnswer>('/gamification/leaderboard/champions');
+
+export const readMonthStars = (month: string) => api<MonthStars>(`/gamification/leaderboard/stars?month=${month}`);
+
+export const downloadLeaderboard = (period: LeaderboardPeriod, on: string, format: LeaderboardFormat, stars: boolean) =>
+  apiBlob(`/gamification/leaderboard/file?period=${period}&on=${on}&format=${format}&stars=${stars ? 'yes' : 'no'}`);
 
 export const readRecognitions = () => api<Recognitions>('/gamification/recognitions');
 
 /*
  * ── What the screens derive, and nothing more ───────────────────────────────────────────────────
  */
+
+/** The calendar day before `day`. */
+export function dayBefore(day: string): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+}
+
+/** `Leaderboard-November-2026.pdf`: the file's own name, Indonesian as the file is, whatever the screen's language. */
+export function leaderboardFileName(span: Pick<PeriodSpan, 'period' | 'from' | 'to'>, format: LeaderboardFormat): string {
+  const year = (day: string) => day.slice(0, 4);
+  const month = (day: string) => formatMonthLong(day.slice(0, 7), 'id');
+  const date = (day: string) => `${Number(day.slice(8))}-${month(day)}-${year(day)}`;
+  const name = span.period === 'year' ? year(span.from)
+    : span.period === 'month' ? `${month(span.from)}-${year(span.from)}` : `${date(span.from)}-${date(span.to)}`;
+  return `Leaderboard-${name}.${format}`;
+}
 
 /** The Bintang KPM tiles' order (R8): results on the left, effort on the right, three rows. */
 export const RECOGNITION_ORDER: readonly Recognition[] = [
