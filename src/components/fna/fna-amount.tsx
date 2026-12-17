@@ -54,7 +54,7 @@ export function PencilBox({ name, value, unit = 'jt', decimals = true, min = 0, 
           if (e.key === 'Escape') { e.stopPropagation(); finish(false); }
         }}
         onBlur={() => finish(true)}
-        className="w-0 min-w-0 flex-1 bg-transparent text-right font-bold text-navy outline-none" />
+        className="w-0 min-w-0 flex-1 bg-transparent text-right font-bold text-navy outline-none focus-visible:outline-none" />
       <span aria-hidden="true" className="text-sm font-normal text-muted">{unit}</span>
     </span>
   );
