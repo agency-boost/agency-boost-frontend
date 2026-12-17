@@ -260,7 +260,7 @@ const en = {
       needValue: ({ amount }: A) => `± ${amount} / mo`,
       advice: ({ first, then }: { first: string; then: string }) => (then ? `Start with ${first}, then ${then}.` : `Start with ${first}.`),
       adviceDone: 'Every layer needed is in place.',
-      needName: { health: 'health', income: 'critical illness', life: 'life', pension: 'retirement fund' },
+      needName: { health: 'health', income: 'critical illness', life: 'life protection', pension: 'retirement fund' },
       noProductFor: ({ need, company }: { need: string; company: string }) => `No ${need} product in the ${company} catalogue yet`,
       add: '+ Add', remove: 'Remove',
       above: '± estimate · above the table, needs an underwriting check', capped: ({ amount }: A) => `company max ${amount}`,

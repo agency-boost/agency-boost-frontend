@@ -93,7 +93,8 @@ export interface FnaPlan {
   overrides: Record<Tangga, number | null>;
   /** *+ Tambah* on *c Jiwa* with no tanggungan (R14). */
   jiwaOptional: boolean;
-  strategy: { target: StrategyTarget; livingMinor: number | null; retireAge: number | null };
+  /** `target` `null` = the server's default (Tangga 4): the screen never writes it (P19.44 invariant §7). */
+  strategy: { target: StrategyTarget | null; livingMinor: number | null; retireAge: number | null };
   allocation: FnaAllocationInput;
   /** ***Pakai saran ini*** on *Pindahkan kelebihan dana darurat* (P0-5); `null` = nothing moved. */
   emergencyMove: MoveTarget | null;
@@ -108,7 +109,7 @@ export const DEFAULT_PRIORITIES: Priority[] = ['proteksi', 'tujuan', 'pensiun'];
 export const NO_OVERRIDES: Record<Tangga, number | null> = { emergency: null, protection: null, goals: null, pension: null, legacy: null };
 export const DEFAULT_PLAN: FnaPlan = {
   priorityOrder: DEFAULT_PRIORITIES, overrides: NO_OVERRIDES, jiwaOptional: false,
-  strategy: { target: 4, livingMinor: null, retireAge: null }, allocation: EMPTY_ALLOCATION, emergencyMove: null,
+  strategy: { target: null, livingMinor: null, retireAge: null }, allocation: EMPTY_ALLOCATION, emergencyMove: null,
 };
 
 /** The patokan in force (`FnaPatokan`), as the server sends them. *Since P19.44:* no premium budget. */
