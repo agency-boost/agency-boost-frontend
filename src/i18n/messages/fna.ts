@@ -75,7 +75,7 @@ const en = {
     line: ({ amount, years }: A & { years: number }) => `${amount} · in ${years} yrs`,
     edit: 'Change',
     editGoal: ({ name }: { name: string }) => `Change ${name}`,
-    empty: 'No goal yet. Add the first one below.',
+    empty: 'No goal yet. Add the first one above.',
   },
   goal: {
     edit: 'Change goal', add: 'New goal', type: 'Kind of goal', name: 'Name of the goal',
@@ -421,7 +421,7 @@ const id: typeof en = {
     line: ({ amount, years }) => `${amount} · ${years} th lagi`,
     edit: 'Ubah',
     editGoal: ({ name }) => `Ubah ${name}`,
-    empty: 'Belum ada tujuan. Tambahkan yang pertama di bawah.',
+    empty: 'Belum ada tujuan. Tambahkan yang pertama di atas.',
   },
   goal: {
     edit: 'Ubah tujuan', add: 'Tujuan baru', type: 'Jenis tujuan', name: 'Nama tujuan',
