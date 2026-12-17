@@ -6,7 +6,7 @@ import { useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import {
-  jtToMinor, minorToJt, type FnaAllocation, type FnaAllocationInput, type FnaLimits, type FnaPatokan, type GoalType, type Tangga,
+  jtToMinor, minorToJt, type FnaAllocation, type FnaAllocationInput, type FnaLimits, type FnaPatokan, type FnaWhy, type GoalType, type Tangga,
 } from '@/lib/fna';
 import { JtBox, ROW_COLOUR, useFnaFigures } from './fna-parts';
 import { InfoTip } from './info-tip';
@@ -56,7 +56,7 @@ export function FnaAllocationCalculator({
    */
   limits: FnaLimits;
   /** The server's *Cara hitung* words (`calc.<tangga>`). */
-  why: Record<string, string>;
+  why: Record<string, FnaWhy>;
   /** `/fna/kalkulator`: no client, so no age or gender to read a premium table by — the note says that, not *no table*. */
   alone?: boolean;
 }) {

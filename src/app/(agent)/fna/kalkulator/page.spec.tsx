@@ -43,8 +43,8 @@ describe('/fna/kalkulator, the allocation calculator alone (P19.39-T1)', () => {
     await userEvent.clear(income);
     await userEvent.type(income, '15');
     await waitFor(() => expect(bodies(calls).some((b) => b.plan.allocation.incomeMinor === 1_500_000_000)).toBe(true));
-    // *Kebutuhan belum tertutup*: the server's 10,9 jt (ALONE_15_CALC: 6,5 + 0 + 0 + 6,4 − 2).
-    expect(await screen.findByText('Rp 10.9 jt / mo')).toBeInTheDocument();
+    // *Kebutuhan belum tertutup*: the server's 6,8 jt (ALONE_15_CALC: 3,3 + 0 + 0 + 5,5 − 2).
+    expect(await screen.findByText('Rp 6.8 jt / mo')).toBeInTheDocument();
     expect(calls.filter((c) => c.init.method === 'PUT')).toEqual([]);
   });
 

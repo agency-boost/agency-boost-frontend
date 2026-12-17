@@ -34,11 +34,16 @@ export const JOBS = ['employee', 'self_employed', 'retired'] as const;
 export type Job = (typeof JOBS)[number];
 /** ***− Cicilan*** by type, in the card's order (P0-10 point 1; the server's `FNA_INSTALLMENT_TYPES`). */
 export const INSTALLMENT_TYPES = ['mortgage', 'vehicle', 'card', 'other'] as const;
+/** The rows ② asks (R4, 14 Dec): no *Lainnya* — an old analysis that has one keeps its row. */
+export const ASKED_INSTALLMENTS = ['mortgage', 'vehicle', 'card'] as const;
 export type InstallmentType = (typeof INSTALLMENT_TYPES)[number];
-/** ***Ada asuransi jiwa kredit?*** *Sudah · Belum · Tidak tahu* (P0-10 point 2). */
+/** ***KPR sudah dilindungi asuransi jiwa kredit?*** *Sudah · Belum · Tidak tahu* (P0-10 point 2). */
 export const CREDIT_COVER = ['yes', 'no', 'unknown'] as const;
 export type CreditCover = (typeof CREDIT_COVER)[number];
 export type MoveTarget = 'goals' | 'pension' | 'protection';
+/** Langkah 2–4, the ones *Ubah prioritas* may move (R11; the server's `FNA_PRIORITIES`). */
+export type Priority = 'proteksi' | 'tujuan' | 'pensiun';
+export type StrategyTarget = 2 | 3 | 4 | 5;
 
 export interface FnaClient {
   /** *Umur* — the age at the next birthday (P0-1). */
@@ -47,7 +52,8 @@ export interface FnaClient {
   /** *Ada tanggungan?* */
   dependants: boolean;
 }
-export interface FnaInstallment { amountMinor: number | null; yearsLeft: number | null }
+/** *Per bulan* and *Sisa utang* (R4, 14 Dec; a saved *sisa tahun* is read as no debt known). */
+export interface FnaInstallment { amountMinor: number | null; debtMinor: number | null }
 export interface FnaGoalLoan { amountMinor: number; years: number; ratePct: number | null }
 export interface FnaGoal { type: GoalType; label: string | null; targetMinor: number; years: number; savedMinor: number; loan: FnaGoalLoan | null }
 export interface FnaAsset { type: AssetType; amountMinor: number | null; debtMinor: number | null }
@@ -65,8 +71,8 @@ export interface FnaAnswers {
 }
 
 export const NO_INSTALLMENTS: Record<InstallmentType, FnaInstallment> = {
-  mortgage: { amountMinor: null, yearsLeft: null }, vehicle: { amountMinor: null, yearsLeft: null },
-  card: { amountMinor: null, yearsLeft: null }, other: { amountMinor: null, yearsLeft: null },
+  mortgage: { amountMinor: null, debtMinor: null }, vehicle: { amountMinor: null, debtMinor: null },
+  card: { amountMinor: null, debtMinor: null }, other: { amountMinor: null, debtMinor: null },
 };
 
 /** ***Ada tanggungan?*** by default (P0-1): *Ya* when married or with a child, otherwise *Tidak*. */
@@ -81,8 +87,14 @@ export interface FnaAllocationInput {
 }
 
 export interface FnaPlan {
-  /** `null`: the server's start — Tangga 2 on the answers (its `STRATEGY_TARGET_DEFAULT`; invariant §7). */
-  strategy: { target: 2 | 3 | 4; livingMinor: number | null; retireAge: number | null } | null;
+  /** The order of langkah 2–4 (R11). */
+  priorityOrder: Priority[];
+  /** The pencil's own amounts for langkah 1–5 (R12), kept until *Reset*; `null` = the server's split. */
+  overrides: Record<Tangga, number | null>;
+  /** *+ Tambah* on *c Jiwa* with no tanggungan (R14). */
+  jiwaOptional: boolean;
+  /** `target` `null` = the server's default (Tangga 4): the screen never writes it (P19.44 invariant §7). */
+  strategy: { target: StrategyTarget | null; livingMinor: number | null; retireAge: number | null };
   allocation: FnaAllocationInput;
   /** ***Pakai saran ini*** on *Pindahkan kelebihan dana darurat* (P0-5); `null` = nothing moved. */
   emergencyMove: MoveTarget | null;
@@ -93,15 +105,18 @@ export const EMPTY_ALLOCATION: FnaAllocationInput = {
   incomeCoverMinor: null, lifeCoverMinor: null, goals: null, retireAge: null, pensionTargetMinor: null, pensionFundMinor: null,
   returnPct: null, amountsMinor: null,
 };
-export const DEFAULT_PLAN: FnaPlan = { strategy: null, allocation: EMPTY_ALLOCATION, emergencyMove: null };
+export const DEFAULT_PRIORITIES: Priority[] = ['proteksi', 'tujuan', 'pensiun'];
+export const NO_OVERRIDES: Record<Tangga, number | null> = { emergency: null, protection: null, goals: null, pension: null, legacy: null };
+export const DEFAULT_PLAN: FnaPlan = {
+  priorityOrder: DEFAULT_PRIORITIES, overrides: NO_OVERRIDES, jiwaOptional: false,
+  strategy: { target: null, livingMinor: null, retireAge: null }, allocation: EMPTY_ALLOCATION, emergencyMove: null,
+};
 
 /** The patokan in force (`FnaPatokan`), as the server sends them. *Since P19.44:* no premium budget. */
 export interface FnaPatokan {
   livingMaxPct: number; installmentMaxPct: number; savingMinPct: number; savingMaxPct: number;
-  emergencyFillMonths: number; emergencyMonthsSingle: number; emergencyMonthsFamily: number;
-  emergencyMonthsSelfEmployed: number; emergencyMonthsRetired: number; emergencyStarterMonths: number; pensionIncomePct: number;
-  pensionYears: number; investReturnPct: number; inflationPct: number; lifeCoverYears: number; ciCoverYears: number;
-  ciCoverYearsMax: number; mortgageRatePct: number;
+  emergencyFillMonths: number; emergencyMonths: number; emergencyStarterMonths: number; ciCoverYears: number;
+  pensionIncomePct: number; pensionYears: number; investReturnPct: number; inflationPct: number; mortgageRatePct: number;
 }
 export type PatokanKey = keyof FnaPatokan;
 
@@ -110,7 +125,7 @@ export type LayerState = 'covered' | 'missing' | 'not_needed' | 'optional';
 
 export interface FnaLayer {
   key: LayerKey; has: boolean; state: LayerState; reason: 'no_dependants' | 'retired' | null;
-  coverJt: number | null; coverMaxJt: number | null; mortgageJt: number; cappedFromJt: number | null;
+  coverJt: number | null; coverMaxJt: number | null; mortgageJt: number; livingYearJt: number; added: boolean; cappedFromJt: number | null;
   premiumJt: number | null; aboveTable: boolean;
   rate: { productId: string; productName: string; plan: string | null; payTermYears: number | null } | null;
 }
@@ -118,9 +133,29 @@ export interface FnaGoalView {
   type: GoalType; label: string | null; targetJt: number; years: number; savedJt: number; movedJt: number; monthlyJt: number;
   loan: { amountJt: number; years: number; ratePct: number; monthlyJt: number; afterPct: number; over: boolean } | null;
 }
+export type LadderKey = 'cashflow' | Tangga;
 export interface FnaStrategyTarget {
-  target: 2 | 3 | 4; livingJt: number; retireAge: number; rows: { key: 'living' | 'installment' | Tangga; jt: number }[];
+  target: StrategyTarget; livingJt: number; retireAge: number; rows: { key: 'living' | 'installment' | Tangga; jt: number }[];
+  /** *Butuh penghasilan x jt* per rung, in the lead's order (UI-294). */
+  ladder: { key: LadderKey; incomeJt: number; addJt: number; ok: boolean }[];
+  targetKey: Tangga; reachedKey: LadderKey | null; pensionMonthlyJt: number;
   requiredJt: number; addJt: number; saveTo: number | null;
+}
+export interface FnaIdealRow { key: Tangga; idealJt: number; amountJt: number; manual: boolean; shortJt: number }
+/** ***Alur uang · ideal per bulan*** (R12, UI-293). */
+export interface FnaIdeal {
+  incomeJt: number; livingJt: number; livingPct: number; livingMaxJt: number; livingOver: boolean;
+  installmentJt: number; installmentPct: number; installmentMaxJt: number; installmentOver: boolean;
+  spareJt: number; rows: FnaIdealRow[]; leftJt: number; leftPct: number;
+}
+export type NextKind = 'cashflow' | 'starter' | 'emergency' | 'extra' | 'health' | 'income' | 'life' | 'goal' | 'pension' | 'legacy';
+/** One row of ***Langkah berikutnya*** (UI-290). */
+export interface FnaNextRow {
+  kind: NextKind; tangga: 0 | 1 | 2 | 3 | 4 | 5; group: 'foundation' | 'growth'; goal: number | null; monthlyJt: number | null; safe: boolean;
+}
+export interface FnaConclusion {
+  kind: 'over' | 'enough' | 'short_pension' | 'short'; incomeJt: number; costJt: number; targetKey: Tangga; reachedKey: LadderKey | null;
+  withPension: boolean; retireAge: number; gapJt: number; leftJt: number; later: { retireAge: number; enough: boolean; gapJt: number } | null; inflationPct: number;
 }
 export interface FnaAllocation {
   incomeJt: number; livingJt: number; installmentJt: number; livingPct: number; installmentPct: number;
@@ -139,12 +174,15 @@ export type FixOption = { kind: 'pay_card' | 'pay_smallest' | 'extend' | 'cut'; 
 export type StepKind = 'cashflow' | 'emergency' | 'starter' | 'extra' | 'protection' | 'goals' | 'pension';
 
 export interface FnaAnalysis {
+  /** The lead's order (R11) and whether it is not the suggested one. */
+  priorityOrder: Priority[]; priorityChanged: boolean;
   lifeStage: string;
-  ladder: { done: boolean[]; reached: number; focus: number | null };
+  /** `order`: the tangga by their number on screen, 1–5; `done` and `focus` follow it. */
+  ladder: { done: boolean[]; reached: number; focus: number | null; order: Tangga[] };
   cashflow: {
     incomeJt: number; livingJt: number; installmentJt: number; spareJt: number; livingPct: number; installmentPct: number;
     sparePct: number; spareTone: 'ok' | 'warn' | 'bad'; safe: boolean; installmentOver: boolean; livingOver: boolean;
-    installments: { type: InstallmentType; amountJt: number; yearsLeft: number | null }[];
+    installments: { type: InstallmentType; amountJt: number; debtJt: number | null; yearsLeft: number | null }[]; debtJt: number;
     /** **Langkah 0** (P0-4), `null` while money does not run short. */
     fix: { minus: boolean; maxInstallmentJt: number; minSpareJt: number; options: FixOption[] } | null;
   };
@@ -172,6 +210,7 @@ export interface FnaAnalysis {
     later: { retireAge: number; monthlyJt: number } | null;
     leaner: { livingJt: number; monthlyJt: number; laterMonthlyJt: number | null } | null;
     useAssets: { assetsJt: number; monthlyJt: number } | null;
+    product: { productId: string; productName: string; payUntilAge: number | null } | null;
     retiredView: { incomeJt: number; livingJt: number; covered: boolean; shortYearJt: number; savingsJt: number; lastsToAge: number | null } | null;
   };
   legacy: { prepared: boolean; tone: Tone };
@@ -182,7 +221,10 @@ export interface FnaAnalysis {
     idealLivingJt: number; savingJt: number; idealLeftJt: number;
   };
   strategy: FnaStrategyTarget & { all: FnaStrategyTarget[] };
-  steps: { tangga: 0 | 1 | 2 | 3 | 4; kind: StepKind; fitsJt: number }[];
+  steps: { tangga: 0 | 1 | 2 | 3 | 4; kind: StepKind; fitsJt: number; needJt: number; safe: boolean }[];
+  ideal: FnaIdeal;
+  next: FnaNextRow[];
+  conclusion: FnaConclusion;
   /** ***Pindahkan kelebihan dana darurat*** (P0-5), `null` without an extra. */
   move: {
     amountJt: number; chosen: MoveTarget | null;
@@ -198,20 +240,34 @@ export interface FnaAnalysis {
 export interface FnaLimits {
   confirmAboveJt: number; ageMin: number; ageMax: number; ageDefault: number; retireAgeMax: number; retireAgeDefault: number;
   childrenMax: number; goalsMax: number; goalYearsMax: number; goalYearsDefault: number; goalNeedDefaultJt: number; loanYearsMax: number; loanYearsDefault: number;
-  loanRateMaxPct: number; returnMaxPct: number; emergencyFillOptions: readonly number[]; strategyTargets: readonly (2 | 3 | 4)[];
+  loanRateMaxPct: number; returnMaxPct: number; emergencyFillOptions: readonly number[]; strategyTargets: readonly StrategyTarget[];
 }
 
+/** **An ⓘ in four parts** (R7, UI-286): the result, a story of one line, the formula in words, then in the client's numbers. */
+export interface FnaWhy { result: string; story: string; words: string | null; numbers: string | null }
+export interface ConclusionPart { text: string; strong?: boolean; bad?: boolean }
+
 /**
- * **`POST /fna/calculate`'s answer**: the patokan, the analysis, the Kalkulator — and *since P19.44* **`why`**, each
- * calculated number's ⓘ *Cara hitung* by key, written by the server for the reader (P0-8; invariant §7), and the jt
+ * **`POST /fna/calculate`'s answer**: the patokan, the analysis, the Kalkulator — **`why`**, each calculated number's ⓘ by
+ * key, written by the server for the reader (P0-8; R7; invariant §7) — ***Kesimpulan***'s sentences (UI-295) — and the jt
  * guard's threshold (`limits.confirmAboveJt`, P0-10 point 7).
  */
 export interface FnaCalculation {
   patokan: FnaPatokan; analysis: FnaAnalysis | null; allocation: FnaAllocation;
-  why: Record<string, string>;
+  why: Record<string, FnaWhy>;
   limits: FnaLimits;
+  conclusion: ConclusionPart[][];
+  /** The agency's company, named where its catalogue has no product (UI-290). */
+  companyName: string | null;
 }
-export interface FnaSaved extends FnaCalculation { leadId: string; version: number; savedAt: string; answers: FnaAnswers; plan: FnaPlan }
+/**
+ * A saved analysis. `before`: saved before the 14 Dec rules, so the numbers shown are the ones stored with it (`stored`)
+ * until something is changed (owner, 15 Dec).
+ */
+export interface FnaSaved extends FnaCalculation {
+  leadId: string; version: number; savedAt: string; answers: FnaAnswers; plan: FnaPlan;
+  before: boolean; stored: { result: unknown; patokan: unknown } | null;
+}
 
 export const calculateFna = (answers: FnaAnswers | null, plan: FnaPlan) =>
   api<FnaCalculation>('/fna/calculate', { method: 'POST', body: { answers, plan } });
@@ -230,10 +286,8 @@ export const saveFnaPatokan = (values: Partial<FnaPatokan>) =>
 
 /** The order the Super Admin's form lists them in (the server's `FNA_PATOKAN_KEYS`). */
 export const PATOKAN_KEYS: readonly PatokanKey[] = [
-  'livingMaxPct', 'installmentMaxPct', 'savingMinPct', 'savingMaxPct', 'emergencyFillMonths',
-  'emergencyMonthsSingle', 'emergencyMonthsFamily', 'emergencyMonthsSelfEmployed', 'emergencyMonthsRetired', 'emergencyStarterMonths',
-  'ciCoverYears', 'ciCoverYearsMax', 'lifeCoverYears', 'pensionIncomePct', 'pensionYears', 'investReturnPct', 'inflationPct',
-  'mortgageRatePct',
+  'livingMaxPct', 'installmentMaxPct', 'savingMinPct', 'savingMaxPct', 'emergencyFillMonths', 'emergencyMonths',
+  'emergencyStarterMonths', 'ciCoverYears', 'pensionIncomePct', 'pensionYears', 'investReturnPct', 'inflationPct', 'mortgageRatePct',
 ];
 
 /**
@@ -249,11 +303,13 @@ export function startingAnswers(
   const known = lead?.proposals?.client ?? null;
   const shared = lead?.clientAnswers ?? null;
   const age = shared?.age ?? known?.age ?? limits.ageDefault;
+  const married = shared?.married ?? true;
+  const children = shared?.children ?? 0;
   return {
     client: {
-      age, gender: shared?.gender ?? known?.gender ?? 'female', smoker: shared?.smoker ?? false, married: true, children: 0,
-      // P0-1: *Karyawan*; *Ada tanggungan?* by its default (married).
-      job: 'employee', dependants: true,
+      age, gender: shared?.gender ?? known?.gender ?? 'female', smoker: shared?.smoker ?? false, married, children,
+      // P0-1: *Karyawan*; *Ada tanggungan?* by its default (married) — unless the sheet was answered before (R2, 14 Dec).
+      job: shared?.job ?? 'employee', dependants: shared?.dependants ?? dependantsByDefault({ married, children }),
     },
     cashflow: { incomeMinor: 0, livingMinor: 0, installments: NO_INSTALLMENTS, creditCover: null },
     emergency: { savedMinor: 0 },
@@ -279,13 +335,18 @@ export function withLeadAnswers(answers: FnaAnswers, shared: LeadClientAnswers |
       age: shared.age ?? answers.client.age,
       gender: shared.gender ?? answers.client.gender,
       smoker: shared.smoker ?? answers.client.smoker,
+      married: shared.married ?? answers.client.married,
+      children: shared.children ?? answers.client.children,
+      job: shared.job ?? answers.client.job,
+      dependants: shared.dependants ?? answers.client.dependants,
     },
   };
 }
 
 /**
- * **What was typed, kept while the agent moves between screens of this tab** — in memory only, never the browser's
- * storage: a client's income and debts are personal data (PDP, UU 27/2022). A reload starts from the saved analysis.
+ * **What was typed and not yet saved as a report, kept while the agent moves between screens of this tab** — in memory only,
+ * never the browser's storage: a client's income and debts are personal data (PDP, UU 27/2022). *Since 14 Dec (R1)* a
+ * reload starts from the server's draft (`lib/fna-draft.ts`), which each change is also saved to.
  */
 const drafts = new Map<string, { answers: FnaAnswers; plan: FnaPlan }>();
 export const readDraft = (leadId: string) => drafts.get(leadId) ?? null;
@@ -316,4 +377,16 @@ export function readJt(typed: string, language: Language): number | null {
   const cleaned = language === 'id' ? t.replace(/\./g, '').replace(',', '.') : t.replace(/,/g, '');
   const n = Number(cleaned);
   return Number.isFinite(n) && n >= 0 ? n : null;
+}
+
+/** The stored result over today's, section by section: an old one lacks what the sections gained since, never its numbers. */
+export function oldAnalysis(report: FnaSaved): FnaAnalysis | null {
+  const stored = report.stored?.result as Partial<FnaAnalysis> | null | undefined;
+  if (!report.before || !stored || !report.analysis) return null;
+  const now = report.analysis;
+  return {
+    ...now, priorityChanged: false, move: stored.move ?? null,
+    ladder: { ...now.ladder, ...stored.ladder }, cashflow: { ...now.cashflow, ...stored.cashflow }, emergency: { ...now.emergency, ...stored.emergency },
+    protection: { ...now.protection, ...stored.protection }, goals: { ...now.goals, ...stored.goals }, pension: { ...now.pension, ...stored.pension }, legacy: { ...now.legacy, ...stored.legacy },
+  };
 }

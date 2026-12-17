@@ -6,7 +6,7 @@ import { LineIcon, type LineIconName } from '@/components/ui/line-icon';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
-import { jtNumber, jtOrM, readJt, TANGGA, type Tone } from '@/lib/fna';
+import { jtNumber, jtOrM, readJt, TANGGA, type Tangga, type Tone } from '@/lib/fna';
 
 /**
  * **The Financial Needs Analysis' shared parts** (P19.39; ADR-0298; R8 *Update 27 Nov (4)*: *"every question card uses
@@ -19,16 +19,21 @@ import { jtNumber, jtOrM, readJt, TANGGA, type Tone } from '@/lib/fna';
 export function useFnaFigures() {
   const language = useFigureLanguage();
   // A true minus (U+2212) before a negative figure, as the server's words write it: *−1 jt*, *−Rp 1 jt*.
-  const jt = (x: number) => (Math.round(x * 10) < 0 ? `−${jtNumber(-x, language)} jt` : `${jtNumber(x, language)} jt`);
-  const rp = (x: number) => (Math.round(x * 10) < 0 ? `−Rp ${jtNumber(-x, language)} jt` : `Rp ${jt(x)}`);
-  const rpM = (x: number) => { const v = jtOrM(x, language); return `Rp ${v.value} ${v.unit}`; };
+  // R7 (14 Dec): from 1.000 jt an amount is written in M with one decimal, on every screen as in the PDF.
+  const plain = (x: number) => { const v = jtOrM(x, language); return `${v.value} ${v.unit}`; };
+  const minus = (x: number) => Math.round(x * 10) < 0;
+  const jt = (x: number) => (minus(x) ? `−${plain(-x)}` : plain(x));
+  const rp = (x: number) => (minus(x) ? `−Rp ${plain(-x)}` : `Rp ${plain(x)}`);
   const num = (x: number) => jtNumber(x, language);
-  return { language, jt, rp, rpM, num };
+  // A share as *20%*, a negative one with the true minus.
+  const pct = (x: number) => (x < 0 ? `−${-x}%` : `${x}%`);
+  return { language, jt, rp, num, pct };
 }
 
 /**
  * A card of ② (R8 *Update 27 Nov (4)*): the badge (0, 1, 2, 3a, 3b, 4, 5), the title, one grey line, an optional +.
- * *Since P19.44 (19.43-T1 AC-10):* drawn by the flows' shared **`SectionCard`**, so Proposal and the analysis have one card.
+ * Drawn by the flows' shared **`SectionCard`**, so Proposal and the analysis have one card (the look staging had,
+ * kept on Ko Stefan's request of 17 Dec: the tinted badge and an icon on every row).
  */
 export function QuestionCard({
   badge, title, sub, onAdd, addLabel, children, id,
@@ -36,17 +41,22 @@ export function QuestionCard({
   return (
     <SectionCard id={id} badge={badge} title={title} sub={sub} data-fna-card={badge}
       actions={onAdd ? (
-        <button
-          type="button"
-          onClick={onAdd}
-          aria-label={addLabel}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-modal"
-        >
+        <button type="button" onClick={onAdd} aria-label={addLabel}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast">
           <LineIcon name="plus" className="h-5 w-5" />
         </button>
       ) : undefined}>
       {children}
     </SectionCard>
+  );
+}
+
+/** A row's 36px icon in its tinted square, as the questions draw it. */
+export function RowIcon({ name }: { name: LineIconName }) {
+  return (
+    <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-row bg-primary-50 text-primary-ink">
+      <LineIcon name={name} className="h-[18px] w-[18px]" />
+    </span>
   );
 }
 
@@ -66,25 +76,58 @@ export function RowButton({ label, onClick, children, className, data }: {
   );
 }
 
-/** A row: the 36px icon, the label with its grey line, the control on the right. */
+/** The two row levels staging drew: the label (bold ink) and its grey line under it. */
+export const ROW_LABEL = 'block text-row font-bold text-ink';
+export const ROW_SUB = 'block text-sm text-muted';
+/** A numbered or iconed mark before a row of ③: the questions' badge, so both screens' rows start on the same edge. */
+export const ROW_MARK = 'flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-base font-extrabold';
+
+/**
+ * A row: the 36px icon, the label with its grey line, the control on the right, and what belongs to the row under them
+ * (`children`), starting under the label.
+ */
 export function QuestionRow({
-  icon, label, sub, control, first = false, labelFor,
-}: { icon?: LineIconName; label: ReactNode; sub?: ReactNode; control: ReactNode; first?: boolean; labelFor?: string }) {
+  icon, label, sub, control, first = false, labelFor, children,
+}: { icon?: LineIconName; label: ReactNode; sub?: ReactNode; control?: ReactNode; first?: boolean; labelFor?: string; children?: ReactNode }) {
   const Label = labelFor ? 'label' : 'span';
   return (
-    <div className={cn('flex min-h-[60px] items-center gap-2.5 py-2', !first && 'border-t border-divider')}>
-      {icon && (
-        <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-row bg-primary-50 text-primary-ink">
-          <LineIcon name={icon} className="h-[18px] w-[18px]" />
-        </span>
-      )}
-      <Label {...(labelFor ? { htmlFor: labelFor } : {})} className="min-w-0 flex-1">
-        <span className="block text-row font-bold text-ink">{label}</span>
-        {sub ? <span className="block text-sm text-muted">{sub}</span> : null}
-      </Label>
-      {control}
+    <div className={cn('py-2', !first && 'border-t border-divider')}>
+      <div className="flex min-h-11 items-center gap-2.5">
+        {icon && <RowIcon name={icon} />}
+        <Label {...(labelFor ? { htmlFor: labelFor } : {})} className="min-w-0 flex-1">
+          <span className={ROW_LABEL}>{label}</span>
+          {sub ? <span className={ROW_SUB}>{sub}</span> : null}
+        </Label>
+        {control}
+      </div>
+      {children && <div className={icon ? 'pl-[46px]' : undefined}>{children}</div>}
     </div>
   );
+}
+
+/** A share past its limit: *90% dari penghasilan · batas 50%*, in the warning's amber. */
+export function Over({ children }: { children: ReactNode }) {
+  return <span data-fna-over-limit="" className="font-semibold text-pill-amber-ink">{children}</span>;
+}
+
+/** **What a row is made of** — the instalments by type, a property's debt: a grey panel ending on the card's right edge, with the rows' boxes. */
+export function Inset({ children, className }: { children: ReactNode; className?: string }) {
+  return <div className={cn('mt-1 rounded-row bg-hover-row py-1.5 pl-2.5 pr-2', className)}>{children}</div>;
+}
+
+/** **How far a saving is** — the emergency fund and every goal alike: one thin bar, *has / target* at its right. */
+export function Progress({ pct, done, has, target }: { pct: number; done: boolean; has: string; target: string }) {
+  return (
+    <div className="flex items-center gap-3 pb-1 pt-1.5" data-fna-progress="">
+      <Bar pct={pct} tone={done ? 'ok' : 'navy'} className="h-1.5" />
+      <span className="whitespace-nowrap text-sm text-muted"><b className={cn('font-semibold', done ? 'text-success' : 'text-navy')}>{has}</b>{' '}{target}</span>
+    </div>
+  );
+}
+
+/** A worked-out figure in the boxes' column: as wide as a box, its unit ending where theirs does. */
+export function RowFigure({ children }: { children: ReactNode }) {
+  return <b aria-live="polite" className="min-w-24 shrink-0 whitespace-nowrap pr-2.5 text-right text-lg font-extrabold text-navy">{children}</b>;
 }
 
 /**
@@ -94,15 +137,17 @@ export function QuestionRow({
  */
 export function JtBox({
   value, onChange, label, unit = 'jt', optional = false, size = 'question', id, readOnly = false, decimals = true, confirmAbove = null,
-  placeholder,
+  placeholder, unitAlways = false,
 }: {
   value: number | null;
   onChange: (value: number | null) => void;
   label: string;
   unit?: 'jt' | 'th' | '%';
   optional?: boolean;
-  /** `tiny`: a cicilan's *sisa __ th*, two digits. */
-  size?: 'question' | 'compact' | 'tiny';
+  /** *sub*: a sub-row's box — the main box's width, its number smaller. */
+  size?: 'question' | 'sub' | 'compact';
+  /** *jt* shown in an empty box too (R4: *"every box shows jt"*). */
+  unitAlways?: boolean;
   id?: string;
   readOnly?: boolean;
   decimals?: boolean;
@@ -115,7 +160,7 @@ export function JtBox({
   placeholder?: string;
 }) {
   const t = useMessages(fnaMessages);
-  const { language, rpM } = useFnaFigures();
+  const { language, rp } = useFnaFigures();
   const shown = (v: number | null) => (v === null ? '' : jtNumber(v, language));
   const [typed, setTyped] = useState(() => shown(value));
   const focused = useRef(false);
@@ -127,8 +172,8 @@ export function JtBox({
   const box = (
     <span
       className={cn(
-        'flex shrink-0 items-center justify-end gap-1 rounded-row border border-hairline bg-card px-2.5 focus-within:border-input-focus',
-        size === 'question' ? 'h-11 w-24' : size === 'tiny' ? 'h-11 w-14 px-1.5' : 'h-11 w-[88px]',
+        'flex shrink-0 items-center justify-end gap-1 rounded-row border border-hairline bg-card px-2.5 focus-within:border-secondary has-[input:focus-visible]:outline has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-1 has-[input:focus-visible]:outline-secondary',
+        size === 'compact' ? 'h-11 w-[88px]' : 'h-11 w-24',
         readOnly && 'bg-hover-row',
       )}
     >
@@ -156,11 +201,11 @@ export function JtBox({
           else if (read !== null) onChange(decimals ? read : Math.round(read));
         }}
         className={cn(
-          'w-0 min-w-0 flex-1 bg-transparent text-center font-extrabold text-navy outline-none placeholder:text-sm placeholder:font-normal placeholder:text-muted',
+          'w-0 min-w-0 flex-1 bg-transparent text-center font-extrabold text-navy outline-none focus-visible:outline-none placeholder:text-sm placeholder:font-normal placeholder:text-muted',
           size === 'question' ? 'text-lg' : 'text-md',
         )}
       />
-      {(!optional || typed !== '') && <span aria-hidden="true" className="text-sm font-semibold text-muted">{unit}</span>}
+      {(!optional || unitAlways || typed !== '') && <span aria-hidden="true" className="text-sm font-semibold text-muted">{unit}</span>}
     </span>
   );
   // One wrapper whether or not the guard is on, so the input is never remounted when the first answer brings it (a
@@ -168,17 +213,20 @@ export function JtBox({
   return (
     <span className="flex shrink-0 flex-col items-end">
       {box}
-      {ask && <span role="status" data-jt-guard="" className="mt-0.5 whitespace-nowrap text-sm font-semibold text-pill-amber-ink">{t.guard.confirm({ amount: rpM(value) })}</span>}
+      {ask && <span role="status" data-jt-guard="" className="mt-0.5 whitespace-nowrap text-sm font-semibold text-pill-amber-ink">{t.guard.confirm({ amount: rp(value) })}</span>}
     </span>
   );
 }
 
-/** ***Belum / Sudah*** (128 × 44): a choice of two, the chosen navy. */
-export function YesNo({ value, onChange, label, readOnly = false }: { value: boolean; onChange: (v: boolean) => void; label: string; readOnly?: boolean }) {
-  const t = useMessages(fnaMessages).q2;
+/** ***Sudah / Belum*** (128 × 44), always in that order — or *Tidak / Ya* by `words`: a choice of two, the chosen navy. */
+export function YesNo({ value, onChange, label, words, readOnly = false }: {
+  value: boolean; onChange: (v: boolean) => void; label: string; words?: { no: string; yes: string }; readOnly?: boolean;
+}) {
+  const own = useMessages(fnaMessages).q2;
+  const t = words ?? own;
   return (
     <span role="group" aria-label={label} className="flex w-32 shrink-0 rounded-row bg-hover-row p-0.5">
-      {[false, true].map((v) => (
+      {(words ? [false, true] : [true, false]).map((v) => (
         <button
           key={String(v)}
           type="button"
@@ -227,7 +275,7 @@ const TONE_BADGE: Record<Tone | 'info', string> = {
 /** A finding's badge (R8 *(5)* item 3): ✓ green when ok — no number; the number tinted amber or red; grey not started. */
 export function ToneBadge({ n, tone }: { n: string; tone: Tone }) {
   return (
-    <span aria-hidden="true" className={cn('flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-md text-sm font-extrabold', TONE_BADGE[tone])}>
+    <span aria-hidden="true" className={cn(ROW_MARK, TONE_BADGE[tone])}>
       {tone === 'ok' ? <LineIcon name="check" className="h-4 w-4" /> : n}
     </span>
   );
@@ -235,11 +283,14 @@ export function ToneBadge({ n, tone }: { n: string; tone: Tone }) {
 
 /**
  * **The staircase** (R8 *Staircase*, UI-263, UI-268): the three layers as soft caps above — Foundation (navy tint) ·
- * Growth (orange tint) · Freedom (green tint) — five steps rising, done navy with ✓, the focus orange with *di sini*,
+ * Growth (amber tint) · Freedom (green tint) — five steps rising, done navy with ✓, the focus outlined navy with *di sini*,
  * the rest dashed; under them the base strip *0 · Alur uang* with only its status.
+ *
+ * *Since 14 Dec (R11, UI-289):* the steps stand in the lead's `order`; the caps follow it — the three by default, *Growth &
+ * Freedom* as one when only Tujuan and Pensiun changed places, none when Proteksi is not first.
  */
-export function Staircase({ done, focus, strip }: {
-  done: boolean[]; focus: number | null;
+export function Staircase({ done, focus, strip, order = TANGGA }: {
+  done: boolean[]; focus: number | null; order?: readonly Tangga[];
   /**
    * **The base strip** (P0-4): green *✓ Aman*; red *Minus Rp x jt / bln* below zero (or *Sisa Rp 0 / bln* at zero); amber
    * *Cicilan x% — maks 30%* when only the cicilan is too high — never *Perlu dicek*.
@@ -247,22 +298,24 @@ export function Staircase({ done, focus, strip }: {
   strip: { kind: 'safe' } | { kind: 'minus' | 'zero'; words: string } | { kind: 'installment'; words: string };
 }) {
   const t = useMessages(fnaMessages);
-  const heights = ['h-[54px]', 'h-[74px]', 'h-[94px]', 'h-[114px]', 'h-[134px]'];
+  const heights = ['h-[62px]', 'h-[80px]', 'h-[98px]', 'h-[116px]', 'h-[134px]'];
+  const merged = order[2] !== 'goals';
   const safe = strip.kind === 'safe';
   const red = strip.kind === 'minus' || strip.kind === 'zero';
   return (
     <figure aria-label={t.result.ladderLabel} className="m-0">
-      <div aria-hidden="true" className="flex gap-1.5">
-        <span className="flex-[2] rounded-pill bg-secondary-50 py-1 text-center text-sm font-extrabold uppercase tracking-wide text-navy">{t.result.layers.foundation}</span>
-        <span className="flex-1 rounded-pill bg-primary-100 py-1 text-center text-sm font-extrabold uppercase tracking-wide text-primary-ink">{t.result.layers.growth}</span>
-        <span className="flex-[2] rounded-pill bg-pill-green py-1 text-center text-sm font-extrabold uppercase tracking-wide text-pill-green-ink">{t.result.layers.freedom}</span>
-      </div>
-      <ol className="mt-2 flex h-[150px] items-end gap-1.5">
-        {TANGGA.map((key, k) => {
+      {order[1] === 'protection' && <div aria-hidden="true" data-fna-bands={merged ? '2' : '3'} className="flex gap-1.5">
+        <span className="flex-[2] rounded-pill py-1 text-center text-sm font-extrabold uppercase tracking-wide bg-secondary-50 text-navy">{t.result.layers.foundation}</span>
+        {merged ? <span className="flex-[3] rounded-pill py-1 text-center text-sm font-extrabold uppercase tracking-wide bg-pill-green text-pill-green-ink">{t.result.layers.both}</span> : <>
+        <span className="flex-1 rounded-pill py-1 text-center text-sm font-extrabold uppercase tracking-wide bg-primary-100 text-primary-ink">{t.result.layers.growth}</span>
+        <span className="flex-[2] rounded-pill py-1 text-center text-sm font-extrabold uppercase tracking-wide bg-pill-green text-pill-green-ink">{t.result.layers.freedom}</span></>}
+      </div>}
+      <ol className="mt-2 flex h-[150px] items-end gap-1">
+        {order.map((key, k) => {
           const isDone = done[k];
           const here = focus === k + 1;
           return (
-            <li key={key} className="flex h-full flex-1 flex-col items-center justify-end">
+            <li key={key} className="flex h-full min-w-0 flex-1 flex-col items-center justify-end">
               {here && <span className="mb-1 whitespace-nowrap text-sm font-extrabold text-primary-ink">{t.result.here}</span>}
               <span
                 className={cn(
@@ -272,7 +325,7 @@ export function Staircase({ done, focus, strip }: {
                 )}
               >
                 {isDone ? <LineIcon name="check" className="h-4 w-4" /> : <span>{k + 1}</span>}
-                <span className="max-w-full truncate text-sm font-bold">{t.tangga[key]}</span>
+                <span className="max-w-full text-center text-sm font-semibold leading-tight">{t.tangga[key]}</span>
                 <span className="sr-only">{isDone ? `, ${t.findings.gap.complete}` : here ? `, ${t.result.here}` : ''}</span>
               </span>
             </li>
@@ -291,7 +344,7 @@ export function Staircase({ done, focus, strip }: {
   );
 }
 
-/** A section label on ③ (R8: *"labels 12/800 caps grey"*). */
+/** A section's title on ③ — *TEMUAN*, *LANGKAH BERIKUTNYA*: small, upper case, spaced and muted, as Ko Stefan's prototype (owner, 16 Dec). */
 export function SectionLabel({ id, children }: { id?: string; children: ReactNode }) {
   return <h2 id={id} className="mb-2 mt-5 text-sm font-extrabold uppercase tracking-wide text-muted">{children}</h2>;
 }
@@ -311,3 +364,7 @@ export const ROW_COLOUR: Record<'living' | 'installment' | 'emergency' | 'protec
   living: 'bg-secondary', installment: 'bg-signal-grey', emergency: 'bg-signal-amber', protection: 'bg-primary', goals: 'bg-success',
   pension: 'bg-teal', legacy: 'bg-lavender', rest: 'bg-hover-row',
 };
+
+/** A kind inside a sentence: lower case, an abbreviation kept (*SBN / obligasi*; UI-283). */
+export const inSentence = (name: string): string =>
+  name.split(' ').map((w) => (w.length > 1 && w === w.toUpperCase() ? w : w.toLowerCase())).join(' ');

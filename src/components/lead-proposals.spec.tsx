@@ -95,6 +95,8 @@ const MICHAEL_ROWS = [
 const BASE = {
   '/kpm/config': { body: { activity: [], ratios: [], leadPipelines: PIPELINES, version: 1 } },
   '/kpm/org-levels': { body: [] },
+  // No draft of an analysis on any lead (R1, 14 Dec), but where a test says so.
+  '/fna/leads/': { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found.' } } },
   'outcome=won': { body: page([]) },
   'outcome=lost': { body: page([]) },
   'outcome=open': { body: page([MICHAEL, SITI, ALIF, SALIM, JONI, DOWNLINE, LONG]) },
@@ -193,6 +195,15 @@ describe('P19.43 the lead card and the sheet of both tools', () => {
       expect(report).toHaveTextContent('Step 2 of 5 · Foundation');
       expect(report.querySelector('[data-mini-stairs]')).toHaveAttribute('data-mini-stairs', '2');
       expect(within(fna).getByRole('link', { name: 'New analysis' })).toHaveAttribute('href', '/fna/analisa/l1');
+    });
+
+    it('R1 (14 Dec) a draft left: Draft · not saved yet with Continue at its step, in place of New analysis', async () => {
+      render({ '/fna/leads/l3/draft': { body: { leadId: 'l3', step: 'hasil', savedAt: '2026-12-14T08:42:00.000Z' } } });
+      const sheet = await openTools('ALIF');
+      expect(await sheet.findByText('Draft · not saved yet')).toBeInTheDocument();
+      expect(sheet.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', '/fna/analisa/l3?step=hasil');
+      expect(sheet.queryByRole('link', { name: 'New analysis' })).toBeNull();
+      expect(sheet.queryByText('No analysis for this lead yet.')).toBeNull();
     });
 
     it('P19.43-T2 AC-4 the three newest proposals — products · date · premium, Draf or Terkirim — and Lihat semua (5)', async () => {

@@ -22,14 +22,14 @@ const VIEW = { values: PATOKAN, defaults: PATOKAN, bounds: BOUNDS, updatedAt: nu
 
 /**
  * **Pengaturan platform › Patokan Financial Needs Analysis** (P19.39-T2 AC-2; ADR-0298 §4; R8; *since P19.44*, T0 AC-3 and
- * T2 AC-7, ADR-0304): every patokan with its unit and default — eighteen, the *proteksi 10%* budget and the self-employed
- * maximum gone, *Sudah pensiun*'s months, *Dana darurat awal* and the new KPR's rate added; *Simpan* sends only what
+ * T2 AC-7, ADR-0304; *since 14 Dec*, R5, R6, R8): every patokan with its unit and default — thirteen, one *Dana darurat* for
+ * everyone, one *Santunan sakit kritis*, the life payout's multiple gone; *Simpan* sends only what
  * changed; a refusal is shown under the field the server names.
  */
 describe('Patokan Financial Needs Analysis (P19.39-T2 AC-2)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('lists the eighteen patokan with their values and sends only the one changed', async () => {
+  it('lists the thirteen patokan with their values and sends only the one changed', async () => {
     const { calls } = stubFetch({
       'GET /admin/platform/fna-patokan': { body: VIEW },
       'PUT /admin/platform/fna-patokan': { body: { ...VIEW, values: { ...PATOKAN, livingMaxPct: 55 }, updatedAt: '2026-11-30T03:00:00.000Z' } },
@@ -37,11 +37,11 @@ describe('Patokan Financial Needs Analysis (P19.39-T2 AC-2)', () => {
     renderWithSession(<FnaPatokanSection />, { me: ME });
     const living = await screen.findByLabelText('Living costs, at most');
     expect(living).toHaveValue('50');
-    expect(screen.getAllByRole('textbox')).toHaveLength(18);
+    expect(screen.getAllByRole('textbox')).toHaveLength(13);
     expect(screen.getByLabelText('Investment return')).toHaveValue('7');
-    // P19.44 (ADR-0304): the months by *Pekerjaan*, the starter fund and the new KPR's rate, each the server's value.
-    expect(screen.getByLabelText('Emergency fund · own business')).toHaveValue('9');
-    expect(screen.getByLabelText('Emergency fund · retired')).toHaveValue('6');
+    // R5, R6 (14 Dec): three months for everyone, five years' income, inflation 3%.
+    expect(screen.getByLabelText('Emergency fund')).toHaveValue('3');
+    expect(screen.getByLabelText('Critical illness payout · yearly income')).toHaveValue('5');
     expect(screen.getByLabelText('Starter emergency fund (money short)')).toHaveValue('1');
     expect(screen.getByLabelText('New mortgage interest')).toHaveValue('8');
     // T2 AC-7: no premium budget, and no self-employed maximum, anywhere in the form.
