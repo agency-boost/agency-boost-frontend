@@ -44,7 +44,7 @@ const en = {
   loading: ({ who }: { who: Voice }) => `Loading ${who.possessive} plan…`,
   /** ADR-0046: a leader saved the reader's own plan. `date` the day, written by the caller, or `null`. */
   setByLeader: ({ strong, date }: { strong: Strong; date: string | null }) => (
-    <>{strong('Set by your leader')}{date ? ` on ${date}` : ''}. You can change it — it is your plan.</>
+    <>{strong('Set by your leader')}{date ? ` on ${date}` : ''}. You can change it.</>
   ),
 
   /** Step 1: the question, in the coaching tool's own words for somebody else's plan (the agent-app prototype at `:5860`). */
@@ -53,7 +53,7 @@ const en = {
   save: 'Save goal',
   /** The two ways to set it (`:2865-2868`), and the pair's name for a screen reader. */
   how: { mine: 'How you want to set it', theirs: 'How to set it' },
-  modes: { direct: 'Set APE target directly', fromSavings: 'Calculate from savings target' },
+  modes: { direct: 'Set directly', fromSavings: 'From savings' },
   annualApe: 'Annual APE target',
   annualSavings: 'Annual savings target',
   commissionRate: 'Commission rate',
@@ -71,11 +71,17 @@ const en = {
    * automatic figure's — *Automatic*, with the month the office's year to date reads when there is one — and a figure
    * the reader typed over it. `month` written by the caller.
    */
-  // P19.33-T1 (R3, UI-225): the office's figure is *Diunggah*; the months left from the calendar stay *Otomatis*.
-  automatic: ({ month }: { month: string | null }) => (month ? `Uploaded · as of ${month}` : 'Automatic'),
+  // P19.33-T1 (R3, UI-225): the office's figure is *Diunggah*. Since 2026-12-17 (the UI standard: one wording per
+  // state, saying who) it names who uploads it — *admin*, none of OD-39's six words, *KPM* among them — and the months
+  // left say *Sesuai kalender* where they said *Otomatis*.
+  automatic: ({ month }: { month: string | null }) => (month ? `Uploaded by admin · as of ${month}` : 'From the calendar'),
   edited: 'Edited by you',
   /** Puts the automatic figure back (ADR-0230 §4, the findings' words): `amount` written short by the caller, *IDR 67M*. */
-  useAutomatic: ({ amount }: { amount: string }) => `Use automatic (${amount})`,
+  useAutomatic: ({ amount }: { amount: string }) => `Use admin figure (${amount})`,
+  /** Puts the calendar's months back, as *Use admin figure* does the APE: `months` the calendar's figure, when known. */
+  useCalendar: ({ months }: { months: string | null }) => (months ? `Use calendar (${months} months)` : 'Use calendar'),
+  /** The ⓘ beside an uploaded figure somebody corrected: its words say who (it was *Why … is automatic*). */
+  correctedName: 'Who corrected this figure',
   remaining: 'Remaining needed',
   monthlyTarget: 'APE target per month',
 
@@ -96,6 +102,8 @@ const en = {
 
   /** Step 5. */
   activityTarget: 'Monthly activity target',
+  perMonth: ({ amount }: { amount: string }) => `${amount}/mo`,
+  mapsToName: 'Which activities count',
   /** ADR-0047: the annual target is reached, so the cascade gives way to this. */
   passed: ({ who, strong }: { who: Voice; strong: Strong }) => (
     <>
@@ -113,7 +121,7 @@ const en = {
 
   /** The commitment's heading (`:3070`, *Commitment* on the coaching tool, `:5971`): `date` the day it was saved. */
   commitment: ({ mine, date }: { mine: boolean; date: string | null }) =>
-    `${mine ? 'My commitment' : 'Commitment'}${date ? ` (as of ${date})` : ''}`,
+    `${mine ? 'My commitment' : 'Commitment'}${date ? ` · as of ${date}` : ''}`,
   /**
    * **The commitment** (UI V1, UI-017: the owner's shorter sentence of 2026-10-30): this month's APE, the year's, and the
    * result card's three figures **under the result card's own three names** (`stages`, passed by the caller), so the two
@@ -130,6 +138,7 @@ const en = {
   ),
   /** The retired section files' one admission that the cascade is an estimate (L-29). */
   disclaimer: 'Estimates for personal planning — assumptions vary per individual.',
+  disclaimerName: 'About these numbers',
   /** The coaching tab's footer, verbatim (the agent-app prototype at `:4327`). */
   inSync: 'Changes here update instantly in Personal Summary and Coaching Session — all three stay in sync.',
 };
@@ -139,7 +148,7 @@ const id: MessagesOf<typeof en> = {
   subtitle: `Ubah ${kept('target')} tahunan Anda menjadi angka aktivitas bulan ini.`,
   loading: ({ who }) => (who.self ? 'Memuat rencana Anda…' : 'Memuat rencananya…'),
   setByLeader: ({ strong, date }) => (
-    <>{strong(`Diatur oleh ${kept('leader')} Anda`)}{date ? ` pada ${date}` : ''}. Anda dapat mengubahnya — ini rencana Anda.</>
+    <>{strong(`Diatur oleh ${kept('leader')} Anda`)}{date ? ` pada ${date}` : ''}. Boleh Anda ubah.</>
   ),
 
   target: {
@@ -148,10 +157,7 @@ const id: MessagesOf<typeof en> = {
   },
   save: `Simpan ${kept('goal')}`,
   how: { mine: 'Cara Anda ingin mengaturnya', theirs: 'Cara mengaturnya' },
-  modes: {
-    direct: `Atur ${kept('target')} ${kept('APE')} langsung`,
-    fromSavings: `Hitung dari ${kept('target')} tabungan`,
-  },
+  modes: { direct: 'Atur langsung', fromSavings: 'Dari tabungan' },
   annualApe: 'Target APE tahunan',
   annualSavings: 'Target tabungan tahunan',
   commissionRate: 'Persentase komisi',
@@ -162,11 +168,12 @@ const id: MessagesOf<typeof en> = {
   monthsLeftThisYear: 'Sisa bulan tahun ini',
   months: 'bulan',
   produced: 'APE yang sudah dicapai tahun ini',
-  // The draft mockup's and the findings' own words (MOB UI-190): *⚡ Otomatis · per Okt 2026*, *Diubah oleh Anda*,
-  // *↶ Pakai otomatis (Rp 67 Jt)*.
-  automatic: ({ month }) => (month ? `Diunggah · per ${month}` : 'Otomatis'),
+  // MOB UI-190's words, since 2026-12-17 saying who uploads the figure, and the calendar's months as such.
+  automatic: ({ month }) => (month ? `Diunggah admin · per ${month}` : 'Sesuai kalender'),
   edited: 'Diubah oleh Anda',
-  useAutomatic: ({ amount }) => `Pakai otomatis (${amount})`,
+  useAutomatic: ({ amount }) => `Pakai angka admin (${amount})`,
+  useCalendar: ({ months }) => (months ? `Pakai sesuai kalender (${months} bulan)` : 'Pakai sesuai kalender'),
+  correctedName: 'Siapa yang mengoreksi angka ini',
   remaining: 'Sisa yang dibutuhkan',
   monthlyTarget: 'Target APE per bulan',
 
@@ -182,6 +189,8 @@ const id: MessagesOf<typeof en> = {
   closingRate: 'Tingkat closing',
 
   activityTarget: 'Target aktivitas bulanan',
+  perMonth: ({ amount }) => `${amount}/bln`,
+  mapsToName: 'Aktivitas yang dihitung',
   passed: ({ who, strong }) => (
     <>
       {strong(who.self
@@ -195,7 +204,7 @@ const id: MessagesOf<typeof en> = {
     + `${kept('case size')} dan kedua tingkat konversi — masing-masing harus lebih dari nol.`,
   mapsTo: ({ numbers }) => `Terhubung ke aktivitas ${numbers} di ${kept('Activity Management')}.`,
 
-  commitment: ({ mine, date }) => `${mine ? 'Komitmen saya' : 'Komitmen'}${date ? ` (per ${date})` : ''}`,
+  commitment: ({ mine, date }) => `${mine ? 'Komitmen saya' : 'Komitmen'}${date ? ` · per ${date}` : ''}`,
   // The report's own sentence (UI-017, the owner's of 2026-10-30): *Bulan ini APE Rp 100 Jt (menuju Rp 500 Jt tahun ini):
   // 40 Set appointment, 20 Sales meeting, 6 Submission polis.*
   pledge: ({ strong, monthly, annual, stages }) => (
@@ -205,6 +214,7 @@ const id: MessagesOf<typeof en> = {
     </>
   ),
   disclaimer: 'Perkiraan untuk perencanaan pribadi — asumsi berbeda untuk setiap orang.',
+  disclaimerName: 'Tentang angka ini',
   inSync: `Perubahan di sini langsung diperbarui di ${kept('Personal Summary')} dan ${kept('Coaching Session')} — `
     + 'ketiganya tetap selaras.',
 };

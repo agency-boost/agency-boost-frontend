@@ -104,12 +104,12 @@ describe('P18.10-T4 Goal Settings in Indonesian', () => {
     expect(screen.getByText('Ubah target tahunan Anda menjadi angka aktivitas bulan ini.')).toBeInTheDocument();
     for (const name of [
       'Target aktivitas bulanan', '1Berapa target APE Anda tahun ini?', '2Progres Anda saat ini', '3Dari APE ke jumlah polis',
-      '4Asumsi konversi', 'Komitmen saya (per 13 Sep 2026)',
+      '4Asumsi konversi', 'Komitmen saya · per 13 Sep 2026',
     ]) {
       expect(await screen.findByRole('heading', { name: name.replace(/^\d/, '') })).toBeInTheDocument();
     }
     const modes = screen.getByRole('tablist', { name: 'Cara Anda ingin mengaturnya' });
-    expect(within(modes).getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Atur target APE langsung', 'Hitung dari target tabungan']);
+    expect(within(modes).getAllByRole('tab').map((tab) => tab.textContent)).toEqual(['Atur langsung', 'Dari tabungan']);
     // The save and the shared save state (UI-019).
     expect(screen.getByRole('button', { name: 'Simpan goal' })).toBeInTheDocument();
     expect(status()).toHaveTextContent('Tersimpan ✓');
@@ -125,7 +125,7 @@ describe('P18.10-T4 Goal Settings in Indonesian', () => {
     expect(screen.getByRole('textbox', { name: 'Sisa bulan tahun ini' }).parentElement).toHaveTextContent('bulan');
     // P19.8-T5 (MOB UI-190, the draft mockup): the months' ⚡ line reads *Otomatis*; the APE, with nothing uploaded and
     // nothing typed, claims no figure — no line — and reads *Rp 0*, compact at rest since UX-7 (P19.11-T4 AC-1).
-    expect(screen.getByRole('textbox', { name: 'Sisa bulan tahun ini' })).toHaveAccessibleDescription('Otomatis');
+    expect(screen.getByRole('textbox', { name: 'Sisa bulan tahun ini' })).toHaveAccessibleDescription('Sesuai kalender');
     const produced = screen.getByRole('textbox', { name: 'APE yang sudah dicapai tahun ini' });
     expect(produced).toHaveValue('Rp 0');
     expect(screen.getByText('Sisa yang dibutuhkan').closest('[data-variant]')).toHaveTextContent('Rp 500 Jt');
@@ -162,13 +162,14 @@ describe('P18.10-T4 Goal Settings in Indonesian', () => {
     noEnglishLeft();
   });
 
-  it('AC-1 UI-016 offers the savings pair in Indonesian: a slider and − / +, the hint under it', async () => {
+  it('AC-1 UI-016 offers the savings pair in Indonesian: a slider and − / +, the hint behind an ⓘ', async () => {
     show({ body: goal() });
-    await userEvent.click(await screen.findByRole('tab', { name: 'Hitung dari target tabungan' }));
+    await userEvent.click(await screen.findByRole('tab', { name: 'Dari tabungan' }));
 
     expect(screen.getByRole('slider', { name: 'Target tabungan tahunan' })).toHaveAttribute('aria-valuetext', 'Rp 50 Jt');
     expect(within(screen.getByRole('group', { name: 'Persentase komisi' })).getByText('10%')).toBeInTheDocument();
-    expect(screen.getAllByText('% dari APE yang menjadi penghasilan / tabungan').some((el) => el.tagName === 'P')).toBe(true);
+    expect(screen.getByRole('button', { name: 'Persentase komisi' }))
+      .toHaveAccessibleDescription('% dari APE yang menjadi penghasilan / tabungan');
     expect(screen.getByText('Setara dengan target APE sebesar').closest('[data-variant]')).toHaveTextContent('Rp 500 Jt');
     noEnglishLeft();
   });
@@ -178,7 +179,7 @@ describe('P18.10-T4 Goal Settings in Indonesian', () => {
 
     const leader = await screen.findByText('Diatur oleh leader Anda');
     expect(leader.tagName).toBe('STRONG');
-    expect(leader.parentElement).toHaveTextContent(/^Diatur oleh leader Anda pada .+2026\. Anda dapat mengubahnya — ini rencana Anda\.$/);
+    expect(leader.parentElement).toHaveTextContent(/^Diatur oleh leader Anda pada .+2026\. Boleh Anda ubah\.$/);
     noEnglishLeft();
   });
 
@@ -206,13 +207,13 @@ describe('P18.10-T4 Goal Settings in Indonesian', () => {
     show({ body: goal({ achieved: { minor: 120_000_000_00, provenance: 'imported', month: '2026-08' } }) });
     const produced = await screen.findByRole('textbox', { name: 'APE yang sudah dicapai tahun ini' });
     expect(produced).toHaveValue('Rp 120 Jt');
-    expect(produced).toHaveAccessibleDescription('Diunggah · per Agu 2026');
+    expect(produced).toHaveAccessibleDescription('Diunggah admin · per Agu 2026');
     noEnglishLeft();
     vi.unstubAllGlobals();
     document.body.innerHTML = '';
 
     show({ body: goal({ achieved: { minor: 120_000_000_00, provenance: 'corrected', month: '2026-08' } }) });
-    expect(await screen.findByRole('button', { name: 'Kenapa APE yang sudah dicapai tahun ini otomatis' }))
+    expect(await screen.findByRole('button', { name: 'Siapa yang mengoreksi angka ini' }))
       .toHaveAccessibleDescription('Dikoreksi manual, sejak awal tahun per Agu 2026');
   });
 
@@ -225,7 +226,7 @@ describe('P18.10-T4 Goal Settings in Indonesian', () => {
     const produced = await screen.findByRole('textbox', { name: 'APE yang sudah dicapai tahun ini' });
     expect(produced).toHaveValue('Rp 67 Jt');
     expect(produced).toHaveAccessibleDescription('Diubah oleh Anda');
-    expect(screen.getByRole('button', { name: 'Pakai otomatis (Rp 120 Jt)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pakai angka admin (Rp 120 Jt)' })).toBeInTheDocument();
     noEnglishLeft();
   });
 
@@ -264,7 +265,7 @@ describe('P18.10-T4 a coachee’s Goal Setting in Indonesian', () => {
     expect(await screen.findByRole('heading', { name: 'Berapa target APE-nya tahun ini?' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Progres saat ini' })).toBeInTheDocument();
     expect(screen.getByRole('tablist', { name: 'Cara mengaturnya' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Komitmen (per 13 Sep 2026)' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Komitmen · per 13 Sep 2026' })).toBeInTheDocument();
     // UI-017: the report's sentence needs no pronoun.
     expect(await commitment()).toHaveTextContent('Bulan ini APE Rp 100 Jt (menuju Rp 500 Jt tahun ini): 67 Set appointment');
     // ADR-0183 (SR-07): nothing uploaded, so her leader types her APE produced — a field, named in Indonesian, and no ⓘ.
@@ -282,7 +283,7 @@ describe('P18.10-T4 a coachee’s Goal Setting in Indonesian', () => {
 
     expect(await screen.findByText('Dia sudah melampaui target tahunannya.')).toBeInTheDocument();
     expect(screen.getByText(/tidak ada lagi yang diminta rencana ini darinya\./)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Kenapa APE yang sudah dicapai tahun ini otomatis' }))
+    expect(screen.getByRole('button', { name: 'Siapa yang mengoreksi angka ini' }))
       .toHaveAccessibleDescription('Dikoreksi setelah unggahan produksi, sejak awal tahun per Agu 2026');
     expect(document.body.textContent).not.toMatch(/\bKPM\b/);
     noEnglishLeft();

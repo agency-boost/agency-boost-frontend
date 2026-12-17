@@ -116,8 +116,7 @@ const tile = (card: HTMLElement, label: string) =>
 /** The desktop's right column (UI-022). */
 const aside = () => document.querySelector('[data-goal-aside]') as HTMLElement;
 /** The save status, wherever the size puts it: the right column on a desktop, the floating pill below 1024px. */
-// The save's state: the floating pill below 1024px, the save card from it — step ④'s steppers share the right column
-// since P19.13-T4 (UI-195), so the card is named, not the column.
+// The save's state: the floating pill below 1024px, the save card in the right column from it.
 const status = () => within((document.querySelector('[data-floating-save]') ?? document.querySelector('[data-goal-save]')) as HTMLElement)
   .getByRole('status');
 const sent = (calls: { url: string; init: RequestInit }[], method: string) =>
@@ -138,17 +137,19 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
       const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent!.replace(/^\d/, ''));
       expect(headings).toEqual([
         'Monthly activity target', "What's your APE target this year?", 'Your current progress',
-        'From APE to policy count', 'Conversion assumptions', `My commitment (as of 13 Sep 2026)`,
+        'From APE to policy count', 'Conversion assumptions', 'My commitment · as of 13 Sep 2026',
       ]);
       expect(card.compareDocumentPosition(screen.getByRole('heading', { name: /APE target this year/ })))
         .toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     });
 
-    it('UI-014 the card: this month’s APE in its pill, a month’s count over its week, Submission polis on navy', async () => {
+    it('UI-014 the card: this month’s APE in plain words, a month’s count over its week, Submission polis on navy', async () => {
       render({ '/goals': { body: goal() } });
       const card = await resultCard();
 
-      expect(card).toHaveTextContent(/^Monthly activity targetIDR 100M/);
+      // 2026-12-17 (no navy pill): *IDR 100M/mo* in the card's own ink, no navy pill.
+      expect(card.querySelector('[data-goal-per-month]')).toHaveTextContent(/^IDR 100M\/mo$/);
+      expect(card.querySelector('.rounded-pill.bg-secondary')).toBeNull();
       expect(tile(card, 'Set appointment')).toHaveTextContent(/^67Set appointment≈ 16\/week$/);
       expect(tile(card, 'Sales meeting')).toHaveTextContent(/^20Sales meeting.*≈ 5\/week$/);
       const hero = tile(card, 'Submission polis');
@@ -158,7 +159,7 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
       expect(hero.firstElementChild).toHaveClass('text-primary-on-secondary');
       // The accent's words are navy, never white (parity I-542).
       expect(card).toHaveClass('bg-primary');
-      expect(within(card).getByRole('heading')).toHaveClass('text-primary-contrast');
+      expect(card.firstElementChild).toHaveClass('text-primary-contrast');
     });
 
     it('UI-014 AC-2 renders what the server answered — the recomputed figure, not the stored snapshot', async () => {
@@ -301,15 +302,16 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
 
     it('UI-016 the savings mode: its target on a slider, the commission on − / +, the hint and the APE target it makes', async () => {
       const { calls } = render({ '/goals': [{ body: goal() }, { body: goal() }] });
-      await userEvent.click(await screen.findByRole('tab', { name: 'Calculate from savings target' }));
+      await userEvent.click(await screen.findByRole('tab', { name: 'From savings' }));
 
       expect(screen.getByRole('slider', { name: 'Annual savings target' })).toHaveAttribute('aria-valuetext', 'IDR 50M');
       await userEvent.click(screen.getByRole('button', { name: 'Increase Commission rate' }));
       expect(within(screen.getByRole('group', { name: 'Commission rate' })).getByText('15%')).toBeInTheDocument();
-      // The hint: a line under the row from 768px, an ⓘ beside the label on a phone (the report's Appendix A).
-      const hint = screen.getAllByText('% of APE that becomes income / savings').find((el) => el.tagName === 'P')!;
-      expect(wears(hint, 375)).toContain('hidden');
-      expect(screen.getByRole('button', { name: '% of APE that becomes income / savings' }).parentElement).toHaveClass('md:hidden');
+      // The hint: an ⓘ beside the label at every size, no grey line under the row (2026-12-17, the UI standard).
+      const hint = screen.getByRole('button', { name: 'Commission rate' });
+      expect(hint).toHaveAccessibleDescription('% of APE that becomes income / savings');
+      expect(hint.closest('[class*="md:hidden"]')).toBeNull();
+      expect(screen.getAllByText('% of APE that becomes income / savings').some((el) => el.tagName === 'P')).toBe(false);
       expect(screen.getByText('That is an APE target of').closest('[data-variant]')).toHaveTextContent('IDR 500M');
 
       await save();
@@ -317,14 +319,14 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
       expect(sent(calls, 'PUT')[0]).toMatchObject({ mode: 'from_savings', commissionRatePct: 15, savingsTargetMinor: 50_000_000_00 });
     });
 
-    it('UI-016 the step tiles: the figure 22px/800 under a 13px label, this month’s target in the accent', async () => {
+    it('UI-016 the step tiles: the figure 24px/800 under a 13px label, this month’s target in the accent', async () => {
       render({ '/goals': { body: goal() } });
       await resultCard();
 
       const monthly = screen.getByText('APE target per month').closest('[data-variant]')!;
       expect(monthly).toHaveAttribute('data-variant', 'insight');
       expect(monthly).toHaveTextContent('IDR 100M');
-      expect(monthly.lastElementChild).toHaveClass('text-[1.375rem]', 'font-extrabold', 'text-primary-deep');
+      expect(monthly.lastElementChild).toHaveClass('text-[1.5rem]', 'font-extrabold', 'text-primary-deep');
       expect(screen.getByText('Remaining needed')).toHaveClass('text-base', 'font-medium');
       expect(screen.getByText('Policies per month').closest('[data-variant]')).toHaveTextContent('6policies');
       // One decimal (ADR-0160 §5).
@@ -333,7 +335,7 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
   });
 
   describe('UI-017 — one commitment, in the result card’s words', () => {
-    it('UI-017 says the three activities with the same numbers as the result card, each figure amber', async () => {
+    it('UI-017 says the three activities with the same numbers as the result card, each figure amber on the dark card', async () => {
       render({ '/goals': { body: goal() } });
 
       const sentence = await commitmentSentence();
@@ -343,6 +345,8 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
       expect([...sentence.querySelectorAll('strong')].map((s) => s.textContent))
         .toEqual(['IDR 100M', 'IDR 500M', '67 Set appointment', '20 Sales meeting', '6 Submission polis']);
       for (const strong of sentence.querySelectorAll('strong')) expect(strong).toHaveClass('text-primary-on-secondary');
+      // The dark card that closes the page (decision D-21).
+      expect(sentence.closest('[data-goal-commitment]')).toHaveClass('bg-secondary');
       expect(screen.queryByText(/will contact|appointments, and close/)).not.toBeInTheDocument();
     });
 
@@ -362,37 +366,69 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
     it('UI-017 dates the commitment from the goal, and keeps the disclaimer (L-29)', async () => {
       render({ '/goals': { body: goal({ savedAt: '2026-09-13T04:00:00.000Z' }) } });
 
-      expect(await screen.findByRole('heading', { name: 'My commitment (as of 13 Sep 2026)' })).toHaveClass('text-primary-on-secondary', 'uppercase');
-      expect(screen.getByText('Estimates for personal planning — assumptions vary per individual.')).toBeInTheDocument();
+      const heading = await screen.findByRole('heading', { name: 'My commitment · as of 13 Sep 2026' });
+      // Sentence case (the UI standard), no longer capitals.
+      expect(heading).toHaveClass('text-primary-on-secondary');
+      expect(heading).not.toHaveClass('uppercase');
+      expect(screen.getByRole('button', { name: 'About these numbers' }))
+        .toHaveAccessibleDescription('Estimates for personal planning — assumptions vary per individual.');
     });
   });
 
   describe('UI-015, UI-018, UI-022 — where the save is, and the two columns', () => {
     /*
-     * *Changed 2026-11-12 (P19.13-T4 AC-2; UI-195, ADR-0252):* step ④ opens the right column, above the result, so the two
-     * columns end within about 120px of each other (`page-frame.browser.spec.ts` measures it); ①②③ stay on the left.
+     * *Changed 2026-12-17* (the owner): the numbered cards ①②③④ in order on the left, the cards with no number on the
+     * right. It replaces step ④ on the right (UI-195, ADR-0252): the columns no longer end together, so the right one
+     * stays in view (`page-frame.browser.spec.ts` measures it).
      */
-    it('UI-022, P19.13-T4 AC-2 a desktop: steps ①–③ left; ④, the result, the commitment and the save in a sticky right column', async () => {
+    it('UI-022, P19.13-T4 AC-2 a desktop: ①②③④ in order on the left; the result, the save and the commitment in a sticky right column', async () => {
       render({ '/goals': { body: goal() } });
       const card = await resultCard();
 
       const right = aside();
-      expect(right).toHaveClass('sticky', 'top-6', 'gap-cards');
+      expect(right).toHaveClass('sticky', 'top-[max(var(--sidebar-inset),env(safe-area-inset-top))]', 'gap-cards');
       expect(right.parentElement).toHaveClass('grid', 'grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]', 'gap-cards');
       expect(right).toContainElement(card);
-      expect(right).toContainElement(screen.getByRole('heading', { name: /My commitment/ }));
       expect(right).toContainElement(screen.getByRole('button', { name: 'Save goal' }));
       expect(status()).toHaveTextContent('Saved ✓');
       expect(right).not.toContainElement(screen.getByRole('heading', { name: /APE target this year/ }));
-      const four = document.querySelector('[data-step-four]')!;
-      expect(right).toContainElement(four as HTMLElement);
-      expect(right.firstElementChild).toContainElement(four as HTMLElement);
-      expect(document.querySelector('[data-goal-steps]')).not.toContainElement(four as HTMLElement);
+      expect(right.firstElementChild).toBe(card);
+      expect(card.nextElementSibling).toHaveAttribute('data-goal-save');
+      const titles = (column: Element) => [...column.querySelectorAll('h2')].map((h) => h.textContent);
+      expect(titles(document.querySelector('[data-goal-steps]')!)).toEqual([
+        expect.stringMatching(/^1.*APE target this year/), expect.stringMatching(/^2/), expect.stringMatching(/^3/), expect.stringMatching(/^4/),
+      ]);
+      expect(titles(right)).toEqual(['Monthly activity target', expect.stringMatching(/^My commitment/)]);
+      // The steps' ordinals are filled dark circles (decision D-21).
+      for (const h of document.querySelectorAll('[data-goal-steps] h2, [data-goal-aside] h2')) {
+        if (/^\d/.test(h.textContent!)) expect(h.firstElementChild).toHaveClass('bg-secondary', 'text-secondary-contrast');
+      }
       // No floating pill, and no centred measure: the title's left edge is the cards'.
       expect(document.querySelector('[data-floating-save]')).toBeNull();
       expect(right.closest('.max-w-\\[51\\.25rem\\]')).toBeNull();
-      // The 🔗 line under the result card, a desktop's alone.
-      expect(right).toContainElement(screen.getByText('Maps to activities #3, #4, #6 in Activity Management.'));
+      // The 🔗 line's words, behind an ⓘ in the result card's title (2026-12-17: no emoji, no grey line).
+      expect(within(card).getByRole('button', { name: 'Which activities count' }))
+        .toHaveAccessibleDescription('Maps to activities #3, #4, #6 in Activity Management.');
+    });
+
+    it('2026-12-17 a desktop: a line marks where the steps scroll under the top, only once they have reached it', async () => {
+      render({ '/goals': { body: goal() } });
+      await resultCard();
+      const edge = () => document.querySelector('[data-goal-scroll-edge]');
+      const track = document.querySelector('[data-goal-steps]')!.firstElementChild as HTMLElement;
+      const scrolledTo = (top: number) => {
+        vi.spyOn(track, 'getBoundingClientRect').mockReturnValue({ top } as DOMRect);
+        fireEvent.scroll(window);
+      };
+      expect(edge()).toBeNull();
+
+      scrolledTo(-1);
+      expect(edge()).toHaveClass('sticky', 'top-0', 'border-b');
+      expect(track).toHaveAttribute('aria-hidden', 'true');
+      expect(track).toHaveClass('pointer-events-none');
+
+      scrolledTo(88);
+      expect(edge()).toBeNull();
     });
 
     it.each([375, 768])('UI-015 UI-018 at %ipx the save floats above the tab bar, and step 1 has none', async (px) => {
@@ -409,8 +445,9 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
       // Room under the last line, so the commitment is never behind the pill.
       expect(screen.getByRole('heading', { name: /My commitment/ }).closest(`.${FLOATING_SAVE_ROOM.replace(':', '\\:')}`)).not.toBeNull();
       expect(aside()).toBeNull();
-      // Nothing of a desktop's below 1024px: the 🔗 line goes (the report's Appendix A).
-      expect(screen.queryByText(/Maps to activities/)).not.toBeInTheDocument();
+      // The 🔗 line's words at every size since 2026-12-17, behind the result card's ⓘ (it was a desktop's alone).
+      expect(screen.getByRole('button', { name: 'Which activities count' }))
+        .toHaveAccessibleDescription('Maps to activities #3, #4, #6 in Activity Management.');
     });
 
     it('UI-015 the floating pill saves, and says so', async () => {
@@ -430,14 +467,15 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
       expect(document.querySelector('[data-action-bar]')).toBeNull();
     });
 
-    it('UI-022 the disclaimer: a footnote on a desktop, an ⓘ in the commitment’s header on a tablet, nothing on a phone', async () => {
-      atWidth(768);
+    it.each([375, 768, 1280])('UI-022 the disclaimer at %ipx: an ⓘ in the commitment’s title, no footnote (2026-12-17)', async (px) => {
+      atWidth(px);
       render({ '/goals': { body: goal() } });
       await resultCard();
 
-      const info = screen.getByRole('button', { name: 'Estimates for personal planning — assumptions vary per individual.' });
-      expect(info.closest('[class*="max-md:hidden"]')).not.toBeNull();
-      // In the ⓘ alone: no footnote under the sentence at this size.
+      const info = screen.getByRole('button', { name: 'About these numbers' });
+      expect(info).toHaveAccessibleDescription('Estimates for personal planning — assumptions vary per individual.');
+      expect(info.closest('[class*="hidden"]')).toBeNull();
+      // In the ⓘ alone: no footnote under the sentence at any size.
       expect(screen.getAllByText('Estimates for personal planning — assumptions vary per individual.')
         .every((el) => el.closest('[role="tooltip"]') !== null || el.classList.contains('sr-only'))).toBe(true);
     });
@@ -483,9 +521,9 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
       render({ '/goals': { body: goal() } });
       await resultCard();
 
-      await userEvent.click(screen.getByRole('tab', { name: 'Calculate from savings target' }));
+      await userEvent.click(screen.getByRole('tab', { name: 'From savings' }));
       expect(status()).toHaveTextContent('Not saved yet');
-      await userEvent.click(screen.getByRole('tab', { name: 'Set APE target directly' }));
+      await userEvent.click(screen.getByRole('tab', { name: 'Set directly' }));
       expect(status()).toHaveTextContent('Saved ✓');
     });
 
@@ -550,9 +588,10 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
         expect(field.closest('label')!.querySelector('svg')).toBeNull();
       }
       expect(months.parentElement).toHaveTextContent('months');
-      // The months are the office's calendar: ⚡ *Automatic* under the name. The APE is the reader's own, nothing uploaded:
-      // R3's *Your own number* (*Angka Anda*, P19.33-T1) — *Edited by you* is a figure typed over an upload.
-      expect(months).toHaveAccessibleDescription('Automatic');
+      // The months are the office's calendar: *From the calendar* under the name (it was ⚡ *Automatic*). The APE is the
+      // reader's own, nothing uploaded: R3's *Your own number* (*Angka Anda*, P19.33-T1) — *Edited by you* is a figure
+      // typed over an upload.
+      expect(months).toHaveAccessibleDescription('From the calendar');
       expect(produced).toHaveAccessibleDescription('Your own number');
       expect(screen.queryByText(/^auto$|^OTOMATIS$/i)).not.toBeInTheDocument();
     });
@@ -594,7 +633,7 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
       expect(document.querySelector('[data-figure-line="edited"]')).toBeNull();
       expect(document.querySelector('[data-estimate-label]')).toBeNull();
       // Nothing uploaded, so no automatic figure to go back to (AC-4).
-      expect(screen.queryByRole('button', { name: /^Use automatic/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: /^Use admin figure/ })).not.toBeInTheDocument();
     });
 
     it('P19.33-T1 AC-2 nothing typed and nothing uploaded: Rp 0, the reader’s own number (Angka Anda, R3)', async () => {
@@ -627,6 +666,51 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
       await save();
       await waitFor(() => expect(sent(calls, 'PUT')).toHaveLength(3));
       expect(sent(calls, 'PUT')[2].monthsLeft).toBeNull();
+    });
+
+    /*
+     * *2026-12-17* (the UI standard's review of Goal Setting): the months typed over say so, and go back to the calendar's
+     * the way the APE goes back to the admin's — a button naming the figure, or typing the calendar's figure itself.
+     */
+    it('the months typed over read Edited by you, and Use calendar (5 months) puts the calendar’s back', async () => {
+      const { calls } = render({ '/goals': [{ body: goal() }, { body: goal() }] });
+      await resultCard();
+      const months = screen.getByRole('textbox', { name: 'Months left this year' });
+      expect(months).toHaveAccessibleDescription('From the calendar');
+      expect(screen.queryByRole('button', { name: /^Use calendar/ })).not.toBeInTheDocument();
+
+      await userEvent.clear(months);
+      await userEvent.type(months, '3');
+      await userEvent.tab();
+      expect(months).toHaveAccessibleDescription('Edited by you');
+      const back = screen.getByRole('button', { name: 'Use calendar (5 months)' });
+      expect(back).toHaveClass('min-h-11');
+
+      await userEvent.click(back);
+      expect(months).toHaveValue('5');
+      expect(months).toHaveAccessibleDescription('From the calendar');
+      expect(screen.queryByRole('button', { name: /^Use calendar/ })).not.toBeInTheDocument();
+      expect(status()).toHaveTextContent('Saved ✓');
+      await save();
+      await waitFor(() => expect(sent(calls, 'PUT')).toHaveLength(1));
+      expect(sent(calls, 'PUT')[0].monthsLeft).toBeNull();
+    });
+
+    it('typing the calendar’s own figure back is no typing: From the calendar again, nothing to put back', async () => {
+      render({ '/goals': { body: goal() } });
+      await resultCard();
+      const months = screen.getByRole('textbox', { name: 'Months left this year' });
+
+      await userEvent.clear(months);
+      await userEvent.type(months, '2');
+      await userEvent.tab();
+      expect(months).toHaveAccessibleDescription('Edited by you');
+      await userEvent.clear(months);
+      await userEvent.type(months, '5');
+      await userEvent.tab();
+      expect(months).toHaveAccessibleDescription('From the calendar');
+      expect(screen.queryByRole('button', { name: /^Use calendar/ })).not.toBeInTheDocument();
+      expect(status()).toHaveTextContent('Saved ✓');
     });
 
     it('UI-020, P19.11-T4 AC-1 the agent’s own APE: grouped as typed, sent in sen, exact — and compact once left', async () => {
@@ -713,14 +797,16 @@ describe('Goal Settings (P8-T3) as UI V1 draws it (P18.11-T5)', () => {
   });
 
   describe('UI-021 — no description pill under Sales meeting', () => {
-    it('UI-021 an ⓘ beside Sales meeting names the office’s activity from 768px; nothing on a phone, no pill anywhere', async () => {
+    it('UI-021 an ⓘ beside Sales meeting names the office’s activity at every size; no pill anywhere', async () => {
+      atWidth(375);
       render({ '/goals': { body: goal() } });
       const card = await resultCard();
 
       const info = within(tile(card, 'Sales meeting')).getByRole('button', {
         name: 'Melakukan presentasi penjualan untuk calon atau existing nasabah',
       });
-      expect(info.parentElement).toHaveClass('max-md:hidden');
+      // On a phone too since 2026-12-17 (the UI standard: every piece of information reachable at every size).
+      expect(info.closest('[class*="hidden"]')).toBeNull();
       // Its words are the ⓘ's bubble alone: no pill under the tile.
       expect(screen.getAllByText('Melakukan presentasi penjualan untuk calon atau existing nasabah')
         .every((el) => el.closest('[role="tooltip"]') !== null || el.classList.contains('sr-only'))).toBe(true);
@@ -852,7 +938,7 @@ describe('Goal Settings — what a requirement keeps', () => {
     render({ '/goals': { body: goal({ savedByMembershipId: 'mem-leader' }) } });
 
     expect((await screen.findByText('Set by your leader')).parentElement)
-      .toHaveTextContent(/^Set by your leader on .+2026\. You can change it — it is your plan\.$/);
+      .toHaveTextContent(/^Set by your leader on .+2026\. You can change it\.$/);
     document.body.innerHTML = '';
     render({ '/goals': { body: goal({ savedByMembershipId: 'mem-1' }) } });
     await resultCard();
@@ -925,17 +1011,34 @@ describe('Goal Settings — the APE already produced, once the office holds prod
     expect(produced).toHaveAttribute('inputmode', 'numeric');
     expect(produced.closest('label')).toHaveClass('h-12', 'rounded-pill', 'border-[1.5px]', 'bg-card');
     expect(produced.closest('label')!.querySelector('svg')).toBeNull();
-    expect(produced).toHaveAccessibleDescription('Uploaded · as of Aug 2026');
+    expect(produced).toHaveAccessibleDescription('Uploaded by admin · as of Aug 2026');
     expect(document.querySelector('[data-read-only]')).toBeNull();
     // Nothing typed over it: nothing to go back to.
-    expect(screen.queryByRole('button', { name: /^Use automatic/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /^Use admin figure/ })).not.toBeInTheDocument();
+  });
+
+  it('typing the admin’s own figure back is no typing: Uploaded by admin again, nothing to put back (2026-12-17)', async () => {
+    render({ '/goals': { body: imported() } });
+    await resultCard();
+    const produced = screen.getByRole('textbox', { name: 'APE already produced this year' });
+
+    await userEvent.clear(produced);
+    await userEvent.type(produced, '130000000');
+    await userEvent.tab();
+    expect(produced).toHaveAccessibleDescription('Edited by you');
+    expect(screen.getByRole('button', { name: 'Use admin figure (IDR 120M)' })).toHaveClass('min-h-11');
+    await userEvent.clear(produced);
+    await userEvent.type(produced, '120000000');
+    await userEvent.tab();
+    expect(produced).toHaveAccessibleDescription('Uploaded by admin · as of Aug 2026');
+    expect(screen.queryByRole('button', { name: /^Use admin figure/ })).not.toBeInTheDocument();
   });
 
   it('says so when the office corrected it by hand', async () => {
     render({ '/goals': { body: imported({ achieved: { minor: 120_000_000_00, provenance: 'corrected', month: '2026-08' } }) } });
     await resultCard();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Why APE already produced this year is automatic' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Who corrected this figure' }));
     expect(await screen.findByText('Corrected by hand, year to date as of Aug 2026')).toBeInTheDocument();
   });
 
@@ -1022,7 +1125,7 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
       // 16px, so a phone does not zoom when it is tapped (AC-5 of T6 walks it on an iPhone).
       expect(produced).toHaveClass('[font-size:16px]');
       expect(produced).toHaveValue('IDR 67M');
-      expect(produced).toHaveAccessibleDescription('Uploaded · as of Oct 2026');
+      expect(produced).toHaveAccessibleDescription('Uploaded by admin · as of Oct 2026');
       // The ⚡ is drawn beside the words, in the accent's ink (D-25).
       const line = produced.closest('[data-pill-line]')!.querySelector('[data-figure-line="auto"]')!;
       expect(line.querySelector('svg')).not.toBeNull();
@@ -1134,11 +1237,11 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
     expect(field().closest('label')).toHaveClass('border-secondary');
     expect(status()).toHaveTextContent('Not saved yet');
 
-    const back = screen.getByRole('button', { name: 'Use automatic (IDR 67M)' });
+    const back = screen.getByRole('button', { name: 'Use admin figure (IDR 67M)' });
     await userEvent.click(back);
     expect(field()).toHaveValue('IDR 67M');
-    expect(field()).toHaveAccessibleDescription('Uploaded · as of Oct 2026');
-    expect(screen.queryByRole('button', { name: /^Use automatic/ })).not.toBeInTheDocument();
+    expect(field()).toHaveAccessibleDescription('Uploaded by admin · as of Oct 2026');
+    expect(screen.queryByRole('button', { name: /^Use admin figure/ })).not.toBeInTheDocument();
     // Back at the plan as saved: nothing to save.
     await waitFor(() => expect(status()).toHaveTextContent('Saved'));
   });
@@ -1153,13 +1256,13 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
     expect(field()).toHaveValue('IDR 120M');
     expect(field()).toHaveAccessibleDescription('Edited by you');
 
-    await userEvent.click(screen.getByRole('button', { name: 'Use automatic (IDR 67M)' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Use admin figure (IDR 67M)' }));
     expect(status()).toHaveTextContent('Not saved yet');
     await save();
     await waitFor(() => expect(sent(calls, 'PUT')).toHaveLength(1));
     expect(sent(calls, 'PUT')[0]).toHaveProperty('apeAchievedMinor', null);
     // The server's answer: the office's figure again.
-    await waitFor(() => expect(field()).toHaveAccessibleDescription('Uploaded · as of Oct 2026'));
+    await waitFor(() => expect(field()).toHaveAccessibleDescription('Uploaded by admin · as of Oct 2026'));
   });
 
   it('P19.8-T5 AC-4 emptied, the field is the automatic figure again once left', async () => {
@@ -1173,7 +1276,7 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
     expect(field()).toHaveValue('');
     await userEvent.tab();
     expect(field()).toHaveValue('IDR 67M');
-    expect(field()).toHaveAccessibleDescription('Uploaded · as of Oct 2026');
+    expect(field()).toHaveAccessibleDescription('Uploaded by admin · as of Oct 2026');
   });
 
   /*
@@ -1190,10 +1293,10 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
       // *Fixed*.
       expect(screen.getByRole('heading', { name: 'Progres Anda saat ini' })).toBeInTheDocument();
       expect(screen.getByRole('textbox', { name: 'Sisa bulan tahun ini' })).toHaveValue('1,8');
-      expect(screen.getByRole('textbox', { name: 'Sisa bulan tahun ini' })).toHaveAccessibleDescription('Otomatis');
+      expect(screen.getByRole('textbox', { name: 'Sisa bulan tahun ini' })).toHaveAccessibleDescription('Sesuai kalender');
       // Compact at rest since UX-7 (P19.11-T4): the figure the mockup drew in full read clipped on a phone.
       expect(produced).toHaveValue('Rp 67 Jt');
-      expect(produced).toHaveAccessibleDescription('Diunggah · per Okt 2026');
+      expect(produced).toHaveAccessibleDescription('Diunggah admin · per Okt 2026');
       // The tap, the keypad, the figure typed with its dots — in full while it is focused, beside its *Rp*.
       await userEvent.click(produced.closest('label')!);
       expect(produced).toHaveValue('67.000.000');
@@ -1210,9 +1313,9 @@ describe('P19.8-T5 MOB UI-190 the member types over the automatic APE (ADR-0230)
       await userEvent.tab();
       expect(produced).toHaveAccessibleDescription('Diubah oleh Anda');
       // *Pakai otomatis* — the findings' words, the short figure (ADR-0226 §2).
-      await userEvent.click(screen.getByRole('button', { name: 'Pakai otomatis (Rp 67 Jt)' }));
+      await userEvent.click(screen.getByRole('button', { name: 'Pakai angka admin (Rp 67 Jt)' }));
       expect(produced).toHaveValue('Rp 67 Jt');
-      expect(produced).toHaveAccessibleDescription('Diunggah · per Okt 2026');
+      expect(produced).toHaveAccessibleDescription('Diunggah admin · per Okt 2026');
     });
   }
 });
