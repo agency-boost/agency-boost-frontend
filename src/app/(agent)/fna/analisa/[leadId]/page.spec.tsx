@@ -6,7 +6,7 @@ import AgentLayout from '@/app/(agent)/layout';
 import { makeMe, renderInIndonesian, renderInLayout, routeParams, stubFetch, type StubReply } from '@test/harness';
 import { FNA_PERMISSIONS, KARTIKA_ANSWERS, KARTIKA_CALC, KARTIKA_LEAD } from '@test/fna-fixtures';
 import { SHELL } from '@test/proposal-fixtures';
-import { writeDraft } from '@/lib/fna';
+import { DEFAULT_PLAN, writeDraft } from '@/lib/fna';
 import FnaLeadPage from './page';
 
 const nav = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn(), refresh: vi.fn(), search: '' }));
@@ -20,7 +20,9 @@ vi.mock('next/navigation', () => ({
 const ME = { membershipId: 'mem-rina', kpmId: 'kpm-1', orgLevelCode: 'AGENT', hierarchyRole: 'agent', status: 'active', isKpmOwner: false, isKpmAdmin: false, directCount: 0 } as const;
 const RINA = makeMe({ membership: { ...ME }, permissions: FNA_PERMISSIONS });
 const VIEWING = { ...makeMe({ membership: { ...ME }, permissions: ['fna:read', 'lead:read'] }), isImpersonating: true, impersonationReadOnly: true, impersonatedBy: 'u-root' };
-const SAVED = { ...KARTIKA_CALC, leadId: 'l-kartika', version: 1, savedAt: '2026-11-27T03:00:00.000Z', answers: KARTIKA_ANSWERS, plan: { strategy: { target: 2, livingMinor: null, retireAge: null }, allocation: { incomeMinor: null, livingMinor: null, installmentMinor: null, emergencyFillMonths: null, healthPremiumMinor: null, incomeCoverMinor: null, lifeCoverMinor: null, goals: null, retireAge: null, pensionTargetMinor: null, pensionFundMinor: null, returnPct: null, amountsMinor: null } } };
+const SAVED = { ...KARTIKA_CALC, leadId: 'l-kartika', version: 1, savedAt: '2026-11-27T03:00:00.000Z', answers: KARTIKA_ANSWERS, plan: DEFAULT_PLAN, before: false, stored: null };
+const NONE = { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found.' } } };
+const DRAFT = { ...KARTIKA_CALC, leadId: 'l-kartika', savedAt: '2026-12-14T08:42:00.000Z', step: 'hasil', answers: { ...KARTIKA_ANSWERS, cashflow: { ...KARTIKA_ANSWERS.cashflow, incomeMinor: 2_100_000_000 } }, plan: DEFAULT_PLAN };
 
 type Routes = Record<string, StubReply | StubReply[]>;
 function show(routes: Routes = {}, me: typeof RINA = RINA, search = '') {
@@ -29,6 +31,8 @@ function show(routes: Routes = {}, me: typeof RINA = RINA, search = '') {
     ...SHELL,
     'GET /leads/l-kartika': { body: { ...KARTIKA_LEAD, history: [] } },
     'GET /fna/leads/l-kartika': { body: SAVED },
+    'GET /fna/leads/l-kartika/draft': NONE,
+    'PUT /fna/leads/l-kartika/draft': { body: { leadId: 'l-kartika', savedAt: '2026-12-14T08:42:00.000Z' } },
     'POST /fna/calculate': { body: KARTIKA_CALC },
     'PUT /fna/leads/l-kartika': { body: { ...SAVED, version: 2 } },
     ...routes,
@@ -45,7 +49,7 @@ const bodies = (calls: { url: string; init: RequestInit }[], method: string, fra
  * the result's storyline; the sheets; *Simpan di lead*; a view-only session reads and cannot save.
  */
 describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
-  beforeEach(() => { nav.push.mockReset(); writeDraft('l-kartika', null); });
+  beforeEach(() => { nav.push.mockReset(); nav.back.mockReset(); writeDraft('l-kartika', null); });
   afterEach(() => vi.unstubAllGlobals());
 
   it('P19.39-T1 AC-2 one scrolling screen: the lead bare, Tentang klien, cards 0 · 1 · 2 · 3a · 3b · 4 · 5 in order', async () => {
@@ -61,14 +65,15 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
     expect(screen.getByText('Married · 2 children · Employee')).toBeInTheDocument();
   });
 
-  it('P19.39-T1 AC-2 Bisa disisihkan is the server’s 2 jt, green, 13% of income; living 67%, instalments 20% (worked out from the rows); the emergency bar 3 / 6', async () => {
+  it('P19.39-T1 AC-2 Bisa disisihkan is the server’s 2 jt, green, 13% of income; living 67%, the instalments’ total worked out from the rows; the emergency bar 3 / 3', async () => {
     show();
     await waitFor(() => expect(document.querySelector('[data-fna-spare="ok"]')).toHaveTextContent('2 jt'));
     expect(screen.getByText('13% of income · automatic')).toBeInTheDocument();
-    expect(screen.getByText('67% of income')).toBeInTheDocument();
+    expect(screen.getByText('67% of income · limit 50%')).toBeInTheDocument();
     // P19.44-T4 AC-1: *− Cicilan* is the total of the rows by type, worked out.
-    expect(screen.getByText('20% · total worked out')).toBeInTheDocument();
-    expect(screen.getByText('/ 6 mo')).toBeInTheDocument();
+    expect(document.querySelector('[data-fna-installments]')).toHaveTextContent('− Instalments3 jt');
+    // R5 (14 Dec): three months for everyone.
+    expect(screen.getByText('/ 3 mo')).toBeInTheDocument();
   });
 
   it('P19.39-T1 AC-2 typing a jt box asks the server again with the minor units (the cursor’s box keeps what was typed)', async () => {
@@ -101,67 +106,37 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
     expect(nav.push).toHaveBeenCalledWith('/fna/analisa/l-kartika?step=hasil');
   });
 
-  it('P19.39-T2 AC-1 ③ in order: header (Step 1 of 5, the staircase), Findings, Already good, Money flow, Strategy, Next steps, the calculator', async () => {
+  it('R9 (14 Dec) ③ in order: header (Step 2 of 5, the staircase), Findings, Already good, Next steps, Money flow, Strategy with its conclusion, the two link rows', async () => {
     show({}, RINA, 'step=hasil');
-    const result = await screen.findByText('REPORT ·', { exact: false });
-    expect(result).toBeInTheDocument();
-    expect(screen.getByText('Step 1')).toBeInTheDocument();
+    expect(await screen.findByText('REPORT ·', { exact: false })).toBeInTheDocument();
+    expect(screen.getAllByText('Step 2').length).toBeGreaterThan(0);
     const labels = [...document.querySelectorAll('[data-fna-result] h2')].map((h) => h.textContent);
-    expect(labels).toEqual(['Ibu Kartika Dewanti', 'Findings', 'Already good', 'Money flow · now vs ideal', 'Personal finance strategy', 'Next steps', 'Allocation calculator']);
+    expect(labels).toEqual(['Ibu Kartika Dewanti', 'Findings', 'Already good', 'Next steps', 'Money flow · ideal per month', 'Personal finance strategy']);
     // Each row is one button over the whole row (P0-8: the ⓘ beside it), named by the row and its gap.
     expect([...document.querySelectorAll('[data-fna-finding-row]')].map((r) => r.getAttribute('aria-label'))).toEqual([
-      'Money flow: see the detail — Rp 2 jt/mo left', 'Emergency fund: see the detail — Short Rp 38 jt', 'Protection: see the detail — Not yet',
+      'Money flow: see the detail — Rp 2 jt/mo left', 'Emergency fund: see the detail — Enough', 'Protection: see the detail — Not yet',
       'Goals: see the detail — Short Rp 9.2 jt/mo', 'Retirement: see the detail — Short ±Rp 2.9 M', 'Legacy: see the detail — Not yet',
     ]);
-    // P19.44-T6 AC-1: Strategi Tangga 2 +4,7 jt — the card one button, its words in its name.
-    expect(document.querySelector('[data-fna-strategy-card]')).toHaveAttribute('aria-label', 'To reach Protection, add income of Rp 4.7 jt — See the breakdown');
-    expect(screen.getByText('+Rp 4.7 jt')).toBeInTheDocument();
-    expect(screen.getByText('Or cut living costs by Rp 4.7 jt, to Rp 5.3 jt')).toBeInTheDocument();
-    expect([...document.querySelectorAll('[data-fna-step-row]')].map((r) => r.getAttribute('data-fna-step-row'))).toEqual(['emergency', 'protection', 'goals', 'pension']);
-    expect(screen.getByText('Move Rp 38 jt from the time deposit')).toBeInTheDocument();
-    // P19.44-T6 AC-1: Langkah 2 *Mulai b ±Rp 1,3 jt · total b + c ±Rp 3,5 jt*; Langkah 4 *Atur rencana pensiun · Usia 60 → ±Rp 10,1 jt*.
-    expect(screen.getByText('Start b ±Rp 1.3 jt · total b + c ±Rp 3.5 jt')).toBeInTheDocument();
-    expect(screen.getByText('Plan the retirement')).toBeInTheDocument();
-    expect(screen.getByText('Age 60 → ±Rp 10.1 jt / month')).toBeInTheDocument();
-    expect(screen.getByText('Needs not covered')).toBeInTheDocument();
-    expect(screen.getByText('Rp 31.2 jt / mo')).toBeInTheDocument();
+    expect([...document.querySelectorAll('[data-fna-next-row]')].map((r) => r.getAttribute('data-fna-next-row'))).toEqual(['cashflow', 'income', 'life', 'goal', 'goal']);
+    expect(document.querySelector('[data-fna-conclusion]')).not.toBeNull();
+    expect([...document.querySelectorAll('[data-fna-link]')].map((r) => r.getAttribute('data-fna-link'))).toEqual(['assumptions', 'calculator']);
     expect(screen.getByRole('group', { name: 'Financial Needs Analysis actions' })).toBeInTheDocument();
   });
 
-  it('P19.39-T2 AC-1 a finding opens its detail — 1 Dana darurat: Now / Target, 51%, short 38 jt, WHY and ADVICE; 4 Pensiun the receipt', async () => {
+  it('R15 (14 Dec) a finding opens its sheet — 4 Pensiun: the result, the story, the formula in words and numbers, the advice', async () => {
     show({}, RINA, 'step=hasil');
-    await userEvent.click(await screen.findByRole('button', { name: /^Emergency fund: see the detail/ }));
-    const sheet = await screen.findByRole('dialog', { name: '1 · Emergency fund' });
-    expect(sheet).toHaveTextContent('51%');
-    expect(sheet).toHaveTextContent('Short Rp 38 jt');
-    expect(sheet).toHaveTextContent('WHY');
-    expect(sheet).toHaveTextContent('Move Rp 38 jt from the Rp 50 jt time deposit.');
-    await userEvent.keyboard('{Escape}');
     await userEvent.click(await screen.findByRole('button', { name: /^Retirement: see the detail/ }));
-    const receipt = await screen.findByRole('dialog', { name: /4 · Retirement/ });
-    // P0-3: living costs × 12 × 25 = Rp 3 M; ±15,3 jt a month at 55, ±10,1 at 60.
-    expect(receipt).toHaveTextContent('±Rp 3 M');
-    expect(receipt).toHaveTextContent('±Rp 15.3 jt / mo');
-    expect(receipt).toHaveTextContent('Retire at 60: ±Rp 10.1 jt/month.');
+    const sheet = await screen.findByRole('dialog', { name: '4 · Retirement' });
+    const w = KARTIKA_CALC.why['sheet.pension'];
+    expect(sheet.querySelector('[data-fna-sheet-result]')).toHaveTextContent(w.result);
+    expect(sheet.querySelector('[data-fna-formula]')).toHaveTextContent(`${w.words}${w.numbers}`);
+    expect(sheet.querySelector('[data-fna-advice]')).toHaveTextContent('Start now; raise it 3% every year.');
   });
 
-  it('P19.39-T2 AC-3, P19.44-T2 AC-6/AC-7 the protection option sheet: needs ±3.5 jt (b 1.3 + c 2.2), b 540 jt ±1.3 jt and c 1.8 M ±2.2 jt — no budget', async () => {
-    show({}, RINA, 'step=hasil');
-    await userEvent.click(await screen.findByRole('button', { name: /^Protect income & life: see the options/ }));
-    const sheet = await screen.findByRole('dialog', { name: 'Protect income & life' });
-    expect(sheet.querySelector('[data-fna-basis]')).toHaveTextContent(/^Needs±Rp 3\.5 jt \/ month.*b 1\.3 \+ c 2\.2$/);
-    expect(sheet.querySelector('[data-fna-protection-row="income"]')).toHaveTextContent(/Rp 540 jt.*±Rp 1\.3 jt/);
-    expect(sheet.querySelector('[data-fna-protection-row="life"]')).toHaveTextContent(/Rp 1\.8 M.*±Rp 2\.2 jt/);
-    expect(sheet).toHaveTextContent('Total premium±Rp 3.5 jt');
-    expect(sheet.querySelector('[data-fna-protection-line]')).toHaveTextContent('Start with b Income (±Rp 1.3 jt), then c Life. Enough or not, see the Calculator.');
-    expect(sheet).toHaveTextContent('Estimate from the premium tables · female 43 yrs, non-smoker.');
-    expect(sheet).not.toHaveTextContent(/budget|What fits/);
-  });
-
-  it('P19.39-T2 AC-1 Strategi: Tangga 4 shows Pensiun di usia and asks the server with the plan', async () => {
+  it('P19.39-T2 AC-1 Strategi: another tangga asks the server with the plan', async () => {
     const { calls } = show({}, RINA, 'step=hasil');
-    await userEvent.click(await screen.findByRole('button', { name: /Step 4/ }));
-    await waitFor(() => expect(bodies(calls, 'POST', '/fna/calculate').some((b) => b.plan.strategy?.target === 4)).toBe(true));
+    await userEvent.click(await screen.findByRole('button', { name: /^Step 3/ }));
+    await waitFor(() => expect(bodies(calls, 'POST', '/fna/calculate').some((b) => b.plan.strategy?.target === 3)).toBe(true));
   });
 
   it('P19.39-T3 AC-1 Simpan di lead PUTs the answers and the plan and says so', async () => {
@@ -206,6 +181,14 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
       expect(await screen.findByText('37 yrs · Male · Smoker')).toBeInTheDocument();
     });
 
+    it('R2 (14 Dec) Status, Anak, Pekerjaan and Ada tanggungan? kept on the lead come back too', async () => {
+      show({
+        'GET /leads/l-kartika': { body: { ...KARTIKA_LEAD, history: [], clientAnswers: { ...ANSWERED, married: false, children: 0, job: 'self_employed', dependants: false } } },
+        'GET /fna/leads/l-kartika': { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found.' } } },
+      });
+      expect(await screen.findByText('Single · no children · Own business')).toBeInTheDocument();
+    });
+
     it('P19.42-T4 AC-3 an answer Proposal ② gave after the analysis was saved wins; an older one leaves it as saved', async () => {
       show({ 'GET /leads/l-kartika': { body: { ...KARTIKA_LEAD, history: [], clientAnswers: ANSWERED } } });
       expect(await screen.findByText('37 yrs · Male · Smoker')).toBeInTheDocument();
@@ -231,13 +214,55 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
       await userEvent.click(sheet.getByRole('button', { name: 'Save' }));
       await waitFor(() => expect(bodies(calls, 'PUT', '/leads/l-kartika/client-answers')).toHaveLength(1));
       const [sent] = bodies(calls, 'PUT', '/leads/l-kartika/client-answers');
-      expect(sent).toEqual({ age: KARTIKA_ANSWERS.client.age + 1, birthDate: null, gender: 'female', smoker: true });
+      // R2 (14 Dec): the whole sheet — Status, Anak, Pekerjaan and Ada tanggungan? too.
+      expect(sent).toEqual({ ...KARTIKA_ANSWERS.client, age: KARTIKA_ANSWERS.client.age + 1, birthDate: null, smoker: true });
     });
 
     it('P19.42-T4 AC-3 a view-only session keeps nothing on the lead', async () => {
       const { calls } = show({}, VIEWING as never);
       await screen.findByText(/yrs · Female · Non-smoker/);
       expect(calls.some((c) => c.url.includes('/client-answers'))).toBe(false);
+    });
+  });
+
+  describe('R1 (14 Dec, UI-271) one draft per lead, saved as you go', () => {
+    const puts = (calls: { url: string; init: RequestInit }[]) => bodies(calls, 'PUT', '/fna/leads/l-kartika/draft');
+
+    it('the draft comes back before the saved report', async () => {
+      show({ 'GET /fna/leads/l-kartika/draft': { body: DRAFT } });
+      expect(await screen.findByRole('textbox', { name: 'Family income' })).toHaveValue('21');
+      expect(await screen.findByText('Saved automatically · 14 Dec, 15:42')).toBeInTheDocument();
+    });
+
+    it('a change is saved to the draft on its own; nothing is saved before one, nor to the report', async () => {
+      const { calls } = show();
+      const living = await screen.findByRole('textbox', { name: '− Living costs' });
+      expect(puts(calls)).toHaveLength(0);
+      await userEvent.clear(living);
+      await userEvent.type(living, '9');
+      await waitFor(() => expect(puts(calls).at(-1)?.answers.cashflow.livingMinor).toBe(900_000_000), { timeout: 3000 });
+      expect(puts(calls).at(-1)).toMatchObject({ step: 'pertanyaan', plan: DEFAULT_PLAN });
+      expect(calls.some((c) => c.init.method === 'PUT' && c.url.endsWith('/fna/leads/l-kartika'))).toBe(false);
+    });
+
+    it('leaving with a draft asks: Stay here keeps the screen, Leave goes; with nothing changed it just leaves', async () => {
+      show({ 'GET /fna/leads/l-kartika/draft': { body: DRAFT } });
+      await screen.findByText(/^Saved automatically/);
+      await userEvent.click(screen.getByRole('button', { name: /Client/ }));
+      const dialog = await screen.findByRole('dialog', { name: 'Leave?' });
+      expect(dialog).toHaveTextContent('The answers are saved as a draft.');
+      await userEvent.click(within(dialog).getByRole('button', { name: 'Stay here' }));
+      expect(nav.push).not.toHaveBeenCalled();
+      await userEvent.click(document.querySelector('[data-flow-back]')!);
+      await userEvent.click(within(await screen.findByRole('dialog', { name: 'Leave?' })).getByRole('button', { name: 'Leave' }));
+      expect(nav.push.mock.calls.length + nav.back.mock.calls.length).toBe(1);
+    });
+
+    it('a saved report shows its own numbers: the server is not asked to work them out again until a change', async () => {
+      const { calls } = show({}, RINA, 'step=hasil');
+      await screen.findByText('REPORT ·', { exact: false });
+      expect(bodies(calls, 'POST', '/fna/calculate')).toHaveLength(0);
+      expect(screen.getByText(/^Saved on the lead · 27 Nov/)).toBeInTheDocument();
     });
   });
 
@@ -254,22 +279,22 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
     expect((await axe(document.body, { rules: { 'color-contrast': { enabled: false } } })).violations).toHaveLength(0);
   });
 
-  it('in Indonesian: the stop motion’s words — Alur uang per bulan, Bisa disisihkan, Temuan, Kurang Rp 38 jt, Simpan di lead', async () => {
+  it('in Indonesian: the stop motion’s words — Alur uang per bulan, Bisa disisihkan, Temuan, Simpan di lead', async () => {
     nav.search = 'step=hasil';
     stubFetch({
       ...SHELL,
       'GET /leads/l-kartika': { body: { ...KARTIKA_LEAD, history: [] } },
       'GET /fna/leads/l-kartika': { body: SAVED },
+      'GET /fna/leads/l-kartika/draft': NONE,
       'POST /fna/calculate': { body: KARTIKA_CALC },
     });
     renderInIndonesian(<FnaLeadPage params={routeParams({ leadId: 'l-kartika' })} />, { me: RINA });
-    expect(await screen.findByText('Tangga 1')).toBeInTheDocument();
+    expect(await screen.findAllByText('Tangga 2')).not.toHaveLength(0);
     expect(screen.getByText('dari 5')).toBeInTheDocument();
     expect(screen.getByText('Temuan')).toBeInTheDocument();
-    expect(screen.getByText('Kurang Rp 38 jt')).toBeInTheDocument();
-    expect(screen.getByText('Alur uang · sekarang vs ideal')).toBeInTheDocument();
+    expect(screen.getByText('Alur uang · ideal per bulan')).toBeInTheDocument();
     expect(screen.getByText('Strategi personal finance')).toBeInTheDocument();
-    expect(screen.getByText('Pindahkan Rp 38 jt dari deposito')).toBeInTheDocument();
+    expect(screen.getByText('Atur ulang pengeluaran')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Simpan di lead' })).toBeInTheDocument();
     expect(screen.getByText('Foundation')).toBeInTheDocument();
   });

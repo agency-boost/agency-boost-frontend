@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, type CSSProperties } from 'react';
 import { useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
+import type { FnaWhy } from '@/lib/fna';
 
 /** The popover's widest (P0-8: *"max width 260 px"*) and how far it keeps from the screen's edges and from its ⓘ. */
 export const TIP = { MAX_WIDTH: 260, EDGE: 8, GAP: 8, ARROW: 10 } as const;
@@ -37,7 +38,8 @@ const canHover = () => typeof window !== 'undefined' && typeof window.matchMedia
 /**
  * **ⓘ *Cara hitung*** (P19.44-T5 AC-1, AC-2; P0-8 (2 Dec), E1; ADR-0304 §7) — after every number the analysis
  * **calculates**, never one the client typed: a grey outlined circle with *i*, 16px, a 44px tap area; tapped, **a navy
- * popover** — *CARA HITUNG* in small orange caps, then the server's words (`why`) at 13px in white.
+ * popover** — *since 14 Dec (R7, UI-287)* the server's four parts (`why`): the **result** first, a story of one line, the
+ * formula in words (dimmed), then in the client's numbers (bold). No *CARA HITUNG* label.
  *
  * - **The top layer, never the page's flow** (the 2 Dec fix: the first version broke the Proteksi sheet): the native
  *   Popover API (`popover="auto"`, opened by `popovertarget`), so no row, grid cell, table, card, sheet or modal is
@@ -48,7 +50,7 @@ const canHover = () => typeof window !== 'undefined' && typeof window.matchMedia
  * - **Read out**: the ⓘ is named (*Cara hitung Pensiun*) and described by the words, so a screen reader hears them on
  *   focus without opening anything.
  */
-export function InfoTip({ text, name, className }: { text: string | null | undefined; name: string; className?: string }) {
+export function InfoTip({ text, name, className }: { text: FnaWhy | null | undefined; name: string; className?: string }) {
   const t = useMessages(fnaMessages).info;
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
@@ -130,8 +132,10 @@ export function InfoTip({ text, name, className }: { text: string | null | undef
           '[&[data-side=above]_[data-tip-arrow]]:-bottom-[5px] [&[data-side=below]_[data-tip-arrow]]:-top-[5px]',
         )}
       >
-        <b className="block text-sm font-extrabold tracking-wide text-on-navy-orange">{t.label}</b>
-        {text}
+        <b className="block text-row font-extrabold" data-tip-result="">{text.result}</b>
+        <span className="block">{text.story}</span>
+        {text.words && <span className="mt-1.5 block text-base text-white/75">{text.words}</span>}
+        {text.numbers && <b className="block text-base font-bold">{text.numbers}</b>}
         <span aria-hidden="true" data-tip-arrow="" className="absolute left-[var(--tip-arrow-x,1rem)] h-2.5 w-2.5 rotate-45 bg-navy" />
       </span>
     </>

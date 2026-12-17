@@ -6,7 +6,7 @@ import { useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import {
-  jtToMinor, minorToJt, type FnaAllocation, type FnaAllocationInput, type FnaLimits, type FnaPatokan, type GoalType, type Tangga,
+  jtToMinor, minorToJt, type FnaAllocation, type FnaAllocationInput, type FnaLimits, type FnaPatokan, type FnaWhy, type GoalType, type Tangga,
 } from '@/lib/fna';
 import { JtBox, ROW_COLOUR, useFnaFigures } from './fna-parts';
 import { InfoTip } from './info-tip';
@@ -56,7 +56,7 @@ export function FnaAllocationCalculator({
    */
   limits: FnaLimits;
   /** The server's *Cara hitung* words (`calc.<tangga>`). */
-  why: Record<string, string>;
+  why: Record<string, FnaWhy>;
   /** `/fna/kalkulator`: no client, so no age or gender to read a premium table by — the note says that, not *no table*. */
   alone?: boolean;
 }) {
@@ -247,11 +247,11 @@ export function FnaAllocationCalculator({
           const isOpen = open === r.tangga;
           return (
             <li key={r.tangga} data-fna-tangga={r.tangga} className={cn(r.full ? 'my-1 rounded-row bg-pill-green px-2 py-2' : 'border-t border-divider py-2')}>
-              <div className="flex items-center gap-2">
+              <div className="relative flex items-center gap-2">
                 <i aria-hidden="true" className={cn('h-2.5 w-2.5 shrink-0 rounded-sm', ROW_COLOUR[r.tangga])} />
                 {has ? (
-                  // The row's words open its settings; the ⓘ stands right after *butuh x jt*, over the row's button.
-                  <span className="relative min-h-11 min-w-0 flex-1">
+                  // The whole row opens its settings, the ▾ too; the ⓘ and the amount box stand over the row's button.
+                  <span className="min-h-11 min-w-0 flex-1">
                     <button type="button" aria-expanded={isOpen} aria-controls={`${ids}-${r.tangga}`} aria-label={`${name} · ${t.calc.need({ amount: f.jt(r.needJt) })}`}
                       onClick={() => setOpen(isOpen ? null : r.tangga)} className="absolute inset-0 z-0 w-full" />
                     <span className="pointer-events-none relative block py-0.5 text-left [&_[data-info-tip]]:pointer-events-auto">
@@ -262,7 +262,7 @@ export function FnaAllocationCalculator({
                 ) : (
                   <span className="min-w-0 flex-1"><span className="block text-md font-semibold text-ink">{name}</span><span className="block text-sm text-muted">{t.calc.optional}</span></span>
                 )}
-                <JtBox size="compact" label={t.calc.amount({ name })} value={r.amountJt} readOnly={readOnly} onChange={(v) => amountAt(i, v ?? 0)} />
+                <span className="relative shrink-0"><JtBox size="compact" label={t.calc.amount({ name })} value={r.amountJt} readOnly={readOnly} onChange={(v) => amountAt(i, v ?? 0)} /></span>
                 <span aria-hidden="true" className="w-4 text-center text-md font-extrabold text-primary-ink">{has ? (isOpen ? '▴' : '▾') : ''}</span>
               </div>
               {has && isOpen && (

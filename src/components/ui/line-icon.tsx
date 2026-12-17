@@ -59,6 +59,8 @@ const PATHS = {
   undo: <><path d="M9 14 4 9l5-5" /><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" /></>,
   /** The Pengaturan hub's rows (P19.21-T2; the mockup's Tabler glyphs): Lead statuses ⇉, Capability Mapping's stairs, Tampilan KPM's palette. */
   arrowsRight: <><path d="M21 17H3" /><path d="m18 4 3 3-3 3" /><path d="m18 20 3-3-3-3" /><path d="M21 7H3" /></>,
+  /** ⇅ — *Ubah prioritas* on a Financial Needs Analysis' result (UI-289). */
+  'ti-arrows-sort': <><path d="M3 9l4-4 4 4M7 5v14" /><path d="M21 15l-4 4-4-4M17 19V5" /></>,
   stairs: <path d="M22 5h-5v5h-5v5H7v5H2" />,
   palette: <><path d="M12 21a9 9 0 0 1 0-18c4.97 0 9 3.58 9 8 0 1.06-.47 2.08-1.32 2.83-.84.75-1.99 1.17-3.18 1.17H14a2 2 0 0 0-1 3.75A1.3 1.3 0 0 1 12 21" /><circle cx="8.5" cy="10.5" r="1" /><circle cx="12.5" cy="7.5" r="1" /><circle cx="16.5" cy="10.5" r="1" /></>,
   /** A picture — *Tampilan KPM*'s logo, square logo and mascot rows (P19.21-T4 AC-2). */

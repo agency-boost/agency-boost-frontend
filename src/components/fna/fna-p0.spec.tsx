@@ -6,11 +6,11 @@ import AgentLayout from '@/app/(agent)/layout';
 import FnaLeadPage from '@/app/(agent)/fna/analisa/[leadId]/page';
 import { makeMe, renderInIndonesian, routeParams, stubFetch, type StubReply } from '@test/harness';
 import {
-  BUDI_ANSWERS, BUDI_CALC, DEWI_ANSWERS, DEWI_CALC, DEWI_MOVED_CALC, FNA_PERMISSIONS, KARTIKA_ANSWERS, KARTIKA_CALC, KARTIKA_LEAD,
+  BUDI_ANSWERS, BUDI_CALC, DEWI_ANSWERS, DEWI_CALC, DEWI_MOVED_CALC, FNA_PERMISSIONS, KARTIKA_ANSWERS, KARTIKA_CALC, KARTIKA_LEAD, VICTOR_ANSWERS, VICTOR_CALC, VICTOR_GOALS_FIRST_CALC,
   RINA_ANSWERS, RINA_CALC, SLAMET_ANSWERS, SLAMET_CALC, STEFAN_ANSWERS, STEFAN_CALC,
 } from '@test/fna-fixtures';
 import { BUDI, lead, SHELL } from '@test/proposal-fixtures';
-import { DEFAULT_PLAN, EMPTY_ALLOCATION, writeDraft, type FnaAnswers, type FnaCalculation, type FnaPlan } from '@/lib/fna';
+import { DEFAULT_PLAN, writeDraft, type FnaAnswers, type FnaCalculation, type FnaPlan } from '@/lib/fna';
 import type { Lead } from '@/lib/leads';
 import { FnaClientStep, FnaLeadFlow } from './fna-screens';
 
@@ -40,7 +40,7 @@ const RINA: Case = { who: lead({ id: 'l-rina', name: 'Rina Puspita' }), answers:
 /** STEFAN KURNIAWAN as the owner's case saves him: the extra moved to the DP goal, Strategi at Tangga 4. */
 const STEFAN: Case = {
   who: lead({ id: 'l-stefan', name: 'Stefan Kurniawan' }), answers: STEFAN_ANSWERS, calc: STEFAN_CALC,
-  plan: { strategy: { target: 4, livingMinor: null, retireAge: null }, allocation: EMPTY_ALLOCATION, emergencyMove: 'goals' },
+  plan: { ...DEFAULT_PLAN, emergencyMove: 'goals' },
 };
 
 /**
@@ -58,8 +58,10 @@ const NO_PRODUCT: Case = (() => {
   return { ...SLAMET, calc };
 })();
 
+const VICTOR: Case = { who: lead({ id: 'l-victor', name: 'Victor' }), answers: VICTOR_ANSWERS, calc: VICTOR_CALC };
+
 const SAVED_AT = '2026-12-02T03:00:00.000Z';
-const CASES = [KARTIKA, BUDI_CASE, DEWI, SLAMET, RINA, STEFAN];
+const CASES = [KARTIKA, BUDI_CASE, DEWI, SLAMET, RINA, STEFAN, VICTOR];
 
 /**
  * ② or ③ for a case, in Indonesian: the lead, its saved analysis, and the server's answer to every recalculation. `inPage`
@@ -69,7 +71,9 @@ function show(c: Case, step: 'pertanyaan' | 'hasil', routes: Record<string, Stub
   const stub = stubFetch({
     ...SHELL,
     [`GET /leads/${c.who.id}`]: { body: { ...c.who, history: [] } },
-    [`GET /fna/leads/${c.who.id}`]: { body: { ...c.calc, leadId: c.who.id, version: 1, savedAt: SAVED_AT, answers: c.answers, plan: c.plan ?? DEFAULT_PLAN } },
+    [`GET /fna/leads/${c.who.id}`]: { body: { ...c.calc, leadId: c.who.id, version: 1, savedAt: SAVED_AT, answers: c.answers, plan: c.plan ?? DEFAULT_PLAN, before: false, stored: null } },
+    [`GET /fna/leads/${c.who.id}/draft`]: { status: 404, body: { error: { code: 'NOT_FOUND', message: 'Not found.' } } },
+    [`PUT /fna/leads/${c.who.id}/draft`]: { body: { leadId: c.who.id, savedAt: SAVED_AT } },
     'POST /fna/calculate': { body: c.calc },
     [`PUT /leads/${c.who.id}/client-answers`]: { body: { clientAnswers: null } },
     ...routes,
@@ -90,7 +94,10 @@ const questions = () => waitFor(() => {
   expect(document.querySelector('[data-fna-questions]')).not.toBeNull();
   expect(document.querySelector('[data-fna-bar] [data-flow-bar-status] strong')).not.toBeNull();
 }, { timeout: 3000 });
-const stepRows = () => [...document.querySelectorAll('[data-fna-step-row]')];
+const stepRows = () => [...document.querySelectorAll('[data-fna-next-row]')];
+const kinds = () => stepRows().map((r) => r.getAttribute('data-fna-next-row'));
+const stepRow = (kind: string) => stepRows().find((r) => r.getAttribute('data-fna-next-row') === kind)!;
+const flowRow = (key: string) => document.querySelector<HTMLElement>(`[data-fna-flow-row="${key}"]`)!;
 const findingRow = (key: string) => document.querySelector(`[data-fna-finding-row="${key}"]`)!;
 const optionNames = (sheet: HTMLElement) => [...sheet.querySelectorAll('[data-fna-option]')].map((o) => o.querySelector('b')!.textContent);
 const optionValues = (sheet: HTMLElement) => [...sheet.querySelectorAll('[data-fna-option]')].map((o) => o.querySelectorAll('b')[1]!.textContent);
@@ -133,7 +140,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       show(BUDI_CASE, 'pertanyaan');
       await questions();
       const status = document.querySelector('[data-fna-bar="pertanyaan"] [data-flow-bar-status] strong')!;
-      expect(status.textContent).toMatch(/^Bisa disisihkan [−-]1 jt$/);
+      expect(status.textContent).toMatch(/^Bisa disisihkan [−-]1 jt per bulan$/);
       expect(status).toHaveClass('text-alert');
       expect(document.querySelector('[data-fna-spare="bad"]')).toHaveTextContent(/[−-]1 jt/);
     });
@@ -212,65 +219,38 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
   });
 
   describe('P19.44-T2 protection, the pension and the retired path (P0-2, P0-3, P0-6)', () => {
-    it('P19.44-T2 AC-1 RINA, no tanggungan: c Jiwa Belum perlu, grey, in the protection finding and the segitiga — and in no premium total', async () => {
-      show(RINA, 'hasil');
+    it('R14 RINA, no tanggungan: c Jiwa a dashed Belum perlu in the Proteksi sheet and grey in the segitiga; + Tambah asks for it in the plan', async () => {
+      const { calls } = show(RINA, 'hasil');
       await result();
-      await userEvent.click(screen.getByRole('button', { name: /^Proteksi: lihat detail/ }));
+      expect(kinds()).not.toContain('life');
+      await userEvent.click(findingRow('protection'));
       const sheet = await screen.findByRole('dialog', { name: '2 · Proteksi' });
-      const life = sheet.querySelector('[data-fna-layer="life"]')!;
+      const life = sheet.querySelector<HTMLElement>('[data-fna-layer="life"]')!;
       expect(life).toHaveAttribute('data-state', 'not_needed');
-      expect(within(life as HTMLElement).getByText('Belum perlu')).toHaveClass('bg-pill-grey');
-      expect(life).toHaveTextContent('belum ada yang bergantung pada penghasilan');
-      // Never life cover Rp 720 jt in red: a layer not needed has no target.
-      expect(life).not.toHaveTextContent(/Target|720/);
-      // The segitiga: one SVG, each layer by its state.
+      expect(life).toHaveClass('border-dashed');
+      expect(life).toHaveTextContent('Belum perlu · tidak ada tanggungan');
       const svg = sheet.querySelector('svg[data-segitiga]')!;
       expect(svg).toHaveAttribute('viewBox', '0 0 320 120');
       expect(svg).toHaveAttribute('aria-label', 'a Kesehatan: Sudah, b Penghasilan: Belum, c Jiwa: Belum perlu');
       const layer = (key: string) => svg.querySelector(`[data-segitiga-layer="${key}"]`)!;
-      expect(layer('life')).toHaveAttribute('data-state', 'not_needed');
       expect(layer('life')).toHaveTextContent('c Jiwa · belum perlu');
-      expect(layer('life').querySelector('polygon')).toHaveAttribute('points', '160,4 205,40 115,40');
       expect(layer('income')).toHaveAttribute('data-state', 'missing');
-      expect(layer('health')).toHaveAttribute('data-state', 'covered');
       expect(layer('health')).toHaveTextContent('a Kesehatan ✓');
-      await userEvent.keyboard('{Escape}');
-
-      // Langkah 2 and its options: b alone, c in no premium total.
-      const step = stepRows().find((r) => r.getAttribute('data-fna-step-row') === 'protection')!;
-      expect(step).toHaveAttribute('aria-label', 'Proteksi penghasilan: lihat pilihan — Mulai b ±Rp 0,3 jt');
-      await userEvent.click(step);
-      const options = await screen.findByRole('dialog', { name: 'Proteksi penghasilan' });
-      expect(options.querySelector('[data-fna-protection-row="life"]')).toBeNull();
-      expect(options.querySelector('[data-fna-basis]')).toHaveTextContent(/b 0,3$/);
-      expect(options).toHaveTextContent('Total premi±Rp 0,3 jt');
+      // b alone, c in no premium total.
+      expect(sheet.querySelector('[data-fna-sheet-result]')).toHaveTextContent('± Rp 0,4 jt / bln');
+      await userEvent.click(within(life).getByRole('button', { name: '+ Tambah' }));
+      await waitFor(() => expect(posted(calls).at(-1)!.plan.jiwaOptional).toBe(true));
     });
 
-    it('P19.44-T2 AC-2 a layer no table prices reads Tidak ada produk untuk usia ini — never blank, never 0', async () => {
+    it('R14 a layer with no product says so — never blank, never 0, and no Buat proposal', async () => {
       show(NO_PRODUCT, 'hasil');
       await result();
-      const step = stepRows().find((r) => r.getAttribute('data-fna-step-row') === 'protection')!;
-      expect(step).toHaveAttribute('aria-label', 'Proteksi kesehatan: lihat pilihan — Tidak ada produk untuk usia ini');
-      expect(screen.getByText('Tidak ada produk untuk usia ini')).toBeInTheDocument();
-      await userEvent.click(step);
-      const sheet = await screen.findByRole('dialog', { name: 'Proteksi kesehatan' });
-      const premium = sheet.querySelector<HTMLElement>('[data-fna-no-product]')!;
-      expect(premium).toHaveTextContent('Tidak ada produk untuk usia ini');
-      expect(sheet.querySelector('[data-fna-protection-row="health"]')).not.toHaveTextContent(/±Rp 0 jt/);
-      // Its ⓘ: the server's words for a premium no table gives.
-      const tip = within(premium).getByRole('button', { name: 'Cara hitung a Kesehatan' });
-      expect(document.getElementById(tip.getAttribute('aria-describedby')!)).toHaveTextContent(SLAMET_CALC.why['premium.income']);
-    });
-
-    it('P19.44-T2 AC-4 Langkah 4 Atur rencana pensiun: lebih lambat, lebih hemat, pakai aset, Tambah penghasilan last', async () => {
-      show(KARTIKA, 'hasil');
-      await result();
-      const step = stepRows().find((r) => r.getAttribute('data-fna-step-row') === 'pension')!;
-      expect(step).toHaveAttribute('aria-label', 'Atur rencana pensiun: lihat pilihan — Usia 60 → ±Rp 10,1 jt / bulan');
-      await userEvent.click(step);
-      const sheet = await screen.findByRole('dialog', { name: 'Atur rencana pensiun' });
-      expect(optionNames(sheet)).toEqual(['Pensiun lebih lambat (usia 60)', 'Hidup pensiun lebih hemat (Rp 9 jt)', 'Pakai aset (Rp 900 jt)', 'Tambah penghasilan']);
-      expect(optionValues(sheet)).toEqual(['±Rp 10,1 jt / bln', '±Rp 13,7 jt / bln', '±Rp 8,3 jt / bln', '+Rp 15,3 jt / bln']);
+      expect(stepRow('health')).toHaveAttribute('aria-label', 'Proteksi kesehatan — Belum ada produk di katalog Prudential Indonesia · Rawat inap');
+      await userEvent.click(stepRow('health'));
+      const sheet = await screen.findByRole('dialog', { name: '2 · Proteksi' });
+      expect(sheet).toHaveTextContent('Belum ada produk kesehatan di katalog Prudential Indonesia');
+      expect(sheet).not.toHaveTextContent(/± Rp 0 jt/);
+      expect(within(sheet).queryByRole('link', { name: /Buat proposal/ })).toBeNull();
     });
 
     it('P19.44-T2 AC-5 SLAMET, Sudah pensiun, ②: Penghasilan pensiun / bulan and Tabungan untuk hari tua — no Pensiun di usia', async () => {
@@ -285,101 +265,80 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       expect(screen.queryByRole('group', { name: 'Pensiun di usia' })).toBeNull();
     });
 
-    it('P19.44-T2 AC-5, AC-1 SLAMET ③: Penghasilan pensiun menutup biaya hidup; no saving, no Atur rencana pensiun; b Tidak perlu, c Opsional', async () => {
+    it('P19.44-T2 AC-5, AC-1 SLAMET ③: Penghasilan pensiun menutup biaya hidup; no saving, no Atur rencana pensiun, no Usia pensiun; b Tidak perlu, c Opsional', async () => {
       show(SLAMET, 'hasil');
       await result();
       expect(findingRow('pension')).toHaveAttribute('aria-label', 'Pensiun: lihat detail — Penghasilan pensiun menutup biaya hidup');
       expect(document.querySelector('[data-fna-gap="pension"]')).toHaveClass('text-success');
-      expect(stepRows().map((r) => r.getAttribute('data-fna-step-row'))).toEqual(['emergency', 'protection']);
-      expect(screen.queryByText('Atur rencana pensiun')).toBeNull();
-      expect(screen.queryByText(/Tambah penghasilan/)).toBeNull();
-      // Alur uang: the ideal living cost is today's — no *Hemat* to 50%.
-      const living = document.querySelector('[data-fna-flow-row="living"]')!;
-      expect(living).toHaveTextContent('Sudah pensiun: tetap');
-      expect(living).not.toHaveTextContent('Hemat');
+      expect(kinds()).toEqual(['cashflow', 'extra', 'health', 'legacy']);
+      expect(document.body).not.toHaveTextContent(/Usia pensiun|[Pp]ensiun di usia/);
 
       await userEvent.click(findingRow('pension'));
-      const pension = await screen.findByRole('dialog', { name: '4 · Pensiun · sudah pensiun' });
+      const pension = await screen.findByRole('dialog', { name: '4 · Pensiun' });
       expect(pension).toHaveTextContent('Penghasilan pensiun menutup biaya hidup');
-      expect(pension.querySelector('[data-fna-receipt]')).toBeNull();
+      expect(pension.querySelector('[data-fna-product]')).toBeNull();
       await userEvent.keyboard('{Escape}');
 
       await userEvent.click(findingRow('protection'));
       const protection = await screen.findByRole('dialog', { name: '2 · Proteksi' });
-      expect(protection.querySelector('[data-fna-layer="income"]')).toHaveAttribute('data-state', 'not_needed');
-      expect(protection.querySelector('[data-fna-layer="income"]')).toHaveTextContent('Tidak perlu — sudah tidak bekerja');
+      expect(protection.querySelector('[data-fna-layer="income"]')).toHaveTextContent('Tidak perlu: sudah tidak bekerja');
       expect(protection.querySelector('[data-fna-layer="life"]')).toHaveAttribute('data-state', 'optional');
-      expect(protection.querySelector('[data-fna-layer="life"]')).toHaveTextContent('Opsional');
       expect(protection.querySelector('[data-segitiga-layer="income"]')).toHaveTextContent('b Penghasilan · tidak perlu');
       expect(protection.querySelector('[data-segitiga-layer="life"]')).toHaveTextContent('c Jiwa · opsional');
+      expect(within(protection).queryByRole('button', { name: '+ Tambah' })).toBeNull();
     });
 
-    it('P19.44-T2 AC-6, AC-7 one protection number, ±Rp 3,5 jt, everywhere on ③ — and no anggaran anywhere', async () => {
+    it('P19.44-T2 AC-6 one protection number, 5,9 jt, in Alur uang and the sheet; one layer open at a time, with its product and Buat proposal', async () => {
       show(KARTIKA, 'hasil');
       await result();
-      // Langkah 2, Alur uang's Ideal and the Kalkulator's *butuh*.
-      expect(stepRows().find((r) => r.getAttribute('data-fna-step-row') === 'protection'))
-        .toHaveAttribute('aria-label', 'Proteksi penghasilan & jiwa: lihat pilihan — Mulai b ±Rp 1,3 jt · total b + c ±Rp 3,5 jt');
-      expect(document.querySelector('[data-fna-flow-row="protection"]')).toHaveTextContent('Butuh 3,5 jt · dapat 1,3 jt dari sisa');
-      const calcRow = screen.getByRole('button', { name: '2 Proteksi · butuh 3,5 jt' });
-      await userEvent.click(calcRow);
-      // A layer already *Sudah* costs nothing in the Kalkulator.
-      expect(calcRow.closest('li')).toHaveTextContent('✓ sudah ada · tidak dihitung');
+      expect(flowRow('protection')).toHaveTextContent('Premi b + premi c2,2 + 3,7 = 5,9 jt');
+      await userEvent.click(stepRow('income'));
+      const sheet = await screen.findByRole('dialog', { name: '2 · Proteksi' });
+      expect(sheet.querySelector('[data-fna-sheet-result]')).toHaveTextContent('± Rp 5,9 jt / bln');
+      expect(sheet.querySelector('[data-fna-premium-strip]')).toHaveTextContent('Total premi · 39% dari gaji');
+      expect(sheet.querySelectorAll('[data-fna-product]')).toHaveLength(1);
+      expect(sheet).toHaveTextContent('Gaji setahun × 5180 jt × 5 = 900 jt');
+      const propose = within(sheet).getByRole('link', { name: /Buat proposal/ });
+      const url = new URL(propose.getAttribute('href')!, 'http://x');
+      const rate = KARTIKA_CALC.analysis!.protection.layers.find((l) => l.key === 'income')!.rate!;
+      expect(url.pathname).toBe('/proposal/new');
+      expect(Object.fromEntries(url.searchParams)).toMatchObject({ leadId: 'l-kartika', step: 'produk', productId: rate.productId, up: '900' });
 
-      // Strategi's Rincian: the full need, by the layers not yet there.
-      await userEvent.click(document.querySelector<HTMLElement>('[data-fna-strategy-card]')!);
-      const breakdown = await screen.findByRole('dialog', { name: 'Rincian sampai tangga 2' });
-      expect(breakdown).toHaveTextContent('premi lapisan yang belum ada: b 1,3 + c 2,2 jt');
-      await userEvent.keyboard('{Escape}');
-
-      await userEvent.click(stepRows().find((r) => r.getAttribute('data-fna-step-row') === 'protection')!);
-      const sheet = await screen.findByRole('dialog', { name: 'Proteksi penghasilan & jiwa' });
-      expect(sheet.querySelector('[data-fna-basis]')).toHaveTextContent(/^Butuh±Rp 3,5 jt \/ bulan.*b 1,3 \+ c 2,2$/);
-      expect(within(sheet.querySelector('[data-fna-basis]') as HTMLElement).getByRole('button', { name: 'Cara hitung Butuh' })).toBeInTheDocument();
-      expect(sheet.querySelector('[data-fna-protection-row="income"]')).toHaveTextContent(/Rp 540 jt.*±Rp 1,3 jt/);
-      expect(sheet.querySelector('[data-fna-protection-row="life"]')).toHaveTextContent(/Rp 1,8 M.*±Rp 2,2 jt/);
-      expect(sheet).toHaveTextContent('Total premi±Rp 3,5 jt');
-      expect(sheet.querySelector('[data-fna-protection-line]')).toHaveTextContent('Mulai dari b Penghasilan (±Rp 1,3 jt), lalu c Jiwa. Cukup atau tidak, lihat Kalkulator.');
+      await userEvent.click(within(sheet).getByRole('button', { name: /Jiwa/ }));
+      expect(sheet.querySelectorAll('[data-fna-product]')).toHaveLength(1);
+      expect(sheet.querySelector('[data-fna-product]')).toHaveTextContent('PRUCinta± Rp 3,7 jt / bln');
+      // R15: no ⓘ in a sheet.
+      expect(sheet.querySelector('[data-info-tip]')).toBeNull();
       expect(document.body).not.toHaveTextContent(/anggaran/i);
     });
   });
 
   describe('P19.44-T3 money short, the emergency fund and the Kalkulator (P0-4, P0-5, P0-7)', () => {
-    it('P19.44-T3 AC-2 DEWI above her target: Lebih Rp 72 jt in green, the bar at 100% with +92% di atas target — never Kurang Rp −72 jt', async () => {
+    it('P19.44-T3 AC-2 DEWI above her target: Lebih Rp 111 jt in green, the bar never past 100% — never Kurang Rp −', async () => {
       show(DEWI, 'hasil');
       await result();
-      expect(findingRow('emergency')).toHaveAttribute('aria-label', 'Dana darurat: lihat detail — Lebih Rp 72 jt');
+      expect(findingRow('emergency')).toHaveAttribute('aria-label', 'Dana darurat: lihat detail — Lebih Rp 111 jt');
       expect(document.querySelector('[data-fna-gap="emergency"]')).toHaveClass('text-success');
-      expect(findingRow('emergency').closest('li')).toHaveTextContent('Ada 11 dari 6 bulan');
+      expect(findingRow('emergency').closest('li')).toHaveTextContent('Ada 11 dari 3 bulan');
       await userEvent.click(findingRow('emergency'));
       const sheet = await screen.findByRole('dialog', { name: '1 · Dana darurat' });
-      // The bar capped at 100% — never 192% — with the small *+92% di atas target* under it.
-      expect(within(sheet).getByText('100%')).toBeInTheDocument();
-      const fills = [...sheet.querySelectorAll<HTMLElement>('span[style*="width"]')].map((el) => el.style.width).filter((w) => w.endsWith('%'));
-      expect(fills).toContain('100%');
-      expect(fills.every((w) => parseFloat(w) <= 100)).toBe(true);
-      expect(sheet.querySelector('[data-fna-above]')).toHaveTextContent('+92% di atas target');
-      expect(sheet).toHaveTextContent('Lebih Rp 72 jt');
-      expect(sheet).toHaveTextContent('Uang di tabungan biasa kalah dengan inflasi.');
-      expect(sheet).toHaveTextContent('Simpan Rp 78 jt di tabungan / RDPU. Pindahkan Rp 72 jt ke dana pendidikan.');
-      expect(sheet).not.toHaveTextContent(/Kurang Rp [−-]|192%/);
+      const fills = [...sheet.querySelectorAll<HTMLElement>('span[style*="width"]')].map((el) => parseFloat(el.style.width));
+      expect(fills).toEqual([100]);
+      expect(sheet).toHaveTextContent('Rp 150 jt dari Rp 39 jt');
+      expect(sheet).toHaveTextContent('Simpan Rp 39 jt di tabungan atau reksa dana pasar uang.');
+      expect(sheet).not.toHaveTextContent(/Kurang Rp [−-]/);
     });
 
-    it('P19.44-T3 AC-3 DEWI Pindahkan kelebihan dana darurat: the line, the options, and nothing moves until Pakai saran ini', async () => {
+    it('P19.44-T3 AC-3 DEWI Pindahkan kelebihan dana darurat: the line, the options, nothing moves until Pakai saran ini — then the langkah goes (R3)', async () => {
       const { calls } = show(DEWI, 'hasil', {
         'POST /fna/calculate': (call) => ({ body: (call.body as { plan: FnaPlan }).plan.emergencyMove === 'goals' ? DEWI_MOVED_CALC : DEWI_CALC }),
       });
       await result();
-      const row = () => stepRows().find((r) => r.getAttribute('data-fna-step-row') === 'extra')!;
-      expect(row()).toHaveAttribute('aria-label', 'Pindahkan kelebihan dana darurat: lihat pilihan — Rp 72 jt ke dana pendidikan → Rp 1,9 jt jadi Rp 1,3 jt / bulan');
-      expect(screen.getByText('Rp 72 jt ke dana pendidikan → Rp 1,9 jt jadi Rp 1,3 jt / bulan')).toBeInTheDocument();
-
-      await userEvent.click(row());
-      const sheet = await screen.findByRole('dialog', { name: 'Pindahkan kelebihan dana darurat' });
-      expect(sheet.querySelector('[data-fna-basis]')).toHaveTextContent(/^LebihRp 72 jt.*target Rp 78 jt$/);
+      expect(stepRow('extra')).toHaveAttribute('aria-label', 'Pindahkan kelebihan dana darurat — Ke dana pendidikan: 1,9 → 1 jt / bln · 111 jt');
+      await userEvent.click(stepRow('extra'));
+      const sheet = await screen.findByRole('dialog', { name: '1 · Dana darurat' });
       expect(optionNames(sheet)).toEqual(['Ke tujuan pendidikan', 'Ke dana pensiun', 'Sebagian ke premi proteksi tahun pertama']);
-      expect(optionValues(sheet)).toEqual(['1,9 jt → 1,3 jt / bln', '12,2 jt → 11,7 jt / bln', '3,9 jt → 0 jt / bln']);
-      expect(sheet).toHaveTextContent('Simpan dalam bentuk yang sesuai jangka waktu tujuan (< 3 th deposito / RDPU / SBN; 3–5 th obligasi / RD pendapatan tetap; > 5 th RD saham / campuran).');
+      expect(optionValues(sheet)).toEqual(['1,9 jt → 1 jt / bln', '11,1 jt → 10,3 jt / bln', '5,5 jt → 0 jt / bln']);
       const choices = within(within(sheet).getByRole('radiogroup', { name: 'Pindahkan kelebihan dana darurat' }));
       expect(choices.getByRole('radio', { name: /^Ke tujuan pendidikan/ })).toHaveAttribute('aria-checked', 'true');
 
@@ -391,89 +350,217 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
 
       await userEvent.click(within(sheet).getByRole('button', { name: 'Pakai saran ini' }));
       await waitFor(() => expect(posted(calls).at(-1)!.plan.emergencyMove).toBe('goals'));
-      await waitFor(() => expect(row().getAttribute('aria-label')).toMatch(/ · dipakai$/));
+      await waitFor(() => expect(kinds()).not.toContain('extra'));
+      expect(document.querySelector('[data-fna-gap="emergency"]')).toHaveTextContent('Rp 111 jt dipindah ke dana pendidikan');
       expect(within(sheet).getByRole('button', { name: 'Dipakai' })).toBeDisabled();
       expect(within(sheet).getByRole('button', { name: 'Jangan pakai' })).toBeInTheDocument();
     });
 
-    it('P19.44-T3 AC-4 BUDI, money short: red Fokus sekarang: 0 · Alur uang, Minus Rp 1 jt / bln, Langkah 0 first, Dana darurat awal 1 bulan', async () => {
+    it('P19.44-T3 AC-4 BUDI, money short: red Fokus sekarang: 0 · Alur uang, Minus Rp 1 jt / bln, Langkah 0 first, Dana darurat awal 1 bulan; Alur uang says the minus in words', async () => {
       show(BUDI_CASE, 'hasil');
       await result();
       const focus = document.querySelector<HTMLElement>('[data-fna-focus="0"]')!;
       expect(focus).toHaveTextContent('Fokus sekarang:0 · Alur uang');
       expect(within(focus).getByText('0 · Alur uang')).toHaveClass('text-alert');
-      expect(screen.queryByText('Tangga 1')).toBeNull();
       const strip = document.querySelector('[data-fna-strip]')!;
       expect(strip).toHaveAttribute('data-fna-strip', 'minus');
       expect(strip).toHaveTextContent('Minus Rp 1 jt / bln');
-      expect(strip).toHaveClass('bg-pill-red');
-      expect(document.body).not.toHaveTextContent('Perlu dicek');
       expect(findingRow('cashflow')).toHaveAttribute('aria-label', 'Alur uang: lihat detail — Kurang Rp 1 jt/bln');
+      expect(kinds().slice(0, 3)).toEqual(['cashflow', 'starter', 'health']);
+      expect(stepRow('cashflow')).toHaveAttribute('aria-label', 'Atur ulang cicilan — Hidup 67% · Cicilan 42% · Maks 30%');
+      expect(stepRow('starter')).toHaveAttribute('aria-label', 'Dana darurat awal 1 bulan — Rp 13 jt · kurang Rp 8 jt · 2,8 jt/bln');
+      expect(flowRow('left')).toHaveTextContent('−1 jt');
+      expect(document.querySelector('[data-fna-flow-over]')).toHaveTextContent('Hidup dan cicilan lebih Rp 1 jt dari penghasilan.');
 
-      expect(stepRows().map((r) => r.getAttribute('data-fna-step-row'))).toEqual(['cashflow', 'starter', 'protection', 'goals', 'pension']);
-      const [zero, starter] = stepRows();
-      expect(zero).toHaveAttribute('aria-label', 'Atur ulang cicilan & pengeluaran: lihat pilihan — Cicilan 42% → maks 30% (Rp 3,6 jt)');
-      expect(zero.closest('li')!.querySelector('[aria-hidden="true"]')).toHaveTextContent('0');
-      expect(zero.closest('li')!.querySelector('[aria-hidden="true"]')).toHaveClass('bg-pill-red');
-      expect(starter).toHaveAttribute('aria-label', 'Dana darurat awal 1 bulan: lihat pilihan — Rp 13 jt · kurang Rp 8 jt');
-      expect(document.body).not.toHaveTextContent(/Sisihkan Rp 6,1 jt/);
-
-      await userEvent.click(zero);
-      const sheet = await screen.findByRole('dialog', { name: 'Atur ulang cicilan & pengeluaran' });
-      expect(sheet.querySelector('[data-fna-basis]')).toHaveTextContent(/^Cicilan42%.*maks 30% · Rp 3,6 jt$/);
+      await userEvent.click(stepRow('cashflow'));
+      const sheet = await screen.findByRole('dialog', { name: '0 · Alur uang' });
       expect(optionNames(sheet)).toEqual(['Lunasi cicilan terkecil dulu · Kendaraan', 'Perpanjang tenor / refinance · KPR', 'Potong 1–2 pengeluaran rutin']);
       expect(optionValues(sheet)).toEqual(['+Rp 1,5 jt / bln sisa', '+Rp 1,4 jt / bln sisa', '+Rp 2,2 jt / bln sisa']);
-      expect(within(sheet).getByText('Target: cicilan ≤ 30% dan sisa ≥ 10%.')).toBeInTheDocument();
+      expect(sheet.querySelector('[data-fna-advice]')).toHaveTextContent('Target: cicilan ≤ 30% dan sisa ≥ 10%.');
       await userEvent.keyboard('{Escape}');
 
-      await userEvent.click(starter);
-      const fund = await screen.findByRole('dialog', { name: 'Dana darurat awal 1 bulan' });
-      expect(fund).toHaveTextContent('Target Rp 13 jt');
-      expect(fund).toHaveTextContent('1 × Rp 13 jt (hidup + cicilan), target penuh kembali setelah proteksi');
+      await userEvent.click(stepRow('starter'));
+      const fund = await screen.findByRole('dialog', { name: '1 · Dana darurat' });
+      expect(fund.querySelector('[data-fna-sheet-result]')).toHaveTextContent('Rp 13 jt');
+      expect(fund).toHaveTextContent('(Hidup + cicilan) × 113 × 1 = 13 jt');
+    });
+  });
+
+  describe('14 Dec: Hasil on lead VICTOR (R9–R16)', () => {
+    it('R10 the first five langkah, Lihat semua for the rest, Prioritas 1; each with its product', async () => {
+      show(VICTOR, 'hasil');
+      await result();
+      const total = VICTOR_CALC.analysis!.next.length;
+      expect(total).toBeGreaterThan(5);
+      expect(stepRows()).toHaveLength(5);
+      expect(document.querySelector('[data-fna-priority-chip]')).toHaveTextContent('Prioritas 1');
+      expect(stepRow('health')).toHaveAttribute('aria-label', 'Proteksi kesehatan — PRUWell Medical · ±1,1 jt/bln · Rawat inap');
+      expect(stepRow('life')).toHaveAttribute('aria-label', 'Proteksi jiwa — PRUCinta · ±5,3 jt/bln · ± 16,2 M');
+      await userEvent.click(screen.getByRole('button', { name: `Lihat semua (${total})` }));
+      expect(stepRows()).toHaveLength(total);
     });
 
-    it('P19.44-T3 AC-5 BUDI’s Kalkulator below zero: sisa −1 jt in red, Dibagi Rp 0 jt dari −Rp 1 jt, a red Minus 1 jt — never Pas ✓', async () => {
-      show(BUDI_CASE, 'hasil');
+    it('R11 Ubah prioritas: 0, 1 and 5 locked; ↑ moves Tujuan first; only Simpan asks again, and every section follows', async () => {
+      const { calls } = show(VICTOR, 'hasil', {
+        'POST /fna/calculate': (call) => ({ body: (call.body as { plan: FnaPlan }).plan.priorityOrder[0] === 'tujuan' ? VICTOR_GOALS_FIRST_CALC : VICTOR_CALC }),
+      });
       await result();
-      expect(document.querySelector('[data-fna-calc-line]')).toHaveTextContent('Hidup 8 jt 67% · Cicilan 5 jt 42% · sisa −1 jt');
-      expect(document.querySelector('[data-fna-calc-spare]')).toHaveTextContent('−1 jt');
-      expect(document.querySelector('[data-fna-calc-spare]')).toHaveClass('text-alert');
-      const divided = document.querySelector<HTMLElement>('[data-fna-calc-divided]')!;
-      expect(divided).toHaveTextContent('Dibagi Rp 0 jt dari −Rp 1 jt');
-      expect(within(divided).getByText('Minus 1 jt')).toHaveClass('bg-pill-red');
-      expect(divided).not.toHaveTextContent(/Pas ✓|Sisa /);
-      expect(screen.queryByText('Pas ✓')).toBeNull();
+      expect(screen.queryByText('Prioritas diubah')).toBeNull();
+      expect(document.querySelector('[data-fna-bands]')).toHaveAttribute('data-fna-bands', '3');
+      await userEvent.click(screen.getByRole('button', { name: 'Ubah prioritas' }));
+      const sheet = within(await screen.findByRole('dialog', { name: 'Ubah prioritas' }));
+      expect(sheet.getAllByText('terkunci')).toHaveLength(3);
+      await userEvent.click(sheet.getByRole('button', { name: 'Naikkan Tujuan' }));
+      expect(posted(calls)).toHaveLength(0);
+      await userEvent.click(sheet.getByRole('button', { name: 'Simpan' }));
+      await waitFor(() => expect(posted(calls).at(-1)!.plan.priorityOrder).toEqual(['tujuan', 'proteksi', 'pensiun']));
+      expect(await screen.findByText('Prioritas diubah')).toBeInTheDocument();
+      const order = ['cashflow', 'emergency', 'goals', 'protection', 'pension', 'legacy'];
+      expect([...document.querySelectorAll('[data-fna-finding-row]')].map((r) => r.getAttribute('data-fna-finding-row'))).toEqual(order);
+      expect([...document.querySelectorAll('[data-fna-strategy-row]')].map((r) => r.getAttribute('data-fna-strategy-row'))).toEqual(order);
+      expect([...document.querySelectorAll('[data-fna-flow-row]')].map((r) => r.getAttribute('data-fna-flow-row'))).toEqual(['income', 'living', 'installment', ...order.slice(1), 'left']);
+      expect(kinds()[0]).toBe('goal');
+      expect(document.querySelector('[data-fna-bands]')).toBeNull();
+      // Tujuan done at place 2, Proteksi the focus at place 3: `done` and `focus` name the tangga, not the place.
+      expect(document.querySelector('[data-fna-focus]')).toHaveTextContent('Tangga 3dari 5');
+      await userEvent.click(findingRow('protection'));
+      expect(await screen.findByRole('dialog', { name: '3 · Proteksi' })).toBeInTheDocument();
+    });
+
+    it('R12 the pencils: Hidup is Pertanyaan’s own answer, a tangga’s amount the agent’s until Reset; Esc and an empty box change nothing', async () => {
+      const held = structuredClone(VICTOR_CALC);
+      const row = held.analysis!.ideal.rows.find((r) => r.key === 'pension')!;
+      Object.assign(row, { amountJt: 20, manual: true });
+      held.analysis!.ideal.leftJt = -20;
+      const { calls } = show(VICTOR, 'hasil', {
+        'POST /fna/calculate': (call) => ({ body: (call.body as { plan: FnaPlan }).plan.overrides.pension === null ? VICTOR_CALC : held }),
+      });
+      await result();
+      const edit = async (name: string, text: string) => {
+        await userEvent.click(within(document.querySelector<HTMLElement>('[aria-labelledby="fna-flow"]')!).getByRole('button', { name: new RegExp(`^Ubah ${name}:`) }));
+        const box = screen.getByRole('textbox', { name });
+        expect(box).toHaveFocus();
+        await userEvent.clear(box);
+        await userEvent.type(box, text);
+      };
+      await edit('Hidup', '45{Escape}');
+      await edit('Hidup', '{Enter}');
+      expect(posted(calls)).toHaveLength(0);
+      await edit('Hidup', '45{Enter}');
+      await waitFor(() => expect(posted(calls).at(-1)!.answers.cashflow.livingMinor).toBe(4_500_000_000));
+      await edit('Pensiun', '20{Enter}');
+      await waitFor(() => expect(posted(calls).at(-1)!.plan.overrides.pension).toBe(2_000_000_000));
+      expect(await screen.findByText('Lebih Rp 20 jt dari yang bisa disisihkan.')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Reset semua angka' })).toBeInTheDocument();
+      await userEvent.click(screen.getByRole('button', { name: 'Reset Pensiun' }));
+      await waitFor(() => expect(posted(calls).at(-1)!.plan.overrides.pension).toBeNull());
+    });
+
+    it('17 Dec the prototype’s icons: Penghasilan, each langkah, the goal’s own kind, Usia pensiun, Asumsi; the levers in a block of their own', async () => {
+      show(VICTOR, 'hasil', {}, true);
+      await result();
+      const glyph = (at: string) => document.querySelector(`${at} [data-fna-icon]`)?.getAttribute('data-fna-icon');
+      expect(glyph('[data-fna-flow-row="income"]')).toBe('ti-cash');
+      expect(glyph('[data-fna-link="assumptions"]')).toBe('ti-adjustments');
+      expect(document.querySelector('[data-fna-link="calculator"] svg')).not.toBeNull();
+      expect(stepRow('health').parentElement!.querySelector('[data-fna-icon="ti-first-aid-kit"]')).not.toBeNull();
+      expect(stepRow('pension').parentElement!.querySelector('[data-fna-icon="ti-beach"]')).not.toBeNull();
+      const levers = document.querySelector('[data-fna-levers]')!;
+      expect([...levers.querySelectorAll('[data-fna-icon]')].map((x) => x.getAttribute('data-fna-icon'))).toEqual(['ti-cash', 'ti-beach']);
+      expect(levers.querySelector('[data-fna-strategy-row]')).toBeNull();
+      // The page's own edges, as every other page's: no narrower column round the flow.
+      expect(document.querySelector('[data-fna-flow]')!.closest('[class*="max-w-[720px]"]')).toBeNull();
+    });
+
+    it('R16 Strategi: Tangga 4, Tambah Rp 24,4 jt, each tangga’s income, Usia pensiun with its pencil, hemat, and Kesimpulan', async () => {
+      const { calls } = show(VICTOR, 'hasil');
+      await result();
+      expect(within(screen.getByRole('group', { name: 'Mau sampai tangga mana?' })).getByRole('button', { pressed: true })).toHaveTextContent('Tangga 4 · Pensiun');
+      expect(document.querySelector('[data-fna-strategy-result]')).toHaveTextContent('Tambah Rp 24,4 jt / bln');
+      expect(document.querySelector('[data-fna-strategy-row="protection"]')).toHaveTextContent('Butuh penghasilan 93,2 jt');
+      expect(document.querySelector('[data-fna-strategy-row="pension"]')).toHaveTextContent('Butuh penghasilan 124,4 jt+24,4 jt');
+      expect(document.querySelector('[data-fna-strategy-row="legacy"]')).toHaveAttribute('data-beyond', 'true');
+      expect(screen.getByText(/^Atau hemat biaya hidup/)).toHaveTextContent('jadi Rp 25,6 jt');
+      expect(document.querySelector('[data-fna-conclusion]')).toHaveTextContent(VICTOR_CALC.conclusion!.map((l) => l.map((x) => x.text).join('')).join(''));
+      await userEvent.click(screen.getByRole('button', { name: /^Ubah Usia pensiun: 55 th/ }));
+      const box = screen.getByRole('textbox', { name: 'Usia pensiun' });
+      await userEvent.clear(box);
+      await userEvent.type(box, '60{Enter}');
+      await waitFor(() => expect(posted(calls).at(-1)!.answers.pension.retireAge).toBe(60));
+    });
+
+    it('R8, UI-296 the link rows: Asumsi opens the five patokan; Kalkulator asks first, then opens on this lead', async () => {
+      show(VICTOR, 'hasil');
+      await result();
+      expect(document.querySelector('[data-fna-calculator]')).toBeNull();
+      await userEvent.click(document.querySelector<HTMLElement>('[data-fna-link="assumptions"]')!);
+      const sheet = await screen.findByRole('dialog', { name: 'Asumsi' });
+      expect(sheet).toHaveTextContent('Hasil investasi7% / th');
+      expect(sheet).toHaveTextContent('Contoh: dana Rp 100 jt → hasil 7 jt / th → 3 jt kembali ke dana (ikut inflasi), 4 jt untuk hidup. Dana tidak pernah habis.');
+      expect(sheet).toHaveTextContent('Perkiraan, bukan janji hasil.');
+      await userEvent.keyboard('{Escape}');
+      await userEvent.click(document.querySelector<HTMLElement>('[data-fna-link="calculator"]')!);
+      const ask = await screen.findByRole('dialog', { name: 'Buka Kalkulator alokasi?' });
+      expect(ask).toHaveTextContent('Hasil analisa Victor tetap ada. Kembali ke sini kapan saja.');
+      expect(nav.push).not.toHaveBeenCalled();
+      await userEvent.click(within(ask).getByRole('button', { name: 'Buka Kalkulator' }));
+      expect(nav.push).toHaveBeenCalledWith('/fna/kalkulator?leadId=l-victor');
+    });
+
+    it('a report of the rules before 14 Dec keeps its own numbers until Hitung ulang', async () => {
+      const old = structuredClone(VICTOR_CALC.analysis!);
+      old.pension.gapJt = 9_999;
+      const { calls } = show(VICTOR, 'hasil', {
+        'GET /fna/leads/l-victor': { body: { ...VICTOR_CALC, leadId: 'l-victor', version: 1, savedAt: SAVED_AT, answers: VICTOR_ANSWERS, plan: DEFAULT_PLAN, before: true, stored: { patokan: VICTOR_CALC.patokan, result: old } } },
+      });
+      expect(await screen.findByRole('button', { name: 'Hitung ulang dengan aturan sekarang' }, { timeout: 3000 })).toBeInTheDocument();
+      expect(document.querySelector('[data-fna-gap="pension"]')).toHaveTextContent('Kurang ±Rp 10 M');
+      expect(screen.getByRole('button', { name: 'Simpan di lead' })).toBeDisabled();
+      expect(posted(calls)).toHaveLength(0);
+      await userEvent.click(screen.getByRole('button', { name: 'Hitung ulang dengan aturan sekarang' }));
+      expect(await screen.findByText('Langkah berikutnya')).toBeInTheDocument();
+      expect(document.querySelector('[data-fna-gap="pension"]')).not.toHaveTextContent('10 M');
+      await waitFor(() => expect(posted(calls)).toHaveLength(1));
     });
   });
 
   describe('P19.44-T4 questions that capture a real client (P0-10)', () => {
-    it('P19.44-T4 AC-1 − Cicilan by type: KPR · Kendaraan · Kartu kredit & paylater · Lainnya, each a jt box and sisa __ th; the total worked out', async () => {
+    it('R4 (14 Dec) − Cicilan is one table: KPR · Kendaraan · Kartu kredit & paylater, Per bulan and Sisa utang in jt; the total worked out', async () => {
       show(KARTIKA, 'pertanyaan');
       await questions();
-      expect([...document.querySelectorAll('[data-fna-installment]')].map((r) => r.getAttribute('data-fna-installment'))).toEqual(['mortgage', 'vehicle', 'card', 'other']);
-      const total = document.querySelector('[data-fna-installments]')!;
-      expect(total).toHaveTextContent('− Cicilan');
-      expect(total).toHaveTextContent('20% · jumlah otomatis');
-      expect(total).toHaveTextContent('3 jt');
-      expect(screen.getByRole('textbox', { name: 'KPR' })).toHaveValue('3');
-      expect(screen.getByRole('textbox', { name: 'KPR: sisa tahun' })).toHaveValue('12');
-      for (const name of ['Kendaraan', 'Kartu kredit & paylater', 'Lainnya']) {
-        expect(screen.getByRole('textbox', { name })).toHaveValue('');
-        expect(screen.getByRole('textbox', { name })).toHaveAttribute('placeholder', 'opsional');
-        expect(screen.getByRole('textbox', { name: `${name}: sisa tahun` })).toHaveValue('');
+      expect([...document.querySelectorAll('[data-fna-installment]')].map((r) => r.getAttribute('data-fna-installment'))).toEqual(['mortgage', 'vehicle', 'card']);
+      const table = document.querySelector('[data-fna-installments]')!;
+      expect(table).toHaveTextContent(/^− Cicilan3 jtPer bulanSisa utang/);
+      expect(document.querySelector('[data-fna-installments]')).toHaveTextContent('− Cicilan3 jt');
+      expect(screen.getByRole('textbox', { name: 'KPR: per bulan' })).toHaveValue('3');
+      for (const name of ['Kendaraan', 'Kartu kredit & paylater']) {
+        for (const column of ['per bulan', 'sisa utang']) {
+          const box = screen.getByRole('textbox', { name: `${name}: ${column}` });
+          expect(box).toHaveValue('');
+          expect(box).toHaveAttribute('placeholder', '0');
+          expect(box.parentElement).toHaveTextContent('jt');
+        }
       }
-      expect(document.querySelector('[data-fna-installment="card"]')).toHaveTextContent('bunga tertinggi · lunasi dulu');
+      expect(table).not.toHaveTextContent(/Lainnya|th/);
     });
 
-    it('P19.44-T4 AC-1, AC-2 Ada asuransi jiwa kredit? stands under the KPR once it has an amount; Properti takes a sisa utang', async () => {
+    it('R4 an older analysis with a Lainnya amount keeps its row: it counts in the total', async () => {
+      const answers = structuredClone(KARTIKA_ANSWERS);
+      answers.cashflow.installments.other = { amountMinor: 50_000_000, debtMinor: null };
+      show({ ...KARTIKA, answers }, 'pertanyaan');
+      await questions();
+      expect(screen.getByRole('textbox', { name: 'Lainnya: per bulan' })).toHaveValue('0,5');
+    });
+
+    it('P19.44-T4 AC-1, AC-2 the asuransi jiwa kredit question closes − Cicilan once the KPR has an amount; Properti takes a sisa utang', async () => {
       const { calls } = show(KARTIKA, 'pertanyaan');
       await questions();
-      const cover = () => screen.queryByRole('radiogroup', { name: 'Ada asuransi jiwa kredit?' });
+      const cover = () => screen.queryByRole('radiogroup', { name: 'KPR sudah dilindungi asuransi jiwa kredit?' });
       expect(within(cover()!).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Sudah', 'Belum', 'Tidak tahu']);
       expect(within(cover()!).getByRole('radio', { name: 'Sudah' })).toHaveAttribute('aria-checked', 'true');
-      expect(document.querySelector('[data-fna-installment="mortgage"]')!.contains(cover())).toBe(true);
+      expect(document.querySelector('[data-fna-credit-cover]')!.contains(cover())).toBe(true);
 
-      const kpr = screen.getByRole('textbox', { name: 'KPR' });
+      const kpr = screen.getByRole('textbox', { name: 'KPR: per bulan' });
       await userEvent.clear(kpr);
       expect(cover()).toBeNull();
       await waitFor(() => expect(posted(calls).at(-1)!.answers.cashflow.installments.mortgage.amountMinor).toBeNull());
@@ -482,7 +569,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       await waitFor(() => expect(posted(calls).at(-1)!.answers.cashflow.installments.mortgage.amountMinor).toBe(200_000_000));
 
       expect(screen.getByRole('textbox', { name: 'Properti' })).toHaveValue('900');
-      expect(screen.getByRole('textbox', { name: 'Properti: sisa utang' })).toHaveAttribute('placeholder', 'sisa utang');
+      expect(screen.getByRole('textbox', { name: 'Properti: sisa utang' })).toHaveAttribute('placeholder', '0');
     });
 
     it('P19.44-T4 AC-5 the goal sheet’s Pakai KPR? adds Pinjaman, Tenor and Bunga — 8%, the Super Admin’s default', async () => {
@@ -491,7 +578,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Ubah Rumah' }));
       const sheet = within(await screen.findByRole('dialog', { name: 'Ubah tujuan' }));
       expect(sheet.queryByRole('textbox', { name: 'Pinjaman' })).toBeNull();
-      await userEvent.click(within(sheet.getByRole('group', { name: 'Pakai KPR?' })).getByRole('button', { name: 'Sudah' }));
+      await userEvent.click(within(sheet.getByRole('group', { name: 'Pakai KPR?' })).getByRole('button', { name: 'Ya' }));
       expect(sheet.getByRole('textbox', { name: 'Pinjaman' })).toBeInTheDocument();
       expect(sheet.getByRole('group', { name: 'Tenor' })).toHaveTextContent('15');
       expect(sheet.getByRole('textbox', { name: 'Bunga' })).toHaveValue('8');
@@ -515,26 +602,17 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
   });
 
   describe('P19.44-T6 the owner’s case (STEFAN KURNIAWAN)', () => {
-    it('P19.44-T6 AC-3 STEFAN: Lebih Rp 260 jt moved to the DP goal, c Belum perlu, b ± perkiraan, Semua kebutuhan tertutup ✓ with Sisa 2,4 jt, Tangga 4 Sudah cukup', async () => {
+    it('P19.44-T6 AC-3 STEFAN: Lebih Rp 260 jt moved to the DP goal, b ± perkiraan, pensiun aman, Tangga 4 Sudah cukup', async () => {
       show(STEFAN, 'hasil');
       await result();
-      expect(findingRow('emergency')).toHaveAttribute('aria-label', 'Dana darurat: lihat detail — Lebih Rp 260 jt');
-      expect(stepRows().map((r) => r.getAttribute('data-fna-step-row'))).toEqual(['extra', 'protection', 'pension']);
-      expect(stepRows()[0]).toHaveAttribute('aria-label', 'Pindahkan kelebihan dana darurat: lihat pilihan — Rp 260 jt ke dana dp rumah kedua → Rp 13,9 jt jadi Rp 6,7 jt / bulan · dipakai');
-      expect(within(screen.getByRole('group', { name: 'Mau sampai tangga mana?' })).getByRole('button', { pressed: true })).toHaveTextContent('Tangga 4');
-      expect(document.querySelector('[data-fna-strategy-card]')).toHaveAttribute('aria-label', 'Supaya sampai Pensiun, tambah penghasilan Sudah cukup — Lihat rincian');
-      const divided = document.querySelector<HTMLElement>('[data-fna-calc-divided]')!;
-      expect(divided).toHaveTextContent('Dibagi Rp 57,6 jt dari Rp 60 jt');
-      expect(within(divided).getByText('Sisa 2,4 jt')).toHaveClass('bg-pill-green');
-      expect(document.querySelector('[data-fna-calculator-footer]')).toHaveAttribute('data-fna-calculator-footer', 'covered');
-      expect(document.querySelector('[data-fna-calculator-footer]')).toHaveTextContent('Semua kebutuhan tertutup ✓');
-
-      await userEvent.click(stepRows()[1]);
-      const sheet = await screen.findByRole('dialog', { name: 'Proteksi penghasilan' });
-      expect(sheet.querySelector('[data-fna-protection-row="life"]')).toBeNull();
-      const income = sheet.querySelector('[data-fna-protection-row="income"]')!;
-      expect(income).toHaveTextContent('±Rp 10,5 jt');
-      expect(income.querySelector('[data-fna-above-table]')).toHaveTextContent('± perkiraan · di atas tabel, perlu cek underwriting');
+      expect(findingRow('emergency')).toHaveAttribute('aria-label', 'Dana darurat: lihat detail — Rp 260 jt dipindah ke dana DP rumah kedua');
+      expect(kinds()).toEqual(['income', 'goal', 'pension', 'legacy']);
+      expect(stepRow('goal')).toHaveAttribute('aria-label', 'Tabung DP rumah kedua — 500 jt · 3 tahun lagi · 6,7 jt/bln');
+      expect(stepRow('pension')).toHaveAttribute('aria-label', 'Pensiun usia 45: aman — Investasikan ±Rp 35,4 jt / bulan');
+      expect(document.querySelector('[data-fna-strategy-result]')).toHaveTextContent('Sudah cukup');
+      await userEvent.click(stepRow('income'));
+      const sheet = await screen.findByRole('dialog', { name: '2 · Proteksi' });
+      expect(sheet.querySelector('[data-fna-above-table]')).toHaveTextContent('± perkiraan · di atas tabel, perlu cek underwriting');
     });
   });
 
@@ -546,7 +624,7 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       await result();
       await clean();
       await userEvent.click(stepRows()[0]);
-      await screen.findByRole('dialog', { name: 'Atur ulang cicilan & pengeluaran' });
+      await screen.findByRole('dialog', { name: '0 · Alur uang' });
       await clean();
     });
 
@@ -578,10 +656,11 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
         const tip = within(li).getByRole('button', { name: `Cara hitung ${name}` });
         const words = document.getElementById(tip.getAttribute('aria-describedby')!)!;
         expect(words).toHaveAttribute('role', 'tooltip');
-        expect(words).toHaveTextContent('CARA HITUNG');
-        expect(words).toHaveTextContent(KARTIKA_CALC.why[`finding.${key}`]);
+        // R7 (14 Dec): the result, the story, the formula in words, then in numbers — no *CARA HITUNG*.
+        const w = KARTIKA_CALC.why[`finding.${key}`];
+        expect(words.textContent).toBe([w.result, w.story, w.words, w.numbers].join(''));
       }
-      expect(KARTIKA_CALC.why['finding.pension']).toBe('Biaya hidup Rp 10 jt × 12 × 25 th = Rp 3,0 M (maks 70% gaji). Dikurangi dana pensiun + aset investasi Rp 60 jt.');
+expect(KARTIKA_CALC.why['finding.pension'].words).toBe('Biaya hidup × 12 × 25 − sudah punya');
       expect(findingRow('legacy').closest('li')!.querySelector('[data-info-tip]')).toBeNull();
     });
 
