@@ -42,7 +42,7 @@ export function QuestionCard({
     <SectionCard id={id} badge={badge} title={title} sub={sub} data-fna-card={badge}
       actions={onAdd ? (
         <button type="button" onClick={onAdd} aria-label={addLabel}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast shadow-modal">
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-contrast">
           <LineIcon name="plus" className="h-5 w-5" />
         </button>
       ) : undefined}>

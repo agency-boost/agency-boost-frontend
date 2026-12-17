@@ -93,7 +93,7 @@ export function FnaQuestions({
         sub={t.about.family({ status: c.married ? t.about.married : t.about.single, children: t.about.children({ n: c.children }), job: jobWord })}
         data-fna-about=""
         action={!readOnly ? (
-          <button type="button" onClick={() => setClientOpen(true)} className="min-h-11 rounded-pill px-3 text-md font-semibold text-primary-ink underline-offset-2 hover:underline">
+          <button type="button" onClick={() => setClientOpen(true)} className="-mr-2 min-h-11 rounded-pill px-2 text-base font-semibold text-primary-ink underline-offset-2 hover:underline">
             {t.about.change}
           </button>
         ) : undefined}
@@ -192,9 +192,8 @@ export function FnaQuestions({
           const target = f.rp(minorToJt(g.targetMinor));
           return (
             <QuestionRow key={i} first={i === 0} icon={GOAL_ICON[g.type]} label={name} sub={t.q3.line({ amount: target, years: g.years })}
-              // *Ubah* on the name's own line: its 44px centred there.
               control={!readOnly && (
-                <button type="button" onClick={() => setGoalAt(i)} aria-label={t.q3.editGoal({ name })} className="-mr-2 -mt-2.5 min-h-11 self-start rounded-pill px-2 text-base font-semibold text-primary-ink underline-offset-2 hover:underline">{t.q3.edit}</button>
+                <button type="button" onClick={() => setGoalAt(i)} aria-label={t.q3.editGoal({ name })} className="-mr-2 min-h-11 rounded-pill px-2 text-base font-semibold text-primary-ink underline-offset-2 hover:underline">{t.q3.edit}</button>
               )}>
               <Progress pct={g.targetMinor > 0 ? (g.savedMinor / g.targetMinor) * 100 : 0} done={g.targetMinor > 0 && g.savedMinor >= g.targetMinor}
                 has={f.rp(minorToJt(g.savedMinor))} target={`/ ${target}`} />
