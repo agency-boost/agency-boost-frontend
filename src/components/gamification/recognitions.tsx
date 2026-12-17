@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { NavIcon } from '@/components/ui/nav-icon';
 import { ResponsiveSheet } from '@/components/ui/responsive-sheet';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
@@ -19,14 +19,19 @@ export const NAIK_TIER_PREVIEW = 4;
  * — six in a row on a tablet (`wide`; a laptop's column keeps three by two, section R) — each the recognition's name in light orange, the winner's photo, NAME and their
  * number. The running month, the 1st to today; a recognition nobody has won yet says *Belum ada*. Home places it (19.36).
  */
-export function BintangKpm({ data, wide = false, className }: { data: Recognitions; wide?: boolean; className?: string }) {
+export function BintangKpm({ data, wide = false, status, className }: {
+  data: Pick<Recognitions, 'month' | 'recognitions'>; wide?: boolean; status?: ReactNode; className?: string;
+}) {
   const t = useMessages(gamificationMessages);
   const figures = useFigureLanguage();
   const byCode = new Map(data.recognitions.map((r) => [r.code, r]));
   const title = t.stars({ month: formatMonthLong(data.month, figures) });
   return (
     <section aria-label={title} className={className}>
-      <h2 className="mb-2 text-row font-bold text-ink">{title}</h2>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <h2 className="text-row font-bold text-ink">{title}</h2>
+        {status}
+      </div>
       {/* P19.36-T1 AC-4 (UI-243, section R): six in a row on a tablet only — a laptop's right column keeps three by two. */}
       <ul className={cn('grid grid-cols-3 gap-2', wide && 'md:max-lg:grid-cols-6')}>
         {RECOGNITION_ORDER.map((code) => {

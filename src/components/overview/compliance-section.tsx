@@ -12,10 +12,10 @@ import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { formatNumber, formatPercent } from '@/lib/format';
 import {
-  barWidth, complianceTone, groupParam, readOverviewCompliance, type ComplianceCard, type ComplianceCategory,
+  barWidth, complianceTone, groupParam, isAdoption, readOverviewCompliance, type ComplianceCard, type ComplianceCategory,
   type ComplianceView, type KpmOverviewView, type OverviewGroupRef,
 } from '@/lib/kpm-overview';
-import { TONE_CLASS } from './people-tree';
+import { NewTag, TONE_CLASS } from './people-tree';
 import { SectionHeading } from './usage-section';
 
 /** A card's list, loaded when a card is first opened (the bundle: the page's first paint draws none). */
@@ -28,6 +28,7 @@ type Words = MessagesOf<(typeof kpmOverviewMessages)['en']>;
 const ICON: Record<ComplianceCategory, LineIconName> = {
   training: 'graduation', goals: 'target', activity: 'checklist', leads: 'clipboard',
   activation: 'bolt', events: 'calendar', campaigns: 'trophy',
+  homescreen: 'phoneIcon', notif: 'bell', calendar: 'calendarPlus', proposal: 'fileText', fna: 'compass',
 };
 
 /** The bar under a card, in the pill's tone. */
@@ -35,17 +36,16 @@ const BAR: Record<'red' | 'amber' | 'green' | 'grey', string> = {
   red: 'bg-pill-red-ink', amber: 'bg-pill-amber-ink', green: 'bg-pill-green-ink', grey: 'bg-pill-grey-ink',
 };
 
-/** The people a card counts over: *anggota*, *agent baru* for Activation, *yang diundang* for Events. */
+/** The people a card counts over: *anggota*, and *agent baru* for Activation. Events count every member (UI-302). */
 function unitOf(category: ComplianceCategory, t: Words): string {
   if (category === 'activation') return t.unitNewAgents;
-  if (category === 'events') return t.unitInvited;
   return t.unitMembers;
 }
 
 /**
- * **4 · Compliance** (P19.19-T3 AC-2, AC-3; the brief's §6, moved from KPM Analytics): seven cards, **two to a row,
- * lowest % first** — a white card, a thin border, the orange icon square, the name with its % pill, *"x dari y
- * anggota"* (*agent baru* for Activation, *yang diundang* for Events) and a thin bar in the pill's colour: **red below
+ * **5 · Compliance** (P19.19-T3 AC-2, AC-3; the brief's §6; the five of 17 December 2026): twelve cards, **lowest % first,
+ * two to a row where the section is wide enough** — a white card, a thin border, the orange icon square, the name with its % pill, *"x dari y
+ * anggota"* (*agent baru* for Activation) and a thin bar in the pill's colour: **red below
  * 34%, yellow below 67%, green from 67%**, the server's splits. **Tapping a card opens its list** — a centred card
  * *"<item> · x dari y selesai"* with *Belum selesai* (first) and *Sudah selesai*, and the Overview's tree with each
  * person's tile and WhatsApp. Training is per module (*Modul: … ⌄*, grouped as the Training page); Events and
@@ -82,18 +82,22 @@ export function ComplianceSection({
         </div>
       ) : !cards ? (
         <Skeleton label={t.loading}>
-          <div className="grid grid-cols-2 gap-2 rounded-lg bg-card p-2">
+          <div className="grid grid-cols-1 gap-2 rounded-lg bg-card p-2">
             {Array.from({ length: 6 }, (_, i) => <SkeletonBar key={i} className="h-16 w-full" />)}
           </div>
         </Skeleton>
       ) : (
-        <ul className="grid grid-cols-1 gap-2 rounded-lg bg-card p-2 min-[400px]:grid-cols-2">
+        // Two to a row by the section's own width, not the window's (UI-311): on a laptop it is one column of the page.
+        <div className="[container-type:inline-size]">
+        <ul className="grid grid-cols-1 gap-2 rounded-lg bg-card p-2 [@container_(min-width:600px)]:grid-cols-2">
           {cards.cards.map((card) => (
-            <li key={card.category}>
+            <li key={card.category} className="relative">
+              {isAdoption(card.category) && <NewTag today={cards.today} />}
               <ComplianceCardButton card={card} view={cards} onOpen={() => setOpen(card.category)} />
             </li>
           ))}
         </ul>
+        </div>
       )}
       {open && cards && (
         <ComplianceDialog category={open} view={view} group={chosen} catalog={cards} onClose={() => setOpen(null)} />

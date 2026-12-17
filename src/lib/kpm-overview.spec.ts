@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { kpmOverviewMessages } from '@/i18n/messages/kpm-overview';
 import {
-  barWidth, complianceTone, daysAgoWords, firstRows, groupParam, officeLine, REVIEWED_PAGES, rowCount, SETTINGS_HUB_HREF,
+  adoptionNote, barWidth, complianceTone, daysAgoWords, firstRows, groupParam, officeLine, REVIEWED_PAGES, rowCount, SETTINGS_HUB_HREF,
   SETTINGS_PAGE_COUNT, SETTINGS_PAGES, settingsLine, SETUP_STEPS, shiftMonth, uploadHref, visibleRows, type OverviewPerson,
 } from './kpm-overview';
 
@@ -8,7 +9,8 @@ import {
 const person = (membershipId: string, over: Partial<OverviewPerson> = {}): OverviewPerson => ({
   membershipId, name: membershipId.toUpperCase(), role: 'agent', photoUrl: null, phone: null, groupId: 'g',
   abMembershipId: 'ab', depth: 1, leaderIds: ['ab'],
-  usage: { status: 'recent', days: 1, usedInWindow: true }, coaching: { status: 'never', days: null }, ...over,
+  usage: { status: 'recent', days: 1, usedInWindow: true }, coaching: { status: 'never', days: null },
+  power: { status: 'never', lastMonth: null }, signedIn: true, ...over,
 });
 
 /** Agus (AB), Sari (AAB) over Rina, Indah his own; Maya (AB) in Tanpa group. */
@@ -22,27 +24,33 @@ const PEOPLE = [
 const GROUPS = [{ groupId: 'g', name: 'Circle' }, { groupId: null, name: null }];
 
 describe('P19.19-T1 AC-3 the tree for a tile', () => {
-  it('P19.19-T1 AC-3 the people who match, and every leader whose team matches with “n di timnya”, never greyed', () => {
+  it('P19.19-T1 AC-3 the people who match, and every leader whose team matches, with their team’s real size (UI-305, UI-306)', () => {
     const tree = visibleRows(PEOPLE, GROUPS, (p) => p.usage.status === 'never');
     expect(tree.map((g) => g.name)).toEqual(['Circle']);
-    expect(tree[0].rows.map((r) => [r.person.membershipId, r.matches, r.inTeam])).toEqual([
-      ['agus', false, 1], ['sari', false, 1], ['rina', true, 0],
+    expect(tree[0].rows.map((r) => [r.person.membershipId, r.matches, r.teamSize])).toEqual([
+      ['agus', false, 3], ['sari', false, 1], ['rina', true, 0],
     ]);
   });
 
-  it('P19.19-T1 AC-3 a leader who matches is shown with their own count too; a group with nobody to show is left out', () => {
+  it('P19.19-T1 AC-3 the team’s size is the same whatever the tile; a group with nobody to show is left out', () => {
     const tree = visibleRows(PEOPLE, GROUPS, (p) => p.usage.status === 'recent');
-    expect(tree.map((g) => [g.name, g.rows.map((r) => [r.person.membershipId, r.inTeam])])).toEqual([
-      ['Circle', [['agus', 1], ['sari', 0]]], [null, [['maya', 0]]],
+    expect(tree.map((g) => [g.name, g.rows.map((r) => [r.person.membershipId, r.teamSize])])).toEqual([
+      ['Circle', [['agus', 3], ['sari', 1]]], [null, [['maya', 0]]],
     ]);
   });
 
-  it('P19.19-T1 AC-1 the first seven rows across groups, then the rest behind Lihat semua', () => {
+  it('P19.19-T1 AC-1 the first people across groups, then the rest behind Lihat semua', () => {
     const tree = visibleRows(PEOPLE, GROUPS, () => true);
     expect(rowCount(tree)).toBe(5);
     expect(rowCount(firstRows(tree, 3))).toBe(3);
     expect(firstRows(tree, 3).map((g) => g.name)).toEqual(['Circle']);
     expect(rowCount(firstRows(tree, 7))).toBe(5);
+  });
+
+  it('a leader there for their team alone is not counted, and is shown above the first who match', () => {
+    const tree = firstRows(visibleRows(PEOPLE, GROUPS, (p) => p.depth > 0 && p.role === 'agent'), 1);
+    expect(tree.flatMap((g) => g.rows.map((r) => [r.person.membershipId, r.matches]))).toEqual([['agus', false], ['sari', false], ['rina', true]]);
+    expect(rowCount(tree)).toBe(1);
   });
 });
 
@@ -90,5 +98,39 @@ describe('P19.19 the Overview’s links, the setup card and the month switcher',
     expect(officeLine({ companyName: 'Prudential', code: '0417', branch: 'BSD' })).toBe('Prudential · KPM 0417 — BSD');
     expect([daysAgoWords(0), daysAgoWords(1), daysAgoWords(14), daysAgoWords(null)]).toEqual(['Today', '1 day ago', '14 days ago', 'Never']);
     expect(daysAgoWords(3, 'id')).toBe('3 hari lalu');
+  });
+});
+
+describe('The five cards of 17 December 2026: the line under a name', () => {
+  const t = kpmOverviewMessages.id as never;
+  const note = (category: Parameters<typeof adoptionNote>[0], cell: object, signedIn = true) =>
+    adoptionNote(category, { membershipId: 'm', done: false, on: null, status: 'none', ...cell } as never, { signedIn }, '2026-12-17', t, 'id');
+
+  it.each([
+    ['homescreen', { status: 'lapsed', on: '2026-11-07' }, 'Terakhir dari ikon 40 hari lalu'],
+    ['homescreen', { status: 'ios_not_installed' }, 'iPhone · belum instal'],
+    ['homescreen', { status: 'never' }, 'Belum pernah buka dari ikon'],
+    ['notif', { status: 'blocked' }, 'Diblokir di perangkat'],
+    ['notif', { status: 'never_ask' }, 'Pilih "Jangan tanya lagi"'],
+    ['notif', { status: 'later', count: 2 }, 'Pilih "Nanti saja" 2×'],
+    ['notif', { status: 'not_asked' }, 'Belum ditanya'],
+    ['calendar', {}, 'Belum ada jadwal sendiri'],
+    ['proposal', { status: 'draft' }, 'Ada draf, belum jadi PDF'],
+    ['proposal', {}, 'Belum pernah buat'],
+    ['fna', { status: 'not_saved' }, 'Sudah sampai hasil, belum disimpan'],
+    ['fna', { status: 'started' }, 'Berhenti di pertanyaan'],
+  ] as const)('%s %o says why not, in red: %s', (category, cell, text) => {
+    expect(note(category, cell)).toEqual({ text, tone: 'red' });
+  });
+
+  it('somebody who never signed in says only that, whatever the card', () => {
+    for (const c of ['homescreen', 'notif', 'calendar', 'proposal', 'fna'] as const) expect(note(c, {}, false)?.text).toBe('Belum pernah login');
+  });
+
+  it('who has done it says what they did, in grey; the seven older cards say nothing', () => {
+    expect(note('homescreen', { done: true, status: 'opened', on: '2026-12-17' })).toEqual({ text: 'Dibuka dari ikon · hari ini', tone: 'grey' });
+    expect(note('notif', { done: true, status: 'active', count: 2 })?.text).toBe('Aktif di 2 perangkat');
+    expect(note('fna', { done: true, status: 'finished', count: 3, on: '2026-12-10' })?.text).toMatch(/^3 selesai · 10 Des/);
+    expect(note('training', { done: true })).toBeNull();
   });
 });

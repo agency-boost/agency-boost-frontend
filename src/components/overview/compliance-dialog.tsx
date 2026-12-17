@@ -2,16 +2,18 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Button, ErrorBanner } from '@/components/ui/field';
+import { LineIcon } from '@/components/ui/line-icon';
 import { Modal } from '@/components/ui/modal';
 import { PickerMenu, type PickerItem } from '@/components/ui/picker-menu';
 import { Skeleton, SkeletonBar } from '@/components/ui/skeleton';
 import type { MessagesOf } from '@/i18n/catalogue';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { kpmOverviewMessages } from '@/i18n/messages/kpm-overview';
+import { DEFAULT_SYSTEM_NAME, useSystemName } from '@/i18n/system-name';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { formatNumber } from '@/lib/format';
 import {
-  groupParam, MULTI_ITEM, readOverviewCompliance, visibleRows, type ComplianceCategory, type ComplianceCell,
+  adoptionNote, complianceRule, groupParam, isAdoption, MULTI_ITEM, readOverviewCompliance, visibleRows, type ComplianceCategory, type ComplianceCell,
   type ComplianceView, type KpmOverviewView, type OverviewGroupRef, type OverviewPerson,
 } from '@/lib/kpm-overview';
 import { FilterTiles, PeopleTree, StatusTile } from './people-tree';
@@ -23,6 +25,9 @@ type Words = MessagesOf<(typeof kpmOverviewMessages)['en']>;
 /**
  * **A card's list** (P19.19-T3 AC-3): read for the card, and again for each item picked. The tree is the page's own
  * people, each drawn with their cell; a person the item does not apply to is shown only for their team, with no tile.
+ *
+ * **On top, the card's rule** (UI-303): *Selesai = … · periode*, for the item picked (`complianceRule`). On *Goal Setting*, a
+ * goal somebody else set says *Diisi oleh leader* under the name (UI-307).
  */
 export function ComplianceDialog({
   category, view, group: chosen, catalog, onClose,
@@ -54,6 +59,8 @@ export function ComplianceDialog({
   const name = t.category[category];
   const groups = view.groups.filter((g) => view.group === null || g.groupId === view.group.groupId);
   const want = filter === 'done';
+  const adoption = isAdoption(category) ? category : null;
+  const system = useSystemName() ?? DEFAULT_SYSTEM_NAME;
   const tree = selected ? visibleRows(view.people, groups, (p) => cellOf(p)?.done === want) : [];
   const counts = { done: selected?.done ?? 0, notDone: (selected?.of ?? 0) - (selected?.done ?? 0) };
   const campaign = category === 'campaigns' && selected?.item
@@ -63,11 +70,23 @@ export function ComplianceDialog({
   const title = selected
     ? t.dialogTitle({ name, done: formatNumber(selected.done, {}, figures), of: formatNumber(selected.of, {}, figures) })
     : name;
+  const rule = complianceRule(category, view.today.slice(0, 4), t, {
+    eventPhase: category === 'events' && selected?.item
+      ? read?.catalog.events.find((e) => e.id === selected.item)?.phase : undefined,
+    campaign: campaign !== null,
+  });
   const scope = view.group === null ? t.allGroups : view.group.name ?? t.noGroup;
 
   return (
-    <Modal open title={title} description={category === 'training' ? `${t.perModule} · ${scope}` : scope} onClose={onClose} closeLabel={t.close}>
+    <Modal open title={title} description={scope} onClose={onClose} closeLabel={t.close}>
       <div data-compliance-dialog={category} className="flex flex-col gap-2">
+        <p data-compliance-rule className="text-sm text-muted">{rule}</p>
+        {adoption && (
+          <p data-how-to="" className="flex items-center gap-1.5 rounded-lg bg-primary/[0.07] px-2.5 py-1.5 text-sm font-semibold text-navy">
+            <LineIcon name="route" className="h-4 w-4 shrink-0 text-primary-ink" />
+            <span>{t.howTo({ path: t.path[adoption] })}</span>
+          </p>
+        )}
         {picker && (
           <PickerMenu
             label={t.pickItem}
@@ -100,6 +119,16 @@ export function ComplianceDialog({
               preview={false}
               label={want ? t.done : t.notDone}
               tree={tree}
+              note={(p) => {
+                const cell = cellOf(p);
+                if (!cell) return null;
+                if (cell.filledByOther) return { text: t.filledByLeader, tone: 'grey' };
+                const note = adoptionNote(category, cell, p, view.today, t, figures);
+                return note && { ...note, instead: true };
+              }}
+              message={adoption && !want ? (p) => t.nudge({
+                name: firstName(p.name), step: t.step[adoption]({ system }), path: t.path[adoption],
+              }) : undefined}
               tile={(p) => {
                 const cell = cellOf(p);
                 if (!cell || cell.done === null) return null;
@@ -124,6 +153,12 @@ export function ComplianceDialog({
     </Modal>
   );
 }
+
+/** *"Budi"* of *BUDI SANTOSO*: how the message greets them. */
+const firstName = (name: string) => {
+  const first = name.trim().split(/\s+/)[0] ?? '';
+  return first.charAt(0).toUpperCase() + first.slice(1).toLowerCase();
+};
 
 /** *Semua event* / *Semua campaign*: the card's own figure, every item at once. */
 const ALL = '__all__';
