@@ -2035,7 +2035,7 @@ describe('screens have no axe violations', () => {
 
     const produced = await screen.findByRole('textbox', { name: 'APE yang sudah dicapai tahun ini' });
     expect(produced).toHaveAccessibleDescription('Diubah oleh Anda');
-    expect(screen.getByRole('button', { name: 'Pakai otomatis (Rp 67 Jt)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Pakai angka admin (Rp 67 Jt)' })).toBeInTheDocument();
     await expectClean(`goals typed over the office’s figure (${px})`);
   });
 
@@ -2067,7 +2067,8 @@ describe('screens have no axe violations', () => {
 
     const save = await screen.findByRole('button', { name: 'Save goal' });
     expect(save.closest('[data-floating-save]')).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Estimates for personal planning — assumptions vary per individual.' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'About these numbers' }))
+      .toHaveAccessibleDescription('Estimates for personal planning — assumptions vary per individual.');
     await expectClean('goals (tablet)');
   });
 
