@@ -7,6 +7,7 @@ import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import { jtToMinor, type ConclusionPart, type FnaAnalysis, type FnaAnswers, type FnaLimits, type FnaPatokan, type FnaPlan, type FnaWhy, type LadderKey } from '@/lib/fna';
 import { PencilBox } from './fna-amount';
+import { FnaIcon, type FnaIconName } from './fna-icon';
 import { ROW_COLOUR, ROW_LABEL, ROW_MARK, ROW_SUB, useFnaFigures } from './fna-parts';
 import { InfoTip } from './info-tip';
 
@@ -25,9 +26,9 @@ export function FnaStrategy({ analysis, answers, plan, limits, why, conclusion, 
   const st = analysis.strategy;
   const order = analysis.ladder.order;
   const nameOf = (key: LadderKey) => (key === 'cashflow' ? t.findings.cashflow : t.tangga[key]);
-  const pencil = (mark: string, colour: string, name: string, line: string, box: React.ReactNode) => (
-    <li className="flex min-h-14 items-center gap-2.5 border-t border-divider py-1.5">
-      <span aria-hidden="true" className={cn(ROW_MARK, 'text-card', colour)}>{mark}</span>
+  const pencil = (icon: FnaIconName, colour: string, name: string, line: string, box: React.ReactNode) => (
+    <li className="flex min-h-14 items-center gap-2.5 border-t border-divider py-1.5 first:border-t-0">
+      <span aria-hidden="true" className={cn(ROW_MARK, 'text-card', colour)}><FnaIcon name={icon} className="h-4 w-4" /></span>
       <span className="min-w-0 flex-1 leading-tight"><span className={ROW_LABEL}>{name}</span><span className={ROW_SUB}>{line}</span></span>
       {box}
     </li>
@@ -61,9 +62,12 @@ export function FnaStrategy({ analysis, answers, plan, limits, why, conclusion, 
               : <b className="text-base font-semibold text-alert">+{f.jt(r.addJt)}</b>}
           </li>
         ))}
-        {pencil('+', 'bg-signal-grey', t.flow.income, w.follows, <PencilBox name={t.flow.income} value={analysis.cashflow.incomeJt} readOnly={readOnly}
+      </ul>
+      {/* What the agent can change, apart from the tangga it moves: the prototype's firmer line, not the one between rows. */}
+      <ul data-fna-levers="" className="mt-2 border-t border-line pt-2">
+        {pencil('ti-cash', 'bg-ink', t.flow.income, w.follows, <PencilBox name={t.flow.income} value={analysis.cashflow.incomeJt} readOnly={readOnly}
           onSave={(v) => { if (v > 0) onChange({ answers: { ...answers, cashflow: { ...answers.cashflow, incomeMinor: jtToMinor(v) } }, plan }); }} />)}
-        {!analysis.pension.retired && pencil(String(order.indexOf('pension') + 1), ROW_COLOUR.pension, w.retire, w.retireLine({ amount: f.jt(st.pensionMonthlyJt) }),
+        {!analysis.pension.retired && pencil('ti-beach', ROW_COLOUR.pension, w.retire, w.retireLine({ amount: f.jt(st.pensionMonthlyJt) }),
           <PencilBox name={w.retire} value={st.retireAge} unit="th" decimals={false} min={answers.client.age} max={limits.retireAgeMax} readOnly={readOnly}
             onSave={(v) => onChange({ answers: { ...answers, pension: { ...answers.pension, retireAge: v } }, plan: { ...plan, strategy: { ...plan.strategy, retireAge: null } } })} />)}
       </ul>
@@ -74,7 +78,7 @@ export function FnaStrategy({ analysis, answers, plan, limits, why, conclusion, 
       )}
       {conclusion.length > 0 && (
         <section aria-labelledby="fna-conclusion" data-fna-conclusion="" className="mt-3 rounded-row bg-hover-row p-3">
-          <h3 id="fna-conclusion" className="mb-1.5 text-xs font-bold uppercase tracking-wider text-muted">✦ {w.conclusion}</h3>
+          <h3 id="fna-conclusion" className="mb-1.5 text-sm font-bold uppercase tracking-wider text-muted">✦ {w.conclusion}</h3>
           {conclusion.map((line, i) => (
             <p key={i} className={cn('text-base leading-relaxed text-ink', i > 0 && 'mt-1.5')}>
               {line.map((part, j) => (part.strong ? <b key={j} className={cn(part.bad && 'text-alert')}>{part.text}</b> : <span key={j}>{part.text}</span>))}

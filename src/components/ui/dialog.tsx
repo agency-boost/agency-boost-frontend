@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useMessages } from '@/i18n/language-provider';
 import { uiMessages } from '@/i18n/messages/ui';
@@ -38,6 +38,7 @@ export function Dialog({
   message,
   detail,
   note,
+  icon,
   confirmLabel,
   cancelLabel,
   tone = 'primary',
@@ -49,7 +50,9 @@ export function Dialog({
   /** A grey line under the question — what it is about (P19.8-T3; MOB UI-169). Given, the question reads bold. */
   detail?: string;
   /** A short green line under `detail` — *Tersimpan otomatis · 14 Des, 15.42* (the analysis' UI-296): words, never a control. */
-  note?: string;
+  note?: ReactNode;
+  /** A glyph in a green square over a question with a `detail` — what it opens (the analysis' *Kalkulator alokasi*, UI-296). */
+  icon?: ReactNode;
   /** Says what will happen — *Delete lead*, *Discard counts* — never *OK*. */
   confirmLabel: string;
   /** *Cancel* in the reader's language where a caller names nothing else (P18.10-T4). */
@@ -130,9 +133,10 @@ export function Dialog({
           <p className="mb-4 min-h-0 overflow-y-auto overscroll-contain text-md leading-relaxed text-navy">{message}</p>
         ) : (
           <div className="mb-4 min-h-0 overflow-y-auto overscroll-contain">
+            {icon && <span aria-hidden="true" className="mb-3 flex h-11 w-11 items-center justify-center rounded-row bg-pill-green text-pill-green-ink">{icon}</span>}
             <p id={messageId} className="text-lg font-bold leading-snug text-navy">{message}</p>
             <p id={detailId} className="mt-1.5 break-words text-sm text-muted">{detail}</p>
-            {note && <p className="mt-2 text-sm font-bold text-success">✓ {note}</p>}
+            {note && <p className="mt-2 flex items-center gap-1.5 text-sm font-bold text-success">{note}</p>}
           </div>
         )}
         <div className={cn('flex shrink-0 gap-2.5', !filled && 'justify-end')}>

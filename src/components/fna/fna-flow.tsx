@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
@@ -8,6 +9,7 @@ import {
   type InstallmentType, type Tangga,
 } from '@/lib/fna';
 import { PencilBox } from './fna-amount';
+import { FnaIcon } from './fna-icon';
 import { ROW_COLOUR, ROW_LABEL, ROW_MARK, useFnaFigures } from './fna-parts';
 import { InfoTip } from './info-tip';
 
@@ -56,7 +58,7 @@ export function FnaFlow({ analysis, answers, patokan, plan, why, readOnly, onCha
   const overPencils = Math.round((-x.leftJt - overCosts) * 10) / 10;
 
   const row = (o: {
-    key: string; badge: string; colour: string; name: string; label?: string; bad?: boolean; pct: string; jt: number; tip?: FnaWhy;
+    key: string; badge: ReactNode; colour: string; name: string; label?: string; bad?: boolean; pct: string; jt: number; tip?: FnaWhy;
     save?: (jt: number) => void; reset?: () => void; tone?: string;
   }) => {
     const tone = o.bad ? 'text-alert' : o.tone;
@@ -94,7 +96,7 @@ export function FnaFlow({ analysis, answers, patokan, plan, why, readOnly, onCha
         {bar.map((s) => <span key={s.key} className={ROW_COLOUR[s.key]} style={{ flexGrow: s.jt, flexBasis: 0 }} />)}
       </div>
       <ul aria-labelledby="fna-flow">
-        {row({ key: 'income', badge: '+', colour: 'bg-signal-grey', name: w.income, pct: '100%', jt: x.incomeJt, save: (v) => { if (v > 0) money({ incomeMinor: jtToMinor(v) }); } })}
+        {row({ key: 'income', badge: <FnaIcon name="ti-cash" className="h-4 w-4" />, colour: 'bg-ink', name: w.income, pct: '100%', jt: x.incomeJt, save: (v) => { if (v > 0) money({ incomeMinor: jtToMinor(v) }); } })}
         {row({
           key: 'living', badge: '0', colour: ROW_COLOUR.living, name: w.living, label: w.max({ pct: patokan.livingMaxPct, amount: f.jt(x.livingMaxJt) }), bad: x.livingOver,
           pct: f.pct(x.livingPct), jt: x.livingJt, tip: why['flow.living'], save: (v) => { if (v > 0) money({ livingMinor: jtToMinor(v) }); },

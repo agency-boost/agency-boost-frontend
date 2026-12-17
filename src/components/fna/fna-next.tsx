@@ -1,16 +1,18 @@
 'use client';
 
 import { useState } from 'react';
-import { LineIcon, type LineIconName } from '@/components/ui/line-icon';
+import { LineIcon } from '@/components/ui/line-icon';
 import { useMessages } from '@/i18n/language-provider';
 import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import type { FnaAnalysis, FnaNextRow, FnaPatokan, NextKind } from '@/lib/fna';
+import { FnaIcon, GOAL_ICON, type FnaIconName } from './fna-icon';
 import { inSentence, ROW_LABEL, ROW_SUB, RowButton, useFnaFigures } from './fna-parts';
 
-const ICON: Record<NextKind, LineIconName> = {
-  cashflow: 'ti-scale', starter: 'ti-wallet', emergency: 'ti-wallet', extra: 'arrowsRight', health: 'ti-heartbeat', income: 'ti-briefcase', life: 'ti-users',
-  goal: 'ti-flag', pension: 'ti-armchair', legacy: 'ti-file-certificate',
+/** Each langkah's icon, Ko Stefan's prototype's (14 Dec); a goal's is its kind's. */
+const ICON: Record<Exclude<NextKind, 'goal'>, FnaIconName> = {
+  cashflow: 'ti-scale', starter: 'ti-umbrella', emergency: 'ti-umbrella', extra: 'arrowsRight', health: 'ti-first-aid-kit', income: 'ti-briefcase', life: 'ti-users',
+  pension: 'ti-beach', legacy: 'ti-file-certificate',
 };
 const GROUP = { foundation: 'bg-primary-50 text-primary-ink', growth: 'bg-pill-amber text-pill-amber-ink', safe: 'bg-pill-green text-pill-green-ink' } as const;
 /** How many langkah show before *Lihat semua* (UI-290). */
@@ -59,8 +61,8 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
   const chip = (kind: keyof typeof GROUP, label: string) => (
     <span data-fna-priority-chip={kind} className={cn('ml-auto rounded-pill px-2.5 py-0.5 text-sm font-semibold', GROUP[kind])}>{label}</span>
   );
-  const icon = (name: LineIconName, kind: keyof typeof GROUP) => (
-    <span aria-hidden="true" className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-row', GROUP[kind])}><LineIcon name={name} className="h-[18px] w-[18px]" /></span>
+  const icon = (name: FnaIconName, kind: keyof typeof GROUP) => (
+    <span aria-hidden="true" className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-row', GROUP[kind])}><FnaIcon name={name} className="h-[18px] w-[18px]" /></span>
   );
   const text = (title: string, line: string) => (
     <span className="min-w-0 flex-1"><span className={ROW_LABEL}>{title}</span><span className={ROW_SUB}>{line}</span></span>
@@ -72,7 +74,7 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
         <div className="flex items-center">{chip('safe', w.allSafe)}</div>
         <ul aria-labelledby="fna-next" className="mt-1">
           {[['refresh', w.recheck, ''], ['ti-chart-line', w.raise, w.raiseLine({ pct: f.num(patokan.inflationPct) })]].map(([name, title, line]) => (
-            <li key={title} className="flex min-h-14 items-center gap-2.5 border-t border-divider py-2 first:border-t-0">{icon(name as LineIconName, 'safe')}{text(title, line)}</li>
+            <li key={title} className="flex min-h-14 items-center gap-2.5 border-t border-divider py-2 first:border-t-0">{icon(name as FnaIconName, 'safe')}{text(title, line)}</li>
           ))}
         </ul>
       </div>
@@ -93,7 +95,7 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
               <RowButton label={`${title} — ${[line, value].filter((x) => x && x !== '—').join(' · ')}`} onClick={() => onOpen(r)} data={{ 'data-fna-next-row': r.kind }}
                 className="hover:bg-hover-row">
                 <span className="flex min-h-[60px] w-full items-center gap-2.5 py-2">
-                  {icon(ICON[r.kind], r.safe && r.kind === 'pension' ? 'safe' : 'foundation')}
+                  {icon(r.kind === 'goal' ? GOAL_ICON[a.goals.goals[r.goal ?? 0].type] : ICON[r.kind], r.safe && r.kind === 'pension' ? 'safe' : 'foundation')}
                   {text(title, line)}
                   <b className="shrink-0 whitespace-nowrap text-base font-bold text-navy">{value}</b>
                   <LineIcon name="chevronRight" className="h-5 w-5 shrink-0 text-primary-ink" />

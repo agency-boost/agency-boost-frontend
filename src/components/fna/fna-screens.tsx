@@ -26,6 +26,7 @@ import { readFnaDraft } from '@/lib/fna-draft';
 import { readLead, setLeadClientAnswers, type Lead } from '@/lib/leads';
 import { saveFile } from '@/lib/save-file';
 import { useCan, useSession } from '@/lib/session';
+import { FnaIcon } from './fna-icon';
 import { questionOf, useFnaCalculation } from './use-fna-calculation';
 import { useFnaDraft } from './use-fna-draft';
 import { useLeaveGuard } from './use-leave-guard';
@@ -320,7 +321,8 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
       <Dialog open={guard.asking} message={t.draft.leave} detail={t.draft.leaveDetail} confirmLabel={t.draft.go} cancelLabel={t.draft.stay}
         onCancel={guard.stay} onConfirm={() => { void flush(); guard.confirm(); }} />
       <Dialog open={toCalc} message={t.toCalc.ask} detail={t.toCalc.detail({ name: lead.name })} confirmLabel={t.toCalc.open} cancelLabel={t.toCalc.cancel}
-        note={savedWhen(savedAt ?? report?.savedAt ?? null) ? t.draft.saved({ when: savedWhen(savedAt ?? report?.savedAt ?? null)! }) : undefined}
+        icon={<FnaIcon name="ti-calculator" className="h-5 w-5" />}
+        note={savedWhen(savedAt ?? report?.savedAt ?? null) ? <><FnaIcon name="ti-cloud-check" className="h-4 w-4" />{t.draft.saved({ when: savedWhen(savedAt ?? report?.savedAt ?? null)! })}</> : undefined}
         onCancel={() => setToCalc(false)} onConfirm={() => { setToCalc(false); router.push(`${FNA_CALCULATOR_HREF}?leadId=${encodeURIComponent(leadId)}`); }} />
       <Toast toast={toast} />
     </div>
@@ -334,7 +336,7 @@ function SavedLine({ savedAt, failed = false, onLead = false, icon = true, class
   if (!when && !failed) return null;
   return (
     <span role="status" data-fna-saved="" className={cn('flex items-center gap-1.5 text-sm', failed ? 'font-semibold text-alert' : 'text-muted', className)}>
-      {icon && <LineIcon name={failed ? 'alert' : 'checkCircle'} className="h-4 w-4 shrink-0" />}
+      {icon && <FnaIcon name={failed ? 'alert' : 'ti-cloud-check'} className="h-4 w-4 shrink-0" />}
       {failed ? t.failed : (onLead ? t.onLead : t.saved)({ when: when! })}
     </span>
   );

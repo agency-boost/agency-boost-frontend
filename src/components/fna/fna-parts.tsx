@@ -110,9 +110,9 @@ export function Over({ children }: { children: ReactNode }) {
   return <span data-fna-over-limit="" className="font-semibold text-pill-amber-ink">{children}</span>;
 }
 
-/** **What a row is made of** — the instalments by type, a property's debt: one step in, its boxes on the card's right edge. */
+/** **What a row is made of** — the instalments by type, a property's debt: a grey panel ending on the card's right edge, with the rows' boxes. */
 export function Inset({ children, className }: { children: ReactNode; className?: string }) {
-  return <div className={cn('-mr-2 mt-1 rounded-row bg-hover-row py-1.5 pl-3 pr-2', className)}>{children}</div>;
+  return <div className={cn('mt-1 rounded-row bg-hover-row py-1.5 pl-2.5 pr-2', className)}>{children}</div>;
 }
 
 /** **How far a saving is** — the emergency fund and every goal alike: one thin bar, *has / target* at its right. */

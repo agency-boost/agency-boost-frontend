@@ -9,6 +9,7 @@ import { fnaMessages } from '@/i18n/messages/fna';
 import { cn } from '@/lib/cn';
 import type { FnaAnalysis, FnaLayer, FnaPatokan, FnaPlan, FnaWhy, LadderKey, LayerKey, MoveTarget } from '@/lib/fna';
 import { newProposalForHref } from '@/lib/hrefs';
+import { GOAL_ICON } from './fna-icon';
 import { goalNameOf } from './fna-next';
 import { Bar, useFnaFigures } from './fna-parts';
 import { Segitiga } from './segitiga';
@@ -299,7 +300,7 @@ function GoalsBody({ analysis: a, why }: BodyProps) {
         <ul className="mt-2 flex flex-col gap-2">
           {g.goals.map((x, i) => (
             <li key={i} data-fna-goal={i} className="flex min-h-12 items-center gap-2.5 rounded-row border border-hairline px-3">
-              <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-pill-amber text-pill-amber-ink"><LineIcon name="ti-flag" className="h-4 w-4" /></span>
+              <span aria-hidden="true" className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-pill-amber text-pill-amber-ink"><LineIcon name={GOAL_ICON[x.type]} className="h-4 w-4" /></span>
               <span className="min-w-0 flex-1"><b className="block truncate text-md text-ink">{x.label?.trim() || t.goalTypes[x.type]}</b><span className="block text-sm text-muted">{t.next.goalLine({ amount: f.jt(x.targetJt), years: x.years })}</span></span>
               <b className="whitespace-nowrap text-md text-navy">{t.next.perMonth({ amount: f.jt(x.monthlyJt) })}</b>
             </li>

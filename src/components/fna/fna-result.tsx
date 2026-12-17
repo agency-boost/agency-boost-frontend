@@ -12,8 +12,9 @@ import type {
 } from '@/lib/fna';
 import { FnaFindings, FnaHero, useMoveTo } from './fna-findings';
 import { FnaFlow } from './fna-flow';
+import { FnaIcon, type FnaIconName } from './fna-icon';
 import { FnaNext, goalNameOf } from './fna-next';
-import { inSentence, ROW_LABEL, ROW_SUB, SectionLabel, useFnaFigures } from './fna-parts';
+import { inSentence, ROW_LABEL, ROW_MARK, ROW_SUB, SectionLabel, useFnaFigures } from './fna-parts';
 import { PrioritySheet } from './fna-priority';
 import { FnaSheet } from './fna-sheets';
 import { AssumptionsSheet, FnaStrategy } from './fna-strategy';
@@ -56,8 +57,9 @@ export function FnaResult({
   const good = a.good.map((g) => (g === 'assets'
     ? t.good.assets({ names: listOf(a.assets.items.map((x) => inSentence(t.assetTypes[x.type])), language) }) : t.good[g]));
   const option = a.move ? a.move.options.find((o) => o.to === a.move!.chosen) ?? a.move.options[0] : null;
-  const link = (title: string, line: string, onClick: () => void, data: string) => (
+  const link = (icon: FnaIconName, title: string, line: string, onClick: () => void, data: string) => (
     <button type="button" onClick={onClick} data-fna-link={data} className="flex min-h-14 w-full items-center gap-2.5 py-2 text-left">
+      <span aria-hidden="true" className={cn(ROW_MARK, 'bg-pill-grey text-muted')}><FnaIcon name={icon} className="h-4 w-4" /></span>
       <span className="min-w-0 flex-1"><span className={ROW_LABEL}>{title}</span><span className={ROW_SUB}>{line}</span></span>
       <LineIcon name="chevronRight" className="h-5 w-5 shrink-0 text-muted" />
     </button>
@@ -97,8 +99,8 @@ export function FnaResult({
       <FnaStrategy analysis={a} answers={answers} plan={plan} limits={limits} why={why} conclusion={conclusion} readOnly={readOnly} onChange={onChange} />
 
       <div className="mt-6 rounded-lg bg-card px-3.5 py-1">
-        {link(t.assumptions.title, t.assumptions.line({ ret: f.num(patokan.investReturnPct), inf: f.num(patokan.inflationPct), years: patokan.pensionYears }), () => setAssumptions(true), 'assumptions')}
-        <div className={cn('border-t border-divider')}>{link(t.calc.title, t.toCalc.sub, onCalculator, 'calculator')}</div>
+        {link('ti-adjustments', t.assumptions.title, t.assumptions.line({ ret: f.num(patokan.investReturnPct), inf: f.num(patokan.inflationPct), years: patokan.pensionYears }), () => setAssumptions(true), 'assumptions')}
+        <div className="border-t border-divider">{link('ti-calculator', t.calc.title, t.toCalc.sub, onCalculator, 'calculator')}</div>
       </div>
 
       <FnaSheet key={sheet ? `${sheet.which}-${sheet.layer}` : 'none'} which={sheet?.which ?? null} layer={sheet?.layer ?? null} leadId={leadId} analysis={a} patokan={patokan} why={why}

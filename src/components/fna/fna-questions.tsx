@@ -15,17 +15,13 @@ import {
   type AssetType, type CreditCover, type FnaAnalysis, type FnaAnswers, type FnaClient, type FnaGoal, type FnaLimits, type FnaPatokan,
   type GoalType, type InstallmentType, type Job,
 } from '@/lib/fna';
+import { GOAL_ICON } from './fna-icon';
 import { Inset, JtBox, NumberStepper, Over, Progress, QuestionCard, QuestionRow, RowFigure, useFnaFigures, YesNo } from './fna-parts';
 import { useFnaCalculation } from './use-fna-calculation';
 
-/** The goal grid's icons, in its order (R8 *Update 27 Nov (3)*: the 4×2 grid). */
 /** The goals bought on credit: a house (*Pakai KPR?*) or a vehicle (*Pakai kredit?*); no other goal asks it (owner, 16 Dec). */
 const FINANCED: readonly GoalType[] = ['house', 'vehicle'];
 
-export const GOAL_ICON: Record<GoalType, LineIconName> = {
-  education: 'ti-school', house: 'ti-home', vehicle: 'ti-car', wedding: 'ti-heart', worship: 'ti-moon', holiday: 'ti-plane',
-  business: 'ti-briefcase', other: 'ti-dots',
-};
 export const ASSET_ICON: Record<AssetType, LineIconName> = {
   savings: 'ti-pig-money', deposit: 'ti-building-bank', mutual_fund: 'ti-chart-pie', bonds: 'ti-file-certificate',
   stocks: 'ti-chart-line', crypto: 'ti-currency-bitcoin', gold: 'ti-coins', property: 'ti-building-estate', other: 'ti-dots',

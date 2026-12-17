@@ -456,6 +456,22 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       await waitFor(() => expect(posted(calls).at(-1)!.plan.overrides.pension).toBeNull());
     });
 
+    it('17 Dec the prototype’s icons: Penghasilan, each langkah, the goal’s own kind, Usia pensiun, Asumsi; the levers in a block of their own', async () => {
+      show(VICTOR, 'hasil', {}, true);
+      await result();
+      const glyph = (at: string) => document.querySelector(`${at} [data-fna-icon]`)?.getAttribute('data-fna-icon');
+      expect(glyph('[data-fna-flow-row="income"]')).toBe('ti-cash');
+      expect(glyph('[data-fna-link="assumptions"]')).toBe('ti-adjustments');
+      expect(document.querySelector('[data-fna-link="calculator"] svg')).not.toBeNull();
+      expect(stepRow('health').parentElement!.querySelector('[data-fna-icon="ti-first-aid-kit"]')).not.toBeNull();
+      expect(stepRow('pension').parentElement!.querySelector('[data-fna-icon="ti-beach"]')).not.toBeNull();
+      const levers = document.querySelector('[data-fna-levers]')!;
+      expect([...levers.querySelectorAll('[data-fna-icon]')].map((x) => x.getAttribute('data-fna-icon'))).toEqual(['ti-cash', 'ti-beach']);
+      expect(levers.querySelector('[data-fna-strategy-row]')).toBeNull();
+      // The page's own edges, as every other page's: no narrower column round the flow.
+      expect(document.querySelector('[data-fna-flow]')!.closest('[class*="max-w-[720px]"]')).toBeNull();
+    });
+
     it('R16 Strategi: Tangga 4, Tambah Rp 24,4 jt, each tangga’s income, Usia pensiun with its pencil, hemat, and Kesimpulan', async () => {
       const { calls } = show(VICTOR, 'hasil');
       await result();
