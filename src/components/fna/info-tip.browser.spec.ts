@@ -41,13 +41,18 @@ const PLACE = `const placeTip = ${placeTip.toString()};`;
 
 /** Every row of *Alur uang* and *Temuan* — their boxes, rounded to a tenth of a pixel. */
 const BOXES = `(() => [...document.querySelectorAll('[data-fna-flow-row], [data-fna-flow-row] span, [data-fna-finding-row], [data-fna-next-row]')]
-  .map((el) => { const r = el.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map((n) => Math.round(n * 10) / 10).join(','); }))()`;
+  .filter((el) => !el.closest('[popover]'))
+  .map((el) => { const r = el.getBoundingClientRect(); return [r.x, r.y + window.scrollY, r.width, r.height].map((n) => Math.round(n * 10) / 10).join(','); }))()`;
 
 /** Open one ⓘ's popover in the top layer, place it, and say where it is against its ⓘ, the screen and the bar. */
 const OPEN = (selector: string, index: number) => `(() => {
   ${PLACE}
   for (const open of document.querySelectorAll('[popover]')) { try { open.hidePopover(); } catch {} }
   const trigger = document.querySelectorAll('${selector} [data-info-tip]')[${index}];
+  // As a reader would: an ⓘ below the screen is scrolled to before it is tapped (the result is longer than one screen
+  // since 14 Dec). Rows are compared in page coordinates, the popover's own words left out.
+  const seen = trigger.getBoundingClientRect();
+  if (seen.top < 0 || seen.bottom > window.innerHeight) trigger.scrollIntoView({ block: 'center' });
   const tip = document.getElementById(trigger.getAttribute('popovertarget'));
   tip.showPopover();
   const side = placeTip(trigger, tip, ${SIZES});
