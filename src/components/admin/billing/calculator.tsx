@@ -7,34 +7,33 @@ import { NavIcon } from '@/components/ui/nav-icon';
 import { Toast, useToast } from '@/components/ui/toast';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { billingMessages } from '@/i18n/messages/billing';
+import type { Language } from '@/i18n/language';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import {
-  breakdownOf, confirmPackage, endOfPlan, offerPdf, OfferInputError, officeToday, planMonths, policiesText, priceOffer,
-  rupiahOf, tierFor, wholeOf, whatsappLink,
-  type BillingKpmRow, type BillingPrices, type BreakdownLine, type OfferBody, type OfferField, type OfferPricing,
+  addDays, confirmPackage, endOfPlan, offerPdf, OfferInputError, officeToday, policiesText, priceOffer,
+  recommendedTenths, tenthsText, wholeOf, whatsappLink,
+  type BillingKpmRow, type BillingPrices, type OfferBody, type OfferDiscount, type OfferField, type OfferPricing,
   type SubscriptionPlan,
 } from '@/lib/billing';
 import { cn } from '@/lib/cn';
 import { formatCalendarDay, formatNumber, formatPercent, formatRupiah, MINOR_UNITS_PER_MAJOR, moneyPrefix } from '@/lib/format';
 import { groupDigits } from '@/lib/goals';
 import { saveFile } from '@/lib/save-file';
-import { useMediaQuery } from '@/lib/use-media-query';
-import { PlanCards } from './plan-cards';
 
 /**
- * **The calculator** (P19.23-T5 AC-2; ADR-0279 §2; frames f43–f46, f50–f51) — on the *Kalkulator* tab and inside a KPM's
- * *Atur* dialog, one component.
+ * **The calculator** (P19.23-T5 AC-2; ADR-0279 §2; *Pricing Simple*, the client's spec and mockups of 17 Dec 2026) —
+ * on the *Kalkulator* tab and inside a KPM's dialog (*Atur*, *Perpanjang*, *Tambah leader*, *Aktifkan*), one component.
  *
- * - **Fields**: *KPM* (the tab's alone: pick an existing KPM — its leaders fill in — or type a new name), *Jumlah leader*,
- *   *Jumlah agent (Opsional)*, *Periode* (*Tahunan* · HEMAT 5%, the default, or *6 bulan*), *Mulai – berakhir* (today, and
- *   the period's last day; both editable), *Harga / leader / bulan* or, after *isi total*, the period's total, *Diskon
- *   bulk order* (% or Rp, 0 by default) and *Catatan*.
- * - **The result** is `priceOffer`'s — the server's function, pinned to it by a shared fixture: *Harga normal* struck
- *   through, the big total, per bulan · per leader / hari · per agent / hari, *Hemat*, the breakdown, *Balik modal*.
- * - **The buttons**: *Pakai untuk KPM* (in *Atur*: *Konfirmasi paket*) writes the subscription; *Kirim penawaran* opens
- *   WhatsApp (OD-359); *Buat PDF* downloads the server's PDF.
- * - **Layout**: from 1024px the form beside the result, the plan cards above (the tab); below it the result on top and
- *   the form under it, the plan cards at the foot (§12).
+ * - **One price** for every KPM, Rp 350.000 / leader / bulan, shown big and never struck through; **one Diskon** (% or
+ *   Rp, 0 by default); *Tahunan* takes 5% off what is left.
+ * - **Fields, in the client's order**: *KPM* (the tab's alone), *Jumlah leader*, *+ Tambah jumlah agent* (*tidak
+ *   ditagih*), *Periode* with its dates under it (*Ubah*), *Diskon* with the **bulb** — the recommended Diskon, the Super
+ *   Admin's alone, never prefilled, never sent or printed — and *Catatan*, *Alasan diskon* once there is a Diskon.
+ * - **The result** is `priceOffer`'s — the server's function, pinned to it by a shared fixture.
+ * - **The buttons**: *Simpan ke KPM* writes the subscription; *Kirim penawaran* opens WhatsApp (OD-359); *Buat PDF*
+ *   downloads the server's PDF.
+ * - **Layout**: on a phone the price card and *Balik modal* first, then the form, then the buttons; from 768px the two
+ *   side by side, the price on the left.
  */
 export function Calculator({
   prices,
@@ -46,7 +45,7 @@ export function Calculator({
   prices: BillingPrices;
   /** The KPMs the tab's *KPM* field offers. */
   kpms?: readonly BillingKpmRow[];
-  /** The KPM *Atur* opened it for: no *KPM* field, and *Konfirmasi paket*. */
+  /** The KPM the dialog was opened for: no *KPM* field, and its own subscription to start from. */
   kpm?: BillingKpmRow | null;
   variant: 'page' | 'dialog';
   onConfirmed?: (row: BillingKpmRow) => void;
@@ -54,33 +53,25 @@ export function Calculator({
   const T = useMessages(billingMessages);
   const C = T.calc;
   const fig = useFigureLanguage();
-  const laptop = useMediaQuery('laptop');
   const { toast, show } = useToast();
   const money = (minor: number) => formatRupiah(minor, fig);
   const today = useMemo(() => officeToday(), []);
+  const first = useMemo(() => startingPoint(kpm, today, fig), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- The inputs, as typed.
   const [picked, setPicked] = useState<BillingKpmRow | null>(kpm);
   const [kpmText, setKpmText] = useState(kpm?.branch ?? '');
-  const [leadersText, setLeadersText] = useState(String(Math.max(kpm?.leadersUsed ?? 15, 1)));
+  const [leadersText, setLeadersText] = useState(String(first.leaders));
+  const [agentsOpen, setAgentsOpen] = useState(!!kpm?.agents);
   const [agentsText, setAgentsText] = useState(kpm?.agents ? String(kpm.agents) : '');
-  const [plan, setPlan] = useState<SubscriptionPlan>(kpm?.plan ?? 'annual');
-  const [start, setStart] = useState(today);
-  const [end, setEnd] = useState(endOfPlan(today, kpm?.plan ?? 'annual'));
-  const [mode, setMode] = useState<'per_leader' | 'total'>('per_leader');
-  /*
-   * **Money is held as digits and grouped as it is drawn**, in the figures' language — so a reader who switches
-   * language reads the amount they typed in their new marks (`375.000` ⇄ `375,000`).
-   */
-  const [rateText, setRateText] = useState<string | null>(
-    kpm?.rateMinor != null ? String(kpm.rateMinor / MINOR_UNITS_PER_MAJOR) : null,
-  );
-  const [totalText, setTotalText] = useState('');
-  const [bulkType, setBulkType] = useState<'percent' | 'amount'>(kpm?.bulkDiscount?.type ?? 'percent');
-  const [bulkText, setBulkText] = useState(
-    kpm?.bulkDiscount ? String(kpm.bulkDiscount.type === 'percent' ? kpm.bulkDiscount.percent
-      : kpm.bulkDiscount.amountMinor / MINOR_UNITS_PER_MAJOR) : '0',
-  );
+  const [plan, setPlan] = useState<SubscriptionPlan>(first.plan);
+  const [start, setStart] = useState(first.start);
+  const [end, setEnd] = useState(first.end);
+  const [datesOpen, setDatesOpen] = useState(false);
+  const [discountType, setDiscountType] = useState<OfferDiscount['type']>(first.discountType);
+  /** Percent as typed (*12,2*); rupiah as digits, grouped as it is drawn. */
+  const [discountText, setDiscountText] = useState(first.discountText);
+  const [bulb, setBulb] = useState(false);
   const [note, setNote] = useState(kpm?.note ?? '');
   const [kpmError, setKpmError] = useState<string | null>(null);
   const [busy, setBusy] = useState<'confirm' | 'pdf' | null>(null);
@@ -88,37 +79,23 @@ export function Calculator({
 
   // ---- The inputs, read.
   const leaders = wholeOf(leadersText);
-  const tier = tierFor(prices.tiers, Math.max(leaders ?? 1, 1));
-  /** The price field follows the tier's offer price until it is typed in (*harga diubah* after). */
-  const rateShown = rateText ?? (tier.offerMinor !== null ? String(tier.offerMinor / MINOR_UNITS_PER_MAJOR) : '');
   const agents = agentsText.trim() === '' ? null : wholeOf(agentsText);
-  const bulkValue = wholeOf(bulkText || '0');
+  const discountValue = discountType === 'percent' ? percentOf(discountText) : (discountText === '' ? 0 : wholeOf(discountText));
   const datesWrong = !!start && !!end && end < start;
 
   const { pricing, field } = useMemo((): { pricing: OfferPricing | null; field: OfferField | null } => {
     if (leaders === null) return { pricing: null, field: 'leaders' };
     if (agentsText.trim() !== '' && agents === null) return { pricing: null, field: 'agents' };
-    const rate = rupiahOf(rateShown);
-    const total = rupiahOf(totalText);
-    if (mode === 'per_leader' && (rateShown.trim() === '' || rate === null)) {
-      return { pricing: null, field: rateShown.trim() === '' ? null : 'price.rateMinor' };
-    }
-    if (mode === 'total' && (totalText.trim() === '' || total === null)) {
-      return { pricing: null, field: totalText.trim() === '' ? null : 'price.totalMinor' };
-    }
-    if (bulkValue === null) return { pricing: null, field: bulkType === 'percent' ? 'bulk.percent' : 'bulk.amountMinor' };
+    if (discountValue === null) return { pricing: null, field: discountType === 'percent' ? 'discount.percent' : 'discount.amountMinor' };
     try {
       return {
         pricing: priceOffer(prices, {
           leaders,
           agents,
           plan,
-          price: mode === 'per_leader'
-            ? { mode, rateMinor: (rate as number) * MINOR_UNITS_PER_MAJOR }
-            : { mode, totalMinor: (total as number) * MINOR_UNITS_PER_MAJOR },
-          bulk: bulkValue ? (bulkType === 'percent'
-            ? { type: 'percent', percent: bulkValue }
-            : { type: 'amount', amountMinor: bulkValue * MINOR_UNITS_PER_MAJOR }) : null,
+          discount: discountType === 'percent'
+            ? { type: 'percent', percent: discountValue }
+            : { type: 'amount', amountMinor: discountValue * MINOR_UNITS_PER_MAJOR },
         }),
         field: null,
       };
@@ -126,17 +103,17 @@ export function Calculator({
       if (err instanceof OfferInputError) return { pricing: null, field: err.field };
       throw err;
     }
-  }, [prices, leaders, agents, agentsText, plan, mode, rateShown, totalText, bulkType, bulkValue]);
+  }, [prices, leaders, agents, agentsText, plan, discountType, discountValue]);
 
   const max = formatNumber(prices.countMax, {}, fig);
   const errorOf = (f: OfferField): string | null => (field !== f ? null : {
     leaders: C.errors.leaders({ max }),
     agents: C.errors.agents({ max }),
-    'price.rateMinor': C.errors.rate({ max: money(prices.rateMaxMinor) }),
-    'price.totalMinor': C.errors.total,
-    'bulk.percent': C.errors.percent({ max: formatNumber(prices.bulkPercentMax, {}, fig) }),
-    'bulk.amountMinor': C.errors.amount,
+    'discount.percent': C.errors.percent({ max: formatNumber(prices.discountPercentMax, {}, fig) }),
+    'discount.amountMinor': C.errors.amount,
   }[f]);
+  const hasDiscount = !!pricing && pricing.discountMinor > 0;
+  const recommended = recommendedTenths(prices, leaders ?? 0);
 
   // ---- Changes that move other fields.
   const choosePlan = (next: SubscriptionPlan) => {
@@ -147,38 +124,44 @@ export function Calculator({
     setStart(next);
     if (next) setEnd(endOfPlan(next, plan));
   };
-  /** *isi total* ⇄ *isi per leader*: the other field starts from what the result reads now. */
-  const switchMode = () => {
-    if (mode === 'per_leader') {
-      if (pricing) setTotalText(String((pricing.totalMinor + pricing.bulkDiscountMinor) / MINOR_UNITS_PER_MAJOR));
-      setMode('total');
+  /** % ⇄ Rp: the other starts from what the Diskon reads now, so the total does not move. */
+  const chooseDiscountType = (next: OfferDiscount['type']) => {
+    if (next === discountType) return;
+    if (next === 'amount') setDiscountText(pricing && pricing.discountMinor ? String(pricing.discountMinor / MINOR_UNITS_PER_MAJOR) : '0');
+    else setDiscountText(pricing && pricing.discountTenths ? percentInput(pricing.discountTenths, fig) : '0');
+    setDiscountType(next);
+  };
+  const stepDiscount = (direction: 1 | -1) => {
+    if (discountType === 'percent') {
+      const tenths = Math.round((percentOf(discountText) ?? 0) * 10) + direction * 10;
+      setDiscountText(percentInput(Math.min(Math.max(tenths, 0), prices.discountPercentMax * 10), fig));
     } else {
-      if (pricing) setRateText(String(pricing.rateMinor / MINOR_UNITS_PER_MAJOR));
-      setMode('per_leader');
+      setDiscountText(String(Math.max((wholeOf(discountText) ?? 0) + direction * 100_000, 0)));
     }
+  };
+  const useRecommendation = () => {
+    setDiscountType('percent');
+    setDiscountText(percentInput(recommended, fig));
+    setBulb(false);
   };
   const pick = (row: BillingKpmRow) => {
     setPicked(row);
     setKpmText(row.branch);
-    setLeadersText(String(Math.max(row.leadersUsed, 1)));
+    setLeadersText(String(Math.max(row.leadersUsed, row.maxLeaders ?? 0, 1)));
     setKpmError(null);
   };
 
   // ---- The three actions.
   const body = (): OfferBody | null => {
     if (!pricing || datesWrong || !start || !end) return null;
-    const rest = { startDate: start, endDate: end, note: note.trim() || null };
     return {
       leaders: pricing.leaders,
       agents: pricing.agents,
       plan,
-      price: mode === 'per_leader'
-        ? { mode, rateMinor: pricing.rateMinor }
-        : { mode, totalMinor: pricing.totalMinor + pricing.bulkDiscountMinor },
-      bulk: pricing.bulkDiscountMinor > 0 && bulkValue
-        ? (bulkType === 'percent' ? { type: 'percent', percent: bulkValue } : { type: 'amount', amountMinor: pricing.bulkDiscountMinor })
-        : null,
-      ...rest,
+      discount: pricing.discount,
+      startDate: start,
+      endDate: end,
+      note: note.trim() || null,
     };
   };
   const target = kpm ?? picked;
@@ -194,7 +177,7 @@ export function Calculator({
     setFailure(null);
     try {
       const row = await confirmPackage(target.kpmId, payload);
-      show(T.actions.confirmed({ branch: row.branch }));
+      show(T.actions.saved({ branch: row.branch }));
       onConfirmed?.(row);
     } catch (err) {
       setFailure({ error: toDisplayError(err), words: T.actions.saveFailed });
@@ -223,97 +206,90 @@ export function Calculator({
     }
   };
 
+  /** *Kirim penawaran*'s words: the result card's order. **Never the recommended Diskon.** */
   const offerText = (p: OfferPricing) => {
     const O = T.offer;
-    const lines = [
+    const R = T.result;
+    const pct = formatPercent(prices.annualDiscountPct, {}, fig);
+    const period = plan === 'annual' ? C.annual : C.sixMonths;
+    return [
       O.greeting({ name: target?.owner?.fullName ?? null }),
-      O.intro({ kpm: target?.branch ?? (kpmText.trim() || T.calc.kpm) }),
+      O.intro({ kpm: target?.branch ?? (kpmText.trim() || C.kpm) }),
       '',
-      O.period({
-        period: plan === 'annual' ? C.annual : C.sixMonths,
-        start: formatCalendarDay(start, fig),
-        end: formatCalendarDay(end, fig),
-      }),
-      O.leaders({ n: formatNumber(p.leaders, {}, fig) }),
-      O.rate({ money: money(p.rateMinor) }),
-      O.total({ money: money(p.totalMinor) }),
-      ...(p.savingMinor > 0 ? [O.saving({ money: money(p.savingMinor), pct: formatPercent(p.savingPct, {}, fig) })] : []),
-      O.perMonth({ money: money(p.perMonthMinor) }),
-    ];
-    return lines.join('\n');
+      O.price({ money: money(p.priceMinor) }),
+      O.leaders({ n: formatNumber(p.leaders, {}, fig), period, start: formatCalendarDay(start, fig), end: formatCalendarDay(end, fig) }),
+      '',
+      `${R.lineGross({ n: formatNumber(p.leaders, {}, fig), money: money(p.priceMinor), months: formatNumber(p.months, {}, fig) })}: ${money(p.grossMinor)}`,
+      ...(p.discountMinor > 0 ? [O.discount({ pct: tenthsText(p.discountTenths, fig), money: money(p.discountMinor) })] : []),
+      ...(p.annualDiscountMinor > 0 ? [O.annual({ pct, money: money(p.annualDiscountMinor) })] : []),
+      O.perLeader({ money: money(p.perLeaderPerMonthMinor) }),
+      O.total({ period: plan === 'annual' ? R.totalAnnual.replace(/^Total /, '') : R.totalSix.replace(/^Total /, ''), money: money(p.totalMinor) }),
+      '',
+      O.agents,
+    ].join('\n');
   };
 
   const ready = pricing !== null && !datesWrong && !!start && !!end;
 
-  // ---- The parts.
-  // *Kalkulator harga* repeats the tab on a phone: it goes there (P19.26-T6 AC-2; UI-218 (21 Nov)), and stays from 768px.
-  const head = variant === 'page' && (
-    <div data-calculator-head="" className="mb-3 flex items-center gap-2.5 max-md:hidden">
-      <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-50 text-primary-ink">
-        <NavIcon name="receipt" />
-      </span>
-      <h2 className="text-lg font-bold text-navy">{C.title}</h2>
+  const form = (
+    <div>
+      {!kpm && (
+        <Row label={C.kpm} htmlFor="calc-kpm" error={kpmError}>
+          <KpmPicker
+            kpms={kpms}
+            text={kpmText}
+            onText={(text) => { setKpmText(text); setPicked(null); setKpmError(null); }}
+            onPick={pick}
+            invalid={!!kpmError}
+          />
+        </Row>
+      )}
+      <LeaderRows
+        leadersText={leadersText}
+        onLeaders={setLeadersText}
+        leadersError={errorOf('leaders')}
+        agentsOpen={agentsOpen}
+        onOpenAgents={() => setAgentsOpen(true)}
+        agentsText={agentsText}
+        onAgents={setAgentsText}
+        agentsError={errorOf('agents')}
+      />
+      <PeriodRow
+        prices={prices}
+        plan={plan}
+        onPlan={choosePlan}
+        start={start}
+        end={end}
+        onStart={chooseStart}
+        onEnd={setEnd}
+        open={datesOpen}
+        onOpen={() => setDatesOpen((o) => !o)}
+        error={datesWrong ? C.errors.dates : null}
+      />
+      <DiscountRow
+        type={discountType}
+        onType={chooseDiscountType}
+        text={discountText}
+        onText={setDiscountText}
+        onStep={stepDiscount}
+        error={errorOf(discountType === 'percent' ? 'discount.percent' : 'discount.amountMinor')}
+        bulb={bulb}
+        onBulb={() => setBulb((b) => !b)}
+        recommendation={C.recommendation({ n: formatNumber(leaders ?? 0, {}, fig), pct: tenthsText(recommended, fig) })}
+        onUse={useRecommendation}
+      />
+      <Row label={hasDiscount ? C.reason : C.note} htmlFor="calc-note">
+        <TextInput id="calc-note" className="w-full" value={note} maxLength={prices.noteMax} placeholder={C.notePlaceholder} onChange={(e) => setNote(e.target.value)} />
+      </Row>
     </div>
   );
 
-  const form = (
-    <CalculatorForm
-      prices={prices}
-      showKpm={!kpm}
-      kpms={kpms}
-      kpmText={kpmText}
-      onKpmText={(text) => { setKpmText(text); setPicked(null); setKpmError(null); }}
-      onPick={pick}
-      kpmError={kpmError}
-      leadersText={leadersText}
-      onLeaders={setLeadersText}
-      leadersError={errorOf('leaders')}
-      agentsText={agentsText}
-      onAgents={setAgentsText}
-      agentsError={errorOf('agents')}
-      plan={plan}
-      onPlan={choosePlan}
-      start={start}
-      end={end}
-      onStart={chooseStart}
-      onEnd={setEnd}
-      datesError={datesWrong ? C.errors.dates : null}
-      mode={mode}
-      onSwitchMode={switchMode}
-      rateShown={rateShown}
-      rateChanged={rateText !== null && tier.offerMinor !== null && Number(rateText) !== tier.offerMinor / MINOR_UNITS_PER_MAJOR}
-      onRate={setRateText}
-      totalText={totalText}
-      onTotal={setTotalText}
-      priceError={errorOf(mode === 'per_leader' ? 'price.rateMinor' : 'price.totalMinor')}
-      tierStandardMinor={tier.standardMinor}
-      customTier={tier.customPricing}
-      derivedRateMinor={mode === 'total' && pricing ? pricing.rateMinor : null}
-      bulkType={bulkType}
-      onBulkType={(next) => { setBulkType(next); setBulkText('0'); }}
-      bulkText={bulkText}
-      onBulk={setBulkText}
-      bulkError={errorOf(bulkType === 'percent' ? 'bulk.percent' : 'bulk.amountMinor')}
-      note={note}
-      onNote={setNote}
-    />
-  );
-
-  const result = (
-    <div className="space-y-3">
-      <ResultCard
-        pricing={pricing}
-        plan={plan}
-        hasError={field !== null}
-        customTier={tier.customPricing}
-        annualPct={prices.annualDiscountPct}
-        bulkPercent={bulkType === 'percent' ? bulkValue : null}
-      />
-      {pricing && <BreakEven pricing={pricing} prices={prices} />}
+  const buttons = (
+    <div className="mt-3 space-y-3">
       {failure && <ErrorBanner code={failure.error.code} message={failure.words} requestId={failure.error.requestId} />}
-      <div className="grid grid-cols-2 gap-2">
-        <Button variant="secondary" onClick={confirm} disabled={!ready || busy !== null} className="w-full max-md:whitespace-nowrap max-md:px-2">
-          {busy === 'confirm' ? T.actions.saving : (kpm ? T.actions.confirm : T.actions.use)}
+      <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">
+        <Button variant="secondary" onClick={confirm} disabled={!ready || busy !== null} className="w-full whitespace-nowrap px-2">
+          {busy === 'confirm' ? T.actions.saving : T.actions.save}
         </Button>
         {pricing && ready ? (
           <a
@@ -321,19 +297,18 @@ export function Calculator({
             target="_blank"
             rel="noopener noreferrer"
             data-send-offer=""
-            // *Kirim penawaran* on one line on a phone (P19.26-T6 AC-2; UI-218).
-            className={buttonClass('secondary', 'w-full gap-1.5 max-md:whitespace-nowrap max-md:px-2')}
+            className={buttonClass('secondary', 'w-full gap-1.5 whitespace-nowrap px-2')}
           >
             <NavIcon name="whatsapp" className="h-4 w-4 shrink-0" />
             {T.actions.whatsapp}
           </a>
         ) : (
-          <Button variant="secondary" disabled data-send-offer="" className="w-full max-md:whitespace-nowrap max-md:px-2">
+          <Button variant="secondary" disabled data-send-offer="" className="w-full gap-1.5 whitespace-nowrap px-2">
             <NavIcon name="whatsapp" className="h-4 w-4 shrink-0" />
             {T.actions.whatsapp}
           </Button>
         )}
-        <Button onClick={pdf} disabled={!ready || busy !== null} className="col-span-2 w-full">
+        <Button onClick={pdf} disabled={!ready || busy !== null} className="col-span-2 w-full whitespace-nowrap px-2 xl:col-span-1">
           <NavIcon name="document" className="h-4 w-4 shrink-0" />
           {busy === 'pdf' ? T.actions.making : T.actions.pdf}
         </Button>
@@ -341,81 +316,100 @@ export function Calculator({
     </div>
   );
 
-  const cards = variant === 'page' && (
-    <PlanCards tiers={prices.tiers} current={pricing?.tier.code ?? tier.code} label={T.cards.label} />
-  );
-
   return (
     <div>
-      {variant === 'page' && laptop && cards}
-      <div className={cn(variant === 'page' && 'rounded-2xl border border-card-edge bg-card p-4 md:p-5')}>
-        {head}
-        {laptop && variant === 'page' ? (
-          <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-6">
-            <div>{form}</div>
-            <div>{result}</div>
-          </div>
-        ) : laptop ? (
-          // The dialog from 1024px (frame f50): the form, then the result under it.
-          <div className="space-y-4">
-            {form}
-            {result}
-          </div>
-        ) : (
-          // §12: the result on top, the form below it.
-          <div className="space-y-5">
-            {result}
-            {form}
-          </div>
-        )}
+      <div className="grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] md:items-start">
+        {/* The price on the left (first on a phone), sticky while the form scrolls beside it. */}
+        <div className={cn('space-y-3', variant === 'page' && 'md:sticky md:top-4')}>
+          <ResultCard pricing={pricing} plan={plan} annualPct={prices.annualDiscountPct} priceMinor={prices.pricePerLeaderMinor} />
+          {pricing && <BreakEven pricing={pricing} prices={prices} />}
+        </div>
+        <div className={cn(variant === 'page' && 'rounded-2xl border border-card-edge bg-card p-4')}>
+          {form}
+          {buttons}
+        </div>
       </div>
-      {variant === 'page' && !laptop && <div className="mt-4">{cards}</div>}
       <Toast toast={toast} />
     </div>
   );
 }
 
-/** A field's row: its label beside it from 768px, above it on a phone. */
-function Row({ label, htmlFor, labelId, children, hint, error }: {
+/** Where the calculator starts: the tab's blank offer, or the KPM's own subscription in its dialog. */
+function startingPoint(kpm: BillingKpmRow | null, today: string, fig: Language) {
+  const plan: SubscriptionPlan = kpm?.plan ?? 'annual';
+  const leaders = kpm ? Math.max(kpm.leadersUsed, kpm.maxLeaders ?? 0, 1) : 15;
+  // The Diskon confirmed, else the one that keeps an older, lower price (17 Dec 2026, *Existing KPMs*), else none.
+  const d = kpm?.discount ?? (kpm?.discountTenths ? { type: 'percent' as const, percent: kpm.discountTenths / 10 } : null);
+  const discountType: OfferDiscount['type'] = d?.type ?? 'percent';
+  const discountText = !d ? '0'
+    : d.type === 'percent' ? percentInput(Math.round(d.percent * 10), fig) : String(d.amountMinor / MINOR_UNITS_PER_MAJOR);
+
+  let start = today;
+  let end = endOfPlan(today, plan);
+  const a = kpm?.attention ?? null;
+  if (kpm && (a === 'ended' || a === 'ending_soon') && kpm.endDate) {
+    // *Perpanjang*: the next period, from the day after the end — or today, when that is past.
+    start = kpm.endDate >= today ? addDays(kpm.endDate, 1) : today;
+    end = endOfPlan(start, plan);
+  } else if (kpm && (a === 'over' || a === null) && !kpm.trial && kpm.startDate && kpm.endDate) {
+    // *Tambah leader* and *Atur* change the running period: its own dates.
+    start = kpm.startDate;
+    end = kpm.endDate;
+  }
+  return { plan, leaders, discountType, discountText, start, end };
+}
+
+/** A percent typed with a comma or a point (*12,2*, *12.2*), or `null`; empty is 0. */
+function percentOf(text: string): number | null {
+  const t = text.trim().replace(',', '.');
+  if (t === '') return 0;
+  return /^\d+(\.\d+)?$/.test(t) ? Number(t) : null;
+}
+
+/** Tenths of a percent as the field writes them: *12,2*, *5* (*12.2* in English). */
+function percentInput(tenths: number, fig: Language): string {
+  return tenthsText(tenths, fig).replace('%', '');
+}
+
+/** A field's row: its label above it, beside it from 1280px. */
+function Row({ label, htmlFor, labelId, labelExtra, children, error }: {
   label: string;
   htmlFor?: string;
   labelId?: string;
+  labelExtra?: ReactNode;
   children: ReactNode;
-  hint?: ReactNode;
   error?: string | null;
 }) {
-  const errorId = useId();
   return (
-    <div className="grid gap-1.5 py-1.5 md:grid-cols-[9.5rem_minmax(0,1fr)] md:items-start md:gap-3">
-      {htmlFor
-        ? <label htmlFor={htmlFor} className="pt-2.5 text-sm font-bold text-navy max-md:pt-0">{label}</label>
-        : <span id={labelId} className="pt-2.5 text-sm font-bold text-navy max-md:pt-0">{label}</span>}
+    <div className="grid gap-1.5 py-1.5 xl:grid-cols-[8.5rem_minmax(0,1fr)] xl:items-start xl:gap-3">
+      <div className="flex items-center gap-1.5 xl:min-h-11">
+        {htmlFor
+          ? <label htmlFor={htmlFor} className="text-sm font-bold text-navy">{label}</label>
+          : <span id={labelId} className="text-sm font-bold text-navy">{label}</span>}
+        {labelExtra}
+      </div>
       <div className="min-w-0">
         {children}
-        {hint && !error && <div className="mt-1 text-xs text-muted">{hint}</div>}
-        {error && <p id={errorId} role="alert" className="mt-1 text-xs font-semibold text-alert">{error}</p>}
+        {error && <p role="alert" className="mt-1 text-xs font-semibold text-alert">{error}</p>}
       </div>
     </div>
   );
 }
 
-/** A count with − and +: *Jumlah leader*, *Jumlah agent*, the bulk discount. Targets 44px. */
-function CountBox({ id, value, onChange, label, placeholder, step = 1, min = 0, suffix, invalid, money: isMoney }: {
+/** A value with − and +: *Jumlah leader*, *Jumlah agent*, *Diskon*. Targets 44px. */
+function Stepper({ id, label, value, onText, onStep, decDisabled, suffix, invalid, placeholder, inputMode = 'numeric' }: {
   id: string;
-  value: string;
-  onChange: (next: string) => void;
   label: string;
-  placeholder?: string;
-  step?: number;
-  min?: number;
+  value: string;
+  onText: (next: string) => void;
+  onStep: (direction: 1 | -1) => void;
+  decDisabled?: boolean;
   suffix?: string;
   invalid?: boolean;
-  money?: boolean;
+  placeholder?: string;
+  inputMode?: 'numeric' | 'decimal';
 }) {
   const T = useMessages(billingMessages).calc;
-  const fig = useFigureLanguage();
-  const read = () => wholeOf(value) ?? 0;
-  const write = (n: number) => onChange(String(n));
   const BTN = 'flex h-11 w-11 shrink-0 items-center justify-center rounded-md bg-base text-lg font-bold text-navy disabled:opacity-40';
   return (
     <div className={cn(
@@ -423,19 +417,19 @@ function CountBox({ id, value, onChange, label, placeholder, step = 1, min = 0, 
       invalid ? 'border-alert' : 'border-hairline',
     )}
     >
-      <button type="button" className={BTN} aria-label={T.decrease({ label })} disabled={read() <= min} onClick={() => write(Math.max(min, read() - step))}>–</button>
+      <button type="button" className={BTN} aria-label={T.decrease({ label })} disabled={decDisabled} onClick={() => onStep(-1)}>–</button>
       <input
         id={id}
         type="text"
-        inputMode="numeric"
-        value={isMoney && value ? groupDigits(Number(value), fig) : value}
+        inputMode={inputMode}
+        value={value}
         placeholder={placeholder}
         aria-invalid={invalid || undefined}
-        onChange={(e) => onChange(e.target.value.replace(/\D/g, ''))}
-        className="min-w-0 flex-1 border-0 bg-transparent text-center text-md font-bold text-navy outline-none placeholder:font-semibold placeholder:text-muted"
+        onChange={(e) => onText(e.target.value)}
+        className="w-0 min-w-0 flex-1 border-0 bg-transparent text-center text-md font-bold text-navy outline-none placeholder:font-semibold placeholder:text-muted"
       />
       {suffix && <span aria-hidden="true" className="text-sm font-bold text-navy">{suffix}</span>}
-      <button type="button" className={BTN} aria-label={T.increase({ label })} onClick={() => write(read() + step)}>+</button>
+      <button type="button" className={BTN} aria-label={T.increase({ label })} onClick={() => onStep(1)}>+</button>
     </div>
   );
 }
@@ -469,173 +463,205 @@ function Choice<V extends string>({ value, options, onChange, labelledBy, classN
   );
 }
 
-interface FormProps {
-  prices: BillingPrices;
-  /** The *KPM* field: on the tab, and in a dialog opened for no KPM in particular. */
-  showKpm: boolean;
-  kpms: readonly BillingKpmRow[];
-  kpmText: string;
-  onKpmText: (text: string) => void;
-  onPick: (row: BillingKpmRow) => void;
-  kpmError: string | null;
+/** *Jumlah leader*, and *Jumlah agent* behind *+ Tambah jumlah agent* (*tidak ditagih*). */
+function LeaderRows(p: {
   leadersText: string;
   onLeaders: (text: string) => void;
   leadersError: string | null;
+  agentsOpen: boolean;
+  onOpenAgents: () => void;
   agentsText: string;
   onAgents: (text: string) => void;
   agentsError: string | null;
+}) {
+  const C = useMessages(billingMessages).calc;
+  const leaders = wholeOf(p.leadersText) ?? 0;
+  const agents = wholeOf(p.agentsText) ?? 0;
+  return (
+    <>
+      <Row label={C.leaders} htmlFor="calc-leaders" error={p.leadersError}>
+        <Stepper
+          id="calc-leaders"
+          label={C.leaders}
+          value={p.leadersText}
+          onText={(t) => p.onLeaders(t.replace(/\D/g, ''))}
+          onStep={(d) => p.onLeaders(String(Math.max(1, leaders + d)))}
+          decDisabled={leaders <= 1}
+          invalid={!!p.leadersError}
+        />
+        {!p.agentsOpen && (
+          <button type="button" onClick={p.onOpenAgents} className="mt-1 inline-flex min-h-10 items-center text-sm font-bold text-primary-ink">
+            {C.addAgents}
+          </button>
+        )}
+      </Row>
+      {p.agentsOpen && (
+        <Row
+          label={C.agents}
+          htmlFor="calc-agents"
+          labelExtra={<span className="text-xs text-muted">{C.notBilled}</span>}
+          error={p.agentsError}
+        >
+          <Stepper
+            id="calc-agents"
+            label={C.agents}
+            value={p.agentsText}
+            onText={(t) => p.onAgents(t.replace(/\D/g, ''))}
+            onStep={(d) => p.onAgents(String(Math.max(0, agents + d)))}
+            decDisabled={agents <= 0}
+            invalid={!!p.agentsError}
+          />
+        </Row>
+      )}
+    </>
+  );
+}
+
+/** *Periode*: *Tahunan* (HEMAT 5%) or *6 bulan*, the dates on one line under it, *Ubah* opening the two date fields. */
+function PeriodRow(p: {
+  prices: BillingPrices;
   plan: SubscriptionPlan;
   onPlan: (plan: SubscriptionPlan) => void;
   start: string;
   end: string;
   onStart: (day: string) => void;
   onEnd: (day: string) => void;
-  datesError: string | null;
-  mode: 'per_leader' | 'total';
-  onSwitchMode: () => void;
-  rateShown: string;
-  rateChanged: boolean;
-  onRate: (text: string) => void;
-  totalText: string;
-  onTotal: (text: string) => void;
-  priceError: string | null;
-  tierStandardMinor: number | null;
-  customTier: boolean;
-  derivedRateMinor: number | null;
-  bulkType: 'percent' | 'amount';
-  onBulkType: (type: 'percent' | 'amount') => void;
-  bulkText: string;
-  onBulk: (text: string) => void;
-  bulkError: string | null;
-  note: string;
-  onNote: (text: string) => void;
-}
-
-/** The form: every field the client named, in their order. */
-function CalculatorForm(p: FormProps) {
-  const T = useMessages(billingMessages);
-  const C = T.calc;
+  open: boolean;
+  onOpen: () => void;
+  error: string | null;
+}) {
+  const C = useMessages(billingMessages).calc;
   const fig = useFigureLanguage();
-  const ids = { kpm: useId(), leaders: useId(), agents: useId(), period: useId(), dates: useId(), price: useId(), bulk: useId(), note: useId() };
-  const pct = formatPercent(p.prices.annualDiscountPct, {}, fig);
-  /** Digits as they are drawn: grouped in the figures' marks. */
-  const grouped = (digits: string) => (digits ? groupDigits(Number(digits), fig) : '');
-  const digitsOf = (text: string) => text.replace(/\D/g, '');
-
+  const id = useId();
   return (
-    <div>
-      {p.showKpm && (
-        <Row label={C.kpm} htmlFor={ids.kpm} error={p.kpmError}>
-          <KpmPicker id={ids.kpm} kpms={p.kpms} text={p.kpmText} onText={p.onKpmText} onPick={p.onPick} invalid={!!p.kpmError} />
-        </Row>
-      )}
-      <Row label={C.leaders} htmlFor={ids.leaders} error={p.leadersError}>
-        <CountBox id={ids.leaders} label={C.leaders} value={p.leadersText} onChange={p.onLeaders} min={1} invalid={!!p.leadersError} />
-      </Row>
-      <Row label={C.agents} htmlFor={ids.agents} error={p.agentsError}>
-        <CountBox id={ids.agents} label={C.agents} value={p.agentsText} onChange={p.onAgents} placeholder={C.optional} invalid={!!p.agentsError} />
-      </Row>
-      <Row label={C.period} labelId={ids.period}>
-        <Choice
-          labelledBy={ids.period}
-          value={p.plan}
-          onChange={p.onPlan}
-          className="mt-2"
-          options={[
-            {
-              value: 'annual',
-              label: (
-                <>
-                  {C.annual}
-                  <span className="absolute -top-2.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-pill bg-success px-2 py-0.5 text-2xs font-bold text-secondary-contrast">
-                    <NavIcon name="bolt" className="h-3 w-3" />
-                    {C.saveBadge({ pct })}
-                  </span>
-                </>
-              ),
-            },
-            { value: 'six_months', label: C.sixMonths },
-          ]}
-        />
-      </Row>
-      <Row label={C.dates} labelId={ids.dates} error={p.datesError}>
-        {/* On a phone one under the other, each the row's width, so neither day is cut (P19.26-T6 AC-2; UI-218). */}
+    <Row label={C.period} labelId={id} error={p.error}>
+      <Choice
+        labelledBy={id}
+        value={p.plan}
+        onChange={p.onPlan}
+        className="mt-2"
+        options={[
+          {
+            value: 'annual',
+            label: (
+              <>
+                {C.annual}
+                <span className="absolute -top-2.5 left-1/2 inline-flex -translate-x-1/2 items-center gap-0.5 whitespace-nowrap rounded-pill bg-success px-2 py-0.5 text-xs font-bold text-secondary-contrast">
+                  {C.saveBadge({ pct: formatPercent(p.prices.annualDiscountPct, {}, fig) })}
+                </span>
+              </>
+            ),
+          },
+          { value: 'six_months', label: C.sixMonths },
+        ]}
+      />
+      <p className="mt-1 flex flex-wrap items-center gap-x-1 text-sm text-muted">
+        <span>{C.dates({ start: p.start ? formatCalendarDay(p.start, fig) : '—', end: p.end ? formatCalendarDay(p.end, fig) : '—' })}</span>
+        <span aria-hidden="true">·</span>
+        <button
+          type="button"
+          aria-expanded={p.open}
+          aria-label={C.changeDates}
+          onClick={p.onOpen}
+          className="inline-flex min-h-10 items-center font-bold text-primary-ink"
+        >
+          {C.change}
+        </button>
+      </p>
+      {p.open && (
         <div data-calculator-dates="" className="flex items-center gap-2 max-md:flex-col max-md:items-stretch">
           <DateField value={p.start} onChange={p.onStart} aria-label={C.start} className="min-w-0 flex-1" />
           <span aria-hidden="true" className="text-muted max-md:hidden">–</span>
-          <DateField value={p.end} onChange={p.onEnd} aria-label={C.end} min={p.start || undefined} invalid={!!p.datesError} className="min-w-0 flex-1" />
+          <DateField value={p.end} onChange={p.onEnd} aria-label={C.end} min={p.start || undefined} invalid={!!p.error} className="min-w-0 flex-1" />
         </div>
-      </Row>
-      <Row
-        label={p.mode === 'per_leader' ? C.rate : (p.plan === 'annual' ? C.totalAnnual : C.totalSix)}
-        htmlFor={ids.price}
-        error={p.priceError}
-        hint={p.mode === 'per_leader'
-          ? (p.tierStandardMinor !== null
-            ? (
-              <>
-                {C.standard} <s>{formatRupiah(p.tierStandardMinor, fig)}</s>
-                {p.rateChanged && <> · <b className="text-primary-ink">{C.changed}</b></>}
-              </>
-            )
-            : C.customRate)
-          : (p.derivedRateMinor !== null ? C.fromTotal({ money: formatRupiah(p.derivedRateMinor, fig) }) : null)}
-      >
-        <div className="relative">
-          <TextInput
-            id={ids.price}
-            inputMode="numeric"
-            prefix={moneyPrefix(fig)}
-            value={grouped(p.mode === 'per_leader' ? p.rateShown : p.totalText)}
-            onChange={(e) => (p.mode === 'per_leader' ? p.onRate(digitsOf(e.target.value)) : p.onTotal(digitsOf(e.target.value)))}
-            invalid={!!p.priceError}
-            className="w-full pr-28"
+      )}
+    </Row>
+  );
+}
+
+/** A light bulb, outlined: the recommended Diskon is behind it. */
+function BulbIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 12h1m8 -9v1m8 8h1m-15.4 -6.4l.7 .7m12.1 -.7l-.7 .7" />
+      <path d="M9 16a5 5 0 1 1 6 0a3.5 3.5 0 0 0 -1 3a2 2 0 0 1 -4 0a3.5 3.5 0 0 0 -1 -3" />
+      <path d="M9.7 17l4.6 0" />
+    </svg>
+  );
+}
+
+/** *Diskon*: % or Rp, a stepper, and the bulb — tap it for the recommendation and *Pakai*; tap again to hide it. */
+function DiscountRow(p: {
+  type: OfferDiscount['type'];
+  onType: (type: OfferDiscount['type']) => void;
+  text: string;
+  onText: (text: string) => void;
+  onStep: (direction: 1 | -1) => void;
+  error: string | null;
+  bulb: boolean;
+  onBulb: () => void;
+  recommendation: string;
+  onUse: () => void;
+}) {
+  const C = useMessages(billingMessages).calc;
+  const fig = useFigureLanguage();
+  const percent = p.type === 'percent';
+  const value = percent ? p.text : (p.text ? groupDigits(Number(p.text), fig) : '');
+  return (
+    <Row
+      label={C.discount}
+      htmlFor="calc-discount"
+      error={p.error}
+      labelExtra={(
+        <button
+          type="button"
+          aria-pressed={p.bulb}
+          aria-label={p.bulb ? C.bulbHide : C.bulb}
+          onClick={p.onBulb}
+          className={cn('-my-2 flex h-10 w-10 items-center justify-center rounded-md', p.bulb ? 'text-primary-ink' : 'text-muted hover:text-navy')}
+        >
+          <BulbIcon />
+        </button>
+      )}
+    >
+      <div className="flex items-center gap-2">
+        <Choice
+          value={p.type}
+          onChange={p.onType}
+          className="w-[6.5rem] shrink-0"
+          options={[
+            { value: 'percent', label: '%', name: C.discountPercent },
+            { value: 'amount', label: moneyPrefix(fig), name: C.discountRupiah },
+          ]}
+        />
+        <div className="min-w-0 flex-1">
+          <Stepper
+            id="calc-discount"
+            label={C.discount}
+            value={value}
+            onText={(t) => p.onText(percent ? t.replace(/[^\d.,]/g, '') : t.replace(/\D/g, ''))}
+            onStep={p.onStep}
+            decDisabled={!p.text || p.text === '0'}
+            suffix={percent ? '%' : undefined}
+            inputMode={percent ? 'decimal' : 'numeric'}
+            invalid={!!p.error}
           />
-          <button
-            type="button"
-            onClick={p.onSwitchMode}
-            className="absolute right-1 top-1/2 inline-flex min-h-10 -translate-y-1/2 items-center rounded-md px-2 text-sm font-bold text-primary-ink"
-          >
-            {p.mode === 'per_leader' ? C.typeTotal : C.typeRate}
+        </div>
+      </div>
+      {p.bulb && (
+        <div data-recommendation="" className="mt-2 flex items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-1.5 text-sm text-secondary-contrast">
+          <span className="min-w-0"><span aria-hidden="true">🔒 </span>{p.recommendation}</span>
+          <button type="button" onClick={p.onUse} className="inline-flex min-h-10 shrink-0 items-center rounded-md px-2 font-bold text-primary">
+            {C.use}
           </button>
         </div>
-      </Row>
-      <Row label={C.bulk} htmlFor={ids.bulk} error={p.bulkError}>
-        <div className="flex items-center gap-2">
-          <Choice
-            value={p.bulkType}
-            onChange={p.onBulkType}
-            className="w-[6.5rem] shrink-0"
-            options={[
-              { value: 'percent', label: '%', name: C.bulkPercent },
-              { value: 'amount', label: moneyPrefix(fig), name: C.bulkRupiah },
-            ]}
-          />
-          <div className="min-w-0 flex-1">
-            <CountBox
-              id={ids.bulk}
-              label={C.bulk}
-              value={p.bulkText}
-              onChange={p.onBulk}
-              step={p.bulkType === 'percent' ? 1 : 100_000}
-              suffix={p.bulkType === 'percent' ? '%' : undefined}
-              money={p.bulkType === 'amount'}
-              invalid={!!p.bulkError}
-            />
-          </div>
-        </div>
-      </Row>
-      <Row label={C.note} htmlFor={ids.note}>
-        {/* The column's width, as every field above it (found 2026-11-20: a bare input kept its own, half the column). */}
-        <TextInput id={ids.note} className="w-full" value={p.note} maxLength={p.prices.noteMax} placeholder={C.notePlaceholder} onChange={(e) => p.onNote(e.target.value)} />
-      </Row>
-    </div>
+      )}
+    </Row>
   );
 }
 
 /** *KPM*: a combobox — type to filter, pick one of the list, or keep the name typed for a KPM that does not exist yet. */
-function KpmPicker({ id, kpms, text, onText, onPick, invalid }: {
-  id: string;
+function KpmPicker({ kpms, text, onText, onPick, invalid }: {
   kpms: readonly BillingKpmRow[];
   text: string;
   onText: (text: string) => void;
@@ -659,7 +685,7 @@ function KpmPicker({ id, kpms, text, onText, onPick, invalid }: {
   return (
     <div className="relative">
       <TextInput
-        id={id}
+        id="calc-kpm"
         className="w-full"
         role="combobox"
         aria-expanded={open && options.length > 0}
@@ -700,61 +726,64 @@ function KpmPicker({ id, kpms, text, onText, onPick, invalid }: {
   );
 }
 
-/** The navy result card: *Harga normal*, the total, the tiles, *Hemat*, the breakdown. */
-function ResultCard({ pricing: p, plan, hasError, customTier, annualPct, bulkPercent }: {
+/**
+ * **The navy price card**: *Rp 350.000 / leader / bulan* big with the *Diskon n%* pill, the breakdown — Harga, *Diskon
+ * dari AgencyBoost*, *Hemat tahunan 5%* — the Total, and the tiles. Nothing struck through.
+ */
+function ResultCard({ pricing: p, plan, annualPct, priceMinor }: {
   pricing: OfferPricing | null;
   plan: SubscriptionPlan;
-  hasError: boolean;
-  customTier: boolean;
-  /** The annual discount, as the server serves it. */
   annualPct: number;
-  /** The bulk discount's percent, when it is typed as one. */
-  bulkPercent: number | null;
+  priceMinor: number;
 }) {
-  const T = useMessages(billingMessages);
-  const R = T.result;
+  const R = useMessages(billingMessages).result;
   const fig = useFigureLanguage();
   const money = (minor: number) => formatRupiah(minor, fig);
   const n = (value: number) => formatNumber(value, {}, fig);
-  const months = n(planMonths(plan));
-  const words = (line: BreakdownLine): string => {
-    if (!p) return '';
-    switch (line.kind) {
-      case 'normal': return R.lineNormal({ n: n(p.leaders), money: money(p.tier.standardMinor ?? 0), months });
-      case 'gross': return R.lineGross({ n: n(p.leaders), money: money(p.rateMinor), months });
-      case 'priceDiscount': return R.linePriceDiscount({ money: money(p.rateMinor) });
-      case 'annual': return R.lineAnnual({ pct: formatPercent(annualPct, {}, fig) });
-      default: return R.lineBulk({ pct: bulkPercent ? formatPercent(bulkPercent, {}, fig) : null });
-    }
-  };
+  const tiles: [string, string][] = p ? [
+    [money(p.perMonthMinor), R.perMonth],
+    [money(p.perLeaderPerMonthMinor), R.perLeaderPerMonth],
+    [money(p.perLeaderPerDayMinor), R.perLeaderDay],
+    ...(p.perAgentPerDayMinor !== null ? [[money(p.perAgentPerDayMinor), R.perAgentDay] as [string, string]] : []),
+  ] : [];
   return (
     <section aria-label={R.label} aria-live="polite" className="rounded-2xl bg-secondary p-4 text-secondary-contrast">
-      <p className="text-sm font-bold">{plan === 'annual' ? T.calc.totalAnnual : T.calc.totalSix}</p>
+      <p className="text-sm font-bold text-secondary-muted">{R.price}</p>
+      <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <b className="font-display text-[2rem] font-extrabold leading-tight">{money(priceMinor)}</b>
+        <span className="text-sm text-secondary-muted">{R.perLeaderMonth}</span>
+        {p && p.discountMinor > 0 && (
+          <span className="rounded-pill bg-primary px-2.5 py-0.5 text-sm font-bold text-primary-contrast">{R.pill({ pct: tenthsText(p.discountTenths, fig) })}</span>
+        )}
+      </p>
       {!p ? (
-        <p className="mt-2 text-sm text-secondary-muted">{hasError ? R.fixInputs : (customTier ? T.calc.customRate : R.enterPrice)}</p>
+        <p className="mt-3 text-sm text-secondary-muted">{R.fixInputs}</p>
       ) : (
         <>
-          {p.normalMinor !== null && p.normalMinor > p.totalMinor && (
-            <p className="mt-1 text-sm text-secondary-muted">
-              {R.normal} <s className="decoration-on-secondary-alert decoration-2">{money(p.normalMinor)}</s>
-            </p>
-          )}
-          <p className="font-display text-[2rem] font-extrabold leading-tight text-primary">{money(p.totalMinor)}</p>
-          <p className="text-sm text-secondary-muted">
-            {R.heads({ leaders: n(p.leaders), agents: p.agents === null ? null : n(p.agents) })}
-          </p>
-          {p.savingMinor > 0 && (
-            <p className="mt-3 flex items-center gap-1.5 rounded-lg bg-on-secondary-success px-3 py-2 text-sm text-secondary">
-              <NavIcon name="ti-check" className="h-4 w-4 shrink-0" />
-              <span>{R.saving({ money: money(p.savingMinor), pct: formatPercent(p.savingPct, {}, fig), bold: (w) => <b>{w}</b> })}</span>
-            </p>
-          )}
-          <dl className={cn('mt-3 grid gap-2', p.perAgentPerDayMinor !== null ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2')}>
-            {([
-              [money(p.perMonthMinor), R.perMonth],
-              [money(p.perLeaderPerDayMinor), R.perLeaderDay],
-              ...(p.perAgentPerDayMinor !== null ? [[money(p.perAgentPerDayMinor), R.perAgentDay]] : []),
-            ] as [string, string][]).map(([value, label]) => (
+          <dl className="mt-3 space-y-1.5 border-t border-on-secondary-line pt-3 text-sm">
+            <div className="flex justify-between gap-3">
+              <dt className="min-w-0">{R.lineGross({ n: n(p.leaders), money: money(p.priceMinor), months: n(p.months) })}</dt>
+              <dd className="shrink-0 font-bold">{money(p.grossMinor)}</dd>
+            </div>
+            {p.discountMinor > 0 && (
+              <div className="flex justify-between gap-3 font-semibold text-on-secondary-success">
+                <dt className="min-w-0">{R.lineDiscount({ pct: tenthsText(p.discountTenths, fig) })}</dt>
+                <dd className="shrink-0 font-bold">− {money(p.discountMinor)}</dd>
+              </div>
+            )}
+            {p.annualDiscountMinor > 0 && (
+              <div className="flex justify-between gap-3 font-semibold text-on-secondary-success">
+                <dt className="min-w-0">{R.lineAnnual({ pct: formatPercent(annualPct, {}, fig) })}</dt>
+                <dd className="shrink-0 font-bold">− {money(p.annualDiscountMinor)}</dd>
+              </div>
+            )}
+          </dl>
+          <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-on-secondary-line pt-3">
+            <span className="text-sm font-bold">{plan === 'annual' ? R.totalAnnual : R.totalSix}</span>
+            <b className="font-display text-[1.75rem] font-extrabold leading-tight text-primary">{money(p.totalMinor)}</b>
+          </div>
+          <dl className={cn('mt-3 grid grid-cols-2 gap-2', tiles.length === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3')}>
+            {tiles.map(([value, label]) => (
               <div key={label} className="min-w-0 rounded-lg bg-secondary-contrast/[0.08] px-3 py-2">
                 <dt className="sr-only">{label}</dt>
                 <dd>
@@ -764,40 +793,22 @@ function ResultCard({ pricing: p, plan, hasError, customTier, annualPct, bulkPer
               </div>
             ))}
           </dl>
-          <dl className="mt-3 space-y-1.5 border-t border-on-secondary-line pt-3 text-sm">
-            {breakdownOf(p).map((line) => {
-              const minus = line.kind !== 'normal' && line.kind !== 'gross';
-              return (
-                <div key={line.kind} className={cn('flex justify-between gap-3', minus && 'font-semibold text-on-secondary-success')}>
-                  <dt className="min-w-0">{words(line)}</dt>
-                  <dd className="shrink-0 font-bold">{minus ? `− ${money(line.minor)}` : money(line.minor)}</dd>
-                </div>
-              );
-            })}
-            <div className="flex justify-between gap-3 border-t border-on-secondary-line pt-2">
-              <dt className="font-bold">{R.total}</dt>
-              <dd className="font-bold text-primary">{money(p.totalMinor)}</dd>
-            </div>
-          </dl>
         </>
       )}
     </section>
   );
 }
 
-/** *Balik modal jika 1 KPM jual tambahan*: policies per period and per month, and how one policy's income is made. */
+/** *Balik modal jika 1 KPM jual tambahan*: policies per period and per month, and one line on one policy's income. */
 function BreakEven({ pricing: p, prices }: { pricing: OfferPricing; prices: BillingPrices }) {
   const T = useMessages(billingMessages).breakEven;
   const fig = useFigureLanguage();
-  const money = (minor: number) => formatRupiah(minor, fig);
   const pct = (value: number) => formatPercent(value, {}, fig);
+  const juta = (minor: number) => `${moneyPrefix(fig)} ${formatNumber(minor / MINOR_UNITS_PER_MAJOR / 1_000_000, {}, fig)} jt`;
   const b = prices.breakEven;
   return (
     <section aria-labelledby="break-even" className="rounded-2xl bg-primary-50 p-4">
-      <h3 id="break-even" className="flex items-center gap-1.5 text-sm font-extrabold uppercase tracking-[0.04em] text-primary-ink">
-        <NavIcon name="spark" className="h-4 w-4 shrink-0" />
-        {T.title}
-      </h3>
+      <h2 id="break-even" className="text-sm font-extrabold uppercase tracking-[0.04em] text-primary-ink">{T.title}</h2>
       <div className="mt-2 grid grid-cols-2 gap-2">
         {([
           [policiesText(p.breakEven.policiesPerPeriodTenths, fig), p.months === 12 ? T.perYear : T.perSix],
@@ -810,14 +821,11 @@ function BreakEven({ pricing: p, prices }: { pricing: OfferPricing; prices: Bill
       </div>
       <p className="mt-2 text-xs text-navy">
         {T.explain({
-          ape: money(b.policyApeMinor),
+          ape: juta(b.policyApeMinor),
+          income: juta(b.incomePerPolicyMinor),
           kom: pct(b.commissionPct),
-          komMoney: money(b.policyApeMinor * b.commissionPct / 100),
           ovr: pct(b.overridingPct),
-          ovrMoney: money(b.policyApeMinor * b.overridingPct / 100),
           bon: pct(b.bonusPct),
-          bonMoney: money(b.policyApeMinor * b.bonusPct / 100),
-          income: money(b.incomePerPolicyMinor),
           bold: (w) => <b>{w}</b>,
         })}
       </p>

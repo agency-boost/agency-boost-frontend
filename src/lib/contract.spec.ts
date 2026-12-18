@@ -1187,12 +1187,10 @@ describe('the compliance tree’s types match the API document (P18.3-T1, P18.3-
  */
 const BILLING_PAIRS: ReadonlyArray<[file: string, ours: string, theirs: string]> = [
   ['billing.ts', 'BillingPrices', 'BillingPricesDto'],
-  ['billing.ts', 'BillingTier', 'BillingTierDto'],
-  // P19.23-T5 AC-4 (ADR-0279 §6): *Langganan per KPM* — the summary, the *Total* row and the rows.
+  // P19.23-T5 AC-4 (ADR-0279 §6; Pricing Simple): *Langganan per KPM* — the summary and the rows.
   ['billing.ts', 'BillingKpmList', 'BillingKpmListDto'],
   ['billing.ts', 'BillingKpmRow', 'BillingKpmRowDto'],
   ['billing.ts', 'BillingSummary', 'BillingSummaryDto'],
-  ['billing.ts', 'BillingTotal', 'BillingTotalDto'],
 ];
 
 describe('Langganan & akses’ types match the API document (P13.2-T2, P19.23-T5)', () => {

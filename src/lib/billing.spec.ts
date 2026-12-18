@@ -2,15 +2,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
-  addDays, addMonths, breakdownOf, costMissingWords, endOfPlan, isCalendarDay, OfferInputError, officeToday, planEnd,
-  planMonths, planPeriodOf, policiesText, priceOffer, rupiahOf, subscriptionCosts, subscriptionMonths, tierFor, tierRange,
-  tierSavePct, wholeOf, whatsappLink,
+  addDays, addMonths, costMissingWords, endOfPlan, isCalendarDay, OfferInputError, officeToday, percentTenths, planEnd,
+  planMonths, planPeriodOf, policiesText, priceOffer, recommendedTenths, rupiahOf, subscriptionCosts, subscriptionMonths,
+  tenthsText, wholeOf, whatsappLink,
   type BillingPrices, type OfferInput,
 } from './billing';
 
 /**
- * **Langganan & akses in the browser** (P19.23-T5 AC-2, AC-3; ADR-0279 §2): the calculator's arithmetic, held to the
- * backend's own function by one fixture; the cards' saving; the dates; *Kirim penawaran*'s link; and the *Edit
+ * **Langganan & akses in the browser** (Pricing Simple; ADR-0279 §2): the calculator's arithmetic, held to the
+ * backend's own function by one fixture; the recommended Diskon; the dates; *Kirim penawaran*'s link; and the *Edit
  * subscription* dialog's costs, which this module still serves.
  *
  * The prices below are what `GET /admin/billing/prices` serves — the backend's `billing.spec.ts` pins the constants.
@@ -18,33 +18,27 @@ import {
 const rp = (major: number) => major * 100;
 const PRICES: BillingPrices = {
   currency: 'IDR',
-  tiers: [
-    { code: 'TIER_1_10', minLeaders: 1, maxLeaders: 10, standardMinor: rp(500_000), offerMinor: rp(400_000), customPricing: false },
-    { code: 'TIER_11_20', minLeaders: 11, maxLeaders: 20, standardMinor: rp(475_000), offerMinor: rp(375_000), customPricing: false },
-    { code: 'TIER_21_50', minLeaders: 21, maxLeaders: 50, standardMinor: rp(450_000), offerMinor: rp(350_000), customPricing: false },
-    { code: 'TIER_51_100', minLeaders: 51, maxLeaders: 100, standardMinor: rp(425_000), offerMinor: rp(300_000), customPricing: false },
-    { code: 'TIER_101_PLUS', minLeaders: 101, maxLeaders: null, standardMinor: null, offerMinor: null, customPricing: true },
-  ],
+  pricePerLeaderMinor: rp(350_000),
+  recommendation: { fromLeaders: 10, floorMinor: rp(150_000), floorAtLeaders: 400, roundingMinor: rp(100) },
   annualDiscountPct: 5,
   trialDays: 30,
   graceDays: 7,
   endingSoonDays: 30,
   daysPerMonth: 30,
   perDayRoundingMinor: rp(100),
-  bulkPercentMax: 100,
+  discountPercentMax: 100,
   noteMax: 500,
   kpmNameMax: 120,
   countMax: 10_000,
-  rateMaxMinor: rp(100_000_000),
   breakEven: { policyApeMinor: rp(20_000_000), commissionPct: 20, overridingPct: 10, bonusPct: 10, incomePerPolicyMinor: rp(8_000_000) },
 };
 
 /**
- * **One fixture, two copies of the function** (ADR-0279 §2; invariant §7): the server prices what *Konfirmasi paket*
+ * **One fixture, two copies of the function** (ADR-0279 §2; invariant §7): the server prices what *Simpan ke KPM*
  * stores and *Buat PDF* prints (`backend/src/modules/billing/price-offer.ts`), and this module's `priceOffer` prices the
  * calculator as it is typed. Both read `price-offer.fixture.json` from the backend's tree.
  */
-describe('P19.23-T5 AC-2 the calculator prices the server’s fixture', () => {
+describe('Pricing Simple: the calculator prices the server’s fixture', () => {
   interface FixtureCase { case: string; input: OfferInput; expected: Record<string, unknown> }
   interface FixtureRefusal { case: string; input: OfferInput; field: string }
   const fixture = JSON.parse(readFileSync(
@@ -52,17 +46,17 @@ describe('P19.23-T5 AC-2 the calculator prices the server’s fixture', () => {
   )) as { cases: FixtureCase[]; refusals: FixtureRefusal[] };
 
   it('reads the fixture at all', () => {
-    expect(fixture.cases.length).toBeGreaterThan(10);
+    expect(fixture.cases.length).toBeGreaterThan(8);
     expect(fixture.refusals.length).toBeGreaterThan(5);
   });
 
-  it.each(fixture.cases.map((c) => [c.case, c] as const))('P19.23-T5 AC-2 %s', (_name, c) => {
-    const { tier, leaders, agents, plan, ...figures } = priceOffer(PRICES, c.input);
-    expect({ tierCode: tier.code, ...figures }).toEqual(c.expected);
+  it.each(fixture.cases.map((c) => [c.case, c] as const))('%s', (_name, c) => {
+    const { leaders, agents, plan, ...figures } = priceOffer(PRICES, c.input);
+    expect(figures).toEqual(c.expected);
     expect([leaders, agents, plan]).toEqual([c.input.leaders, c.input.agents, c.input.plan]);
   });
 
-  it.each(fixture.refusals.map((r) => [r.case, r] as const))('P19.23-T5 AC-2 refuses %s, naming the field', (_name, r) => {
+  it.each(fixture.refusals.map((r) => [r.case, r] as const))('refuses %s, naming the field', (_name, r) => {
     let field: string | null = null;
     try {
       priceOffer(PRICES, r.input);
@@ -74,42 +68,47 @@ describe('P19.23-T5 AC-2 the calculator prices the server’s fixture', () => {
   });
 });
 
-describe('P19.23-T5 the calculator’s parts', () => {
-  const frame45: OfferInput = {
-    leaders: 22, agents: 80, plan: 'annual', price: { mode: 'per_leader', rateMinor: rp(350_000) }, bulk: null,
-  };
+describe('Pricing Simple: the calculator’s parts', () => {
+  const example: OfferInput = { leaders: 22, agents: 60, plan: 'annual', discount: { type: 'percent', percent: 12.2 } };
 
-  it('AC-2 Balik modal: one decimal below ten policies, a whole number from ten, in the figures’ marks', () => {
+  it('the worked example: Harga 92.400.000 − Diskon 11.272.800 − Hemat 4.056.360 = 77.070.840', () => {
+    const p = priceOffer(PRICES, example);
+    expect([p.grossMinor, p.discountMinor, p.annualDiscountMinor, p.totalMinor])
+      .toEqual([rp(92_400_000), rp(11_272_800), rp(4_056_360), rp(77_070_840)]);
+    expect(p.grossMinor - p.discountMinor - p.annualDiscountMinor).toBe(p.totalMinor);
+    expect([p.perLeaderPerMonthMinor, p.perLeaderPerDayMinor, p.perAgentPerDayMinor]).toEqual([rp(291_900), rp(9_700), rp(3_600)]);
+  });
+
+  it('a Diskon in rupiah reads as its percent, and a Diskon of 0 is none', () => {
+    const p = priceOffer(PRICES, { ...example, discount: { type: 'amount', amountMinor: rp(9_240_000) } });
+    expect([p.discountTenths, p.discount]).toEqual([100, { type: 'amount', amountMinor: rp(9_240_000) }]);
+    const none = priceOffer(PRICES, { ...example, discount: { type: 'percent', percent: 0 } });
+    expect([none.discount, none.discountMinor]).toEqual([null, 0]);
+  });
+
+  it('a percent: 0 to 100, at most one decimal', () => {
+    expect([percentTenths(12.2), percentTenths(0), percentTenths(100), percentTenths(12.25), percentTenths(-1), percentTenths(101)])
+      .toEqual([122, 0, 1000, null, null, null]);
+  });
+
+  it('the bulb: none up to 10 leaders, 22 leaders → 12,2%, the floor from 400, never less as the count grows', () => {
+    expect([1, 10, 15, 20, 22, 400, 1000].map((n) => recommendedTenths(PRICES, n))).toEqual([0, 0, 63, 107, 122, 571, 571]);
+    const curve = Array.from({ length: 1000 }, (_, i) => recommendedTenths(PRICES, i + 1));
+    expect(curve.every((t, i) => i === 0 || t >= curve[i - 1])).toBe(true);
+  });
+
+  it('Balik modal: one decimal below ten policies, a whole number from ten, in the figures’ marks', () => {
     expect([policiesText(80, 'id'), policiesText(7, 'id'), policiesText(110, 'id'), policiesText(80, 'en')])
       .toEqual(['8,0', '0,7', '11', '8.0']);
+    expect([tenthsText(122, 'id'), tenthsText(50, 'id'), tenthsText(122, 'en')]).toEqual(['12,2%', '5%', '12.2%']);
   });
 
-  it('AC-2 the breakdown reads Harga normal → Diskon harga → Hemat tahunan, and sums to the total', () => {
-    const p = priceOffer(PRICES, frame45);
-    expect(breakdownOf(p)).toEqual([
-      { kind: 'normal', minor: rp(118_800_000) },
-      { kind: 'priceDiscount', minor: rp(26_400_000) },
-      { kind: 'annual', minor: rp(4_620_000) },
-    ]);
-    const custom = priceOffer(PRICES, { ...frame45, leaders: 120, price: { mode: 'per_leader', rateMinor: rp(250_000) }, bulk: { type: 'percent', percent: 10 } });
-    expect(breakdownOf(custom).map((l) => l.kind)).toEqual(['gross', 'annual', 'bulk']);
-    const lines = breakdownOf(custom);
-    expect(lines[0].minor - lines[1].minor - lines[2].minor).toBe(custom.totalMinor);
-  });
-
-  it('AC-3 the cards: the tier a count falls in, its name, and its saving — 20%, 21%, 22%, 29%, none on 101+', () => {
-    expect([1, 10, 11, 22, 51, 101].map((n) => tierFor(PRICES.tiers, n).code))
-      .toEqual(['TIER_1_10', 'TIER_1_10', 'TIER_11_20', 'TIER_21_50', 'TIER_51_100', 'TIER_101_PLUS']);
-    expect(PRICES.tiers.map(tierRange)).toEqual(['1–10', '11–20', '21–50', '51–100', '101+']);
-    expect(PRICES.tiers.map(tierSavePct)).toEqual([20, 21, 22, 29, null]);
-  });
-
-  it('AC-2 reads what is typed: rupiah with either language’s marks, a whole count', () => {
+  it('reads what is typed: rupiah with either language’s marks, a whole count', () => {
     expect([rupiahOf('375.000'), rupiahOf('375,000'), rupiahOf(''), rupiahOf('3,5x')]).toEqual([375_000, 375_000, 0, null]);
     expect([wholeOf('22'), wholeOf(''), wholeOf('2.5'), wholeOf(' 7 ')]).toEqual([22, null, null, 7]);
   });
 
-  it('AC-2 the dates: start today in Jakarta, the end the period’s last day, both real days', () => {
+  it('the dates: start today in Jakarta, the end the period’s last day, both real days', () => {
     // 23:30 on 19 November in UTC is 06:30 on the 20th in Jakarta.
     expect(officeToday(new Date('2026-11-19T23:30:00Z'))).toBe('2026-11-20');
     expect(endOfPlan('2026-11-20', 'annual')).toBe('2027-11-19');
@@ -121,7 +120,7 @@ describe('P19.23-T5 the calculator’s parts', () => {
     expect([isCalendarDay('2026-02-28'), isCalendarDay('2026-02-30'), isCalendarDay('20-11-2026')]).toEqual([true, false, false]);
   });
 
-  it('AC-2 Kirim penawaran opens WhatsApp to the Owner, or to nobody, with the words', () => {
+  it('Kirim penawaran opens WhatsApp to the Owner, or to nobody, with the words', () => {
     expect(whatsappLink('+62 811-2000-300', 'Halo Budi')).toBe('https://wa.me/628112000300?text=Halo%20Budi');
     expect(whatsappLink('0811 2000 300', 'x')).toBe('https://wa.me/628112000300?text=x');
     expect(whatsappLink(null, 'Halo,\nbaris dua')).toBe('https://wa.me/?text=Halo%2C%0Abaris%20dua');

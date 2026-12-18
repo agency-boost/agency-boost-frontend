@@ -96,28 +96,24 @@ const rp = (major: number) => major * 100;
 /** `GET /admin/billing/prices` (P19.23-T5; ADR-0279 §1): the price list and the calculator's numbers. */
 const PRICES: BillingPrices = {
   currency: 'IDR',
-  tiers: [
-    { code: 'TIER_1_10', minLeaders: 1, maxLeaders: 10, standardMinor: rp(500_000), offerMinor: rp(400_000), customPricing: false },
-    { code: 'TIER_11_20', minLeaders: 11, maxLeaders: 20, standardMinor: rp(475_000), offerMinor: rp(375_000), customPricing: false },
-    { code: 'TIER_101_PLUS', minLeaders: 101, maxLeaders: null, standardMinor: null, offerMinor: null, customPricing: true },
-  ],
+  pricePerLeaderMinor: rp(350_000),
+  recommendation: { fromLeaders: 10, floorMinor: rp(150_000), floorAtLeaders: 400, roundingMinor: rp(100) },
   annualDiscountPct: 5, trialDays: 30, graceDays: 7, endingSoonDays: 30, daysPerMonth: 30, perDayRoundingMinor: rp(100),
-  bulkPercentMax: 100, noteMax: 500, kpmNameMax: 120, countMax: 10_000, rateMaxMinor: rp(100_000_000),
+  discountPercentMax: 100, noteMax: 500, kpmNameMax: 120, countMax: 10_000,
   breakEven: { policyApeMinor: rp(20_000_000), commissionPct: 20, overridingPct: 10, bonusPct: 10, incomePerPolicyMinor: rp(8_000_000) },
 };
 const BILLING_ROW = {
   kpmId: 'kpm-1', code: '0417', branch: 'BSD City Branch', company: { id: 'co-1', name: 'Prudential' }, kpmStatus: 'active',
-  owner: { fullName: 'Rina Wijaya', phone: null }, leadersUsed: 9, maxLeaders: 10,
-  tier: { code: 'TIER_1_10', minLeaders: 1, maxLeaders: 10 }, rateMinor: rp(350_000), customPrice: true, plan: 'annual',
-  trial: false, startDate: '2026-01-06', endDate: '2027-01-05', perMonthMinor: rp(3_325_000), periodTotalMinor: rp(39_900_000),
-  graceEndsOn: null, attention: null, needsAction: false, agents: null, bulkDiscount: null, note: null,
+  owner: { fullName: 'Rina Wijaya', phone: null }, leadersUsed: 9, maxLeaders: 10, rateMinor: rp(332_500), plan: 'annual',
+  trial: false, startDate: '2026-01-06', endDate: '2027-01-05', perMonthMinor: rp(3_158_750), periodTotalMinor: rp(37_905_000),
+  graceEndsOn: null, attention: null, needsAction: false, discountTenths: 50, agents: null,
+  discount: { type: 'percent', percent: 5 }, note: null,
 };
 const BILLING_LIST = {
-  summary: { monthlyRevenueMinor: rp(3_325_000), payingKpms: 1, leadersBilled: 10, endingSoon: 0, needsAction: 1, kpms: 2 },
-  total: { kpms: 2, leadersUsed: 10, weightedRateMinor: rp(350_000), perMonthMinor: rp(3_325_000), periodTotalMinor: rp(39_900_000), needsAction: 1 },
+  summary: { monthlyRevenueMinor: rp(3_158_750), payingKpms: 1, leadersBilled: 10, endingSoon: 0, needsAction: 1, kpms: 2 },
   rows: [
-    BILLING_ROW,
     { ...BILLING_ROW, kpmId: 'kpm-2', code: '0601', branch: 'Cikarang Branch', leadersUsed: 1, endDate: '2026-11-10', graceEndsOn: '2026-11-17', attention: 'ended', needsAction: true },
+    BILLING_ROW,
   ],
 };
 
@@ -233,36 +229,35 @@ describe('P18.10-T6 the Super Admin’s console in Indonesian', () => {
     noEnglishLeft();
   });
 
-  it('P19.23-T5 AC-1, AC-2 Langganan & akses: the calculator, its result and its buttons, in the mockups’ words', async () => {
+  it('Pricing Simple: Langganan & akses, the calculator, its result and its buttons, in the mockup’s words', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-20T03:00:00Z'));
     stubFetch({ ...SHELL, '/admin/billing/prices': { body: PRICES }, '/admin/billing/kpms': { body: BILLING_LIST } });
     inIndonesian('/admin/billing', <BillingPage />);
-    expect(await screen.findByRole('heading', { name: 'Kalkulator harga' })).toBeInTheDocument();
+    const card = await screen.findByRole('region', { name: 'Harga' });
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Langganan & akses$/);
     expect(screen.getByRole('combobox', { name: 'KPM' })).toHaveAttribute('placeholder', 'Pilih atau tulis KPM baru');
     expect(screen.getByText('HEMAT 5%')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'isi total' })).toBeInTheDocument();
-    expect(screen.getByRole('region', { name: 'Harga' })).toHaveTextContent('Hemat Rp 21.375.000 (25%) dari harga standar');
-    for (const name of ['Pakai untuk KPM', 'Buat PDF']) expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    expect(card).toHaveTextContent('Harga (15 × Rp 350.000 × 12 bln)');
+    expect(card).toHaveTextContent('Hemat tahunan 5%');
+    for (const name of ['Simpan ke KPM', 'Buat PDF', '+ Tambah jumlah agent', 'Tampilkan rekomendasi diskon']) {
+      expect(screen.getByRole('button', { name })).toBeInTheDocument();
+    }
     expect(screen.getByRole('link', { name: 'Kirim penawaran' })).toBeInTheDocument();
-    expect(screen.getByText('PAKET INI')).toBeInTheDocument();
     noEnglishLeft();
   });
 
-  it('P19.23-T5 AC-4 Langganan per KPM and a KPM’s Atur, in Indonesian', async () => {
+  it('Pricing Simple: Langganan per KPM and a KPM’s Perpanjang, in Indonesian', async () => {
     nav.search = new URLSearchParams('tab=kpm');
     stubFetch({ ...SHELL, '/admin/billing/prices': { body: PRICES }, '/admin/billing/kpms': { body: BILLING_LIST } });
     inIndonesian('/admin/billing', <BillingPage />);
-    const table = await screen.findByRole('table', { name: 'Langganan per KPM' });
-    expect(within(table).getAllByRole('columnheader').map((h) => h.textContent))
-      .toEqual(['KPM', 'Leader dipakai', 'Harga / leader', 'Per bulan', 'Tagihan per periode', 'Berlaku hingga', 'Tindakan']);
-    expect(table).toHaveTextContent('harga khusus · paket 1–10 leader');
-    expect(table).toHaveTextContent('Berakhir');
+    const list = await screen.findByRole('list', { name: 'Langganan per KPM' });
+    expect(list).toHaveTextContent('Berakhir');
+    expect(list).toHaveTextContent('Diskon 5%');
     noEnglishLeft();
-    await userEvent.click(screen.getByRole('button', { name: 'Atur langganan BSD City Branch' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Langganan BSD City Branch' });
-    expect(within(dialog).getByRole('button', { name: 'Konfirmasi paket' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Perpanjang: Cikarang Branch' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Langganan Cikarang Branch' });
+    expect(within(dialog).getByRole('button', { name: 'Simpan ke KPM' })).toBeInTheDocument();
     noEnglishLeft();
   });
 
@@ -275,14 +270,16 @@ describe('P18.10-T6 the Super Admin’s console in Indonesian', () => {
       </SessionContext.Provider>
     );
     const { rerender } = render(at('id'));
-    const price = await screen.findByLabelText('Harga / leader / bulan');
-    await userEvent.clear(price);
-    await userEvent.type(price, '360000');
-    expect(price).toHaveValue('360.000');
+    await screen.findByRole('region', { name: 'Harga' });
+    await userEvent.click(screen.getByRole('button', { name: 'Diskon dalam rupiah, untuk satu periode' }));
+    const amount = screen.getByLabelText('Diskon');
+    await userEvent.clear(amount);
+    await userEvent.type(amount, '3000000');
+    expect(amount).toHaveValue('3.000.000');
 
     rerender(at('en'));
-    await vi.waitFor(() => expect(screen.getByLabelText('Price / leader / month')).toHaveValue('360,000'));
-    expect(screen.getByRole('region', { name: 'The price' })).toHaveTextContent('IDR 61,560,000');
+    await vi.waitFor(() => expect(screen.getByLabelText('Discount')).toHaveValue('3,000,000'));
+    expect(screen.getByRole('region', { name: 'The price' })).toHaveTextContent('IDR 57,000,000');
   });
 
   it('AC-1, AC-4 the audit log: the frame Indonesian, the actions as recorded, both people named (P19.23-T6 AC-1)', async () => {

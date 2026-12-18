@@ -5,18 +5,18 @@ import { useSearchParams } from 'next/navigation';
 import { BillingTabs, billingTabOf } from '@/components/admin/billing/billing-tabs';
 import { Calculator } from '@/components/admin/billing/calculator';
 import { KpmSubscriptions } from '@/components/admin/billing/kpm-subscriptions';
-import { PriceList } from '@/components/admin/billing/price-list';
 import { Page } from '@/components/page';
 import { Button, ErrorBanner } from '@/components/ui/field';
 import { Skeleton, SkeletonBar } from '@/components/ui/skeleton';
-import { useMessages } from '@/i18n/language-provider';
+import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { billingMessages } from '@/i18n/messages/billing';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { listBillingKpms, readBillingPrices, type BillingKpmRow, type BillingPrices } from '@/lib/billing';
+import { formatNumber, formatPercent, formatRupiah } from '@/lib/format';
 
 /**
- * ***Langganan & akses*** (P19.23-T5; ADR-0279; frames f43–f51): three tabs — ***Kalkulator*** (the default),
- * ***Paket & harga*** and ***Langganan per KPM*** (`?tab=harga`, `?tab=kpm`).
+ * ***Langganan & akses*** (P19.23-T5; ADR-0279; *Pricing Simple*, 17 Dec 2026): two tabs — ***Kalkulator*** (the
+ * default), with one line under it on the price, and ***Langganan per KPM*** (`?tab=kpm`).
  *
  * The Super Admin's alone (`billing:read_prices`): the route's own gate, inside the console's; the API refuses every other
  * role as well. The price list is read once for all three tabs; the calculator also reads the KPMs, for its *KPM* field.
@@ -62,18 +62,34 @@ function Billing() {
         </div>
       ) : !prices ? (
         <Skeleton label={T.loading}>
-          <div className="mb-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
-            {Array.from({ length: 5 }, (_, i) => <SkeletonBar key={i} className="h-28 w-full" />)}
+          <div className="grid gap-4 md:grid-cols-2">
+            <SkeletonBar className="h-80 w-full" />
+            <SkeletonBar className="h-96 w-full" />
           </div>
-          <SkeletonBar className="h-96 w-full" />
         </Skeleton>
-      ) : tab === 'prices' ? (
-        <PriceList prices={prices} />
       ) : tab === 'kpms' ? (
         <KpmSubscriptions prices={prices} />
       ) : (
-        <Calculator prices={prices} kpms={kpms} variant="page" />
+        <>
+          <PriceLine prices={prices} />
+          <Calculator prices={prices} kpms={kpms} variant="page" />
+        </>
       )}
     </div>
+  );
+}
+
+/** *Rp 350.000 / leader / bulan · agent gratis · Tahunan hemat 5% · trial 30 hari*: the rule, in one line. */
+function PriceLine({ prices }: { prices: BillingPrices }) {
+  const T = useMessages(billingMessages);
+  const fig = useFigureLanguage();
+  return (
+    <p className="-mt-1 mb-3 text-sm text-muted">
+      {T.intro({
+        price: formatRupiah(prices.pricePerLeaderMinor, fig),
+        pct: formatPercent(prices.annualDiscountPct, {}, fig),
+        days: formatNumber(prices.trialDays, {}, fig),
+      })}
+    </p>
   );
 }
