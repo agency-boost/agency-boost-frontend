@@ -23,6 +23,9 @@ const PATHS = {
   link: <><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" /><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></>,
   /** *Isi tindakan* / *Jadwalkan 1:1* (UI-062, UI-027). */
   calendarPlus: <><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M3 10h18M8 3v4M16 3v4M12 13v5M9.5 15.5h5" /></>,
+  /** AgencyBoost on the phone's home screen, and the way there (the Overview's cards, 2026-12-17). */
+  phoneIcon: <><rect x="7" y="3" width="10" height="18" rx="2" /><path d="M11 18h2M12 8v5M9.5 10.5h5" /></>,
+  route: <><circle cx="6" cy="19" r="2" /><circle cx="18" cy="5" r="2" /><path d="M12 19h4.5a3.5 3.5 0 0 0 0-7h-8a3.5 3.5 0 0 1 0-7H12" /></>,
   /** ✓ */
   check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   /** − and + (UI-016). */

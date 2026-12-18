@@ -59,6 +59,11 @@ const AGENT_NAV = {
     program: ['campaign', 'event', 'agencyUpdate'],
   },
 };
+/** The Owner's and the Admins' Leaderboard is under *Program* (UI-303): they are not ranked, they give its prizes. */
+const LEADERBOARD_IN_PROGRAM = {
+  saya: AGENT_NAV.groups.saya.filter((id) => id !== 'leaderboard'),
+  program: [...AGENT_NAV.groups.program, 'leaderboard'],
+};
 /** Every item a leader has who is no Core Leader. */
 const LEADER_NAV = {
   tabs: ['activity', 'calendar', 'home', 'unit'],
@@ -319,7 +324,7 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
       expect(ids(fieldNav(me, '/goals'))).toEqual({
         ...LEADER_NAV,
         groups: {
-          ...LEADER_NAV.groups, timSaya: TIM_SAYA_OFFICE, kpm: KPM_ITEMS, people: PEOPLE_OWNER, pengaturan: ['settings'],
+          ...LEADER_NAV.groups, ...LEADERBOARD_IN_PROGRAM, timSaya: TIM_SAYA_OFFICE, kpm: KPM_ITEMS, people: PEOPLE_OWNER, pengaturan: ['settings'],
         },
       });
     });
@@ -529,9 +534,10 @@ describe('P19.23-T1 AC-1 the Super Admin’s console menu (ADR-0277 §1)', () =>
 });
 
 describe('P19.23-T2 AC-5 the Owner’s menu for a Super Admin inside a KPM (ADR-0277 §3)', () => {
-  it('P19.23-T2 AC-5 KPM · People · Pengaturan as the Owner has them, tagged; none of a member’s own groups', () => {
+  it('P19.23-T2 AC-5 Program’s Leaderboard alone (UI-303), then KPM · People · Pengaturan as the Owner has them, tagged', () => {
     const nav = insideKpmNav('/kpm/overview', { surveys: 'Survei', settings: 'Pengaturan', settingsTile: 'Pengaturan KPM' });
     expect(nav.groups.map((g) => [g.id, g.tag, g.items.map((d) => d.href)])).toEqual([
+      ['program', undefined, ['/leaderboard']],
       ['kpm', 'owner', ['/kpm/overview', '/kpm/advanced-analytics', '/leader-meetings', '/kpm/data-upload']],
       ['people', 'owner', ['/people/members', '/people/import', '/people/org-tree', '/people/admins']],
       ['pengaturan', 'owner', ['/kpm/settings']],

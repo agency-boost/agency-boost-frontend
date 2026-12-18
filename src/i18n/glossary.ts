@@ -425,7 +425,10 @@ export const SAME_IN_INDONESIAN = [
   'MAA', 'MTD', 'MTD vs target', 'vs target',
   // For approval (§B.10, P19.19-T1; `kpm-overview-v2-*` mockups): KPM Overview's numbered section titles, as the approved
   // mockups write them in the Indonesian UI.
-  '3 · Coaching', '4 · Compliance',
+  '3 · Power user', '4 · Coaching', '5 · Compliance',
+  // For approval (§B.10, 17 December 2026; the Compliance and Leaderboard mockups): the Compliance card *Home screen*, and the
+  // Leaderboard's *Final* and *Excel*, as the mockups write them in the Indonesian UI.
+  'Home screen', 'Final', 'Excel',
   // For approval (§B.10, P19.33-T3; UI-226, Appendix A): an activation item ticked by hand, *Manual* in both languages.
   'Manual',
   // P19.39 (ADR-0298; R8's own words in the Indonesian UI): the table's *Ideal* column, the sheets' *Note:* and *Tips:*

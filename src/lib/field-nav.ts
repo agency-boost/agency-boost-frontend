@@ -210,6 +210,8 @@ export function fieldNav(
   });
   const summary = dest('summary', '/summary', 'ti-report', kept('Personal Summary'), kept('Personal Summary'));
 
+  const leaderboard = dest('leaderboard', '/leaderboard', 'ti-trophy', kept('Leaderboard'), kept('Leaderboard'), { fresh: true });
+
   const saya: FieldDestination[] = [
     /*
      * **The reader's own activation, first** (the lead's intake, 2026-10-30): while it is open, with the amber check at
@@ -228,7 +230,8 @@ export function fieldNav(
     dest('surveys', '/surveys', 'ti-clipboard-list', words.surveys),
     // P19.35-T3 AC-2 (UI-245 (24 Nov); stop motion Q): *Pencapaian* (flame) and *Leaderboard* (trophy), each *Baru*.
     dest('achievements', '/achievements', 'ti-flame', words.achievements ?? 'Pencapaian', words.achievements ?? 'Pencapaian', { fresh: true }),
-    dest('leaderboard', '/leaderboard', 'ti-trophy', kept('Leaderboard'), kept('Leaderboard'), { fresh: true }),
+    // The Owner's and the Admins' is under *Program* (UI-303): they are not ranked, they give its prizes.
+    ...(extras === 'owner' ? [] : [leaderboard]),
   ];
 
   const aktivitas: FieldDestination[] = [
@@ -287,6 +290,7 @@ export function fieldNav(
     dest('event', '/events', 'ti-calendar-event', kept('Event')),
     // P19.40-T1 (R9: *"Lainnya › Program › Campaign · Event · Agency Update"*, and the laptop's PROGRAM group): every role's.
     dest('agencyUpdate', '/agency-update', 'ti-speakerphone', kept('Agency Update'), kept('Agency Update'), { fresh: true }),
+    ...(extras === 'owner' ? [leaderboard] : []),
   ];
 
   /*
@@ -425,7 +429,10 @@ export function insideKpmNav(
     newHires: false,
   } as unknown as Me;
   const nav = fieldNav(owner, pathname, words);
-  const groups = nav.groups.filter((group) => group.tag === 'owner');
+  const groups = nav.groups.flatMap((group) => (
+    group.tag === 'owner' ? [group]
+      // Of *Program*, the Leaderboard alone: the Super Admin reads any KPM's (UI-303, §7).
+      : group.id === 'program' ? [{ ...group, items: group.items.filter((item) => item.id === 'leaderboard') }] : []));
   const all = groups.flatMap((group) => group.items);
   const find = (id: FieldDestinationId) => all.find((d) => d.id === id)!;
   const settings = find('settings');
