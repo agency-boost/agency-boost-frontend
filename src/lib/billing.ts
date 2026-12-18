@@ -5,41 +5,33 @@ import { api, apiBlob } from './api-client';
 import { dayInZone, OFFICE_TIME_ZONE } from './format';
 
 /**
- * **Langganan & akses** at `/admin/billing` (P19.23-T5; ADR-0279): the price list and the
- * calculator's numbers, the one pure function that prices the calculator, *Langganan per KPM*, *Konfirmasi paket*,
- * *Buat PDF* and *Kirim penawaran*'s WhatsApp link.
+ * **Langganan & akses** at `/admin/billing` (P19.23-T5; ADR-0279; *Pricing Simple*, 17 Dec 2026): the price and the
+ * calculator's numbers, the one pure function that prices the calculator, the recommended Diskon (the bulb),
+ * *Langganan per KPM*, *Simpan ke KPM*, *Buat PDF* and *Kirim penawaran*'s WhatsApp link.
  *
- * **Every number is the server's** (invariant §7): the tiers, the annual discount, the per-day divisor and rounding and
- * *Balik modal*'s parts arrive with `GET /admin/billing/prices`, and `priceOffer` below is held to the backend's own
- * function by one shared fixture (`backend/src/modules/billing/price-offer.fixture.json`). What *Konfirmasi paket* stores
- * and *Buat PDF* prints is priced again on the server from the same inputs.
+ * **Every number is the server's** (invariant §7): the price, the annual discount, the per-day divisor and rounding, the
+ * bulb's curve and *Balik modal*'s parts arrive with `GET /admin/billing/prices`, and `priceOffer` below is held to the
+ * backend's own function by one shared fixture (`backend/src/modules/billing/price-offer.fixture.json`). What *Simpan ke
+ * KPM* stores and *Buat PDF* prints is priced again on the server from the same inputs.
  */
 
-/** One tier of the price list (`BillingTierDto`). `null` prices: *Harga khusus*. */
-export interface BillingTier {
-  code: string;
-  minLeaders: number;
-  maxLeaders: number | null;
-  standardMinor: number | null;
-  offerMinor: number | null;
-  customPricing: boolean;
-}
-
-/** `GET /admin/billing/prices` (`BillingPricesDto`): the list and every number the calculator works with. */
+/** `GET /admin/billing/prices` (`BillingPricesDto`): the price and every number the calculator works with. */
 export interface BillingPrices {
   currency: 'IDR';
-  tiers: BillingTier[];
+  /** *Rp 350.000 / leader / bulan*, for every KPM. */
+  pricePerLeaderMinor: number;
+  /** The recommended Diskon's curve: the Super Admin's hint, never prefilled, never on the PDF or WhatsApp. */
+  recommendation: { fromLeaders: number; floorMinor: number; floorAtLeaders: number; roundingMinor: number };
   annualDiscountPct: number;
   trialDays: number;
   graceDays: number;
   endingSoonDays: number;
   daysPerMonth: number;
   perDayRoundingMinor: number;
-  bulkPercentMax: number;
+  discountPercentMax: number;
   noteMax: number;
   kpmNameMax: number;
   countMax: number;
-  rateMaxMinor: number;
   breakEven: {
     policyApeMinor: number; commissionPct: number; overridingPct: number; bonusPct: number; incomePerPolicyMinor: number;
   };
@@ -54,20 +46,17 @@ export type SubscriptionPlan = 'six_months' | 'annual';
 export const planMonths = (plan: SubscriptionPlan): 6 | 12 => (plan === 'annual' ? 12 : 6);
 
 /*
- * ── The arithmetic (ADR-0279 §2) ─────────────────────────────────────────────────────────────────
+ * ── The arithmetic (ADR-0279 §2; Pricing Simple) ─────────────────────────────────────────────────
  */
 
-/** How the price is typed: per leader per month, or as the period's total before the bulk discount (*isi total*). */
-export type OfferPrice = { mode: 'per_leader'; rateMinor: number } | { mode: 'total'; totalMinor: number };
-/** *Diskon bulk order*: a whole percent, or an amount in sen. */
-export type BulkDiscount = { type: 'percent'; percent: number } | { type: 'amount'; amountMinor: number };
+/** *Diskon*: a percent with at most one decimal, or an amount in sen for the whole period. */
+export type OfferDiscount = { type: 'percent'; percent: number } | { type: 'amount'; amountMinor: number };
 
 export interface OfferInput {
   leaders: number;
   agents: number | null;
   plan: SubscriptionPlan;
-  price: OfferPrice;
-  bulk: BulkDiscount | null;
+  discount: OfferDiscount | null;
 }
 
 /** Every figure the result card draws, in integer IDR minor units — the server's `OfferPricing`, field for field. */
@@ -76,26 +65,23 @@ export interface OfferPricing {
   agents: number | null;
   plan: SubscriptionPlan;
   months: 6 | 12;
-  tier: BillingTier;
-  rateMinor: number;
-  priceMode: OfferPrice['mode'];
-  normalMinor: number | null;
+  priceMinor: number;
   grossMinor: number;
-  priceDiscountMinor: number;
+  discount: OfferDiscount | null;
+  /** *Diskon dari AgencyBoost n%*, in tenths of a percent. */
+  discountTenths: number;
+  discountMinor: number;
   annualDiscountMinor: number;
-  bulkDiscountMinor: number;
   totalMinor: number;
-  savingMinor: number;
-  savingPct: number;
   perMonthMinor: number;
+  perLeaderPerMonthMinor: number;
   perLeaderPerDayMinor: number;
   perAgentPerDayMinor: number | null;
   breakEven: { incomePerPolicyMinor: number; policiesPerPeriodTenths: number; policiesPerMonthTenths: number };
 }
 
 /** The input that cannot be priced, so the field can say so. */
-export type OfferField =
-  | 'leaders' | 'agents' | 'price.rateMinor' | 'price.totalMinor' | 'bulk.percent' | 'bulk.amountMinor';
+export type OfferField = 'leaders' | 'agents' | 'discount.percent' | 'discount.amountMinor';
 
 export class OfferInputError extends Error {
   constructor(readonly field: OfferField) {
@@ -106,79 +92,57 @@ export class OfferInputError extends Error {
 const SEN = 100;
 const halfUp = (a: number, b: number) => Math.floor((2 * a + b) / (2 * b));
 
-/** The first tier whose bounds hold the count, else the first. */
-export function tierFor(tiers: readonly BillingTier[], count: number): BillingTier {
-  return tiers.find((t) => count >= t.minLeaders && (t.maxLeaders === null || count <= t.maxLeaders)) ?? tiers[0];
-}
-
-/** *1–10 leader*, *101+ leader*: a tier's name, from its bounds. */
-export function tierRange(tier: Pick<BillingTier, 'minLeaders' | 'maxLeaders'>): string {
-  return tier.maxLeaders === null ? `${tier.minLeaders}+` : `${tier.minLeaders}–${tier.maxLeaders}`;
-}
-
-/** A card's *Hemat 20%*: the offer price's saving on the standard, a whole percent rounded half up; `null` on 101+. */
-export function tierSavePct(tier: Pick<BillingTier, 'standardMinor' | 'offerMinor'>): number | null {
-  if (tier.standardMinor === null || tier.offerMinor === null) return null;
-  return halfUp((tier.standardMinor - tier.offerMinor) * 100, tier.standardMinor);
-}
-
-function wholeRupiah(minor: number, field: OfferField): number {
-  if (!Number.isSafeInteger(minor) || minor < 0 || minor % SEN !== 0) throw new OfferInputError(field);
-  return minor / SEN;
-}
-
 function count(value: number, min: number, max: number, field: OfferField): number {
   if (!Number.isSafeInteger(value) || value < min || value > max) throw new OfferInputError(field);
   return value;
 }
 
+/** A percent as tenths, or `null` when it is not one: from 0 to the bound, at most one decimal (`12.2` is 122). */
+export function percentTenths(percent: number, max = 100): number | null {
+  if (!Number.isFinite(percent) || percent < 0 || percent > max) return null;
+  const tenths = Math.round(percent * 10);
+  return Math.abs(percent * 10 - tenths) < 1e-6 ? tenths : null;
+}
+
 /**
- * **The one pricing function in the browser** (ADR-0279 §2) — the backend's `priceOffer`, line for line, with its numbers
- * read from `GET /admin/billing/prices`. Whole rupiah, in integers; an input out of bounds throws `OfferInputError`.
+ * **The one pricing function in the browser** — the backend's `priceOffer`, line for line, with its numbers read from
+ * `GET /admin/billing/prices`: Harga (leaders × price × months) − Diskon − Hemat tahunan 5% of what is left = Total.
+ * Whole rupiah, in integers; an input out of bounds throws `OfferInputError`.
  */
 export function priceOffer(prices: BillingPrices, input: OfferInput): OfferPricing {
   const leaders = count(input.leaders, 1, prices.countMax, 'leaders');
   const agents = input.agents === null || input.agents === 0 ? null : count(input.agents, 1, prices.countMax, 'agents');
   const months = planMonths(input.plan);
-  const annualPct = input.plan === 'annual' ? prices.annualDiscountPct : 0;
-  const tier = tierFor(prices.tiers, leaders);
-  const rateMax = prices.rateMaxMinor / SEN;
+  const gross = leaders * (prices.pricePerLeaderMinor / SEN) * months;
 
-  let rate: number;
-  let gross: number;
-  let annual: number;
-  let afterAnnual: number;
-  if (input.price.mode === 'per_leader') {
-    rate = wholeRupiah(input.price.rateMinor, 'price.rateMinor');
-    if (rate > rateMax) throw new OfferInputError('price.rateMinor');
-    gross = leaders * rate * months;
-    annual = halfUp(gross * annualPct, 100);
-    afterAnnual = gross - annual;
-  } else {
-    afterAnnual = wholeRupiah(input.price.totalMinor, 'price.totalMinor');
-    if (afterAnnual > rateMax * leaders * months) throw new OfferInputError('price.totalMinor');
-    gross = halfUp(afterAnnual * 100, 100 - annualPct);
-    annual = gross - afterAnnual;
-    rate = halfUp(gross, leaders * months);
+  let discount: OfferDiscount | null = null;
+  let off = 0;
+  let tenths = 0;
+  if (input.discount?.type === 'percent') {
+    const t = percentTenths(input.discount.percent, prices.discountPercentMax);
+    if (t === null) throw new OfferInputError('discount.percent');
+    if (t > 0) {
+      off = halfUp(gross * t, 1000);
+      tenths = t;
+      discount = { type: 'percent', percent: t / 10 };
+    }
+  } else if (input.discount?.type === 'amount') {
+    const minor = input.discount.amountMinor;
+    if (!Number.isSafeInteger(minor) || minor < 0 || minor % SEN !== 0 || minor / SEN > gross) {
+      throw new OfferInputError('discount.amountMinor');
+    }
+    if (minor > 0) {
+      off = minor / SEN;
+      tenths = halfUp(off * 1000, gross);
+      discount = { type: 'amount', amountMinor: minor };
+    }
   }
 
-  let bulk = 0;
-  if (input.bulk?.type === 'percent') {
-    const { percent } = input.bulk;
-    if (!Number.isSafeInteger(percent) || percent < 0 || percent > prices.bulkPercentMax) throw new OfferInputError('bulk.percent');
-    bulk = halfUp(afterAnnual * percent, 100);
-  } else if (input.bulk?.type === 'amount') {
-    bulk = wholeRupiah(input.bulk.amountMinor, 'bulk.amountMinor');
-    if (bulk > afterAnnual) throw new OfferInputError('bulk.amountMinor');
-  }
-  const total = afterAnnual - bulk;
-
-  const standard = tier.standardMinor === null ? null : tier.standardMinor / SEN;
-  const normal = standard === null ? null : leaders * standard * months;
-  const priceDiscount = normal !== null && normal > gross ? normal - gross : 0;
-  const saving = normal !== null && normal > total ? normal - total : 0;
+  const afterDiscount = gross - off;
+  const annual = input.plan === 'annual' ? halfUp(afterDiscount * prices.annualDiscountPct, 100) : 0;
+  const total = afterDiscount - annual;
   const step = prices.perDayRoundingMinor / SEN;
-  const perDay = (heads: number) => halfUp(total, months * prices.daysPerMonth * heads * step) * prices.perDayRoundingMinor;
+  const per = (heads: number, days: number) => halfUp(total, months * days * heads * step) * prices.perDayRoundingMinor;
   const income = prices.breakEven.incomePerPolicyMinor / SEN;
 
   return {
@@ -186,26 +150,37 @@ export function priceOffer(prices: BillingPrices, input: OfferInput): OfferPrici
     agents,
     plan: input.plan,
     months,
-    tier,
-    rateMinor: rate * SEN,
-    priceMode: input.price.mode,
-    normalMinor: normal === null ? null : normal * SEN,
+    priceMinor: prices.pricePerLeaderMinor,
     grossMinor: gross * SEN,
-    priceDiscountMinor: priceDiscount * SEN,
+    discount,
+    discountTenths: tenths,
+    discountMinor: off * SEN,
     annualDiscountMinor: annual * SEN,
-    bulkDiscountMinor: bulk * SEN,
     totalMinor: total * SEN,
-    savingMinor: saving * SEN,
-    savingPct: normal ? halfUp(saving * 100, normal) : 0,
     perMonthMinor: halfUp(total, months) * SEN,
-    perLeaderPerDayMinor: perDay(leaders),
-    perAgentPerDayMinor: agents === null ? null : perDay(agents),
+    perLeaderPerMonthMinor: per(leaders, 1),
+    perLeaderPerDayMinor: per(leaders, prices.daysPerMonth),
+    perAgentPerDayMinor: agents === null ? null : per(agents, prices.daysPerMonth),
     breakEven: {
       incomePerPolicyMinor: prices.breakEven.incomePerPolicyMinor,
       policiesPerPeriodTenths: halfUp(total * 10, income),
       policiesPerMonthTenths: halfUp(total * 10, income * months),
     },
   };
+}
+
+/**
+ * **The recommended Diskon** (the bulb), in tenths of a percent: none up to `fromLeaders`; above, the price lowered
+ * along `ln(leaders ÷ 10)` to the floor reached at `floorAtLeaders`, rounded to Rp 100 — 22 leaders → 12,2%. **The
+ * Super Admin's alone**: never prefilled, never sent, never printed.
+ */
+export function recommendedTenths(prices: BillingPrices, leaders: number): number {
+  const r = prices.recommendation;
+  const price = prices.pricePerLeaderMinor;
+  if (!Number.isFinite(leaders) || leaders <= r.fromLeaders) return 0;
+  const raw = price - (price - r.floorMinor) * Math.log(leaders / r.fromLeaders) / Math.log(r.floorAtLeaders / r.fromLeaders);
+  const rec = Math.max(r.floorMinor, Math.round(raw / r.roundingMinor) * r.roundingMinor);
+  return Math.round((1 - rec / price) * 1000);
 }
 
 /**
@@ -217,29 +192,10 @@ export function policiesText(tenths: number, figures: Language): string {
   return `${Math.floor(tenths / 10)}${figures === 'en' ? '.' : ','}${tenths % 10}`;
 }
 
-/** One line of the breakdown: which, and its sum; the caller writes the words. They sum to the total exactly. */
-export type BreakdownLine =
-  | { kind: 'normal'; minor: number }
-  | { kind: 'gross'; minor: number }
-  | { kind: 'priceDiscount'; minor: number }
-  | { kind: 'annual'; minor: number }
-  | { kind: 'bulk'; minor: number };
-
-/**
- * **The breakdown** (*Harga normal → Diskon harga → Hemat tahunan 5% → Diskon bulk order → Total*): from *Harga normal*
- * when the price is at or below the standard, else from leaders × price × months — *Harga khusus*, or a price above it.
- */
-export function breakdownOf(p: OfferPricing): BreakdownLine[] {
-  const lines: BreakdownLine[] = [];
-  if (p.normalMinor !== null && p.normalMinor >= p.grossMinor) {
-    lines.push({ kind: 'normal', minor: p.normalMinor });
-    if (p.priceDiscountMinor > 0) lines.push({ kind: 'priceDiscount', minor: p.priceDiscountMinor });
-  } else {
-    lines.push({ kind: 'gross', minor: p.grossMinor });
-  }
-  if (p.annualDiscountMinor > 0) lines.push({ kind: 'annual', minor: p.annualDiscountMinor });
-  if (p.bulkDiscountMinor > 0) lines.push({ kind: 'bulk', minor: p.bulkDiscountMinor });
-  return lines;
+/** Tenths of a percent as a percent the figures write: *12,2%*, *5%* (*12.2%* in English). */
+export function tenthsText(tenths: number, figures: Language): string {
+  const whole = Math.floor(tenths / 10);
+  return tenths % 10 === 0 ? `${whole}%` : `${whole}${figures === 'en' ? '.' : ','}${tenths % 10}%`;
 }
 
 /**
@@ -338,10 +294,10 @@ export interface BillingKpmRow {
   kpmStatus: 'active' | 'suspended';
   owner: { fullName: string; phone: string | null } | null;
   leadersUsed: number;
+  /** The leaders paid for: the limit. */
   maxLeaders: number | null;
-  tier: { code: string; minLeaders: number; maxLeaders: number | null };
+  /** *Harga / leader* after the Diskon, before the annual discount. */
   rateMinor: number | null;
-  customPrice: boolean;
   plan: SubscriptionPlan | null;
   trial: boolean;
   startDate: string | null;
@@ -351,8 +307,11 @@ export interface BillingKpmRow {
   graceEndsOn: string | null;
   attention: BillingAttention | null;
   needsAction: boolean;
+  /** *Diskon n%* on the row, in tenths; for an older, lower price the Diskon that keeps it. `null` for none. */
+  discountTenths: number | null;
   agents: number | null;
-  bulkDiscount: BulkDiscount | null;
+  /** The Diskon as confirmed, for *Atur*. */
+  discount: OfferDiscount | null;
   note: string | null;
 }
 
@@ -365,18 +324,9 @@ export interface BillingSummary {
   kpms: number;
 }
 
-export interface BillingTotal {
-  kpms: number;
-  leadersUsed: number;
-  weightedRateMinor: number | null;
-  perMonthMinor: number;
-  periodTotalMinor: number;
-  needsAction: number;
-}
-
 export interface BillingKpmList {
   summary: BillingSummary;
-  total: BillingTotal;
+  /** Those that need an action first. */
   rows: BillingKpmRow[];
 }
 
@@ -393,7 +343,7 @@ export interface OfferBody extends OfferInput {
   note: string | null;
 }
 
-/** *Konfirmasi paket* / *Pakai untuk KPM*: `PUT /admin/billing/kpms/:kpmId/subscription` (`kpm:update_subscription`). */
+/** *Simpan ke KPM*: `PUT /admin/billing/kpms/:kpmId/subscription` (`kpm:update_subscription`). */
 export const confirmPackage = (kpmId: string, body: OfferBody) =>
   api<BillingKpmRow>(`/admin/billing/kpms/${encodeURIComponent(kpmId)}/subscription`, { method: 'PUT', body });
 

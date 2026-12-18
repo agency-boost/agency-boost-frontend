@@ -12,9 +12,10 @@ import { formatNumber } from '@/lib/format';
 import { Calculator } from './calculator';
 
 /**
- * **A KPM's *Atur*: the calculator in a dialog** (P19.23-T5 AC-4; ADR-0279 §3; frames f50–f51) — *Langganan {KPM}*,
- * *{perusahaan} · n leader aktif*, the calculator filled with that KPM's leaders and its confirmed package, and
- * *Konfirmasi paket*. A centred dialog from 1024px, a bottom sheet below it (§12).
+ * **A KPM's calculator in a dialog** (P19.23-T5 AC-4; ADR-0279 §3; *Pricing Simple*) — from *Atur*, *Perpanjang*,
+ * *Tambah leader*, *Aktifkan*: *Langganan {KPM}*, *{perusahaan} · n leader aktif, m dibayar*, the calculator filled with
+ * that KPM's leaders, its Diskon and the period the action needs, and *Simpan ke KPM*. A centred dialog from 1024px,
+ * wide enough for the price beside the form; a bottom sheet below it (§12).
  *
  * **For other screens too**: the KPM page's *Atur* opens it with the KPM's id. `kpmId` absent, it is the tab's calculator
  * in a dialog, with the *KPM* field. It reads the price list and the KPMs itself, and calls `onConfirmed` with the KPM's
@@ -41,11 +42,15 @@ export function CalculatorDialog({ kpmId, onClose, onConfirmed }: {
   const kpm = kpmId ? data?.rows.find((r) => r.kpmId === kpmId) ?? null : null;
   const title = kpm ? T.dialog.title({ branch: kpm.branch }) : T.calc.title;
   const description = kpm
-    ? T.dialog.sub({ company: kpm.company.name, n: formatNumber(kpm.leadersUsed, {}, fig) })
+    ? T.dialog.sub({
+      company: kpm.company.name,
+      used: formatNumber(kpm.leadersUsed, {}, fig),
+      paid: kpm.maxLeaders === null ? null : formatNumber(kpm.maxLeaders, {}, fig),
+    })
     : undefined;
 
   return (
-    <ResponsiveSheet open title={title} description={description} onClose={onClose} className="lg:max-w-[38rem]">
+    <ResponsiveSheet open title={title} description={description} onClose={onClose} className="lg:max-w-[64rem]">
       {error ? (
         <div>
           <ErrorBanner code={error.code} message={T.failed} requestId={error.requestId} />

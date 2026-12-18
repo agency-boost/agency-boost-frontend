@@ -27,19 +27,15 @@ const rp = (major: number) => major * 100;
 /** *Langganan & akses*' price list, as `GET /admin/billing/prices` serves it (P19.23-T5; ADR-0279 §1). */
 const PRICES = {
   currency: 'IDR',
-  tiers: [
-    { code: 'TIER_1_10', minLeaders: 1, maxLeaders: 10, standardMinor: rp(500_000), offerMinor: rp(400_000), customPricing: false },
-    { code: 'TIER_11_20', minLeaders: 11, maxLeaders: 20, standardMinor: rp(475_000), offerMinor: rp(375_000), customPricing: false },
-    { code: 'TIER_101_PLUS', minLeaders: 101, maxLeaders: null, standardMinor: null, offerMinor: null, customPricing: true },
-  ],
+  pricePerLeaderMinor: rp(350_000),
+  recommendation: { fromLeaders: 10, floorMinor: rp(150_000), floorAtLeaders: 400, roundingMinor: rp(100) },
   annualDiscountPct: 5, trialDays: 30, graceDays: 7, endingSoonDays: 30, daysPerMonth: 30, perDayRoundingMinor: rp(100),
-  bulkPercentMax: 100, noteMax: 500, kpmNameMax: 120, countMax: 10_000, rateMaxMinor: rp(100_000_000),
+  discountPercentMax: 100, noteMax: 500, kpmNameMax: 120, countMax: 10_000,
   breakEven: { policyApeMinor: rp(20_000_000), commissionPct: 20, overridingPct: 10, bonusPct: 10, incomePerPolicyMinor: rp(8_000_000) },
 };
 /** *Langganan per KPM*, empty. */
 const NO_KPMS = {
   summary: { monthlyRevenueMinor: 0, payingKpms: 0, leadersBilled: 0, endingSoon: 0, needsAction: 0, kpms: 0 },
-  total: { kpms: 0, leadersUsed: 0, weightedRateMinor: null, perMonthMinor: 0, periodTotalMinor: 0, needsAction: 0 },
   rows: [],
 };
 const switchIn = (el: HTMLElement) => within(el).queryByRole('group', { name: /^(Language|Bahasa)$/ });

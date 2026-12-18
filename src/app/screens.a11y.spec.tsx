@@ -6011,47 +6011,51 @@ describe('P18.10-T6 the Super Admin’s console in Indonesian', () => {
     await expectClean('admin/tenant-admins (id)');
   });
 
-  it('admin/billing: the calculator, the price list and Langganan per KPM with Atur open (P19.23-T5)', async () => {
+  it('admin/billing: the calculator, Langganan per KPM, and a KPM’s calculator open (Pricing Simple)', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date('2026-11-20T03:00:00Z'));
     const { default: BillingPage } = await import('./(admin)/admin/billing/page');
     const { CalculatorDialog } = await import('@/components/admin/billing/calculator-dialog');
     const rp = (n: number) => n * 100;
-    const tier = (code: string, min: number, max: number | null, s: number | null, o: number | null) => ({
-      code, minLeaders: min, maxLeaders: max, standardMinor: s === null ? null : rp(s), offerMinor: o === null ? null : rp(o), customPricing: max === null,
-    });
     const row = {
       kpmId: 'kpm-1', code: '0603', branch: 'Tangerang Branch', company: { id: 'co-1', name: 'Prudential' }, kpmStatus: 'active',
       owner: { fullName: 'Hendra Gunawan', phone: '+6281111111111' }, leadersUsed: 11, maxLeaders: 10,
-      tier: { code: 'T1', minLeaders: 1, maxLeaders: 10 }, rateMinor: rp(400_000), customPrice: false, plan: 'annual', trial: false,
-      startDate: '2026-03-16', endDate: '2027-03-15', perMonthMinor: rp(4_180_000), periodTotalMinor: rp(50_160_000),
-      graceEndsOn: null, attention: 'over', needsAction: true, agents: null, bulkDiscount: null, note: null,
+      rateMinor: rp(350_000), plan: 'annual', trial: false,
+      startDate: '2026-03-16', endDate: '2027-03-15', perMonthMinor: rp(3_325_000), periodTotalMinor: rp(39_900_000),
+      graceEndsOn: null, attention: 'over', needsAction: true, discountTenths: null, agents: null, discount: null, note: null,
     };
     stubFetch({
       ...INBOX,
       '/admin/billing/prices': {
         body: {
-          currency: 'IDR', tiers: [tier('T1', 1, 10, 500_000, 400_000), tier('T2', 11, 20, 475_000, 375_000), tier('T3', 21, null, null, null)],
+          currency: 'IDR', pricePerLeaderMinor: rp(350_000),
+          recommendation: { fromLeaders: 10, floorMinor: rp(150_000), floorAtLeaders: 400, roundingMinor: rp(100) },
           annualDiscountPct: 5, trialDays: 30, graceDays: 7, endingSoonDays: 30, daysPerMonth: 30, perDayRoundingMinor: rp(100),
-          bulkPercentMax: 100, noteMax: 500, kpmNameMax: 120, countMax: 10_000, rateMaxMinor: rp(100_000_000),
+          discountPercentMax: 100, noteMax: 500, kpmNameMax: 120, countMax: 10_000,
           breakEven: { policyApeMinor: rp(20_000_000), commissionPct: 20, overridingPct: 10, bonusPct: 10, incomePerPolicyMinor: rp(8_000_000) },
         },
       },
       '/admin/billing/kpms': {
         body: {
-          summary: { monthlyRevenueMinor: rp(4_180_000), payingKpms: 1, leadersBilled: 10, endingSoon: 0, needsAction: 1, kpms: 1 },
-          total: { kpms: 1, leadersUsed: 11, weightedRateMinor: rp(400_000), perMonthMinor: rp(4_180_000), periodTotalMinor: rp(50_160_000), needsAction: 1 },
+          summary: { monthlyRevenueMinor: rp(3_325_000), payingKpms: 1, leadersBilled: 10, endingSoon: 0, needsAction: 1, kpms: 1 },
           rows: [row],
         },
       },
     });
     inIndonesian('/admin/billing', <BillingPage />);
-    await screen.findByRole('heading', { name: 'Kalkulator harga' });
+    await screen.findByRole('region', { name: 'Harga' });
+    await userEvent.click(screen.getByRole('button', { name: 'Tampilkan rekomendasi diskon' }));
     await expectClean('admin/billing, the calculator (id)');
     cleanup();
+    nav.search = 'tab=kpm';
+    inIndonesian('/admin/billing', <BillingPage />);
+    await screen.findByRole('list', { name: 'Langganan per KPM' });
+    await expectClean('admin/billing, Langganan per KPM (id)');
+    nav.search = '';
+    cleanup();
     inIndonesian('/admin/tenants/kpm-1', <CalculatorDialog kpmId="kpm-1" onClose={vi.fn()} />);
-    await screen.findByRole('button', { name: 'Konfirmasi paket' });
-    await expectClean('admin/billing, Atur (id)');
+    await screen.findByRole('button', { name: 'Simpan ke KPM' });
+    await expectClean('admin/billing, Tambah leader (id)');
   });
 
   it('admin/platform/audit', async () => {
