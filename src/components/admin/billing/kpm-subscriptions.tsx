@@ -1,20 +1,19 @@
 'use client';
 
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Cell, DataTable, Row } from '@/components/ui/data-table';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Button, ErrorBanner } from '@/components/ui/field';
 import { NavIcon } from '@/components/ui/nav-icon';
-import { SkeletonTable } from '@/components/ui/skeleton';
+import { Skeleton, SkeletonBar } from '@/components/ui/skeleton';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { billingMessages } from '@/i18n/messages/billing';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import {
-  listBillingKpms, tierRange, type BillingAttention, type BillingKpmFilter, type BillingKpmList, type BillingKpmRow,
+  listBillingKpms, tenthsText, type BillingAttention, type BillingKpmFilter, type BillingKpmList, type BillingKpmRow,
   type BillingPrices,
 } from '@/lib/billing';
 import { cn } from '@/lib/cn';
-import { formatCalendarDay, formatNumber, formatPercent, formatRupiah } from '@/lib/format';
+import { formatCalendarDay, formatNumber, formatRupiah } from '@/lib/format';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { CalculatorDialog } from './calculator-dialog';
 
@@ -28,13 +27,16 @@ const PILL: Record<BillingAttention, string> = {
 };
 
 /**
- * ***Langganan per KPM*** (P19.23-T5 AC-4; ADR-0279 §6; frames f48–f49): the navy summary — *Pendapatan per bulan*,
- * *Leader ditagih*, *Berakhir ≤ 30 hari*, *Perlu tindakan* — *Semua / Perlu tindakan*, the ***Total*** row, and a row
- * per KPM: name and company, *Leader dipakai* against the limit (a bar, red when over), *Harga / leader* with its plan,
- * *Per bulan*, *Tagihan per periode*, *Berlaku hingga* with its one pill only when action is needed, and ***Atur*** → the
- * calculator for that KPM. Every figure is the server's (`GET /admin/billing/kpms`).
+ * ***Langganan per KPM*** (P19.23-T5 AC-4; ADR-0279 §6; *Pricing Simple*, 17 Dec 2026): the navy summary —
+ * *Pendapatan per bulan* (*setelah semua diskon*, the tab's only monthly revenue), *Leader ditagih*, *Berakhir ≤ 30
+ * hari*, *Perlu tindakan* — *Semua / Perlu tindakan*, and **one compact row per KPM, three short lines**:
  *
- * On a phone the table is cards, each value under its column's name (§12), the filter a row of two equal halves.
+ * 1. the name · company, and the one pill on the right;
+ * 2. *11 / 10 leader* with a small bar (red when over) · the bill per period on the right;
+ * 3. grey: *Diskon 5% · s/d 15 Mar 2027* (*Trial gratis s/d …*, *Langganan dihentikan*) · **the button named after the
+ *    action**: *Tambah leader*, *Perpanjang*, *Aktifkan*, *Aktifkan lagi*, else *Atur* — each opens the calculator.
+ *
+ * The rows come from the server, those that need an action first. No *Total* row any more. One list at every width.
  */
 export function KpmSubscriptions({ prices }: { prices: BillingPrices }) {
   const T = useMessages(billingMessages);
@@ -55,10 +57,8 @@ export function KpmSubscriptions({ prices }: { prices: BillingPrices }) {
 
   const n = (value: number) => formatNumber(value, {}, fig);
   const money = (minor: number) => formatRupiah(minor, fig);
-  const columns = [K.columns.kpm, K.columns.used, K.columns.rate, K.columns.perMonth, K.columns.perPeriod, K.columns.until,
-    { label: K.columns.manage, visuallyHidden: true as const }];
-
   const summary = list?.summary;
+
   const filterRow = (
     <div role="group" aria-label={K.filterLabel} className={cn('inline-flex rounded-pill border border-hairline bg-card p-[3px]', phone && 'grid w-full grid-cols-2')}>
       {(['all', 'needs_action'] as const).map((key) => (
@@ -79,61 +79,59 @@ export function KpmSubscriptions({ prices }: { prices: BillingPrices }) {
   );
 
   const used = (r: BillingKpmRow) => {
-    const over = r.maxLeaders !== null && r.leadersUsed > r.maxLeaders;
+    if (r.maxLeaders === null) return <span className="text-sm text-navy">{K.usedNoLimit({ used: n(r.leadersUsed) })}</span>;
+    const over = r.leadersUsed > r.maxLeaders;
     return (
-      <div>
-        <span className="text-sm">
+      <span className="flex min-w-0 items-center gap-2 text-sm text-navy">
+        <span className="whitespace-nowrap">
           <b className={cn(over && 'text-alert')}>{n(r.leadersUsed)}</b>
-          {' / '}{r.maxLeaders === null ? K.noLimit : n(r.maxLeaders)}
+          {' '}{K.paid({ max: n(r.maxLeaders) })}
         </span>
-        {r.maxLeaders !== null && (
+        <span
+          role="img"
+          aria-label={K.usedLabel({ used: n(r.leadersUsed), max: n(r.maxLeaders) })}
+          className="block h-1.5 w-12 shrink-0 overflow-hidden rounded-pill bg-base"
+        >
           <span
-            role="img"
-            aria-label={K.usedOf({ used: n(r.leadersUsed), max: n(r.maxLeaders) })}
-            className="mt-1 block h-1.5 w-24 overflow-hidden rounded-pill bg-base"
-          >
-            <span
-              className={cn('block h-full rounded-pill', over ? 'bg-alert' : 'bg-secondary')}
-              style={{ width: `${Math.min(100, (r.leadersUsed / Math.max(r.maxLeaders, 1)) * 100)}%` }}
-            />
-          </span>
-        )}
-      </div>
+            className={cn('block h-full rounded-pill', over ? 'bg-alert' : 'bg-secondary')}
+            style={{ width: `${Math.min(100, (r.leadersUsed / Math.max(r.maxLeaders, 1)) * 100)}%` }}
+          />
+        </span>
+      </span>
     );
   };
-  const rate = (r: BillingKpmRow) => (
-    <>
-      <span className="block">{r.rateMinor === null ? '–' : money(r.rateMinor)}</span>
-      <small className="block text-xs text-muted">
-        {r.customPrice ? `${K.customPrice} · ` : ''}{K.plan({ range: tierRange(r.tier) })}
-      </small>
-    </>
-  );
-  const period = (r: BillingKpmRow) => (r.periodTotalMinor === null ? '–' : (
-    <>
-      <b className="block">{money(r.periodTotalMinor)}</b>
-      <small className="block text-xs text-muted">
-        {r.plan === 'annual' ? K.billedAnnual({ pct: formatPercent(prices.annualDiscountPct, {}, fig) }) : K.billedSix}
-      </small>
-    </>
-  ));
-  const until = (r: BillingKpmRow) => (
-    <span className="flex flex-wrap items-center gap-1.5">
-      <span>{r.endDate ? formatCalendarDay(r.endDate, fig) : '—'}</span>
-      {r.attention && <span className={cn('rounded-pill px-2 py-0.5 text-xs font-bold', PILL[r.attention])}>{K.pills[r.attention]}</span>}
+
+  const bill = (r: BillingKpmRow): ReactNode => (r.trial || r.kpmStatus === 'suspended' || r.periodTotalMinor === null ? (
+    <span className="text-sm font-bold text-navy">–</span>
+  ) : (
+    <span className="whitespace-nowrap text-sm text-navy">
+      <b>{money(r.periodTotalMinor)}</b>{' '}
+      <span className="text-xs text-muted">{r.plan === 'six_months' ? K.perSix : K.perYear}</span>
     </span>
-  );
-  const manage = (r: BillingKpmRow) => (
-    <button
-      type="button"
-      onClick={() => setManaging(r.kpmId)}
-      aria-label={K.manageOf({ branch: r.branch })}
-      className="inline-flex min-h-10 items-center gap-0.5 rounded-md px-1.5 text-sm font-bold text-primary-ink"
-    >
-      {K.manage}
-      <NavIcon name="ti-chevron-down" className="h-4 w-4 -rotate-90" />
-    </button>
-  );
+  ));
+
+  const detail = (r: BillingKpmRow): string => {
+    if (r.kpmStatus === 'suspended') return K.stopped;
+    if (r.trial) return r.endDate ? K.trialUntil({ date: formatCalendarDay(r.endDate, fig) }) : K.none;
+    if (!r.endDate) return K.none;
+    const until = K.until({ date: formatCalendarDay(r.endDate, fig) });
+    return r.discountTenths ? `${K.discount({ pct: tenthsText(r.discountTenths, fig) })} · ${until}` : until;
+  };
+
+  const action = (r: BillingKpmRow) => {
+    const words = K.buttons[r.attention ?? 'none'];
+    return (
+      <button
+        type="button"
+        onClick={() => setManaging(r.kpmId)}
+        aria-label={K.buttonOf({ action: words, branch: r.branch })}
+        className="inline-flex min-h-10 shrink-0 items-center gap-0.5 rounded-md pl-1.5 text-sm font-bold text-primary-ink"
+      >
+        {words}
+        <NavIcon name="ti-chevron-down" className="h-4 w-4 -rotate-90" />
+      </button>
+    );
+  };
 
   let body: ReactNode;
   if (error) {
@@ -144,7 +142,13 @@ export function KpmSubscriptions({ prices }: { prices: BillingPrices }) {
       </div>
     );
   } else if (!list) {
-    body = <SkeletonTable caption={K.caption} columns={columns} rows={5} />;
+    body = (
+      <Skeleton label={T.loading}>
+        <div className="space-y-2 rounded-2xl bg-card p-4">
+          {Array.from({ length: 5 }, (_, i) => <SkeletonBar key={i} className="h-16 w-full" />)}
+        </div>
+      </Skeleton>
+    );
   } else if (list.rows.length === 0) {
     body = (
       <div className="rounded-2xl bg-card">
@@ -152,67 +156,32 @@ export function KpmSubscriptions({ prices }: { prices: BillingPrices }) {
       </div>
     );
   } else {
-    const t = list.total;
-    const totalCells: [string, ReactNode][] = [
-      [K.columns.used, K.leaders({ n: n(t.leadersUsed) })],
-      [K.columns.rate, t.weightedRateMinor === null ? '–' : (
-        <><b className="block">{money(t.weightedRateMinor)}</b><small className="block text-xs text-muted">{K.weighted}</small></>
-      )],
-      [K.columns.perMonth, <><b className="block">{money(t.perMonthMinor)}</b><small className="block text-xs text-muted">{K.perMonthSub}</small></>],
-      [K.columns.perPeriod, <><b className="block">{money(t.periodTotalMinor)}</b><small className="block text-xs text-muted">{K.running}</small></>],
-      [K.columns.until, K.totalAction({ n: n(t.needsAction) })],
-    ];
-    body = phone ? (
-      <ul aria-label={K.caption} className="space-y-2">
-        <li className="rounded-2xl bg-primary-50 p-3.5">
-          <b className="block text-md text-navy">{K.total({ n: n(t.kpms) })}</b>
-          <dl className="mt-2 grid grid-cols-2 gap-2 text-sm text-navy">
-            {totalCells.map(([label, value]) => (
-              <div key={label}><dt className="text-xs font-bold text-muted">{label}</dt><dd>{value}</dd></div>
-            ))}
-          </dl>
-        </li>
+    body = (
+      <ul aria-label={K.caption} className="divide-y divide-hairline rounded-2xl bg-card px-4">
         {list.rows.map((r) => (
-          <li key={r.kpmId} data-row={r.kpmId} className="rounded-2xl bg-card p-3.5">
+          <li key={r.kpmId} data-row={r.kpmId} className="py-3">
             <div className="flex items-start justify-between gap-2">
-              <span className="min-w-0">
-                <b className="block text-md text-navy">{r.branch}</b>
-                <small className="block text-xs text-muted">{r.company.name}</small>
-              </span>
-              {manage(r)}
+              <p className="min-w-0 truncate text-md">
+                <b className="text-navy">{r.branch}</b>{' '}
+                <span className="text-sm text-muted">{r.company.name}</span>
+              </p>
+              {r.attention && (
+                <span className={cn('shrink-0 whitespace-nowrap rounded-pill px-2 py-0.5 text-xs font-bold', PILL[r.attention])}>
+                  {K.pills[r.attention]}
+                </span>
+              )}
             </div>
-            <dl className="mt-2 grid grid-cols-2 gap-2 text-sm text-navy">
-              <div><dt className="text-xs font-bold text-muted">{K.columns.used}</dt><dd>{used(r)}</dd></div>
-              <div><dt className="text-xs font-bold text-muted">{K.columns.rate}</dt><dd>{rate(r)}</dd></div>
-              <div><dt className="text-xs font-bold text-muted">{K.columns.perMonth}</dt><dd>{r.perMonthMinor === null ? '–' : money(r.perMonthMinor)}</dd></div>
-              <div><dt className="text-xs font-bold text-muted">{K.columns.perPeriod}</dt><dd>{period(r)}</dd></div>
-              <div className="col-span-2"><dt className="text-xs font-bold text-muted">{K.columns.until}</dt><dd>{until(r)}</dd></div>
-            </dl>
+            <div className="mt-1 flex items-center justify-between gap-2">
+              {used(r)}
+              {bill(r)}
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0 truncate text-sm text-muted">{detail(r)}</span>
+              {action(r)}
+            </div>
           </li>
         ))}
       </ul>
-    ) : (
-      <DataTable caption={K.caption} columns={columns}>
-        <Row className="bg-base">
-          <Cell className="font-bold">{K.total({ n: n(t.kpms) })}</Cell>
-          {totalCells.map(([label, value]) => <Cell key={label}>{value}</Cell>)}
-          <Cell />
-        </Row>
-        {list.rows.map((r) => (
-          <Row key={r.kpmId} data-row={r.kpmId}>
-            <Cell>
-              <b className="block">{r.branch}</b>
-              <small className="block text-xs text-muted">{r.company.name}</small>
-            </Cell>
-            <Cell>{used(r)}</Cell>
-            <Cell>{rate(r)}</Cell>
-            <Cell className="whitespace-nowrap">{r.perMonthMinor === null ? '–' : money(r.perMonthMinor)}</Cell>
-            <Cell>{period(r)}</Cell>
-            <Cell>{until(r)}</Cell>
-            <Cell className="text-right">{manage(r)}</Cell>
-          </Row>
-        ))}
-      </DataTable>
     );
   }
 
@@ -221,18 +190,18 @@ export function KpmSubscriptions({ prices }: { prices: BillingPrices }) {
       <div className={cn('mb-3', !phone && 'flex justify-end')}>{filterRow}</div>
       {summary && (
         <section aria-label={K.summaryLabel} className="mb-3 rounded-[20px] bg-secondary p-3 text-secondary-contrast md:p-4">
-          <dl className="grid grid-cols-2 gap-2 lg:grid-cols-4">
+          <dl className="grid grid-cols-3 gap-2 lg:grid-cols-4">
             {([
-              [K.revenue, money(summary.monthlyRevenueMinor), K.revenueSub({ n: n(summary.payingKpms) })],
+              [K.revenue, money(summary.monthlyRevenueMinor), K.revenueSub],
               [K.billed, n(summary.leadersBilled), K.billedSub],
               [K.soon, n(summary.endingSoon), K.soonSub],
               [K.action, n(summary.needsAction), K.actionSub],
-            ] as [string, string, string][]).map(([label, value, sub]) => (
-              <div key={label} className="min-w-0 rounded-xl bg-secondary-contrast/[0.08] px-3 py-2">
+            ] as [string, string, string][]).map(([label, value, sub], i) => (
+              <div key={label} className={cn('min-w-0 rounded-xl bg-secondary-contrast/[0.08] px-3 py-2', i === 0 && 'col-span-3 lg:col-span-1')}>
                 <dt className="text-sm font-semibold">{label}</dt>
                 <dd>
-                  <b className="block truncate text-[1.625rem] font-extrabold leading-tight text-primary">{value}</b>
-                  <span className="block truncate text-xs text-secondary-contrast/75">{sub}</span>
+                  <b className="block text-[1.625rem] font-extrabold leading-tight text-primary [overflow-wrap:anywhere]">{value}</b>
+                  <span className="block text-xs text-secondary-contrast/75">{sub}</span>
                 </dd>
               </div>
             ))}
