@@ -96,7 +96,7 @@ export function PerformanceSection({
 
   return (
     <section aria-labelledby="overview-performance" data-section="performance" data-month={shown ?? undefined}>
-      <SectionHeading id="overview-performance" aside={switcher}>{t.performanceTitle}</SectionHeading>
+      <SectionHeading id="overview-performance" info={t.performanceInfo} aside={switcher}>{t.performanceTitle}</SectionHeading>
       {error ? (
         <div className="rounded-lg bg-card p-3.5">
           <ErrorBanner {...error} />

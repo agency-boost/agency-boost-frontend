@@ -134,3 +134,28 @@ describe('The five cards of 17 December 2026: the line under a name', () => {
     expect(note('training', { done: true })).toBeNull();
   });
 });
+
+describe('Leads Mgmt, aktif kelola lead (owner, 2026-12-21): the line under a name', () => {
+  const t = kpmOverviewMessages.id as never;
+  const note = (cell: object, signedIn = true) =>
+    adoptionNote('leads', { membershipId: 'm', done: false, on: null, status: 'inactive', count: 0, ...cell } as never, { signedIn }, '2026-12-21', t, 'id');
+
+  it('done: when they last worked on a lead, in grey, with any late lead', () => {
+    expect(note({ done: true, status: 'active', on: '2026-12-21' })).toEqual({ text: 'Terakhir mengubah lead hari ini', tone: 'grey' });
+    expect(note({ done: true, status: 'active', on: '2026-12-18', count: 2 }))
+      .toEqual({ text: 'Terakhir mengubah lead 3 hari lalu · 2 lead terlambat', tone: 'grey' });
+  });
+
+  it.each([
+    [{ status: 'no_leads' }, 'Belum punya lead'],
+    [{ on: '2026-11-11' }, 'Terakhir mengubah lead 40 hari lalu'],
+    [{ on: '2026-11-11', count: 3 }, 'Terakhir mengubah lead 40 hari lalu · 3 lead terlambat'],
+    [{ on: null, count: 1 }, 'Punya lead, belum pernah mengubahnya sendiri · 1 lead terlambat'],
+  ] as const)('not done %o says why, in red: %s', (cell, text) => {
+    expect(note(cell)).toEqual({ text, tone: 'red' });
+  });
+
+  it('somebody who never signed in says only that', () => {
+    expect(note({ status: 'no_leads' }, false)).toEqual({ text: 'Belum pernah login', tone: 'red' });
+  });
+});

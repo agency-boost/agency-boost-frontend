@@ -35,6 +35,38 @@ const en = {
   complianceTitle: `5 · ${kept('Compliance')}`,
   performanceTitle: '6 · Performance vs target',
   productionTitle: '7 · Production, 6 months',
+  /** Each section's ⓘ beside its title: what it counts and over which days, as the server counts it. */
+  usageInfo: ({ system }: { system: string }) =>
+    `Using = did at least one thing in ${system} themselves in the last 30 days, today included: logged an activity, `
+    + 'changed a lead or a goal, finished a training module, checked in at an event by QR, joined a campaign, made a '
+    + 'Proposal or an FNA, added a Calendar item, or had a 1-on-1. Signing in alone does not count, and what somebody '
+    + 'else fills in for them counts for whoever filled it in.\nLeader = AB and AAB. Test accounts are never counted.',
+  peopleInfo: 'From the last day the person did something in the app themselves (the same actions as section 1) to today.'
+    + '\nNever used = no such day. Used > 14 days ago = the last was 15 days back or more. Used ≤ 14 days = within the last 14.'
+    + '\nUsed > 14 days ago still counts as using in section 1 while it is inside the 30 days.',
+  powerInfo: 'Power user = an activity logged for them on at least 10 of the last 30 days, a day their leader logged for them '
+    + 'included.\nWas a power user = 10 or more such days in one calendar month before, not now.',
+  coachingInfo: 'From the last finalized 1-on-1 the person received, to today: never, more than 14 days ago, or within 14 '
+    + 'days. Coaching they gave somebody else is not counted here, so the Owner, whom nobody above coaches, reads never.',
+  complianceInfo: 'Each card counts the members who did it, lowest % first:'
+    + '\nLeads Mgmt: added, changed or worked on a lead themselves in the last 30 days.'
+    + '\nHome screen: opened as an installed app, from its icon on a phone or tablet home screen, not in a browser, in the last 30 days.'
+    + '\nNotifications: notifications on, on at least one device, now.'
+    + '\nActivity Mgmt: an activity logged for them in the last 7 days, by them or their leader.'
+    + '\nFinancial Needs Analysis: saved one, ever.'
+    + '\nProposal: made a Proposal PDF, ever.'
+    + '\nCalendar: added a Calendar item themselves, ever.'
+    + '\nCampaigns: chasing at least one campaign this year, of those eligible.'
+    + '\nEvents: attended an event this year (confirmed), or registered for one still to come.'
+    + '\nTraining: finished the first module in the Training list; the card counts that module only.'
+    + '\nActivation: this year\'s new agents who are activated (first sale), of every new agent this year.'
+    + '\nGoal Setting: a goal for this year with an APE target above 0, whoever filled it in.',
+  performanceInfo: 'For the month picked. APE = the APE in the production file uploaded for that month, against the AB group\'s '
+    + 'APE target. Active Agent = active agents in that file, against the monthly target. Rekrut = recruits who joined '
+    + 'that month, counted for whoever registered them.\n– = that month\'s file is not uploaded. Total KPM also counts '
+    + 'people and recruits under no AB group, so it can be more than the groups added up.',
+  productionInfo: 'APE per month, the last 6 months including this one, from the uploaded production files, over the people '
+    + 'in the group picked.\n– = that month\'s file is not uploaded.',
   /** Section 1. */
   usedHeadline: ({ system }: { system: string }) => `Using ${system}`,
   usedOf: ({ of }: { of: string }) => `of ${of} members`,
@@ -92,7 +124,7 @@ const en = {
     training: 'finished this module',
     goals: `${kept('APE')} target filled in`,
     activity: 'has an activity logged',
-    leads: 'has open leads, each with a next action that is not overdue',
+    leads: 'added, changed or followed up a lead themselves',
     activation: 'has made their first sale',
     events: 'attended, or registered for an event to come',
     eventUpcoming: 'registered for this event',
@@ -148,6 +180,10 @@ const en = {
     neverMade: 'Never made one',
     notSaved: 'Reached the result, not saved',
     started: 'Stopped in the questions',
+    noLeads: 'No lead yet',
+    leadsLapsed: ({ days }: { days: number }) => `Last worked on a lead ${days} days ago`,
+    leadsUntouched: 'Has leads, never worked on one themselves',
+    leadsLate: ({ n }: { n: string }) => `${n} lead${n === '1' ? '' : 's'} late`,
   },
   /** What they did, under a name in *Done*. */
   did: {
@@ -156,6 +192,7 @@ const en = {
     calendar: ({ n, day }: { n: string; day: string }) => `${n} item${n === '1' ? '' : 's'} · last ${day}`,
     proposal: ({ n, day }: { n: string; day: string }) => `${n} proposal${n === '1' ? '' : 's'} · last ${day}`,
     fna: ({ n, day }: { n: string; day: string }) => `${n} saved · ${day}`,
+    leads: ({ days }: { days: number }) => `Last worked on a lead ${days === 0 ? 'today' : `${days} day${days === 1 ? '' : 's'} ago`}`,
   },
   /** Under a name on *Goal Setting*'s list: somebody else set the goal (UI-307). */
   filledByLeader: `Filled in by a ${kept('leader')}`,
@@ -255,6 +292,38 @@ const id: MessagesOf<typeof en> = {
   complianceTitle: `5 · ${kept('Compliance')}`,
   performanceTitle: '6 · Performa vs target',
   productionTitle: '7 · Produksi 6 bulan',
+  usageInfo: ({ system }) =>
+    `Pakai = melakukan sendiri minimal satu hal di ${system} dalam 30 hari terakhir, hari ini termasuk: isi Activity, `
+    + 'ubah lead atau goal, menyelesaikan modul training, check-in event lewat QR, ikut campaign, membuat Proposal atau '
+    + 'FNA, menambah Calendar, atau 1-on-1. Hanya login tidak dihitung, dan yang diisikan orang lain dihitung untuk '
+    + 'pengisinya.\nLeader = AB dan AAB. Akun tes tidak pernah dihitung.',
+  peopleInfo: 'Dari hari terakhir orang itu melakukan sesuatu sendiri di aplikasi (aturan sama dengan bagian 1) sampai hari ini.'
+    + '\nBelum pernah pakai = tidak pernah sama sekali. Pakai > 14 hari lalu = terakhir 15 hari lalu atau lebih. Pakai ≤ 14 '
+    + 'hari = dalam 14 hari terakhir.\nPakai > 14 hari lalu tetap terhitung pakai di bagian 1 selama masih dalam 30 hari.',
+  powerInfo: 'Power user = ada Activity tercatat untuknya di minimal 10 dari 30 hari terakhir, termasuk hari yang diisikan '
+    + 'leader.\nDulu power user = pernah 10 hari atau lebih dalam satu bulan kalender, tapi tidak sekarang.',
+  coachingInfo: 'Dari 1-on-1 terakhir yang diterima orang itu dan sudah difinalisasi, sampai hari ini: belum pernah, lebih dari '
+    + '14 hari lalu, atau dalam 14 hari. Coaching yang ia berikan ke orang lain tidak dihitung, jadi Owner yang tidak punya '
+    + 'atasan selalu terbaca belum pernah.',
+  complianceInfo: 'Tiap kartu menghitung anggota yang sudah melakukannya, urut dari persen terendah:'
+    + '\nLeads Mgmt: menambah, mengubah atau menindaklanjuti lead sendiri dalam 30 hari terakhir.'
+    + '\nHome screen: membuka AgencyBoost sebagai aplikasi terpasang (dari ikon di layar utama HP atau tablet, bukan di browser) dalam 30 hari terakhir.'
+    + '\nNotifikasi: notifikasi aktif di minimal satu perangkat, saat ini.'
+    + '\nActivity Mgmt: ada Activity tercatat untuknya dalam 7 hari terakhir, diisi sendiri atau oleh leader.'
+    + '\nFinancial Needs Analysis: pernah menyimpan satu.'
+    + '\nProposal: pernah membuat PDF Proposal.'
+    + '\nCalendar: pernah menambah item Calendar sendiri.'
+    + '\nCampaigns: mengejar minimal satu campaign tahun ini, dari yang memenuhi syarat.'
+    + '\nEvents: hadir di event tahun ini (dikonfirmasi), atau terdaftar di event yang akan datang.'
+    + '\nTraining: menyelesaikan modul pertama di daftar Training; kartu hanya menghitung modul itu.'
+    + '\nActivation: agent baru tahun ini yang sudah teraktivasi (penjualan pertama), dari semua agent baru tahun ini.'
+    + '\nGoal Setting: punya goal tahun ini dengan target APE di atas 0, siapa pun yang mengisi.',
+  performanceInfo: 'Untuk bulan yang dipilih. APE = APE di file produksi yang diunggah untuk bulan itu, dibanding target APE '
+    + 'group AB. Active Agent = agent aktif menurut file itu, dibanding target bulanan. Rekrut = rekrut yang bergabung bulan '
+    + 'itu, dihitung untuk yang mendaftarkannya.\n– = file bulan itu belum diunggah. Total KPM juga menghitung orang dan '
+    + 'rekrut di luar group AB, jadi bisa lebih besar dari jumlah group.',
+  productionInfo: 'APE per bulan, 6 bulan terakhir termasuk bulan ini, dari file produksi yang diunggah, untuk orang di group '
+    + 'yang dipilih.\n– = file bulan itu belum diunggah.',
   usedHeadline: ({ system }) => `Sudah pakai ${system}`,
   usedOf: ({ of }) => `dari ${of} anggota`,
   usedName: ({ used, of, pct, system }) => `${used} dari ${of} anggota sudah pakai ${system} dalam 30 hari terakhir, ${pct}`,
@@ -305,7 +374,7 @@ const id: MessagesOf<typeof en> = {
     training: 'modul ini sudah diselesaikan',
     goals: `target ${kept('APE')} sudah diisi`,
     activity: 'ada aktivitas tercatat',
-    leads: 'punya lead terbuka, semua tindakan berikutnya tidak terlambat',
+    leads: 'menambah, mengubah atau menindaklanjuti lead sendiri',
     activation: 'sudah ada penjualan pertama',
     events: 'hadir, atau terdaftar di event mendatang',
     eventUpcoming: 'terdaftar di event ini',
@@ -359,6 +428,10 @@ const id: MessagesOf<typeof en> = {
     neverMade: 'Belum pernah buat',
     notSaved: 'Sudah sampai hasil, belum disimpan',
     started: 'Berhenti di pertanyaan',
+    noLeads: 'Belum punya lead',
+    leadsLapsed: ({ days }) => `Terakhir mengubah lead ${days} hari lalu`,
+    leadsUntouched: 'Punya lead, belum pernah mengubahnya sendiri',
+    leadsLate: ({ n }) => `${n} lead terlambat`,
   },
   did: {
     homescreen: ({ days }) => `Dibuka dari ikon · ${days === 0 ? 'hari ini' : `${days} hari lalu`}`,
@@ -366,6 +439,7 @@ const id: MessagesOf<typeof en> = {
     calendar: ({ n, day }) => `${n} jadwal · terakhir ${day}`,
     proposal: ({ n, day }) => `${n} proposal · terakhir ${day}`,
     fna: ({ n, day }) => `${n} selesai · ${day}`,
+    leads: ({ days }) => `Terakhir mengubah lead ${days === 0 ? 'hari ini' : `${days} hari lalu`}`,
   },
   filledByLeader: `Diisi oleh ${kept('leader')}`,
   module: ({ name }) => `Modul: ${name}`,
