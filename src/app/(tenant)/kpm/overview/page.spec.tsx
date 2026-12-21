@@ -190,6 +190,15 @@ describe('KPM Overview, second version (P19.19)', () => {
       .toEqual(['mem-agus', 'mem-dewi', 'mem-lukman']);
   });
 
+  it('owner, 2026-12-21: each of the seven headings has an ⓘ that says how its figures are counted', async () => {
+    render();
+    await screen.findByRole('region', { name: /Compliance/ });
+    // Loaded after the page draws (the first-load budget): all seven arrive.
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /^About \d · / })).toHaveLength(7));
+    await userEvent.click(screen.getByRole('button', { name: /^About 5 · Compliance/ }));
+    expect(await screen.findByRole('tooltip')).toHaveTextContent(/Leads Mgmt: added, changed or worked on a lead themselves in the last 30 days/);
+  });
+
   it('UI-303 every list says what done means and over which period, on top', async () => {
     render(OWNER, { '/kpm/overview/compliance?category=training': { body: trainingSelected() } });
     const compliance = await screen.findByRole('region', { name: /Compliance/ });

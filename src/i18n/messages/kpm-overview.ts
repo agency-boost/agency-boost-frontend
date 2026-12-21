@@ -35,6 +35,7 @@ const en = {
   complianceTitle: `5 · ${kept('Compliance')}`,
   performanceTitle: '6 · Performance vs target',
   productionTitle: '7 · Production, 6 months',
+  /** Each section's ⓘ beside its title: what it counts and over which days, as the server counts it. */
   /** Section 1. */
   usedHeadline: ({ system }: { system: string }) => `Using ${system}`,
   usedOf: ({ of }: { of: string }) => `of ${of} members`,
@@ -92,7 +93,7 @@ const en = {
     training: 'finished this module',
     goals: `${kept('APE')} target filled in`,
     activity: 'has an activity logged',
-    leads: 'has open leads, each with a next action that is not overdue',
+    leads: 'added, changed or followed up a lead themselves',
     activation: 'has made their first sale',
     events: 'attended, or registered for an event to come',
     eventUpcoming: 'registered for this event',
@@ -148,6 +149,10 @@ const en = {
     neverMade: 'Never made one',
     notSaved: 'Reached the result, not saved',
     started: 'Stopped in the questions',
+    noLeads: 'No lead yet',
+    leadsLapsed: ({ days }: { days: number }) => `Last worked on a lead ${days} days ago`,
+    leadsUntouched: 'Has leads, never worked on one themselves',
+    leadsLate: ({ n }: { n: string }) => `${n} lead${n === '1' ? '' : 's'} late`,
   },
   /** What they did, under a name in *Done*. */
   did: {
@@ -156,6 +161,7 @@ const en = {
     calendar: ({ n, day }: { n: string; day: string }) => `${n} item${n === '1' ? '' : 's'} · last ${day}`,
     proposal: ({ n, day }: { n: string; day: string }) => `${n} proposal${n === '1' ? '' : 's'} · last ${day}`,
     fna: ({ n, day }: { n: string; day: string }) => `${n} saved · ${day}`,
+    leads: ({ days }: { days: number }) => `Last worked on a lead ${days === 0 ? 'today' : `${days} day${days === 1 ? '' : 's'} ago`}`,
   },
   /** Under a name on *Goal Setting*'s list: somebody else set the goal (UI-307). */
   filledByLeader: `Filled in by a ${kept('leader')}`,
@@ -305,7 +311,7 @@ const id: MessagesOf<typeof en> = {
     training: 'modul ini sudah diselesaikan',
     goals: `target ${kept('APE')} sudah diisi`,
     activity: 'ada aktivitas tercatat',
-    leads: 'punya lead terbuka, semua tindakan berikutnya tidak terlambat',
+    leads: 'menambah, mengubah atau menindaklanjuti lead sendiri',
     activation: 'sudah ada penjualan pertama',
     events: 'hadir, atau terdaftar di event mendatang',
     eventUpcoming: 'terdaftar di event ini',
@@ -359,6 +365,10 @@ const id: MessagesOf<typeof en> = {
     neverMade: 'Belum pernah buat',
     notSaved: 'Sudah sampai hasil, belum disimpan',
     started: 'Berhenti di pertanyaan',
+    noLeads: 'Belum punya lead',
+    leadsLapsed: ({ days }) => `Terakhir mengubah lead ${days} hari lalu`,
+    leadsUntouched: 'Punya lead, belum pernah mengubahnya sendiri',
+    leadsLate: ({ n }) => `${n} lead terlambat`,
   },
   did: {
     homescreen: ({ days }) => `Dibuka dari ikon · ${days === 0 ? 'hari ini' : `${days} hari lalu`}`,
@@ -366,6 +376,7 @@ const id: MessagesOf<typeof en> = {
     calendar: ({ n, day }) => `${n} jadwal · terakhir ${day}`,
     proposal: ({ n, day }) => `${n} proposal · terakhir ${day}`,
     fna: ({ n, day }) => `${n} selesai · ${day}`,
+    leads: ({ days }) => `Terakhir mengubah lead ${days === 0 ? 'hari ini' : `${days} hari lalu`}`,
   },
   filledByLeader: `Diisi oleh ${kept('leader')}`,
   module: ({ name }) => `Modul: ${name}`,
