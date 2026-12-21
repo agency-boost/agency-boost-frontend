@@ -193,8 +193,8 @@ describe('KPM Overview, second version (P19.19)', () => {
   it('owner, 2026-12-21: each of the seven headings has an ⓘ that says how its figures are counted', async () => {
     render();
     await screen.findByRole('region', { name: /Compliance/ });
-    const about = await screen.findAllByRole('button', { name: /^About / });
-    expect(about.length).toBeGreaterThanOrEqual(7);
+    // Loaded after the page draws (the first-load budget): all seven arrive.
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /^About \d · / })).toHaveLength(7));
     await userEvent.click(screen.getByRole('button', { name: /^About 5 · Compliance/ }));
     expect(await screen.findByRole('tooltip')).toHaveTextContent(/Leads Mgmt: added, changed or worked on a lead themselves in the last 30 days/);
   });

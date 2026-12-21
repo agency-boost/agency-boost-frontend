@@ -19,7 +19,7 @@ export function ProductionChart({ production }: { production: OverviewProduction
   const missing = production.months.filter((m) => m.apeMinor === null).map((m) => formatMonthName(m.month, figures));
   return (
     <section aria-labelledby="overview-production" data-section="production">
-      <SectionHeading id="overview-production" info={t.productionInfo}>{t.productionTitle}</SectionHeading>
+      <SectionHeading id="overview-production" info="production">{t.productionTitle}</SectionHeading>
       <div className="rounded-lg bg-card px-3.5 pb-3 pt-4">
         <ol className="grid h-44 grid-cols-6 items-end gap-2">
           {production.months.map((m) => {

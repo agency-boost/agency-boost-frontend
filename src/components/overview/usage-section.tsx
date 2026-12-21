@@ -1,8 +1,8 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useState, type ReactNode } from 'react';
 import { CoachingStatusTile } from '@/components/unit/coaching-status-tile';
-import { InfoTip } from '@/components/ui/rows-and-sheets';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { DEFAULT_SYSTEM_NAME, useSystemName } from '@/i18n/system-name';
 import { kpmOverviewMessages } from '@/i18n/messages/kpm-overview';
@@ -12,17 +12,23 @@ import {
   type OverviewPerson, type UsageCount,
 } from '@/lib/kpm-overview';
 import { FilterTiles, NewTag, PeopleTree, PowerTile, UsageTile } from './people-tree';
+import type { SectionInfoKey } from './section-info';
 
 /** A section's heading: *"1 · Pemakaian AgencyBoost"*, small and bold, as the mockup draws it. */
+/** The ⓘ's words load after the page draws (the 200 kB first-load budget); its 28px place is held meanwhile. */
+const SectionInfo = dynamic(() => import('./section-info').then((m) => m.SectionInfo), {
+  ssr: false, loading: () => <span aria-hidden className="inline-block size-7" />,
+});
+
 export function SectionHeading({
   id, children, aside, info,
-}: { id: string; children: string; aside?: ReactNode; info?: string }) {
+}: { id: string; children: string; aside?: ReactNode; info?: SectionInfoKey }) {
   return (
     <div className="mb-2 flex min-h-9 items-center justify-between gap-2">
       {/* The ⓘ sits beside the heading, not in it, so the heading's name stays its title alone. */}
       <div className="flex items-center gap-1">
         <h2 id={id} className="text-md font-bold text-navy">{children}</h2>
-        {info && <InfoTip about={children} tip={info} />}
+        {info && <SectionInfo section={info} about={children} />}
       </div>
       {aside}
     </div>
@@ -46,7 +52,7 @@ export function UsageSection({
   const { total, leaders, agents } = view.usage;
   return (
     <section aria-labelledby="overview-usage" data-section="usage">
-      <SectionHeading id="overview-usage" info={t.usageInfo({ system })}>{t.usageTitle({ system })}</SectionHeading>
+      <SectionHeading id="overview-usage" info="usage">{t.usageTitle({ system })}</SectionHeading>
       <div
         data-usage-panel=""
         aria-label={t.usedName({ used: number(total.used), of: number(total.of), pct: pct(total), system })}
@@ -120,7 +126,7 @@ interface PeopleList<K extends string> {
   section: string;
   title: string;
   /** The ⓘ beside the title: what the section counts. */
-  info: string;
+  info: SectionInfoKey;
   aside?: ReactNode;
   keys: readonly K[];
   labels: Record<K, string>;
@@ -167,7 +173,7 @@ export function PeopleSection({ view, kind }: { view: KpmOverviewView; kind: 'us
       <PeopleListSection
         view={view}
         list={{
-          id: 'overview-power', section: 'power', title: t.powerTitle, info: t.powerInfo, keys: POWER_BUCKETS, tones: POWER_TONE, isNew: true,
+          id: 'overview-power', section: 'power', title: t.powerTitle, info: 'power', keys: POWER_BUCKETS, tones: POWER_TONE, isNew: true,
           aside: <span className="text-sm font-semibold text-muted">{t.powerRule}</span>,
           labels: { never: t.powerNever, past: t.powerPast, now: t.powerNow },
           keyOf: (p) => p.power.status,
@@ -180,12 +186,12 @@ export function PeopleSection({ view, kind }: { view: KpmOverviewView; kind: 'us
     <PeopleListSection
       view={view}
       list={kind === 'usage' ? {
-        id: 'overview-people', section: 'people', title: t.peopleTitle, info: t.peopleInfo, keys: STATUS_BUCKETS, tones: BUCKET_TONE,
+        id: 'overview-people', section: 'people', title: t.peopleTitle, info: 'people', keys: STATUS_BUCKETS, tones: BUCKET_TONE,
         labels: { never: t.usageNever, lapsed: t.usageLapsed, recent: t.usageRecent },
         keyOf: (p) => p.usage.status,
         tile: (p) => <UsageTile person={p} />,
       } : {
-        id: 'overview-coaching', section: 'coaching', title: t.coachingTitle, info: t.coachingInfo, keys: STATUS_BUCKETS, tones: BUCKET_TONE,
+        id: 'overview-coaching', section: 'coaching', title: t.coachingTitle, info: 'coaching', keys: STATUS_BUCKETS, tones: BUCKET_TONE,
         labels: { never: t.coachingNever, lapsed: t.coachingLapsed, recent: t.coachingRecent },
         keyOf: (p) => p.coaching.status,
         tile: (p) => <CoachingStatusTile status={p.coaching.status} days={p.coaching.days} />,

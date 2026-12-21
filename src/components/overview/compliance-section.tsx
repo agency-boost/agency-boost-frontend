@@ -72,7 +72,7 @@ export function ComplianceSection({
 
   return (
     <section aria-labelledby="overview-compliance" data-section="compliance">
-      <SectionHeading id="overview-compliance" info={t.complianceInfo} aside={<span className="text-sm font-semibold text-muted">{t.lowestFirst}</span>}>
+      <SectionHeading id="overview-compliance" info="compliance" aside={<span className="text-sm font-semibold text-muted">{t.lowestFirst}</span>}>
         {t.complianceTitle}
       </SectionHeading>
       {error ? (
