@@ -24,8 +24,12 @@ vi.mock('next/navigation', () => ({
 
 type Routes = Record<string, StubReply | StubReply[]>;
 
-/** The list's markup on a phone, on the build before P19.1-T5, from `LIST`, 2026-11-05 (`digestAt`). */
-const BEFORE_T5_PHONE = 'a187d162d3e83efca4074b1e3e8060fd93b714ef3bcde5daf1f9cca687437838';
+/**
+ * The list's markup on a phone, on the build before P19.1-T5, from `LIST`, 2026-11-05 (`digestAt`). *Re-recorded
+ * 2026-12-22* for parse5 8.1.1 under jsdom: the same DOM, serialized with the one `>` inside a class attribute
+ * (`[&>path]:fill-current`) now written `&gt;`; nothing else differs.
+ */
+const BEFORE_T5_PHONE = '2d9e6fa3816e9256130d011c36628a31e2ed3f51b97d8f9af0ca227c9f76147f';
 
 async function open(px: number, routes: Routes = {}) {
   atWidth(px);
