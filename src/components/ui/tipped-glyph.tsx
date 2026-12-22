@@ -149,7 +149,7 @@ export function TippedGlyph({
         style={align === 'fit' && fit ? { maxWidth: fit.maxWidth } : undefined}
         className={cn(
           'absolute bottom-full z-10 mb-1',
-          align === 'end' ? 'right-0 whitespace-nowrap' : 'w-max whitespace-normal text-left',
+          align === 'end' ? 'right-0 whitespace-nowrap' : 'w-max whitespace-pre-line text-left',
           align === 'fit' && (fit?.side === 'end' ? 'right-0' : 'left-0'),
           'rounded-sm bg-secondary px-2 py-1 text-xs font-semibold text-secondary-contrast shadow-modal',
           // The bridge across the 4px gap, so the pointer can cross it without the bubble going.

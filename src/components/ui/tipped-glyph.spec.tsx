@@ -121,7 +121,8 @@ describe('TippedGlyph', () => {
       const tip = bubble('From your office’s upload, September 2026');
       expect(tip).toBeVisible();
       expect(tip.className).toContain('left-0');
-      expect(tip.className).toContain('whitespace-normal');
+      // Wraps, and keeps a line break written in the words (the KPM Overview's rules, one per line).
+      expect(tip.className).toContain('whitespace-pre-line');
       expect(tip.style.maxWidth).toBe(`${375 - 100 - 16}px`);
       vi.unstubAllGlobals();
     });

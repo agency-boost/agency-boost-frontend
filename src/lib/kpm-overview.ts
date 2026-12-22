@@ -499,7 +499,7 @@ export function complianceRule(
     case 'training': return line(t.rule.training, t.period.anyTime);
     case 'goals': return line(t.rule.goals, t.period.year({ year }));
     case 'activity': return line(t.rule.activity, t.period.last7Days);
-    case 'leads': return line(t.rule.leads, t.period.today);
+    case 'leads': return line(t.rule.leads, t.period.last30Days);
     case 'activation': return line(t.rule.activation, t.period.newAgents({ year }));
     case 'events': {
       const period = t.period.year({ year });
@@ -530,17 +530,26 @@ export interface CellNote {
   tone: 'red' | 'grey';
 }
 
-/** What a cell of those cards says under the name; `null` on every other card. */
+/** What a cell of those cards, and of *Leads Mgmt* (2026-12-21), says under the name; `null` on every other card. */
 export function adoptionNote(
   category: ComplianceCategory, cell: ComplianceCell, person: Pick<OverviewPerson, 'signedIn'>, today: string,
   t: Pick<MessagesOf<(typeof kpmOverviewMessages)['en']>, 'why' | 'did'>, language: Language,
 ): CellNote | null {
-  if (!isAdoption(category)) return null;
+  if (!isAdoption(category) && category !== 'leads') return null;
   const why = (text: string): CellNote => ({ text, tone: 'red' });
   const did = (text: string): CellNote => ({ text, tone: 'grey' });
   const n = formatNumber(cell.count ?? 0, {}, language);
   const day = cell.on === null ? '' : formatShortDay(cell.on, {}, language);
   const days = cell.on === null ? 0 : Math.round((Date.parse(cell.on) - Date.parse(today)) / -86_400_000);
+  if (category === 'leads') {
+    // *Leads Mgmt*: when they last worked on a lead, and how many of their open leads are late.
+    const late = (cell.count ?? 0) > 0 ? t.why.leadsLate({ n }) : null;
+    const withLate = (text: string) => (late === null ? text : `${text} · ${late}`);
+    if (cell.done) return did(withLate(t.did.leads({ days })));
+    if (!person.signedIn) return why(t.why.neverSignedIn);
+    if (cell.status === 'no_leads') return why(t.why.noLeads);
+    return why(withLate(cell.on === null ? t.why.leadsUntouched : t.why.leadsLapsed({ days })));
+  }
   if (cell.done) {
     switch (category) {
       case 'homescreen': return did(t.did.homescreen({ days }));
