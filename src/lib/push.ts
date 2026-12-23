@@ -227,13 +227,20 @@ function newDeviceId(): string {
 }
 
 /**
+ * A new device's id, made once per page session: storage that throws (a private window, a full disk) cannot keep it, and
+ * a new id on every read would tell the server a new device each time the tab comes back.
+ */
+let sessionDeviceId: string | null = null;
+
+/**
  * **This device's memory** — in `localStorage`, every read and write in a `try`: a private window or blocked storage
  * reads as a device never asked, and a write that fails is forgotten. A subscription mirrors the ask's three on the
  * server (R12) once one exists.
  */
 export function readDeviceMemory(): DeviceMemory {
+  sessionDeviceId ??= newDeviceId();
   const fresh: DeviceMemory = {
-    deviceId: newDeviceId(),
+    deviceId: sessionDeviceId,
     askedCount: 0,
     nextAskAt: null,
     neverAsk: false,
