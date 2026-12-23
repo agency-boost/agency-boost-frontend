@@ -230,7 +230,7 @@ export function RosterImport({ kpmId }: { kpmId: string }) {
         <div className="flex flex-col gap-2 max-md:w-full">
           <input ref={picker} type="file" accept=".xlsx,.csv" className="sr-only" tabIndex={-1} aria-hidden="true"
             onChange={(e) => void choose(e.target.files?.[0])} />
-          <Button className="min-h-11 rounded-pill bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover" disabled={busy !== null} onClick={() => picker.current?.click()}>
+          <Button variant="onSecondary" className="min-h-11 rounded-pill" disabled={busy !== null} onClick={() => picker.current?.click()}>
             <LineIcon name="upload" className="h-4 w-4" />{busy === 'reading' ? t.reading : t.upload}
           </Button>
           <button type="button" onClick={() => void template()}

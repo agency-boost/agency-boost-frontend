@@ -44,7 +44,7 @@ export function SurveyWaitingCard({ className }: { className?: string }) {
       <Link
         href={`/surveys/${encodeURIComponent(run.runId)}`}
         aria-label={t.waitingCard.fillNamed({ title })}
-        className={buttonClass('primary', 'min-h-10 shrink-0 px-4 bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover')}
+        className={buttonClass('onSecondary', 'min-h-10 shrink-0 px-4')}
       >
         {t.waitingCard.fill}
       </Link>

@@ -11,6 +11,7 @@ import { gamificationMessages } from '@/i18n/messages/gamification';
 import { formatMonthLong, formatShortDay } from '@/lib/format';
 import { dayBefore, readChampions, type Champions } from '@/lib/gamification';
 import { useCan } from '@/lib/session';
+import { ON_SECONDARY_ACTION } from '@/components/ui/field';
 
 /**
  * ***Juara bulan lalu*** (UI-303): on top of the Overview for the Owner and the Admins, from the day last month is final to
@@ -60,7 +61,7 @@ export function ChampionsCard() {
       </div>
       <Podium rows={data.rows} size="mini" onNavy className="my-3 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:my-0" />
       <div className="flex gap-2 lg:mt-4 lg:max-w-[320px] lg:self-start">
-        <Link href={href} className={`${button} bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover`}>{t.see}</Link>
+        <Link href={href} className={`${button} ${ON_SECONDARY_ACTION}`}>{t.see}</Link>
         <Link href={`${href}&unduh=1`} className={`${button} border border-white/25 bg-white/10 hover:bg-white/20`}>
           <LineIcon name="download" className="h-[18px] w-[18px]" />{t.download}
         </Link>

@@ -201,7 +201,7 @@ export function PhoneAppCards({ ready, className }: { ready: boolean; className?
                     <span className="block text-md font-bold">{ios ? t.install.iosCardTitle : t.install.cardTitle}</span>
                     <span className="block text-sm text-secondary-muted">{ios ? t.install.iosCardLine : t.install.cardLine}</span>
                   </span>
-                  <Button className="min-h-11 shrink-0 px-4 bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover" onClick={() => setInstallOpen(true)}>{t.install.cardButton}</Button>
+                  <Button variant="onSecondary" className="min-h-11 shrink-0 px-4" onClick={() => setInstallOpen(true)}>{t.install.cardButton}</Button>
                   <button
                     type="button"
                     aria-label={t.install.later}

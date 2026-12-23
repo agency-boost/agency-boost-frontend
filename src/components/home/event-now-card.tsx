@@ -7,6 +7,7 @@ import { LineIcon } from '@/components/ui/line-icon';
 import { TAP_AREA } from '@/components/ui/phone';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { checkInMessages } from '@/i18n/messages/check-in';
+import { ON_SECONDARY_ACTION } from '@/components/ui/field';
 import { cn } from '@/lib/cn';
 import { dismissedKey, readOpenCheckIn, type CheckInResult, type OpenCheckInEvent } from '@/lib/event-check-in';
 import { formatClock, formatShortDay } from '@/lib/format';
@@ -99,7 +100,7 @@ export function EventNowCard({ onToast, className }: { onToast: (message: string
       <button
         type="button"
         onClick={() => setOpen(show ? 'qr' : 'scan')}
-        className="flex h-11 items-center justify-center gap-1.5 rounded-pill bg-action-on-secondary text-md font-bold text-action-on-secondary-contrast hover:bg-action-on-secondary-hover"
+        className={cn('flex h-11 items-center justify-center gap-1.5 rounded-pill text-md font-bold', ON_SECONDARY_ACTION)}
       >
         <LineIcon name="qr" className="h-[18px] w-[18px]" />
         {show ? t.showQr : t.scanQr}
