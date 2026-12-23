@@ -232,13 +232,10 @@ export function GoalCalculator({
   });
 
   /*
-   * **The calendar's months** (2026-12-17, the UI standard's review): what *Pakai sesuai kalender* puts back and names,
-   * taken from the last answer that used the calendar (`monthsLeftIsOverride` false). `null` until one has.
+   * **The calendar's months** (2026-12-17; 2026-12-23): what *Pakai sesuai kalender* puts back and names, as the read
+   * and the preview answer them — typed over or not.
    */
-  const [calendarMonths, setCalendarMonths] = useState<number | null>(null);
-  useEffect(() => {
-    if (shown && !shown.monthsLeftIsOverride) setCalendarMonths(shown.monthsLeft);
-  }, [shown]);
+  const calendarMonths = shown?.calendarMonthsLeft ?? null;
 
   /** One write for the whole plan (P8-T3): the server answers what it stored, and the screen shows that. */
   async function commit() {
@@ -749,6 +746,7 @@ function previewOf(goal: Goal): GoalPreview {
     period: goal.period,
     monthsLeft: goal.monthsLeft,
     monthsLeftIsOverride: goal.monthsLeftIsOverride,
+    calendarMonthsLeft: goal.calendarMonthsLeft,
     achieved: goal.achieved,
     projected: goal.projected,
   };
