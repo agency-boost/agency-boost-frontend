@@ -319,6 +319,11 @@ export interface NewHiresRoster {
   /** The day the result is decided after: what *Day 64 of 90* prints. */
   days: number;
   activation3M: Activation3MFigures;
+  /**
+   * *Activation* (2026-12-23): listed new hires still in the office with a first sale at any time, of all of them —
+   * the KPM Overview's Activation card. Who left is listed and not counted. Absent from a server before that day.
+   */
+  activation?: { count: number; of: number; pct: number | null };
   units: NewHireUnit[];
   sections: NewHiresSections;
 }

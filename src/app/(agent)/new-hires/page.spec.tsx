@@ -59,12 +59,15 @@ const toggleOf = (region: HTMLElement) => within(region).getAllByRole('button', 
 describe('/new-hires below 768px — UI V1 (UI-023 to UI-026, D-24)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('UI-024 two tiles at the top: Aktivasi 3M as the server’s % alone, and Menunggu bergabung with its count', async () => {
+  it('UI-024 tiles at the top: Activation and Activation 3M as the server’s % alone, each with an ⓘ, and Menunggu bergabung', async () => {
     atWidth(375);
     show();
-    const tile = await screen.findByRole('region', { name: '3M activation rate' });
+    const tile = await screen.findByRole('region', { name: 'Activation 3M' });
     // UI-023: only the percentage — never "4 activated · 1 not activated", never 3/4. P19.11-T2 AC-2: 4 of 6 due, 67%.
-    expect(tile).toHaveTextContent(/^3M activation rate67%$/);
+    expect(tile).toHaveTextContent(/^Activation 3M.*67%$/);
+    // Activation (owner, 2026-12-23): the KPM Overview's rate, the server's own %.
+    expect(screen.getByRole('region', { name: 'Activation' })).toHaveTextContent(/63%$/);
+    expect(within(tile).getByRole('button', { name: /Activation 3M/ })).toBeInTheDocument();
     const waiting = await screen.findByRole('button', { name: 'Waiting to join: 3. Show them' });
     expect(waiting).toHaveTextContent('3');
     // The month filter and the counts sentence are gone.
@@ -230,10 +233,11 @@ describe('/new-hires from 1024px — UI V1 (UI-024, D-24)', () => {
     expect(lukman).toHaveTextContent('Activated after 3MFirst sale on day 96');
   });
 
-  it('UI-024 the right column: the Aktivasi 3M tile and the invitation list with every phone action', async () => {
+  it('UI-024 the right column: the Activation tiles and the invitation list with every phone action', async () => {
     atWidth(1280);
     show();
-    expect(await screen.findByRole('region', { name: '3M activation rate' })).toHaveTextContent('67%');
+    expect(await screen.findByRole('region', { name: 'Activation 3M' })).toHaveTextContent('67%');
+    expect(screen.getByRole('region', { name: 'Activation' })).toHaveTextContent('63%');
     const list = await screen.findByRole('region', { name: 'Waiting to join' });
     expect(within(list).getAllByRole('button', { name: /^Actions for/ }).map((b) => b.getAttribute('aria-label'))).toEqual([
       'Actions for Stefan Wijaya', 'Actions for Yusuf Hidayat',

@@ -38,7 +38,11 @@ const en = {
    * The 3M activation % (P18.8-T6 AC-2, AC-3): its counts, a share over nobody decided, its filter. **UI V1 (UI-023)**:
    * *Aktivasi 3M*, the percentage alone — the counts and the month filter are no longer drawn.
    */
-  activation3M: '3M activation rate',
+  activation3M: 'Activation 3M',
+  /** *Activation* beside it (23 December 2026): the KPM Overview's card, and each tile's ⓘ — kept short (the owner). */
+  activation: 'Activation',
+  activationInfo: 'New recruits this year who have made their first sale, of every new recruit this year. The same as the KPM Overview.',
+  activation3MInfo: 'New recruits who made their first sale within 90 days, of the recruits who have made one or are past 90 days.',
   counts: ({ activated, notActivated, inProgress }: { activated: number; notActivated: number; inProgress: number }) =>
     `${activated} activated · ${notActivated} not activated · ${inProgress} in progress`,
   noFigureName: 'No result yet',
@@ -218,7 +222,10 @@ const id: MessagesOf<typeof en> = {
   loading: `Memuat ${kept('new hires')} Anda…`,
   empty: `Tidak ada orang yang Anda pimpin yang bergabung sebagai ${kept('new hire')} tahun ini maupun tahun lalu.`,
 
-  activation3M: 'Aktivasi 3M',
+  activation3M: 'Activation 3M',
+  activation: 'Activation',
+  activationInfo: 'Rekrutan baru tahun ini yang sudah pecah telor, dibagi semua rekrutan baru tahun ini. Sama dengan KPM Overview.',
+  activation3MInfo: 'Rekrutan baru yang pecah telor dalam 90 hari, dibagi rekrutan yang sudah pecah telor atau sudah lewat 90 hari.',
   counts: ({ activated, notActivated, inProgress }) =>
     `${activated} teraktivasi · ${notActivated} tidak teraktivasi · ${inProgress} berjalan`,
   noFigureName: 'Belum ada hasil',

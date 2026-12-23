@@ -20,6 +20,7 @@ import { LineIcon } from '@/components/ui/line-icon';
 import { NumberBadge } from '@/components/ui/number-badge';
 import { Avatar, PersonRow, TreeIndent, TreeNode, TreeToggle } from '@/components/ui/person-row';
 import { ResponsiveSheet } from '@/components/ui/responsive-sheet';
+import { InfoTip } from '@/components/ui/rows-and-sheets';
 import { SkeletonCards } from '@/components/ui/skeleton';
 import { InlineSaveStatus, useInlineSave, type InlineSaveStatusProps } from '@/components/ui/inline-save-status';
 import { TonePill } from '@/components/ui/tone-pill';
@@ -176,8 +177,9 @@ export function NewHires({ waiting, onAdd, year = 'current', onYear }: {
       {roster && rows && (
         <div className="flex flex-col gap-2.5" data-testid={phone ? 'new-hires-phone' : 'new-hires-tablet'}>
           <div className="grid grid-cols-2 gap-2">
-            <ShareTile pct={roster.activation3M.all.pct} />
-            {waiting && <WaitingTile count={waiting.count} onOpen={waiting.open} />}
+            <ShareTile kind="activation" pct={roster.activation?.pct ?? null} />
+            <ShareTile kind="activation3M" pct={roster.activation3M.all.pct} />
+            {waiting && <div className="col-span-2 grid"><WaitingTile count={waiting.count} onOpen={waiting.open} /></div>}
           </div>
           <FilterBar roster={roster} filter={filter} onFilter={setFilter} />
           {groups.length === 0 && <p className="px-1 text-sm text-muted">{emptyLine}</p>}
@@ -202,7 +204,10 @@ export function NewHires({ waiting, onAdd, year = 'current', onYear }: {
               : <RosterTable groups={groups} readerName={readerName} hrefOf={hrefOf} />}
           </section>
           <div className="flex min-w-0 flex-col gap-4">
-            <ShareTile pct={roster.activation3M.all.pct} />
+            <div className="grid grid-cols-2 gap-2">
+              <ShareTile kind="activation" pct={roster.activation?.pct ?? null} />
+              <ShareTile kind="activation3M" pct={roster.activation3M.all.pct} />
+            </div>
             {waiting && (
               <section aria-labelledby="waiting-to-join" className="rounded-lg border border-card-edge bg-card px-4 py-3">
                 <h2 id="waiting-to-join" className="text-md font-bold text-navy">{t.list.waiting}</h2>
@@ -228,14 +233,18 @@ function EmptyNewHires({ onAdd }: { onAdd?: () => void }) {
   const [group] = newHireGroups(sample);
   return (
     <div className="flex flex-col">
-      <div className="grid grid-cols-2 gap-2 md:max-w-[19rem] md:grid-cols-1">
-        <ShareTile pct={null} />
+      <div className="grid grid-cols-2 gap-2 md:max-w-[19rem]">
+        <ShareTile kind="activation" pct={null} />
+        <ShareTile kind="activation3M" pct={null} />
       </div>
       <NoDataLine />
       <SamplePreview
         sample={(
           <div className="flex flex-col gap-2.5">
-            <div className="grid grid-cols-2 gap-2"><ShareTile pct={sample.activation3M.all.pct} /></div>
+            <div className="grid grid-cols-2 gap-2">
+              <ShareTile kind="activation" pct={sample.activation?.pct ?? null} />
+              <ShareTile kind="activation3M" pct={sample.activation3M.all.pct} />
+            </div>
             <GroupCard group={group} readerName={leader} hrefOf={newHireHref} startOpen />
           </div>
         )}
@@ -262,12 +271,20 @@ function ShareFigure({ pct, className }: { pct: number | null; className?: strin
   return <span className={className}>{formatPercent(pct, {}, figures)}</span>;
 }
 
-/** *Aktivasi 3M* (UI-023): the accent tile, the percentage alone; words on the accent are navy (parity I-542). */
-function ShareTile({ pct }: { pct: number | null }) {
+/**
+ * *Activation* and *Activation 3M* (UI-023; two tiles since 2026-12-23): the accent tile, the percentage alone,
+ * with an ⓘ saying what it divides by; words on the accent are navy (parity I-542).
+ */
+function ShareTile({ kind, pct }: { kind: 'activation' | 'activation3M'; pct: number | null }) {
   const t = useMessages(newHiresMessages);
+  const name = t[kind];
   return (
-    <section aria-label={t.activation3M} className="flex min-h-[72px] flex-col justify-center rounded-row bg-primary px-3 py-2 text-primary-contrast">
-      <h2 className="text-sm font-semibold">{t.activation3M}</h2>
+    <section aria-label={name} data-share-tile={kind} className="flex min-h-[72px] flex-col justify-center rounded-row bg-primary px-3 py-2 text-primary-contrast">
+      <span className="flex items-center gap-0.5">
+        <h2 className="text-sm font-semibold">{name}</h2>
+        {/* Navy on the accent, as the tile's words: the glyph's own grey is too faint on it. */}
+        <InfoTip about={name} tip={kind === 'activation' ? t.activationInfo : t.activation3MInfo} className="[&_button]:text-primary-contrast" />
+      </span>
       <ShareFigure pct={pct} className="text-[1.375rem] font-extrabold leading-tight" />
     </section>
   );
