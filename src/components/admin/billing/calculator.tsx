@@ -360,7 +360,9 @@ function startingPoint(kpm: BillingKpmRow | null, priceMinor: number, today: str
 
 /**
  * **The Diskon the calculator starts with** for a KPM's own subscription:
- * - the Diskon confirmed;
+ * - an amount given for other leaders than the calculator starts with (*Tambah leader*, *Perpanjang* with more leaders in
+ *   use) goes as its percent: the same rupiah over more leaders would give each of them less;
+ * - else the Diskon confirmed;
  * - else, for an older, lower price (17 Dec 2026, *Existing KPMs*), the gap as rupiah — (Rp 350.000 − the price) ×
  *   leaders × months — which keeps that price to the rupiah, where a percent to one decimal would move it (Rp 349.900
  *   is 0,0%; Rp 300.000 is 14,3%, Rp 299.950);
@@ -369,6 +371,8 @@ function startingPoint(kpm: BillingKpmRow | null, priceMinor: number, today: str
 function startingDiscount(kpm: BillingKpmRow | null, leaders: number, plan: SubscriptionPlan, priceMinor: number): OfferDiscount | null {
   if (!kpm) return null;
   const d = kpm.discount;
+  const pricedFor = kpm.maxLeaders ?? Math.max(kpm.leadersUsed, 1);
+  if (d?.type === 'amount' && leaders !== pricedFor && kpm.discountTenths) return { type: 'percent', percent: kpm.discountTenths / 10 };
   if (d) return d;
   const rate = kpm.rateMinor;
   if (rate === null || rate >= priceMinor) return null;

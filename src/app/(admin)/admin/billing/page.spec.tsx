@@ -341,6 +341,19 @@ describe('Langganan & akses (Pricing Simple)', () => {
     expect(price).not.toHaveTextContent('0%');
   });
 
+  it('Tambah leader takes an amount Diskon as its percent, so each leader keeps the same share', async () => {
+    query.current = new URLSearchParams('tab=kpm');
+    const over = row({
+      branch: 'Tangerang Branch', leadersUsed: 13, attention: 'over', needsAction: true, plan: 'annual',
+      discount: { type: 'amount', amountMinor: rp(1_000_000) }, discountTenths: 24,
+    });
+    stubBilling({ '/admin/billing/kpms': { body: { ...LIST, rows: [over] } } });
+    renderInIndonesian(<BillingPage />, { me: ME });
+    await screen.findByRole('list', { name: 'Langganan per KPM' });
+    await userEvent.click(screen.getByRole('button', { name: 'Tambah leader: Tangerang Branch' }));
+    expect(within(await screen.findByRole('dialog')).getByLabelText('Diskon')).toHaveValue('2,4');
+  });
+
   it('a refused save is said in the dialog, and nothing closes', async () => {
     query.current = new URLSearchParams('tab=kpm');
     stubBilling({
