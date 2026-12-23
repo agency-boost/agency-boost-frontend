@@ -203,6 +203,8 @@ function Tiles({
   const apeWords = noGoal ? t.noGoal
     : actual.apeMinor === null ? `${t.notUploaded} / ${money(totals.apeTargetMinor)}`
       : `${money(actual.apeMinor)} / ${money(totals.apeTargetMinor)}`;
+  const apeFigure = noGoal ? (actual.apeMinor === null ? '–' : money(actual.apeMinor))
+    : actual.apePct === null ? '–' : formatPercent(actual.apePct, {}, figures);
   const tile = navy ? 'bg-card/10 text-secondary-contrast' : 'bg-card text-ink';
   const bar = navy ? 'bg-primary' : 'bg-secondary';
   const track = navy ? 'bg-card/20' : 'bg-divider';
@@ -240,15 +242,14 @@ function Tiles({
       <div data-ape-tile="" className={cn('rounded-xl p-2.5', navy ? tile : 'bg-pill-grey/60 text-ink')}>
         <span className="block text-xs font-bold">{t.ape}</span>
         <span className="mt-0.5 block text-lg font-extrabold leading-tight">
-          {noGoal ? (actual.apeMinor === null ? '–' : money(actual.apeMinor))
-            : actual.apePct === null ? '–' : formatPercent(actual.apePct, {}, figures)}
+          {apeFigure}
         </span>
         {!noGoal && (
           <span aria-hidden="true" className={cn('mt-1 block h-1.5 overflow-hidden rounded', track)}>
             <span className={cn('block h-full rounded', bar)} style={{ width: `${barWidth(actual.apePct, 100)}%` }} />
           </span>
         )}
-        <span className={cn('mt-1 block text-xs', noGoal ? '' : 'truncate', navy ? 'text-secondary-muted' : 'text-muted')}>
+        <span className={cn('mt-1 block text-xs', !noGoal && 'truncate', navy ? 'text-secondary-muted' : 'text-muted')}>
           {apeWords}
         </span>
       </div>

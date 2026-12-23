@@ -113,9 +113,9 @@ const en = {
     fna: 'saved an analysis result',
   },
   period: {
-    anyTime: 'any time',
     year: ({ year }: { year: string }) => `year ${year}`,
     last7Days: 'last 7 days',
+    sinceJoining: 'since joining',
     last30Days: 'last 30 days',
     now: 'now',
     today: 'today',
@@ -337,9 +337,9 @@ const id: MessagesOf<typeof en> = {
     fna: 'menyimpan hasil analisa',
   },
   period: {
-    anyTime: 'kapan saja',
     year: ({ year }) => `tahun ${year}`,
     last7Days: '7 hari terakhir',
+    sinceJoining: 'sejak bergabung',
     last30Days: '30 hari terakhir',
     now: 'saat ini',
     today: 'hari ini',

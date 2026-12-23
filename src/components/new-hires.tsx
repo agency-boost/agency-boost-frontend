@@ -177,8 +177,7 @@ export function NewHires({ waiting, onAdd, year = 'current', onYear }: {
       {roster && rows && (
         <div className="flex flex-col gap-2.5" data-testid={phone ? 'new-hires-phone' : 'new-hires-tablet'}>
           <div className="grid grid-cols-2 gap-2">
-            <ShareTile kind="activation" pct={roster.activation?.pct ?? null} />
-            <ShareTile kind="activation3M" pct={roster.activation3M.all.pct} />
+            <ShareTiles roster={roster} />
             {waiting && <div className="col-span-2 grid"><WaitingTile count={waiting.count} onOpen={waiting.open} /></div>}
           </div>
           <FilterBar roster={roster} filter={filter} onFilter={setFilter} />
@@ -205,8 +204,7 @@ export function NewHires({ waiting, onAdd, year = 'current', onYear }: {
           </section>
           <div className="flex min-w-0 flex-col gap-4">
             <div className="grid grid-cols-2 gap-2">
-              <ShareTile kind="activation" pct={roster.activation?.pct ?? null} />
-              <ShareTile kind="activation3M" pct={roster.activation3M.all.pct} />
+              <ShareTiles roster={roster} />
             </div>
             {waiting && (
               <section aria-labelledby="waiting-to-join" className="rounded-lg border border-card-edge bg-card px-4 py-3">
@@ -234,16 +232,14 @@ function EmptyNewHires({ onAdd }: { onAdd?: () => void }) {
   return (
     <div className="flex flex-col">
       <div className="grid grid-cols-2 gap-2 md:max-w-[19rem]">
-        <ShareTile kind="activation" pct={null} />
-        <ShareTile kind="activation3M" pct={null} />
+        <ShareTiles roster={null} />
       </div>
       <NoDataLine />
       <SamplePreview
         sample={(
           <div className="flex flex-col gap-2.5">
             <div className="grid grid-cols-2 gap-2">
-              <ShareTile kind="activation" pct={sample.activation?.pct ?? null} />
-              <ShareTile kind="activation3M" pct={sample.activation3M.all.pct} />
+              <ShareTiles roster={sample} />
             </div>
             <GroupCard group={group} readerName={leader} hrefOf={newHireHref} startOpen />
           </div>
@@ -287,6 +283,16 @@ function ShareTile({ kind, pct }: { kind: 'activation' | 'activation3M'; pct: nu
       </span>
       <ShareFigure pct={pct} className="text-[1.375rem] font-extrabold leading-tight" />
     </section>
+  );
+}
+
+/** *Activation* then *Activation 3M*, each the server's %; `null` before a roster exists. The caller lays them out. */
+function ShareTiles({ roster }: { roster: Pick<NewHiresRoster, 'activation' | 'activation3M'> | null }) {
+  return (
+    <>
+      <ShareTile kind="activation" pct={roster?.activation?.pct ?? null} />
+      <ShareTile kind="activation3M" pct={roster?.activation3M.all.pct ?? null} />
+    </>
   );
 }
 

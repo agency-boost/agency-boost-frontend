@@ -5,14 +5,14 @@ import { useMessages } from '@/i18n/language-provider';
 import { kpmOverviewInfoMessages } from '@/i18n/messages/kpm-overview-info';
 import { DEFAULT_SYSTEM_NAME, useSystemName } from '@/i18n/system-name';
 
-/** The seven sections whose heading carries an ⓘ (owner, 2026-12-21). */
+/** The seven sections whose heading carries an ⓘ (owner, 2026-12-21), and the *Activation* compliance card's. */
 export type SectionInfoKey = 'usage' | 'people' | 'power' | 'coaching' | 'compliance' | 'performance' | 'production' | 'activation';
 
 /**
  * **A KPM Overview section's ⓘ**: how its figures are counted, from `kpm-overview-info.ts`. Loaded by `SectionHeading`
  * with `next/dynamic`, so the long words are fetched after the page draws and stay out of the route's first load.
  */
-export function SectionInfo({ section, about, className }: { section: SectionInfoKey; about: string; className?: string }) {
+export function SectionInfo({ section, about }: { section: SectionInfoKey; about: string }) {
   const t = useMessages(kpmOverviewInfoMessages);
   const system = useSystemName() ?? DEFAULT_SYSTEM_NAME;
   const tip = {
@@ -20,5 +20,5 @@ export function SectionInfo({ section, about, className }: { section: SectionInf
     compliance: t.complianceInfo, performance: t.performanceInfo, production: t.productionInfo,
     activation: t.activationInfo,
   }[section];
-  return <InfoTip about={about} tip={tip} className={className} />;
+  return <InfoTip about={about} tip={tip} />;
 }

@@ -498,7 +498,7 @@ export function complianceRule(
 ): string {
   const line = (rule: string, period: string) => t.ruleLine({ rule, period });
   switch (category) {
-    case 'training': return line(t.rule.training, t.period.anyTime);
+    case 'training': return line(t.rule.training, t.period.sinceJoining);
     case 'goals': return line(t.rule.goals, t.period.year({ year }));
     case 'activity': return line(t.rule.activity, t.period.last30Days);
     case 'leads': return line(t.rule.leads, t.period.last30Days);
@@ -576,11 +576,10 @@ export function adoptionNote(
     }
   }
   if (!person.signedIn) return why(t.why.neverSignedIn);
-  if (cell.status === 'lapsed' && category !== 'homescreen') {
-    return why(cell.on === null ? t.why.lastDoneLong : t.why.lastDone({ days }));
-  }
   switch (cell.status) {
-    case 'lapsed': return why(t.why.iconLapsed({ days }));
+    // The icon's own words; Calendar, Proposal and FNA last done more than 30 days ago (23 December 2026).
+    case 'lapsed': return why(category === 'homescreen' ? t.why.iconLapsed({ days })
+      : cell.on === null ? t.why.lastDoneLong : t.why.lastDone({ days }));
     case 'ios_not_installed': return why(t.why.iosNotInstalled);
     case 'never': return why(t.why.neverFromIcon);
     case 'blocked': return why(t.why.blocked);

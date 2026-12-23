@@ -215,7 +215,7 @@ describe('KPM Overview, second version (P19.19)', () => {
     const compliance = await screen.findByRole('region', { name: /Compliance/ });
     await userEvent.click(await within(compliance).findByRole('button', { name: /^Training/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Training · 3 of 5 done' });
-    expect(dialog.querySelector('[data-compliance-rule]')).toHaveTextContent('Done = finished this module · any time');
+    expect(dialog.querySelector('[data-compliance-rule]')).toHaveTextContent('Done = finished this module · since joining');
   });
 
   it('UI-303 the events rule follows the event picked: attended a past one, registered for one to come', async () => {

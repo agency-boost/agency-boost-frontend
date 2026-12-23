@@ -6,13 +6,12 @@ import { CoachingStatusTile } from '@/components/unit/coaching-status-tile';
 import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { DEFAULT_SYSTEM_NAME, useSystemName } from '@/i18n/system-name';
 import { kpmOverviewMessages } from '@/i18n/messages/kpm-overview';
-import { cn } from '@/lib/cn';
 import { formatNumber, formatPercent } from '@/lib/format';
 import {
   barWidth, visibleRows, BUCKET_TONE, POWER_BUCKETS, POWER_TONE, STATUS_BUCKETS, type KpmOverviewView, type OverviewGroupRef,
   type OverviewPerson, type UsageCount,
 } from '@/lib/kpm-overview';
-import { FilterTiles, NewTag, PeopleTree, PowerTile, TONE_CLASS, UsageTile } from './people-tree';
+import { FilterTiles, NewTag, PeopleTree, PowerTile, StatusTile, UsageTile } from './people-tree';
 import type { SectionInfoKey } from './section-info';
 
 /** A section's heading: *"1 · Pemakaian AgencyBoost"*, small and bold, as the mockup draws it. */
@@ -200,7 +199,7 @@ export function PeopleSection({ view, kind }: { view: KpmOverviewView; kind: 'us
         uncounted: (p) => p.hasCoach === false,
         tile: (p) => (p.hasCoach !== false
           ? <CoachingStatusTile status={p.coaching.status} days={p.coaching.days} />
-          : <span className={cn('inline-flex whitespace-nowrap rounded-[6px] px-2 py-0.5 text-sm font-bold leading-5', TONE_CLASS.grey)}>{t.noCoach}</span>),
+          : <StatusTile tone="grey">{t.noCoach}</StatusTile>),
       }}
     />
   );
