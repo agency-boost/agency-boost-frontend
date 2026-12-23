@@ -184,6 +184,8 @@ describe('P18.10-T1 AC-7 every heading and item of the three shells is a kept te
     // P19.38-T1 AC-1 (ADR-0297 §1): *Simulasi premi*, translated as *Survei* is; *Proposal*, the glossary's §B word, the
     // same in both languages (`SAME_IN_INDONESIAN`).
     messagesIn(shellMessages, 'en').simulasi, 'Proposal',
+    // feat-tutorial-video: *Panduan*, translated as *Survei* is.
+    messagesIn(shellMessages, 'en').guides,
   ]);
 
   /** The nav's own words: each group's heading, and each item's name before any pill or count. */

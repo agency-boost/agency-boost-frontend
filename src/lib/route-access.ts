@@ -101,6 +101,8 @@ const PAGES: Readonly<Record<RouteFamily, readonly string[]>> = {
     '/fna', '/fna/analisa', '/fna/analisa/[leadId]', '/fna/kalkulator',
     // P19.35-T2, T3 (ADR-0294 §7): *Pencapaian* and *Leaderboard*, every member's.
     '/achievements', '/leaderboard',
+    // feat-tutorial-video: *Panduan*, the app's own videos.
+    '/panduan',
     '/goals', '/group-tree', '/group-tree/[membershipId]', '/home', '/leads', '/new-hires',
     '/new-hires/[membershipId]',
     '/product-catalog', '/product-catalog/[productCode]',

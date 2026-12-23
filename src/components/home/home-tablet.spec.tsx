@@ -54,10 +54,12 @@ vi.mock('next/navigation', () => ({
  * **1024 and 1280 only** — Home's 1040px cap from 1024px is undone (`lg:max-w-none`), so its two columns fill the frame
  * as every page does. **375 is unchanged**: the class is `lg:` alone.
  */
+// feat-tutorial-video (24 Dec): re-recorded with Home's guide card under Agency Update; with the card hidden Home is
+// byte for byte the earlier recording (5c22f094… at 375px, fda9f717… from 1024px).
 const BEFORE_T5: Record<375 | 1024 | 1280, string> = {
-  375: '5c22f09427a573e0d7ea8b3cdb2f81301cd123ba8cf38e2ec41ed65e21fe8a80',
-  1024: 'fda9f717a4723bd70cc02d3b40c3d054b1ccfe618d41e3cada6207da25f4ee84',
-  1280: 'fda9f717a4723bd70cc02d3b40c3d054b1ccfe618d41e3cada6207da25f4ee84',
+  375: '9385515a228907111e7606aeb13cdda42f59f7e3543281b63a3cbbc8c0bbfc0c',
+  1024: '42eba888638236987b5f0dddff119095e4e011334ab231ccce253cd0229217dd',
+  1280: '42eba888638236987b5f0dddff119095e4e011334ab231ccce253cd0229217dd',
 };
 
 // P19.36-T1 AC-1: the chart before the team report now (UI-240's order).

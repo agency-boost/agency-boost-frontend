@@ -69,7 +69,7 @@ describe('P19.17-T3 AC-1 the account menu: Your account and Sign out, for every 
     });
     await userEvent.click(await screen.findByRole('button', { name: 'More' }));
     const sheet = await screen.findByRole('dialog', { name: 'More' });
-    expect(within(sheet).queryByRole('link', { name: /Open Admin view|Guide/ })).not.toBeInTheDocument();
+    expect(within(sheet).queryByRole('link', { name: /Open Admin view|\bGuide\b/ })).not.toBeInTheDocument();
     const signOut = within(sheet).getByRole('button', { name: 'Sign out' });
     const groups = sheet.querySelectorAll('[data-more-group]');
     expect(groups[groups.length - 1].compareDocumentPosition(signOut) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();

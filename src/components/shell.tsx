@@ -124,6 +124,7 @@ function Chrome({
   const staffAdmin = !superAdmin && me?.membership?.isStaff === true && me.membership.status === 'active';
   const fieldWords = {
     surveys: t.surveys, settings: t.settings, settingsTile: t.settingsTile, simulasi: t.simulasi, achievements: t.achievements,
+    guides: t.guides,
   };
   const nav = ownerPagesInside || staffAdmin
     ? insideKpmNav(pathname, fieldWords)

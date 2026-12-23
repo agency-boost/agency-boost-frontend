@@ -4,6 +4,7 @@ import { kept } from '@/i18n/kept';
 import type { shellMessages } from '@/i18n/messages/shell';
 import { isUnder, leadsByRole } from './nav-rules';
 import type { Me } from './session';
+import { offersTutorials } from './tutorials';
 
 /**
  * **The shell's navigation, in one place** (UI V1, UI-004; D-13, D-20; ADR-0180). The floating tab bar, the *Lainnya*
@@ -39,6 +40,8 @@ export type FieldDestinationId =
   | 'leads' | 'goals' | 'summary' | 'training' | 'activation' | 'surveys'
   // P19.35-T3 AC-2 (UI-245 (24 Nov)): *Pencapaian* and *Leaderboard*, both under *Saya*.
   | 'achievements' | 'leaderboard'
+  // feat-tutorial-video: *Panduan*, the app's own videos, last under *Saya*.
+  | 'guides'
   | 'sales' | 'recruitment'
   // P19.38-T1 (UI-260 (26 Nov), R1): the sales tools beside Sales.
   | 'fna' | 'simulasi' | 'proposal'
@@ -184,7 +187,7 @@ export function fieldNav(
    * The items whose names are the reader's words, not kept terms: *Survei* (EN *Surveys*), *Pengaturan* (EN *Settings*)
    * and its *Lainnya* tile, *Pengaturan KPM* (EN *KPM settings*).
    */
-  words: { surveys: string; settings?: string; settingsTile?: string; achievements?: string; simulasi?: string } = { surveys: 'Survei' },
+  words: { surveys: string; settings?: string; settingsTile?: string; achievements?: string; simulasi?: string; guides?: string } = { surveys: 'Survei' },
 ): FieldNav {
   const on = (href: string) => isUnder(pathname, href);
   const membership = me?.membership;
@@ -232,6 +235,8 @@ export function fieldNav(
     dest('achievements', '/achievements', 'ti-flame', words.achievements ?? 'Pencapaian', words.achievements ?? 'Pencapaian', { fresh: true }),
     // The Owner's and the Admins' is under *Program* (UI-303): they are not ranked, they give its prizes.
     ...(extras === 'owner' ? [] : [leaderboard]),
+    // feat-tutorial-video (the prototype's flow C/D): *Panduan*, every member's in the office but a staff admin's.
+    ...(offersTutorials(me) ? [dest('guides', '/panduan', 'ti-book', words.guides ?? 'Panduan', words.guides ?? 'Panduan', { fresh: true })] : []),
   ];
 
   const aktivitas: FieldDestination[] = [

@@ -138,8 +138,10 @@ describe('P19.18-T5 Coaching for the KPM Owner: the whole office (ADR-0271 §9)'
     render({ ...ROSTER, scopes: { offered: ['unit'], default: 'unit' } });
     await waitFor(() => expect(card()).not.toBeNull());
     const controls = document.querySelector('[data-roster-controls]') as HTMLElement;
-    expect(within(controls).queryByRole('button')).toBeNull();
+    // feat-tutorial-video: beside the notes pill, only the leader's *▶ How to coach* — no view picker.
+    expect(within(controls).queryAllByRole('button').filter((b) => !b.hasAttribute('data-tutorial-button'))).toEqual([]);
     expect(within(controls).getByRole('link', { name: 'My Coaching Notes' })).toBeInTheDocument();
+    expect(within(controls).getByRole('button', { name: /How to coach/ })).toBeInTheDocument();
   });
 
   it('P19.18-T5 AC-2 one orange line per unit — leader photo, Unit Anda / Unit NAME / Belum punya leader, n orang — open, a tap closes', async () => {

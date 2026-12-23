@@ -26,6 +26,7 @@ import { HomeQuoteCard } from './home-quote';
 import { HomeTiles } from './home-tiles';
 import { AgencyUpdateCard } from '@/components/agency-update/agency-update-card';
 import { useTour } from '@/components/tour/tour-state';
+import { TutorialCard } from '@/components/tutorials/tutorial-card';
 import { HomeLeaderboard, HomePoints, HomeRecognitions } from './home-game';
 
 /** The Calendar's own detail and edit dialogs, loaded when a row asks for them: most visits open neither. */
@@ -180,6 +181,8 @@ export function HomeScreen() {
               {/* P19.40-T2, T1 (R9; ADR-0299 §2, §4): *SURVEI MENUNGGU*, then the newest Agency Update — under the quote (OD-547). */}
               <SurveyWaitingCard />
               <AgencyUpdateCard />
+              {/* feat-tutorial-video (the prototype *kartu Home*): the next guide video, under the survey and the update. */}
+              <TutorialCard />
               {/* UI-240: the *Poin {year}* card, then the streak strip — side by side on a tablet. */}
               <HomePoints />
               {/* P19.34-T2 AC-3 (R9 §1): the event whose check-in is open now, under the streak and above the buttons. */}
