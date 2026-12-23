@@ -11,7 +11,7 @@ import { NavIcon } from '@/components/ui/nav-icon';
 import { SectionHead } from '@/components/ui/section-title';
 import { useMessages } from '@/i18n/language-provider';
 import { homeMessages } from '@/i18n/messages/home';
-import { OfficeEntryCard } from '@/components/office-game/office-entry-card';
+import { OfficeEntryCard } from '@/components/office-game/office-entry-lazy';
 import { cn } from '@/lib/cn';
 import {
   readLeaderboard, readMyPoints, readRecognitions, type Leaderboard, type MyPoints, type Recognitions,

@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { OfficeEntryCard } from '@/components/office-game/office-entry-card';
+import { OfficeEntryCard } from '@/components/office-game/office-entry-lazy';
 import { ErrorBanner } from '@/components/ui/field';
 import { Segmented } from '@/components/ui/segmented';
 import { Skeleton, SkeletonBar } from '@/components/ui/skeleton';
