@@ -49,7 +49,7 @@ const en = {
   cancel: 'Cancel',
   /** *Jenis*: new hire or existing agent, the system's; the Owner or an Admin corrects it with a reason (owner, 23 Dec 2026). */
   kind: 'Type',
-  newHire: 'New hire',
+  newHire: kept('New hire'),
   existingAgent: 'Existing agent',
   kindReason: 'Reason for the change',
   kindReasonShort: 'Write at least 3 characters.',
@@ -127,7 +127,7 @@ const id: MessagesOf<typeof en> = {
   edit: ({ field }) => `Ubah ${field}`,
   save: ({ field }) => `Simpan ${field}`,
   kind: 'Jenis',
-  newHire: 'Rekrutan baru',
+  newHire: kept('New hire'),
   existingAgent: 'Agen lama',
   kindReason: 'Alasan perubahan',
   kindReasonShort: 'Tulis minimal 3 karakter.',

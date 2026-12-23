@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { atWidth, makeMe, renderWithSession, stubFetch } from '@test/harness';
@@ -39,6 +39,7 @@ describe('+ Add agent on the Unit Dashboard (P18.8-T3 AC-1)', () => {
     await userEvent.type(within(dialog).getByLabelText('Agent code'), '80777');
     await userEvent.type(within(dialog).getByLabelText('Name'), 'Yusuf Hidayat');
     await userEvent.type(within(dialog).getByLabelText('WhatsApp number'), '0812-8077-7001');
+    fireEvent.change(within(dialog).getByLabelText('Month the agent code was issued: choose a month'), { target: { value: '2026-10' } });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add & send invite' }));
     const post = calls.find((c) => c.url.includes('/new-hires/agents'))!;
     expect(JSON.parse(post.init.body as string)).not.toHaveProperty('leaderMembershipId');
@@ -52,6 +53,7 @@ describe('+ Add agent on the Unit Dashboard (P18.8-T3 AC-1)', () => {
     await userEvent.type(within(dialog).getByLabelText('Agent code'), '80777');
     await userEvent.type(within(dialog).getByLabelText('Name'), 'Yusuf Hidayat');
     await userEvent.type(within(dialog).getByLabelText('WhatsApp number'), '0812-8077-7001');
+    fireEvent.change(within(dialog).getByLabelText('Month the agent code was issued: choose a month'), { target: { value: '2026-10' } });
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add & send invite' }));
     const post = calls.find((c) => c.url.includes('/new-hires/agents'))!;
     expect(JSON.parse(post.init.body as string)).toMatchObject({ leaderMembershipId: 'mem-sari' });

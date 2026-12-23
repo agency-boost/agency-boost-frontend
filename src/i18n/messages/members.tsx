@@ -20,7 +20,7 @@ const en = {
   tabs: { members: 'Members', waiting: 'Waiting', history: 'History' },
   invite: 'Invite a member',
   /** The row's chip for a new hire (owner, 23 Dec 2026): the code was issued within 12 months of joining. */
-  newHire: 'New hire',
+  newHire: kept('New hire'),
   search: 'Search name or agent code',
   filters: 'Filter',
   all: 'All',
@@ -81,7 +81,7 @@ const en = {
 const id: MessagesOf<typeof en> = {
   tabs: { members: 'Anggota', waiting: 'Menunggu', history: 'Riwayat' },
   invite: 'Undang anggota',
-  newHire: 'Rekrutan baru',
+  newHire: kept('New hire'),
   search: 'Cari nama atau kode agen',
   filters: 'Saring',
   all: 'Semua',

@@ -121,6 +121,8 @@ export const KEPT_ENGLISH = {
   ],
   /** §A.4 — the client's examples of metric and KPI names (UI-041). */
   metricExamples: [
+    // For approval (§B.10): *Activation 3M*, the New Hires tile beside *Activation*, as the client's prototype writes it.
+    'Activation 3M',
     'Active agents', 'Manpower', 'Net APE', 'Annual Active Agents', 'Case submission', 'Avg. case size', 'YTD', 'FY',
     'Monthly target',
   ],

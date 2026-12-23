@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -447,6 +447,7 @@ describe('P19.1-T6, P19.8-T4 the Potensi tab', () => {
       expect(within(form).getByLabelText(/^Name/)).toHaveValue('Sdr. Arya Putra');
       await userEvent.type(within(form).getByLabelText(/Agent code/), '80777');
       await userEvent.type(within(form).getByLabelText(/WhatsApp/), '0812-3456-7890');
+      fireEvent.change(within(form).getByLabelText(/: choose a month$/), { target: { value: '2026-10' } });
       await userEvent.click(within(form).getByRole('button', { name: 'Add & send invite' }));
       await waitFor(() => {
         const post = calls.find((c) => c.init.method === 'POST' && c.url.includes('/new-hires/agents'));
