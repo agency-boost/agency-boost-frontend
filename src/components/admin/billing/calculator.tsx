@@ -11,7 +11,7 @@ import type { Language } from '@/i18n/language';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import {
   addDays, confirmPackage, endOfPlan, offerPdf, OfferInputError, officeToday, policiesText, priceOffer,
-  planMonths, recommendedTenths, tenthsText, wholeOf, whatsappLink,
+  discountPct, planMonths, recommendedTenths, tenthsText, wholeOf, whatsappLink,
   type BillingKpmRow, type BillingPrices, type OfferBody, type OfferDiscount, type OfferField, type OfferPricing,
   type SubscriptionPlan,
 } from '@/lib/billing';
@@ -220,7 +220,7 @@ export function Calculator({
       O.leaders({ n: formatNumber(p.leaders, {}, fig), period, start: formatCalendarDay(start, fig), end: formatCalendarDay(end, fig) }),
       '',
       `${R.lineGross({ n: formatNumber(p.leaders, {}, fig), money: money(p.priceMinor), months: formatNumber(p.months, {}, fig) })}: ${money(p.grossMinor)}`,
-      ...(p.discountMinor > 0 ? [O.discount({ pct: tenthsText(p.discountTenths, fig), money: money(p.discountMinor) })] : []),
+      ...(p.discountMinor > 0 ? [O.discount({ pct: discountPct(p.discountTenths, fig), money: money(p.discountMinor) })] : []),
       ...(p.annualDiscountMinor > 0 ? [O.annual({ pct, money: money(p.annualDiscountMinor) })] : []),
       O.perLeader({ money: money(p.perLeaderPerMonthMinor) }),
       O.total({ period: plan === 'annual' ? R.totalAnnual.replace(/^Total /, '') : R.totalSix.replace(/^Total /, ''), money: money(p.totalMinor) }),
@@ -770,7 +770,7 @@ function ResultCard({ pricing: p, plan, annualPct, priceMinor }: {
         <b className="font-display text-[2rem] font-extrabold leading-tight">{money(priceMinor)}</b>
         <span className="text-sm text-secondary-muted">{R.perLeaderMonth}</span>
         {p && p.discountMinor > 0 && (
-          <span className="rounded-pill bg-primary px-2.5 py-0.5 text-sm font-bold text-primary-contrast">{R.pill({ pct: tenthsText(p.discountTenths, fig) })}</span>
+          <span className="rounded-pill bg-primary px-2.5 py-0.5 text-sm font-bold text-primary-contrast">{R.pill({ pct: discountPct(p.discountTenths, fig) })}</span>
         )}
       </p>
       {!p ? (
@@ -784,7 +784,7 @@ function ResultCard({ pricing: p, plan, annualPct, priceMinor }: {
             </div>
             {p.discountMinor > 0 && (
               <div className="flex justify-between gap-3 font-semibold text-on-secondary-success">
-                <dt className="min-w-0">{R.lineDiscount({ pct: tenthsText(p.discountTenths, fig) })}</dt>
+                <dt className="min-w-0">{R.lineDiscount({ pct: discountPct(p.discountTenths, fig) })}</dt>
                 <dd className="shrink-0 font-bold">− {money(p.discountMinor)}</dd>
               </div>
             )}

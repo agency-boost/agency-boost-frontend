@@ -328,6 +328,19 @@ describe('Langganan & akses (Pricing Simple)', () => {
     expect(price).toHaveTextContent('Rp 34.200.000');
   });
 
+  it('a Diskon too small for a percent is named without 0%: on the card, in the row', async () => {
+    query.current = new URLSearchParams('tab=kpm');
+    const tiny = row({ rateMinor: rp(349_900), discountTenths: 0 });
+    stubBilling({ '/admin/billing/kpms': { body: { ...LIST, rows: [tiny] } } });
+    renderInIndonesian(<BillingPage />, { me: ME });
+    await screen.findByRole('list', { name: 'Langganan per KPM' });
+    expect(screen.getByRole('listitem')).toHaveTextContent('Diskon · s/d');
+    await userEvent.click(screen.getByRole('button', { name: 'Atur: BSD City Branch' }));
+    const price = within(await screen.findByRole('dialog')).getByRole('region', { name: 'Harga' });
+    expect(price).toHaveTextContent('Diskon dari AgencyBoost');
+    expect(price).not.toHaveTextContent('0%');
+  });
+
   it('a refused save is said in the dialog, and nothing closes', async () => {
     query.current = new URLSearchParams('tab=kpm');
     stubBilling({

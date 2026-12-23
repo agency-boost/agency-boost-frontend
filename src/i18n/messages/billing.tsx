@@ -22,6 +22,9 @@ import { kept } from '@/i18n/kept';
 /** A run of words drawn bold. */
 type Bold = (words: string) => ReactNode;
 
+/** *Diskon 12,2%*, or *Diskon* alone for a Diskon too small to show as a percent (`discountPct` gives `null`). */
+const withPct = (words: string, pct: string | null) => (pct ? `${words} ${pct}` : words);
+
 const en = {
   title: 'Subscriptions & access',
   loading: 'Loading…',
@@ -85,9 +88,9 @@ const en = {
     label: 'The price',
     price: 'Price',
     perLeaderMonth: `/ ${kept('leader')} / month`,
-    pill: ({ pct }: { pct: string }) => `Discount ${pct}`,
+    pill: ({ pct }: { pct: string | null }) => withPct('Discount', pct),
     lineGross: ({ n, money, months }: { n: string; money: string; months: string }) => `Price (${n} × ${money} × ${months} mo)`,
-    lineDiscount: ({ pct }: { pct: string }) => `Discount from ${kept('AgencyBoost')} ${pct}`,
+    lineDiscount: ({ pct }: { pct: string | null }) => withPct(`Discount from ${kept('AgencyBoost')}`, pct),
     lineAnnual: ({ pct }: { pct: string }) => `Annual saving ${pct}`,
     totalAnnual: 'Total 1 year',
     totalSix: 'Total 6 months',
@@ -128,7 +131,7 @@ const en = {
     price: ({ money }: { money: string }) => `Price: ${money} / ${kept('leader')} / month`,
     leaders: ({ n, period, start, end }: { n: string; period: string; start: string; end: string }) =>
       `${n} ${kept('leader')}s · ${period} (${start} – ${end})`,
-    discount: ({ pct, money }: { pct: string; money: string }) => `Discount from ${kept('AgencyBoost')} ${pct}: − ${money}`,
+    discount: ({ pct, money }: { pct: string | null; money: string }) => `${withPct(`Discount from ${kept('AgencyBoost')}`, pct)}: − ${money}`,
     annual: ({ pct, money }: { pct: string; money: string }) => `Annual saving ${pct}: − ${money}`,
     perLeader: ({ money }: { money: string }) => `After discounts: ${money} / ${kept('leader')} / month`,
     total: ({ period, money }: { period: string; money: string }) => `Total ${period}: ${money}`,
@@ -160,7 +163,7 @@ const en = {
     usedLabel: ({ used, max }: { used: string; max: string }) => `${used} of ${max} paid ${kept('leader')}s in use`,
     perYear: '/ year',
     perSix: '/ 6 mo',
-    discount: ({ pct }: { pct: string }) => `Discount ${pct}`,
+    discount: ({ pct }: { pct: string | null }) => withPct('Discount', pct),
     until: ({ date }: { date: string }) => `until ${date}`,
     trialUntil: ({ date }: { date: string }) => `Free trial until ${date}`,
     stopped: 'Subscription stopped',
@@ -249,9 +252,9 @@ const id: MessagesOf<typeof en> = {
     label: 'Harga',
     price: 'Harga',
     perLeaderMonth: `/ ${kept('leader')} / bulan`,
-    pill: ({ pct }) => `Diskon ${pct}`,
+    pill: ({ pct }) => withPct('Diskon', pct),
     lineGross: ({ n, money, months }) => `Harga (${n} × ${money} × ${months} bln)`,
-    lineDiscount: ({ pct }) => `Diskon dari ${kept('AgencyBoost')} ${pct}`,
+    lineDiscount: ({ pct }) => withPct(`Diskon dari ${kept('AgencyBoost')}`, pct),
     lineAnnual: ({ pct }) => `Hemat tahunan ${pct}`,
     totalAnnual: 'Total 1 tahun',
     totalSix: 'Total 6 bulan',
@@ -288,7 +291,7 @@ const id: MessagesOf<typeof en> = {
     intro: ({ kpm }) => `berikut penawaran langganan ${kept('AgencyBoost')} untuk ${kpm}:`,
     price: ({ money }) => `Harga: ${money} / ${kept('leader')} / bulan`,
     leaders: ({ n, period, start, end }) => `${n} ${kept('leader')} · ${period} (${start} – ${end})`,
-    discount: ({ pct, money }) => `Diskon dari ${kept('AgencyBoost')} ${pct}: − ${money}`,
+    discount: ({ pct, money }) => `${withPct(`Diskon dari ${kept('AgencyBoost')}`, pct)}: − ${money}`,
     annual: ({ pct, money }) => `Hemat tahunan ${pct}: − ${money}`,
     perLeader: ({ money }) => `Setelah diskon: ${money} / ${kept('leader')} / bulan`,
     total: ({ period, money }) => `Total ${period}: ${money}`,
@@ -320,7 +323,7 @@ const id: MessagesOf<typeof en> = {
     usedLabel: ({ used, max }) => `${used} dari ${max} ${kept('leader')} dibayar terpakai`,
     perYear: '/ tahun',
     perSix: '/ 6 bln',
-    discount: ({ pct }) => `Diskon ${pct}`,
+    discount: ({ pct }) => withPct('Diskon', pct),
     until: ({ date }) => `s/d ${date}`,
     trialUntil: ({ date }) => `Trial gratis s/d ${date}`,
     stopped: 'Langganan dihentikan',
