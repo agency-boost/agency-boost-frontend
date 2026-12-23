@@ -607,7 +607,8 @@ describe('P19.44 the Financial Needs Analysis P0, on the screens', () => {
       await result();
       expect(findingRow('emergency')).toHaveAttribute('aria-label', 'Dana darurat: lihat detail — Rp 260 jt dipindah ke dana DP rumah kedua');
       expect(kinds()).toEqual(['income', 'goal', 'pension', 'legacy']);
-      expect(stepRow('goal')).toHaveAttribute('aria-label', 'Tabung DP rumah kedua — 500 jt · 3 tahun lagi · 6,7 jt/bln');
+      // The move covers the goal: it reads *aman*, green, as the pension does (brand review, 23 Dec).
+      expect(stepRow('goal')).toHaveAttribute('aria-label', 'Tabung DP rumah kedua: aman — Sisihkan ±Rp 6,7 jt / bulan');
       expect(stepRow('pension')).toHaveAttribute('aria-label', 'Pensiun usia 45: aman — Investasikan ±Rp 35,4 jt / bulan');
       expect(document.querySelector('[data-fna-strategy-result]')).toHaveTextContent('Sudah cukup');
       await userEvent.click(stepRow('income'));
