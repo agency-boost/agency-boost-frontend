@@ -126,8 +126,12 @@ function SplitBar({ ratio }: { ratio: ActivityRatio }) {
   // A word takes the colour of the side it sits on: the action's words on the action colour, white on lavender. A word
   // is about a quarter of the bar wide, so on a side narrower than that it sits on the other one — at 93 · 7 the right
   // word is on the accent (fix-brand-colors PR 3: white there vanished on a white action colour, and read 2.38:1 on amber).
+  // Near the quarter a word straddles both sides, so it carries its own pill of the side's colour (brand review, 23 Dec:
+  // white on the white action part at 10–24 %); where it sits on one side the pill is that side, and does not show.
   const leftOnAccent = firstWidth >= SIDE_FOR_A_WORD;
   const rightOnAccent = firstWidth > 100 - SIDE_FOR_A_WORD;
+  const word = (onAccent: boolean) => cn('-mx-1.5 truncate rounded-pill px-1.5', share === null ? 'text-on-secondary-lavender'
+    : onAccent ? 'bg-action-on-secondary text-action-on-secondary-contrast' : 'bg-lavender text-white');
   const said = split
     ? t.ratio.split({ first, firstShare: split.first, second, secondShare: split.second })
     : `${first} · ${second}: ${t.ratio.noData}`;
@@ -148,10 +152,10 @@ function SplitBar({ ratio }: { ratio: ActivityRatio }) {
           </>
         )}
         <span aria-hidden="true" className="absolute inset-0 flex items-center justify-between px-2">
-          <span className={cn('truncate', share === null ? 'text-on-secondary-lavender' : leftOnAccent ? 'text-action-on-secondary-contrast' : 'text-white')}>
+          <span className={word(leftOnAccent)}>
             {first} {split?.first ?? '–'}
           </span>
-          <span className={cn('truncate', share === null ? 'text-on-secondary-lavender' : rightOnAccent ? 'text-action-on-secondary-contrast' : 'text-white')}>
+          <span className={word(rightOnAccent)}>
             {second} {split?.second ?? '–'}
           </span>
         </span>
