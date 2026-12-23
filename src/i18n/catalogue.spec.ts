@@ -185,8 +185,9 @@ describe('P18.10-T1 AC-6 an area’s words, language by language', () => {
   it('holds each language to its own words, as a module’s held-word spec does (OD-39: KPM is ID mode’s word, §B.9)', () => {
     const OFFICE_EN = /\boffice\b/i;
     const OFFICE_ID = /\bkantor\b/i;
-    expect(words('en').filter((w) => OFFICE_EN.test(w))).toEqual(['No office yet']);
-    expect(words('id').filter((w) => OFFICE_ID.test(w))).toEqual([]);
+    // The office game's name (owner, 24 Dec 2026), the one *office* that is not the KPM: a game's own name, in both.
+    expect(words('en').filter((w) => OFFICE_EN.test(w))).toEqual(['No office yet', 'My Agency Office']);
+    expect(words('id').filter((w) => OFFICE_ID.test(w))).toEqual(['Kantor Agency Saya']);
     expect(words('id')).toContain('KPM');
   });
 });
