@@ -193,4 +193,35 @@ describe('P19.20-T2 the member sheet', () => {
     expect(sheet).toHaveTextContent('2 data belum diisi · Tanggal lahir, Bulan bergabung di perusahaan · ketuk untuk mengisi');
     expect(sheet).toHaveTextContent('Agent · 80009 · melapor ke SARI PUSPITA');
   });
+
+  it('owner 23 Dec 2026: Jenis is the system’s; the Owner or an Admin changes it with a reason', async () => {
+    const { calls } = stubFetch({
+      '/members/mem-budi/tags': { body: tags },
+      'PATCH /members/mem-budi/joined-as': { body: { membershipId: 'mem-budi', joinedAs: 'existing_agent' } },
+      '/members/mem-budi': { body: budi({ joinedAs: 'new_hire' }) },
+    });
+    renderWithSession(<MemberSheet membershipId="mem-budi" onClose={vi.fn()} />, { me: makeMe({ permissions: ['member:change_joined_as'] }) });
+
+    const sheet = await screen.findByRole('dialog');
+    expect(await within(sheet).findByText('New hire')).toBeInTheDocument();
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Change Type' }));
+    await userEvent.selectOptions(within(sheet).getByLabelText('Type'), 'existing_agent');
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Save Type' }));
+    expect(await within(sheet).findByText('Write at least 3 characters.')).toBeInTheDocument();
+    await userEvent.type(within(sheet).getByLabelText('Reason for the change'), 'Kode lama dari kantor lain');
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Save Type' }));
+
+    await vi.waitFor(() => {
+      const call = calls.find((c) => c.url.includes('/joined-as'));
+      expect(JSON.parse(String(call?.init.body))).toEqual({ joinedAs: 'existing_agent', reason: 'Kode lama dari kantor lain' });
+    });
+  });
+
+  it('owner 23 Dec 2026: a leader without the permission reads Jenis with no pencil', async () => {
+    stubFetch({ '/members/mem-budi/tags': { body: tags }, '/members/mem-budi': { body: budi({ joinedAs: 'existing_agent' }) } });
+    renderWithSession(<MemberSheet membershipId="mem-budi" onClose={vi.fn()} />);
+    const sheet = await screen.findByRole('dialog');
+    expect(await within(sheet).findByText('Existing agent')).toBeInTheDocument();
+    expect(within(sheet).queryByRole('button', { name: 'Change Type' })).toBeNull();
+  });
 });

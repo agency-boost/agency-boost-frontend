@@ -102,6 +102,8 @@ export interface AddAgentInput {
   fullName: string;
   phone: string;
   joinDate: string;
+  /** `YYYY-MM`, the month the agent code was issued: the server decides new hire or existing agent from it. */
+  companyJoinMonth?: string;
   /** The Owner's or an Admin's choice of unit; a leader's own needs none. */
   leaderMembershipId?: string;
   /** The recruitment lead *Tambahkan ke unit ›* came from (P19.1-T6 AC-7): linked to the membership the form makes. */

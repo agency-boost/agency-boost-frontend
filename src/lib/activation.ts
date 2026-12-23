@@ -246,6 +246,12 @@ export interface NewHireRow {
    */
   leftOn: string | null;
   checklist: NewHireChecklist | null;
+  /**
+   * **Data belum lengkap** (owner, 23 Dec 2026, edge 14): past day 90 with no first sale, but the office's production
+   * file misses a month of the 90 days, so *not activated* waits (`in_progress`, out of the share). Optional for a read
+   * older than it.
+   */
+  dataIncomplete?: boolean;
 }
 
 /**

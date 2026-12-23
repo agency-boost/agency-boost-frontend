@@ -133,6 +133,8 @@ const en = {
     dayN: ({ day }: { day: number }) => `Day ${day}`,
     /** P19.11-T2 AC-3 (UXQ1, ADR-0239): day 90 is over with no first sale — the missed state, in alert ink. */
     missedOnDay: ({ day }: { day: number }) => `Day ${day} · no first sale within 90 days`,
+    /** Edge 14: the production file misses a month of their 90 days, so *not activated* waits for it. */
+    incompleteOnDay: ({ day }: { day: number }) => `Day ${day} · data incomplete, a production month is missing`,
     /** The status circle's words, for a screen reader and the table's *Status*. */
     status: { activated: 'Activated', activated_late: 'Activated after 3M', not_yet: 'Not yet' },
     columns: { name: 'Name', status: 'Status', checklist: 'Checklist' },
@@ -300,6 +302,7 @@ const id: MessagesOf<typeof en> = {
     firstSaleOnDay: ({ day }) => `Pecah telor di hari ke-${day}`,
     dayN: ({ day }) => `Hari ke-${day}`,
     missedOnDay: ({ day }) => `Hari ke-${day} · belum pecah telor dalam 90 hari`,
+    incompleteOnDay: ({ day }) => `Hari ke-${day} · data belum lengkap, ada bulan produksi yang belum diupload`,
     status: { activated: 'Teraktivasi', activated_late: 'Teraktivasi, lewat 3M', not_yet: 'Belum' },
     columns: { name: 'Nama', status: 'Status', checklist: 'Checklist' },
     noWaiting: 'Tidak ada yang menunggu bergabung.',

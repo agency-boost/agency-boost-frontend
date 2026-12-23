@@ -397,6 +397,16 @@ describe('/new-hires — P19.11-T2', () => {
     expect(within(own).getByText('First sale on day 96')).toHaveClass('text-primary-ink');
   });
 
+  it('owner 23 Dec 2026 edge 14: past day 90 with a production month missing reads Data incomplete, not missed', async () => {
+    atWidth(375);
+    const incomplete = (r: (typeof ROSTER.sections.inProgress)[number]) => (r.hire.name === 'Kemal Pratama'
+      ? { ...r, activation3M: 'in_progress' as const, dataIncomplete: true } : r);
+    show({ '/new-hires': { body: { ...ROSTER, sections: Object.fromEntries(Object.entries(ROSTER.sections).map(([k, rows]) => [k, rows.map(incomplete)])) } } });
+    const own = await group('Agus Prasetyo');
+    expect(within(own).getByText('Day 110 · data incomplete, a production month is missing')).not.toHaveClass('text-alert');
+    expect(within(own).queryByText('Day 110 · no first sale within 90 days')).toBeNull();
+  });
+
   it('P19.11-T2 AC-3 the table says the same, in the Status column under its pill', async () => {
     atWidth(1280);
     show();

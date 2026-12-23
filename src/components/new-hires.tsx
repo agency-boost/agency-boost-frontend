@@ -388,6 +388,7 @@ function groupMeta(group: NewHireGroup, t: HiresWords, n: number): string {
  */
 function personLine(row: NewHireRow, t: HiresWords): string {
   if (row.firstSaleDay !== null && row.status !== 'not_yet') return t.list.firstSaleOnDay({ day: row.firstSaleDay });
+  if (row.dataIncomplete) return t.list.incompleteOnDay({ day: row.day });
   return missedThreeMonths(row) ? t.list.missedOnDay({ day: row.day }) : t.list.dayN({ day: row.day });
 }
 

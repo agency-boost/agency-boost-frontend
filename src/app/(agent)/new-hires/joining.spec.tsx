@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import AgentLayout from '@/app/(agent)/layout';
@@ -181,6 +181,7 @@ describe('/new-hires: + Add agent, Review requests and Waiting to join (P18.8-T3
     await userEvent.type(screen.getByLabelText('Agent code'), '80008');
     await userEvent.type(screen.getByLabelText('Name'), 'Putri');
     await userEvent.type(screen.getByLabelText('WhatsApp number'), '0812-1111-2222');
+    fireEvent.change(screen.getByLabelText('Month the agent code was issued: choose a month'), { target: { value: '2026-10' } });
     const before = calls.filter((c) => c.url.endsWith('/api/v1/new-hires?year=current')).length;
     await userEvent.click(screen.getByRole('button', { name: 'Add & send invite' }));
     expect(await screen.findByText('Agent added ✓ — Putri Anggraini is in your unit now.')).toBeInTheDocument();
