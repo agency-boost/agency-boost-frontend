@@ -108,6 +108,8 @@ export interface OverviewPerson {
   /** They have signed in at least once: *Belum pernah login* on the compliance lists when not. */
   signedIn: boolean;
   coaching: PersonCoaching;
+  /** Somebody above them can coach them; `false` at the top of the office, usually the Owner (section 4: *Tidak punya coach*); absent from an older server. */
+  hasCoach?: boolean;
 }
 
 /** One month of *Produksi 6 bulan*: `apeMinor` `null` where the office holds no file for it. */
@@ -498,7 +500,7 @@ export function complianceRule(
   switch (category) {
     case 'training': return line(t.rule.training, t.period.anyTime);
     case 'goals': return line(t.rule.goals, t.period.year({ year }));
-    case 'activity': return line(t.rule.activity, t.period.last7Days);
+    case 'activity': return line(t.rule.activity, t.period.last30Days);
     case 'leads': return line(t.rule.leads, t.period.last30Days);
     case 'activation': return line(t.rule.activation, t.period.newAgents({ year }));
     case 'events': {
@@ -508,11 +510,25 @@ export function complianceRule(
     }
     case 'homescreen': return line(t.rule.homescreen, t.period.last30Days);
     case 'notif': return line(t.rule.notif, t.period.now);
-    case 'calendar': return line(t.rule.calendar, t.period.anyTime);
-    case 'proposal': return line(t.rule.proposal, t.period.anyTime);
-    case 'fna': return line(t.rule.fna, t.period.anyTime);
+    case 'calendar': return line(t.rule.calendar, t.period.last30Days);
+    case 'proposal': return line(t.rule.proposal, t.period.last30Days);
+    case 'fna': return line(t.rule.fna, t.period.last30Days);
     case 'campaigns': return item.campaign
       ? line(t.rule.campaign, t.period.campaign) : line(t.rule.campaigns, t.period.year({ year }));
+  }
+}
+
+/**
+ * **Which days a compliance card counts** (23 December 2026), on its number line: the routine cards the last 30 days, the
+ * yearly ones this year, *Training* a module ever finished, *Notifikasi* now. Said once here, as `complianceRule` says it.
+ */
+export type CardPeriod = 'last30Days' | 'thisYear' | 'sinceJoining' | 'now';
+export function cardPeriod(category: ComplianceCategory): CardPeriod {
+  switch (category) {
+    case 'goals': case 'campaigns': case 'events': case 'activation': return 'thisYear';
+    case 'training': return 'sinceJoining';
+    case 'notif': return 'now';
+    default: return 'last30Days';
   }
 }
 
@@ -560,6 +576,9 @@ export function adoptionNote(
     }
   }
   if (!person.signedIn) return why(t.why.neverSignedIn);
+  if (cell.status === 'lapsed' && category !== 'homescreen') {
+    return why(cell.on === null ? t.why.lastDoneLong : t.why.lastDone({ days }));
+  }
   switch (cell.status) {
     case 'lapsed': return why(t.why.iconLapsed({ days }));
     case 'ios_not_installed': return why(t.why.iosNotInstalled);

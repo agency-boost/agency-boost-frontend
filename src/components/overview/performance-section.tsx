@@ -143,7 +143,7 @@ export function PerformanceSection({
                       <RungTag rung={AB_RUNG} className="mr-1" />
                       <span className="uppercase">{t.abGroup({ name: row.name })}</span>
                     </p>
-                    <span className="shrink-0 text-sm text-muted">{t.people({ n: formatNumber(row.people, {}, figures) })}</span>
+                    <span className="shrink-0 text-sm text-muted">{t.leaderPlus({ n: formatNumber(Math.max(0, row.people - 1), {}, figures) })}</span>
                     {canGroup && (
                       <button
                         type="button"
@@ -198,7 +198,9 @@ function Tiles({
   const money = (minor: number) => formatRupiahCompact(minor, {}, figures);
   const n = (v: number | null) => (v === null ? '–' : formatNumber(v, {}, figures));
   const { actual } = totals;
-  const apeWords = totals.apeTargetMinor <= 0 ? t.noGoal
+  // No goal (23 December 2026): the APE itself, no percent and no bar — never a bare *Goal belum diatur*.
+  const noGoal = totals.apeTargetMinor <= 0;
+  const apeWords = noGoal ? t.noGoal
     : actual.apeMinor === null ? `${t.notUploaded} / ${money(totals.apeTargetMinor)}`
       : `${money(actual.apeMinor)} / ${money(totals.apeTargetMinor)}`;
   const tile = navy ? 'bg-card/10 text-secondary-contrast' : 'bg-card text-ink';
@@ -238,12 +240,17 @@ function Tiles({
       <div data-ape-tile="" className={cn('rounded-xl p-2.5', navy ? tile : 'bg-pill-grey/60 text-ink')}>
         <span className="block text-xs font-bold">{t.ape}</span>
         <span className="mt-0.5 block text-lg font-extrabold leading-tight">
-          {actual.apePct === null ? '–' : formatPercent(actual.apePct, {}, figures)}
+          {noGoal ? (actual.apeMinor === null ? '–' : money(actual.apeMinor))
+            : actual.apePct === null ? '–' : formatPercent(actual.apePct, {}, figures)}
         </span>
-        <span aria-hidden="true" className={cn('mt-1 block h-1.5 overflow-hidden rounded', track)}>
-          <span className={cn('block h-full rounded', bar)} style={{ width: `${barWidth(actual.apePct, 100)}%` }} />
+        {!noGoal && (
+          <span aria-hidden="true" className={cn('mt-1 block h-1.5 overflow-hidden rounded', track)}>
+            <span className={cn('block h-full rounded', bar)} style={{ width: `${barWidth(actual.apePct, 100)}%` }} />
+          </span>
+        )}
+        <span className={cn('mt-1 block text-xs', noGoal ? '' : 'truncate', navy ? 'text-secondary-muted' : 'text-muted')}>
+          {apeWords}
         </span>
-        <span className={cn('mt-1 block truncate text-xs', navy ? 'text-secondary-muted' : 'text-muted')}>{apeWords}</span>
       </div>
       {count(t.activeAgent, actual.activeAgents, totals.activeAgentTarget, 'activeAgent')}
       {count(t.rekrut, actual.rekrut, totals.rekrutTarget, 'rekrut')}

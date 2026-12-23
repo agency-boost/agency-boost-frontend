@@ -12,11 +12,11 @@ import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { formatNumber, formatPercent } from '@/lib/format';
 import {
-  barWidth, complianceTone, groupParam, isAdoption, readOverviewCompliance, type ComplianceCard, type ComplianceCategory,
+  barWidth, cardPeriod, complianceTone, groupParam, isAdoption, readOverviewCompliance, type ComplianceCard, type ComplianceCategory,
   type ComplianceView, type KpmOverviewView, type OverviewGroupRef,
 } from '@/lib/kpm-overview';
 import { NewTag, TONE_CLASS } from './people-tree';
-import { SectionHeading } from './usage-section';
+import { SectionHeading, SectionInfo } from './usage-section';
 
 /** A card's list, loaded when a card is first opened (the bundle: the page's first paint draws none). */
 const ComplianceDialog = dynamic(() => import('./compliance-dialog').then((m) => m.ComplianceDialog), { ssr: false });
@@ -94,6 +94,10 @@ export function ComplianceSection({
             <li key={card.category} className="relative">
               {isAdoption(card.category) && <NewTag today={cards.today} />}
               <ComplianceCardButton card={card} view={cards} onOpen={() => setOpen(card.category)} />
+              {/* The ⓘ over the card, never inside its button: what *Activation* divides by (23 December 2026). */}
+              {card.category === 'activation' && (
+                <span className="absolute right-8 top-1"><SectionInfo section="activation" about={t.category.activation} /></span>
+              )}
             </li>
           ))}
         </ul>
@@ -131,7 +135,7 @@ export function ComplianceCardButton({ card, view, onOpen }: {
       <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/[0.12] text-primary-ink">
         <LineIcon name={ICON[card.category]} className="h-5 w-5" />
       </span>
-      <span className="min-w-0 flex-1">
+      <span className={cn('min-w-0 flex-1', card.category === 'activation' && 'pr-7')}>
         {/*
           * The name whole, as the mockup draws it (found 2026-11-20: *Campai…* at 1024, where the cards are narrowest): the
           * line wraps — the pill drops under a name that cannot share its line, and *Goal Setting* breaks at its space.
@@ -140,7 +144,9 @@ export function ComplianceCardButton({ card, view, onOpen }: {
           <span className="min-w-0 break-words text-md font-bold text-ink">{name}</span>
           <span className={cn('shrink-0 rounded-pill px-1.5 text-xs font-bold leading-5', TONE_CLASS[tone])}>{pct}</span>
         </span>
-        <span className="block truncate text-sm text-muted"><b className="text-ink">{count}</b> {t.cardOf({ count: '', of, unit }).trim()}</span>
+        <span className="block truncate text-sm text-muted">
+          <b className="text-ink">{count}</b> {t.cardOf({ count: '', of, unit }).trim()} · {t.cardPeriod[cardPeriod(card.category)]}
+        </span>
         <span aria-hidden="true" className="mt-1 block h-1 overflow-hidden rounded bg-divider">
           <span className={cn('block h-full rounded', BAR[tone])} style={{ width: `${barWidth(card.count, card.of)}%` }} />
         </span>
