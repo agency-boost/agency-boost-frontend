@@ -720,8 +720,13 @@ function ScrollEdge() {
   useEffect(() => {
     const read = () => setUnder((track.current?.getBoundingClientRect().top ?? 0) < 0);
     read();
+    // A resize moves the steps too (the window grown past the sidebar's top, or turned): read again then.
     window.addEventListener('scroll', read, { passive: true });
-    return () => window.removeEventListener('scroll', read);
+    window.addEventListener('resize', read);
+    return () => {
+      window.removeEventListener('scroll', read);
+      window.removeEventListener('resize', read);
+    };
   }, []);
   return (
     <div
