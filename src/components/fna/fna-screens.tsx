@@ -247,6 +247,8 @@ export function FnaLeadFlow({ leadId, step }: { leadId: string; step: 'pertanyaa
         }
       }
     } catch (err) {
+      // *Simpan* failed after `drop` emptied the queue: the answers go back to the draft, so no edit is lost.
+      if (what === 'save' && dirty && answers) queue({ answers, plan });
       setActionError(toDisplayError(err));
     } finally {
       setWorking(null);
