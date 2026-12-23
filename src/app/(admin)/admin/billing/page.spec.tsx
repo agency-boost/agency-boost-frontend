@@ -308,7 +308,7 @@ describe('Langganan & akses (Pricing Simple)', () => {
     ).toBeGreaterThan(before));
   });
 
-  it('Perpanjang starts the next period the day after the end; an older, lower price comes back as its Diskon', async () => {
+  it('Perpanjang starts the next period the day after the end; an older, lower price comes back as the gap in rupiah', async () => {
     query.current = new URLSearchParams('tab=kpm');
     const soon = row({
       kpmId: 'kpm-4', branch: 'Kelapa Gading Branch', attention: 'ending_soon', needsAction: true, plan: 'annual',
@@ -321,8 +321,11 @@ describe('Langganan & akses (Pricing Simple)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Perpanjang: Kelapa Gading Branch' }));
     const dialog = await screen.findByRole('dialog', { name: 'Langganan Kelapa Gading Branch' });
     expect(dialog).toHaveTextContent('1 Des 2026 → 30 Nov 2027');
-    expect(within(dialog).getByLabelText('Diskon')).toHaveValue('14,3');
-    expect(within(dialog).getByRole('region', { name: 'Harga' })).toHaveTextContent('Diskon 14,3%');
+    // (350.000 − 300.000) × 10 leaders × 12 months: the price it paid, to the rupiah, less the annual 5%.
+    expect(within(dialog).getByLabelText('Diskon')).toHaveValue('6.000.000');
+    const price = within(dialog).getByRole('region', { name: 'Harga' });
+    expect(price).toHaveTextContent('Diskon 14,3%');
+    expect(price).toHaveTextContent('Rp 34.200.000');
   });
 
   it('a refused save is said in the dialog, and nothing closes', async () => {

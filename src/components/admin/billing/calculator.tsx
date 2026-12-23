@@ -11,7 +11,7 @@ import type { Language } from '@/i18n/language';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import {
   addDays, confirmPackage, endOfPlan, offerPdf, OfferInputError, officeToday, policiesText, priceOffer,
-  recommendedTenths, tenthsText, wholeOf, whatsappLink,
+  planMonths, recommendedTenths, tenthsText, wholeOf, whatsappLink,
   type BillingKpmRow, type BillingPrices, type OfferBody, type OfferDiscount, type OfferField, type OfferPricing,
   type SubscriptionPlan,
 } from '@/lib/billing';
@@ -56,7 +56,7 @@ export function Calculator({
   const { toast, show } = useToast();
   const money = (minor: number) => formatRupiah(minor, fig);
   const today = useMemo(() => officeToday(), []);
-  const first = useMemo(() => startingPoint(kpm, today, fig), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const first = useMemo(() => startingPoint(kpm, prices.pricePerLeaderMinor, today, fig), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- The inputs, as typed.
   const [picked, setPicked] = useState<BillingKpmRow | null>(kpm);
@@ -335,11 +335,10 @@ export function Calculator({
 }
 
 /** Where the calculator starts: the tab's blank offer, or the KPM's own subscription in its dialog. */
-function startingPoint(kpm: BillingKpmRow | null, today: string, fig: Language) {
+function startingPoint(kpm: BillingKpmRow | null, priceMinor: number, today: string, fig: Language) {
   const plan: SubscriptionPlan = kpm?.plan ?? 'annual';
   const leaders = kpm ? Math.max(kpm.leadersUsed, kpm.maxLeaders ?? 0, 1) : 15;
-  // The Diskon confirmed, else the one that keeps an older, lower price (17 Dec 2026, *Existing KPMs*), else none.
-  const d = kpm?.discount ?? (kpm?.discountTenths ? { type: 'percent' as const, percent: kpm.discountTenths / 10 } : null);
+  const d = startingDiscount(kpm, leaders, plan, priceMinor);
   const discountType: OfferDiscount['type'] = d?.type ?? 'percent';
   const discountText = !d ? '0'
     : d.type === 'percent' ? percentInput(Math.round(d.percent * 10), fig) : String(d.amountMinor / MINOR_UNITS_PER_MAJOR);
@@ -357,6 +356,24 @@ function startingPoint(kpm: BillingKpmRow | null, today: string, fig: Language) 
     end = kpm.endDate;
   }
   return { plan, leaders, discountType, discountText, start, end };
+}
+
+/**
+ * **The Diskon the calculator starts with** for a KPM's own subscription:
+ * - the Diskon confirmed;
+ * - else, for an older, lower price (17 Dec 2026, *Existing KPMs*), the gap as rupiah — (Rp 350.000 − the price) ×
+ *   leaders × months — which keeps that price to the rupiah, where a percent to one decimal would move it (Rp 349.900
+ *   is 0,0%; Rp 300.000 is 14,3%, Rp 299.950);
+ * - else none.
+ */
+function startingDiscount(kpm: BillingKpmRow | null, leaders: number, plan: SubscriptionPlan, priceMinor: number): OfferDiscount | null {
+  if (!kpm) return null;
+  const d = kpm.discount;
+  if (d) return d;
+  const rate = kpm.rateMinor;
+  if (rate === null || rate >= priceMinor) return null;
+  const gapMinor = Math.round((priceMinor - rate) / MINOR_UNITS_PER_MAJOR) * MINOR_UNITS_PER_MAJOR * leaders * planMonths(plan);
+  return { type: 'amount', amountMinor: gapMinor };
 }
 
 /** A percent typed with a comma or a point (*12,2*, *12.2*), or `null`; empty is 0. */
