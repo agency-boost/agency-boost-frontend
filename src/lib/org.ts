@@ -12,6 +12,8 @@ import type { PersonalDetails } from './personal';
 export type HierarchyRole = 'ab' | 'aab' | 'agent';
 export type MemberStatus = 'active' | 'pending' | 'removed';
 
+export type JoinedAs = 'new_hire' | 'existing_agent';
+
 export interface Member {
   membershipId: string;
   agentCode: string;
@@ -49,6 +51,11 @@ export interface Member {
    * prints. `null` while pending. Optional, for a read older than it.
    */
   joinDate?: string | null;
+  /**
+   * **New hire or existing agent**, the system's from the month the code was issued (owner, 23 Dec 2026); `null` for an
+   * Owner or a row older than it. Optional for a read older than it.
+   */
+  joinedAs?: JoinedAs | null;
   /** Set only on a removed row. */
   removedAt: string | null;
   /**

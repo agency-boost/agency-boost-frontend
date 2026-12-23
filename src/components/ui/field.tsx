@@ -588,6 +588,9 @@ const INLINE_BASE = cn(
   // And on a tablet (UI V1, UI-010).
   TAP_TARGET_TABLET,
 );
+/** The `onSecondary` button's colours alone, for an element that keeps its own shape (a tour's pill, a card's link). */
+export const ON_SECONDARY_ACTION = 'bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover';
+
 const BUTTON_VARIANT = {
   /*
    * **Orange is an action; navy is where you are** (ADR-0137, the client's request of 2026-10-10).
@@ -600,6 +603,11 @@ const BUTTON_VARIANT = {
    * `a11y.spec.tsx` pins all three. Registered in the parity register.
    */
   primary: 'bg-primary text-primary-contrast hover:bg-primary-hover',
+  /**
+   * **An action on the KPM's secondary colour** (fix-brand-colors): the primary where it stands 2:1 apart from the
+   * secondary, else the secondary's own words (`derivePalette`'s `actionOnSecondary`), with its words and hover.
+   */
+  onSecondary: ON_SECONDARY_ACTION,
   secondary: 'border border-hairline bg-card text-navy',
   // The prototype's `.btn-danger` (the agent-app prototype at `:2244-2245`): transparent, with an
   // alert-red border and alert-red text. Deliberately quieter than the primary — a

@@ -258,6 +258,18 @@ describe('/fna/analisa/[leadId], the questions and the result (P19.39)', () => {
       expect(nav.push.mock.calls.length + nav.back.mock.calls.length).toBe(1);
     });
 
+    it('Save on the lead failing keeps the draft: the answers go back to it, so no edit is lost', async () => {
+      const { calls } = show({
+        'GET /fna/leads/l-kartika/draft': { body: DRAFT },
+        'PUT /fna/leads/l-kartika': { status: 503, body: { error: { code: 'SERVICE_UNAVAILABLE', message: 'Try again.' } } },
+      }, RINA, 'step=hasil');
+      await screen.findByText(/^Saved automatically/);
+      expect(puts(calls)).toHaveLength(0);
+      await userEvent.click(screen.getByRole('button', { name: 'Save on lead' }));
+      await waitFor(() => expect(puts(calls).at(-1)?.answers.cashflow.incomeMinor).toBe(2_100_000_000), { timeout: 3000 });
+      expect(bodies(calls, 'PUT', '/fna/leads/l-kartika').filter((b) => !('step' in b))).toHaveLength(1);
+    });
+
     it('a saved report shows its own numbers: the server is not asked to work them out again until a change', async () => {
       const { calls } = show({}, RINA, 'step=hasil');
       await screen.findByText('REPORT ·', { exact: false });

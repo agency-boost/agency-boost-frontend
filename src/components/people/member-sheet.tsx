@@ -17,10 +17,10 @@ import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { displayName } from '@/lib/display-name';
 import { dayInZone, formatCalendarDay, formatMonth, OFFICE_TIME_ZONE } from '@/lib/format';
-import { changeRole, readTags, type MemberTags } from '@/lib/org';
-import { ageOn, readSheetMember, saveMemberDetail, type RosterMember, type SheetField } from '@/lib/people';
+import { changeRole, readTags, type JoinedAs, type MemberTags } from '@/lib/org';
+import { ageOn, changeJoinedAs, readSheetMember, saveMemberDetail, type RosterMember, type SheetField } from '@/lib/people';
 import { whatsAppLink } from '@/lib/phone-number';
-import { useSession } from '@/lib/session';
+import { useCan, useSession } from '@/lib/session';
 import { insideKpm } from '@/lib/super-admin-kpm';
 import { HIT_AFTER, HIT_AREA, PersonName } from './people-parts';
 
@@ -77,6 +77,8 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
   const [fieldError, setFieldError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<null | 'leader' | 'group'>(null);
+  const [kind, setKind] = useState<{ joinedAs: JoinedAs; reason: string } | null>(null);
+  const mayChangeKind = useCan('member:change_joined_as');
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
   const { me } = useSession();
@@ -119,6 +121,28 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
         onChanged?.(saved.member);
       }
       setEditing(null);
+      show(t.saved);
+    } catch (err) {
+      setFieldError(toDisplayError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveKind() {
+    if (!member || !kind) return;
+    if (kind.reason.trim().length < 3) {
+      setFieldError({ code: 'VALIDATION_FAILED', message: t.kindReasonShort, requestId: 'local' });
+      return;
+    }
+    setBusy(true);
+    setFieldError(null);
+    try {
+      const answer = await changeJoinedAs(member.membershipId, { joinedAs: kind.joinedAs, reason: kind.reason.trim() });
+      const now = { ...member, joinedAs: answer.joinedAs };
+      setMember(now);
+      onChanged?.(now);
+      setKind(null);
       show(t.saved);
     } catch (err) {
       setFieldError(toDisplayError(err));
@@ -226,9 +250,9 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
             <h3 className="clear-both text-xs font-bold uppercase tracking-wide text-muted">{t.profile}</h3>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {editing?.field === 'role' ? (
-                <RoleCell label={t.fields.role} draft={editing.draft} choices={member.roleChoices ?? []} ladder={ladder}
-                  busy={busy} error={fieldError} words={t}
-                  onDraft={(draft) => setEditing({ field: 'role', draft })} onSave={() => void save()} onCancel={() => setEditing(null)} />
+                <SelectCell label={t.fields.role} value={editing.draft} className="sm:col-span-1" busy={busy} error={fieldError} words={t}
+                  options={(member.roleChoices ?? []).map((code) => ({ value: code.toLowerCase(), label: rungLabel(code, ladder) }))}
+                  onChange={(draft) => setEditing({ field: 'role', draft })} onSave={() => void save()} onCancel={() => setEditing(null)} />
               ) : (
                 <Cell label={t.fields.role} action={member.canChangeRole
                   ? { label: t.edit({ field: t.fields.role }), onClick: () => startEdit('role', rung.toLowerCase()) } : undefined}>
@@ -251,6 +275,22 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
               )}
               {cell('joinDate')}
               {cell('companyJoinMonth')}
+              {member.joinedAs && (kind ? (
+                <SelectCell label={t.kind} value={kind.joinedAs} busy={busy} error={fieldError} words={t}
+                  options={[{ value: 'new_hire', label: t.newHire }, { value: 'existing_agent', label: t.existingAgent }]}
+                  onChange={(v) => setKind({ ...kind, joinedAs: v as JoinedAs })} onSave={() => void saveKind()}
+                  onCancel={() => { setKind(null); setFieldError(null); }}>
+                  <input type="text" value={kind.reason} maxLength={300} aria-label={t.kindReason} placeholder={t.kindReason}
+                    onChange={(e) => setKind({ ...kind, reason: e.target.value })}
+                    className="mt-1 min-h-11 w-full rounded-md border border-line bg-card px-2.5 text-md focus:border-primary focus:outline-none" />
+                </SelectCell>
+              ) : (
+                <Cell label={t.kind} action={mayChangeKind && member.status === 'active'
+                  ? { label: t.edit({ field: t.kind }), onClick: () => { setFieldError(null); setKind({ joinedAs: member.joinedAs!, reason: '' }); } }
+                  : undefined}>
+                  {member.joinedAs === 'new_hire' ? t.newHire : t.existingAgent}
+                </Cell>
+              ))}
               {cell('workStatus')}
               {cell('agentCode')}
               <Cell label={t.fields.unit}>
@@ -416,30 +456,34 @@ function EditCell({
   );
 }
 
-/** *Peran* being changed: the rungs this reader may put them on (`roleChoices`), and ✓. */
-function RoleCell({
-  label, draft, choices, ladder, busy, error, words, onDraft, onSave, onCancel,
+/**
+ * A cell edited as a select (UI V1): *Peran*'s rung, *Jenis*' new hire or existing agent — ✓ saves, ✕ or Escape cancels;
+ * `children` under the row (*Jenis*' reason).
+ */
+function SelectCell({
+  label, value, options, busy, error, words, onChange, onSave, onCancel, className, children,
 }: {
   label: string;
-  draft: string;
-  choices: readonly string[];
-  ladder: ReturnType<typeof useLadder>;
+  value: string;
+  options: readonly { value: string; label: string }[];
   busy: boolean;
   error: ApiError | null;
   words: Words;
-  onDraft: (value: string) => void;
+  onChange: (value: string) => void;
   onSave: () => void;
   onCancel: () => void;
+  className?: string;
+  children?: ReactNode;
 }) {
   const id = useId();
   return (
-    <div className="col-span-2 min-w-0 rounded-md border-2 border-secondary bg-card px-3 py-1.5 sm:col-span-1">
+    <div className={cn('col-span-2 min-w-0 rounded-md border-2 border-secondary bg-card px-3 py-1.5', className)}>
       <label htmlFor={id} className="text-xs text-muted">{label}</label>
       <div className="flex items-center gap-1.5">
-        <select id={id} autoFocus value={draft} onChange={(e) => onDraft(e.target.value)}
+        <select id={id} autoFocus value={value} onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onCancel(); } }}
           className="min-h-11 min-w-0 flex-1 bg-transparent text-md font-bold text-navy focus:outline-none">
-          {choices.map((code) => <option key={code} value={code.toLowerCase()}>{rungLabel(code, ladder)}</option>)}
+          {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <button type="button" onClick={onSave} disabled={busy} aria-label={words.save({ field: label })}
           className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-contrast disabled:opacity-50', HIT_AREA)}>
@@ -450,6 +494,7 @@ function RoleCell({
           <LineIcon name="close" className="h-4 w-4" />
         </button>
       </div>
+      {children}
       {error && <p role="alert" className="mt-1 text-xs text-alert">{error.message}</p>}
     </div>
   );

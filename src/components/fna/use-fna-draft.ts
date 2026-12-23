@@ -45,11 +45,14 @@ export function useFnaDraft(leadId: string, step: 'pertanyaan' | 'hasil') {
     timer.current = setTimeout(() => { void flush(); }, FNA_AUTOSAVE_MS);
   }, [flush]);
 
-  /** Before *Simpan di lead*: nothing queued is sent any more, and what is on its way has landed. */
+  /**
+   * Before *Simpan di lead*: what is on its way has landed, then nothing queued is sent any more — cleared after the wait,
+   * so a send that failed meanwhile does not put its draft back. A failed *Simpan* queues the answers again (`queue`).
+   */
   const drop = useCallback(async () => {
     if (timer.current) clearTimeout(timer.current);
-    pending.current = null;
     await chain.current;
+    pending.current = null;
     setSavedAt(null);
     setFailed(false);
   }, []);

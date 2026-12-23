@@ -96,6 +96,27 @@ function asBeforeP199(root: HTMLElement): HTMLElement {
  * *It replaces the Phase 19.9 exit review's L4 transform*, which drew a leaver's unlinked name back as a link: every row is
  * a link again, as on the baseline, so there is nothing of L4 to put back.
  */
+/**
+ * **The page before the Activation tile** (owner, 23 December 2026): *Activation* beside *Activation 3M*, each with an ⓘ,
+ * and *Menunggu bergabung* on a row of its own below them on a phone. Put back: one tile, its old name, no ⓘ.
+ */
+function asBeforeActivation(root: HTMLElement): HTMLElement {
+  const copy = root.cloneNode(true) as HTMLElement;
+  for (const tile of copy.querySelectorAll('[data-share-tile="activation"]')) tile.remove();
+  for (const tile of copy.querySelectorAll('[data-share-tile="activation3M"]')) {
+    tile.removeAttribute('data-share-tile');
+    tile.setAttribute('aria-label', '3M activation rate');
+    const heading = document.createElement('h2');
+    heading.className = 'text-sm font-semibold';
+    heading.textContent = '3M activation rate';
+    tile.firstElementChild!.replaceWith(heading);
+    const box = tile.parentElement!;
+    if (box.children.length === 1) box.replaceWith(tile);
+  }
+  for (const wrap of copy.querySelectorAll('div.col-span-2.grid')) wrap.replaceWith(...wrap.childNodes);
+  return copy;
+}
+
 function asBeforeP1911(root: HTMLElement): HTMLElement {
   const copy = root.cloneNode(true) as HTMLElement;
   for (const circle of copy.querySelectorAll('[data-status="not_yet"]')) {
@@ -137,21 +158,23 @@ async function open(px: number) {
 afterEach(() => vi.unstubAllGlobals());
 
 describe('P19.1-T5 AC-2 /new-hires on a tablet: the phone’s page, the tiles on top (UI-115, D-24)', () => {
-  it.each([768, 1023])('P19.1-T5 AC-2 at %ipx: Aktivasi 3M and Menunggu bergabung are two tiles above the list, not a side column', async (px) => {
+  it.each([768, 1023])('P19.1-T5 AC-2 at %ipx: Activation, Activation 3M and Menunggu bergabung are tiles above the list, not a side column', async (px) => {
     await open(px);
     expect(screen.getByTestId('new-hires-tablet')).toBeInTheDocument();
     expect(screen.queryByTestId('new-hires-wide')).not.toBeInTheDocument();
-    const tile = screen.getByRole('region', { name: '3M activation rate' });
+    const tile = screen.getByRole('region', { name: 'Activation 3M' });
+    const activation = screen.getByRole('region', { name: 'Activation' });
     const waiting = screen.getByRole('button', { name: 'Waiting to join: 3. Show them' });
-    // Side by side in one row of two, and before the filter and the first group in reading order.
-    expect(tile.parentElement).toBe(waiting.parentElement);
+    // Activation and Activation 3M side by side, Menunggu bergabung across the row below; all before the filter.
+    expect(tile.parentElement).toBe(activation.parentElement);
+    expect(tile.parentElement).toBe(waiting.parentElement!.parentElement);
     expect(tile.parentElement).toHaveClass('grid', 'grid-cols-2');
     const filter = screen.getByRole('group', { name: 'Show' });
     expect(tile.compareDocumentPosition(filter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     // The side column and its list are gone; no table at all.
     expect(screen.queryByRole('region', { name: 'Waiting to join' })).not.toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(tile).toHaveTextContent(/^3M activation rate67%$/);
+    expect(tile).toHaveTextContent(/67%$/);
   });
 
   it('P19.1-T5 AC-2, P19.11-T2 AC-1 at 768px: every leader’s group open, as the table it replaces had them, each person on the phone’s row and opening', async () => {
@@ -210,10 +233,11 @@ describe('P19.1-T5 AC-2 /new-hires on a tablet: the phone’s page, the tiles on
    *
    * *Amended 2026-11-10 (P19.11-T2 AC-1 to AC-4; ADR-0239):* four more move on purpose — the not-yet circle's avatar, the
    * missed line, the 3M figures, the table row's stretched link — and are put back by `asBeforeP1911`.
+   * *Amended 2026-12-23:* the Activation tile beside it, put back by `asBeforeActivation`.
    */
   it.each([375, 1024, 1280] as const)('P19.1-T5 AC-2, P19.11-T2 at %ipx the page is drawn as before but for this task’s changes, to the byte', async (px) => {
     const root = await open(px);
-    expect(digestAt(asBeforeP198(asBeforeP199(asBeforeP1911(root))), px)).toBe(BEFORE_T5[px]);
+    expect(digestAt(asBeforeP198(asBeforeP199(asBeforeP1911(asBeforeActivation(root)))), px)).toBe(BEFORE_T5[px]);
   });
 
   it.each([375, 768, 1024, 1280])('P19.8-T1 AC-1 MOB UI-171 at %ipx the filter is three header controls — 13px, 600, 44px', async (px) => {

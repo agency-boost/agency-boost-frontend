@@ -2836,6 +2836,7 @@ describe('screens have no axe violations', () => {
       await userEvent.type(screen.getByLabelText('Agent code'), '80777');
       await userEvent.type(screen.getByLabelText('Name'), 'Yusuf Hidayat');
       await userEvent.type(screen.getByLabelText('WhatsApp number'), '812 8077 7001');
+      fireEvent.change(screen.getByLabelText('Month the agent code was issued: choose a month'), { target: { value: '2026-10' } });
       await userEvent.click(screen.getByRole('button', { name: 'Add & send invite' }));
       await screen.findByRole('dialog', { name: 'Invite Yusuf Hidayat' });
       await expectClean('new-hires (invite share)');
@@ -5251,6 +5252,7 @@ describe('P18.10-T4 new hires, activation and User Management in Indonesian', ()
     await userEvent.type(form.getByLabelText('Kode agen'), '80777');
     await userEvent.type(form.getByLabelText('Nama'), 'Yusuf Hidayat');
     await userEvent.type(form.getByLabelText('Nomor WhatsApp'), '812 8077 7001');
+    fireEvent.change(form.getByLabelText('Bulan kode agen terbit: pilih bulan'), { target: { value: '2026-10' } });
     await userEvent.click(screen.getByRole('button', { name: 'Tambah & kirim undangan' }));
     await screen.findByRole('dialog', { name: 'Undang Yusuf Hidayat' });
     await expectClean('new-hires (id, invite share)');

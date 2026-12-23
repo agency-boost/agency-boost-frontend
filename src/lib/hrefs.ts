@@ -50,11 +50,18 @@ export function newProposalHref(leadId?: string): string {
  * the plan, the term and the UP its premium was read with.
  */
 export function newProposalForHref(leadId: string, product: { productId: string; plan: string | null; payTermYears: number | null; upJt: number | null }): string {
-  const query = new URLSearchParams({ leadId, step: 'produk', productId: product.productId });
-  if (product.plan) query.set('plan', product.plan);
-  if (product.payTermYears !== null) query.set('term', String(product.payTermYears));
-  if (product.upJt !== null) query.set('up', String(product.upJt));
-  return `/proposal/new?${query.toString()}`;
+  const chosen = productQueryOf({ productId: product.productId, plan: product.plan, term: product.payTermYears, up: product.upJt });
+  return `/proposal/new?${new URLSearchParams({ leadId, step: 'produk', ...chosen }).toString()}`;
+}
+
+/** The product's part of that address, written by `newProposalForHref` and read back by ③ *Produk*. */
+const PRODUCT_QUERY = ['productId', 'plan', 'term', 'up'] as const;
+
+/** The product's query values that are said — a non-empty string or a number — as strings, in `PRODUCT_QUERY`'s order. */
+export function productQueryOf(from: Partial<Record<(typeof PRODUCT_QUERY)[number], unknown>>): Partial<Record<(typeof PRODUCT_QUERY)[number], string>> {
+  const said = PRODUCT_QUERY.map((key) => [key, from[key]] as const)
+    .filter((e): e is readonly [(typeof PRODUCT_QUERY)[number], string | number] => typeof e[1] === 'number' || (typeof e[1] === 'string' && e[1] !== ''));
+  return Object.fromEntries(said.map(([key, value]) => [key, String(value)]));
 }
 
 /** The Financial Needs Analysis' step ① (*Klien*), where a lead is chosen. */

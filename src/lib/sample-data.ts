@@ -123,6 +123,7 @@ export function sampleNewHires(name: SampleName, today: string): NewHiresRoster 
     window: { from: today, to: today },
     days: 90,
     activation3M: { all: share, byMonth: [] },
+    activation: { count: 0, of: 0, pct: null },
     units: [{ kind: 'direct', leader: null, activation3M: { all: share, byMonth: [] } }],
     sections: { inProgress: rows, activated: [], notActivated: [] },
   };

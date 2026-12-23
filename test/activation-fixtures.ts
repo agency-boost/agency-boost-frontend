@@ -195,6 +195,8 @@ export const ROSTER: NewHiresRoster = {
   year: 'current',
   window: { from: '2026-01-01', to: '2026-10-27' },
   days: 90,
+  // Activation (owner, 2026-12-23): every first sale, late ones too, over every listed hire still in the office.
+  activation: { count: 5, of: 8, pct: 63 },
   activation3M: {
     all: share(4, 1, 3, 67, 1),
     byMonth: [

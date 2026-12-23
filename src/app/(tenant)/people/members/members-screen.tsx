@@ -434,6 +434,7 @@ export function NameCell({ member, onOpen }: { member: RosterMember; onOpen: (me
         <div className="flex items-center gap-1.5 text-sm text-muted">
           <span>{member.agentCode}</span>
           <StewardChip owner={member.isKpmOwner} admin={!member.isKpmOwner && member.isKpmAdmin} />
+          {member.joinedAs === 'new_hire' && <TonePill tone="blue" className="shrink-0">{t.newHire}</TonePill>}
         </div>
       </div>
     </div>

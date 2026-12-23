@@ -38,7 +38,11 @@ const en = {
    * The 3M activation % (P18.8-T6 AC-2, AC-3): its counts, a share over nobody decided, its filter. **UI V1 (UI-023)**:
    * *Aktivasi 3M*, the percentage alone — the counts and the month filter are no longer drawn.
    */
-  activation3M: '3M activation rate',
+  activation3M: kept('Activation 3M'),
+  /** *Activation* beside it (23 December 2026): the KPM Overview's card, and each tile's ⓘ — kept short (the owner). */
+  activation: 'Activation',
+  activationInfo: 'New recruits this year who have made their first sale, of every new recruit this year. The same as the KPM Overview.',
+  activation3MInfo: 'New recruits who made their first sale within 90 days, of the recruits who have made one or are past 90 days.',
   counts: ({ activated, notActivated, inProgress }: { activated: number; notActivated: number; inProgress: number }) =>
     `${activated} activated · ${notActivated} not activated · ${inProgress} in progress`,
   noFigureName: 'No result yet',
@@ -129,6 +133,8 @@ const en = {
     dayN: ({ day }: { day: number }) => `Day ${day}`,
     /** P19.11-T2 AC-3 (UXQ1, ADR-0239): day 90 is over with no first sale — the missed state, in alert ink. */
     missedOnDay: ({ day }: { day: number }) => `Day ${day} · no first sale within 90 days`,
+    /** Edge 14: the production file misses a month of their 90 days, so *not activated* waits for it. */
+    incompleteOnDay: ({ day }: { day: number }) => `Day ${day} · data incomplete, a production month is missing`,
     /** The status circle's words, for a screen reader and the table's *Status*. */
     status: { activated: 'Activated', activated_late: 'Activated after 3M', not_yet: 'Not yet' },
     columns: { name: 'Name', status: 'Status', checklist: 'Checklist' },
@@ -218,7 +224,10 @@ const id: MessagesOf<typeof en> = {
   loading: `Memuat ${kept('new hires')} Anda…`,
   empty: `Tidak ada orang yang Anda pimpin yang bergabung sebagai ${kept('new hire')} tahun ini maupun tahun lalu.`,
 
-  activation3M: 'Aktivasi 3M',
+  activation3M: kept('Activation 3M'),
+  activation: 'Activation',
+  activationInfo: 'Rekrutan baru tahun ini yang sudah pecah telor, dibagi semua rekrutan baru tahun ini. Sama dengan KPM Overview.',
+  activation3MInfo: 'Rekrutan baru yang pecah telor dalam 90 hari, dibagi rekrutan yang sudah pecah telor atau sudah lewat 90 hari.',
   counts: ({ activated, notActivated, inProgress }) =>
     `${activated} teraktivasi · ${notActivated} tidak teraktivasi · ${inProgress} berjalan`,
   noFigureName: 'Belum ada hasil',
@@ -293,6 +302,7 @@ const id: MessagesOf<typeof en> = {
     firstSaleOnDay: ({ day }) => `Pecah telor di hari ke-${day}`,
     dayN: ({ day }) => `Hari ke-${day}`,
     missedOnDay: ({ day }) => `Hari ke-${day} · belum pecah telor dalam 90 hari`,
+    incompleteOnDay: ({ day }) => `Hari ke-${day} · data belum lengkap, ada bulan produksi yang belum diupload`,
     status: { activated: 'Teraktivasi', activated_late: 'Teraktivasi, lewat 3M', not_yet: 'Belum' },
     columns: { name: 'Nama', status: 'Status', checklist: 'Checklist' },
     noWaiting: 'Tidak ada yang menunggu bergabung.',

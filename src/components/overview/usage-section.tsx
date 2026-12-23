@@ -11,12 +11,12 @@ import {
   barWidth, visibleRows, BUCKET_TONE, POWER_BUCKETS, POWER_TONE, STATUS_BUCKETS, type KpmOverviewView, type OverviewGroupRef,
   type OverviewPerson, type UsageCount,
 } from '@/lib/kpm-overview';
-import { FilterTiles, NewTag, PeopleTree, PowerTile, UsageTile } from './people-tree';
+import { FilterTiles, NewTag, PeopleTree, PowerTile, StatusTile, UsageTile } from './people-tree';
 import type { SectionInfoKey } from './section-info';
 
 /** A section's heading: *"1 · Pemakaian AgencyBoost"*, small and bold, as the mockup draws it. */
 /** The ⓘ's words load after the page draws (the 200 kB first-load budget); its 28px place is held meanwhile. */
-const SectionInfo = dynamic(() => import('./section-info').then((m) => m.SectionInfo), {
+export const SectionInfo = dynamic(() => import('./section-info').then((m) => m.SectionInfo), {
   ssr: false, loading: () => <span aria-hidden className="inline-block size-7" />,
 });
 
@@ -123,10 +123,9 @@ export function UsageSection({
 /** One section's list: its tiles, what each person counts under, and the tile on their row. */
 interface PeopleList<K extends string> {
   id: string;
-  section: string;
+  /** Its `data-section`, and the ⓘ beside the title: what the section counts. */
+  section: SectionInfoKey;
   title: string;
-  /** The ⓘ beside the title: what the section counts. */
-  info: SectionInfoKey;
   aside?: ReactNode;
   keys: readonly K[];
   labels: Record<K, string>;
@@ -134,6 +133,8 @@ interface PeopleList<K extends string> {
   keyOf: (person: OverviewPerson) => K;
   tile: (person: OverviewPerson) => ReactNode;
   isNew?: boolean;
+  /** Somebody the section does not count under any tile — *Coaching*'s top of the office, whom nobody coaches. */
+  uncounted?: (person: OverviewPerson) => boolean;
 }
 
 /**
@@ -143,10 +144,11 @@ interface PeopleList<K extends string> {
 function PeopleListSection<K extends string>({ view, list }: { view: KpmOverviewView; list: PeopleList<K> }) {
   const [chosen, setChosen] = useState<K>(list.keys[0]);
   const groups = view.groups.filter((g) => view.group === null || g.groupId === view.group.groupId);
-  const tree = visibleRows(view.people, groups, (p) => list.keyOf(p) === chosen);
+  const counts = (p: OverviewPerson, key: K) => !list.uncounted?.(p) && list.keyOf(p) === key;
+  const tree = visibleRows(view.people, groups, (p) => counts(p, chosen));
   return (
     <section aria-labelledby={list.id} data-section={list.section}>
-      <SectionHeading id={list.id} aside={list.aside} info={list.info}>{list.title}</SectionHeading>
+      <SectionHeading id={list.id} aside={list.aside} info={list.section}>{list.title}</SectionHeading>
       <div className="relative">
         {list.isNew && <NewTag today={view.today} />}
         <div className="overflow-hidden rounded-lg bg-card">
@@ -155,7 +157,7 @@ function PeopleListSection<K extends string>({ view, list }: { view: KpmOverview
             value={chosen}
             onChange={setChosen}
             tiles={list.keys.map((key) => ({
-              key, label: list.labels[key], tone: list.tones[key], count: view.people.filter((p) => list.keyOf(p) === key).length,
+              key, label: list.labels[key], tone: list.tones[key], count: view.people.filter((p) => counts(p, key)).length,
             }))}
           />
           <PeopleTree key={chosen} label={list.labels[chosen]} tree={tree} tile={list.tile} />
@@ -173,7 +175,7 @@ export function PeopleSection({ view, kind }: { view: KpmOverviewView; kind: 'us
       <PeopleListSection
         view={view}
         list={{
-          id: 'overview-power', section: 'power', title: t.powerTitle, info: 'power', keys: POWER_BUCKETS, tones: POWER_TONE, isNew: true,
+          id: 'overview-power', section: 'power', title: t.powerTitle, keys: POWER_BUCKETS, tones: POWER_TONE, isNew: true,
           aside: <span className="text-sm font-semibold text-muted">{t.powerRule}</span>,
           labels: { never: t.powerNever, past: t.powerPast, now: t.powerNow },
           keyOf: (p) => p.power.status,
@@ -186,15 +188,18 @@ export function PeopleSection({ view, kind }: { view: KpmOverviewView; kind: 'us
     <PeopleListSection
       view={view}
       list={kind === 'usage' ? {
-        id: 'overview-people', section: 'people', title: t.peopleTitle, info: 'people', keys: STATUS_BUCKETS, tones: BUCKET_TONE,
+        id: 'overview-people', section: 'people', title: t.peopleTitle, keys: STATUS_BUCKETS, tones: BUCKET_TONE,
         labels: { never: t.usageNever, lapsed: t.usageLapsed, recent: t.usageRecent },
         keyOf: (p) => p.usage.status,
         tile: (p) => <UsageTile person={p} />,
       } : {
-        id: 'overview-coaching', section: 'coaching', title: t.coachingTitle, info: 'coaching', keys: STATUS_BUCKETS, tones: BUCKET_TONE,
+        id: 'overview-coaching', section: 'coaching', title: t.coachingTitle, keys: STATUS_BUCKETS, tones: BUCKET_TONE,
         labels: { never: t.coachingNever, lapsed: t.coachingLapsed, recent: t.coachingRecent },
         keyOf: (p) => p.coaching.status,
-        tile: (p) => <CoachingStatusTile status={p.coaching.status} days={p.coaching.days} />,
+        uncounted: (p) => p.hasCoach === false,
+        tile: (p) => (p.hasCoach !== false
+          ? <CoachingStatusTile status={p.coaching.status} days={p.coaching.days} />
+          : <StatusTile tone="grey">{t.noCoach}</StatusTile>),
       }}
     />
   );

@@ -121,8 +121,23 @@ const RATE = { min: 5, max: 100, step: 5 } as const;
 /** Every ⓘ on the screen: the line icon set's, not the ⓘ character (the UI standard: no text glyph as an icon). */
 const INFO = <LineIcon name="info" className="h-4 w-4" />;
 
-/** *↶ Pakai angka admin* and *↶ Pakai sesuai kalender*: under their pill on the right, a 44px tap target. */
-const BACK_BUTTON = 'inline-flex min-h-11 items-center gap-1 rounded-row px-1 text-base font-semibold text-secondary-ink hover:underline';
+/**
+ * *↶ Pakai angka admin* and *↶ Pakai sesuai kalender*: back to the figure the field had before it was typed over, under
+ * its pill on the right, a 44px tap target.
+ */
+function BackButton({ onClick, children, ...data }: { onClick: () => void; children: ReactNode } & Record<`data-${string}`, string>) {
+  return (
+    <button
+      type="button"
+      {...data}
+      onClick={onClick}
+      className="inline-flex min-h-11 items-center gap-1 rounded-row px-1 text-base font-semibold text-secondary-ink hover:underline"
+    >
+      <LineIcon name="undo" className="h-4 w-4" />
+      {children}
+    </button>
+  );
+}
 
 /** Months compared as shown, to a tenth: *0,9* typed is the calendar's 0,93. */
 const tenths = (n: number) => Math.round(n * 10);
@@ -232,13 +247,10 @@ export function GoalCalculator({
   });
 
   /*
-   * **The calendar's months** (2026-12-17, the UI standard's review): what *Pakai sesuai kalender* puts back and names,
-   * taken from the last answer that used the calendar (`monthsLeftIsOverride` false). `null` until one has.
+   * **The calendar's months** (2026-12-17; 2026-12-23): what *Pakai sesuai kalender* puts back and names, as the read
+   * and the preview answer them — typed over or not.
    */
-  const [calendarMonths, setCalendarMonths] = useState<number | null>(null);
-  useEffect(() => {
-    if (shown && !shown.monthsLeftIsOverride) setCalendarMonths(shown.monthsLeft);
-  }, [shown]);
+  const calendarMonths = shown?.calendarMonthsLeft ?? null;
 
   /** One write for the whole plan (P8-T3): the server answers what it stored, and the screen shows that. */
   async function commit() {
@@ -320,23 +332,16 @@ export function GoalCalculator({
     </FigureLine>
   ) : ownLine;
   /** *↶ Pakai otomatis (Rp 67 Jt)* (ADR-0230 §4): back to the office's figure; none without one. */
-  const useAutomatic = producedTypable && typedShown && automatic ? (
-    <button
-      type="button"
-      data-use-automatic=""
-      onClick={() => set({ apeAchievedMinor: null })}
-      className={BACK_BUTTON}
-    >
-      <LineIcon name="undo" className="h-4 w-4" />
+  const backToAutomatic = producedTypable && typedShown && automatic ? (
+    <BackButton data-use-automatic="" onClick={() => set({ apeAchievedMinor: null })}>
       {t.useAutomatic({ amount: money(automatic.minor) })}
-    </button>
+    </BackButton>
   ) : null;
   /** *↶ Pakai sesuai kalender (0,9 bulan)*: the months typed over go back to the calendar's, as the APE does. */
-  const useCalendar = draft.monthsLeft !== null ? (
-    <button type="button" data-use-calendar="" onClick={() => set({ monthsLeft: null })} className={BACK_BUTTON}>
-      <LineIcon name="undo" className="h-4 w-4" />
+  const backToCalendar = draft.monthsLeft !== null ? (
+    <BackButton data-use-calendar="" onClick={() => set({ monthsLeft: null })}>
       {t.useCalendar({ months: calendarMonths === null ? null : formatNumber(calendarMonths, { maxDecimals: 1 }, figures) })}
-    </button>
+    </BackButton>
   ) : null;
   /*
    * **Typing the same figure back is no typing** (2026-12-17): left at the calendar's months, or at the office's APE,
@@ -358,7 +363,7 @@ export function GoalCalculator({
       line={draft.monthsLeft === null
         ? <FigureLine kind="calendar">{t.automatic({ month: null })}</FigureLine>
         : <FigureLine kind="edited">{t.edited}</FigureLine>}
-      after={useCalendar}
+      after={backToCalendar}
       onLeave={leaveMonths}
       value={draft.monthsLeft ?? shown.monthsLeft}
       unit={t.months}
@@ -371,7 +376,7 @@ export function GoalCalculator({
       id="goal-achieved"
       label={t.produced}
       line={producedLine}
-      after={useAutomatic}
+      after={backToAutomatic}
       onLeave={leaveProduced}
       edited={typedShown}
       value={producedValue}
@@ -544,8 +549,9 @@ export function GoalCalculator({
    * UI standard: no emoji as an icon, no grey line, every piece of information reachable at every size). Nothing until
    * the configuration has answered.
    */
-  const mapsTo = numbers.leads !== null && numbers.appointments !== null && numbers.closings !== null
-    ? t.mapsTo({ numbers: [numbers.leads, numbers.appointments, numbers.closings].map(hashes).join(', ') })
+  const mapped = [numbers.leads, numbers.appointments, numbers.closings];
+  const mapsTo = mapped.every((n) => n !== null)
+    ? t.mapsTo({ numbers: mapped.map(hashes).join(', ') })
     : null;
 
   const result = (
@@ -723,8 +729,13 @@ function ScrollEdge() {
   useEffect(() => {
     const read = () => setUnder((track.current?.getBoundingClientRect().top ?? 0) < 0);
     read();
+    // A resize moves the steps too (the window grown past the sidebar's top, or turned): read again then.
     window.addEventListener('scroll', read, { passive: true });
-    return () => window.removeEventListener('scroll', read);
+    window.addEventListener('resize', read);
+    return () => {
+      window.removeEventListener('scroll', read);
+      window.removeEventListener('resize', read);
+    };
   }, []);
   return (
     <div
@@ -749,6 +760,7 @@ function previewOf(goal: Goal): GoalPreview {
     period: goal.period,
     monthsLeft: goal.monthsLeft,
     monthsLeftIsOverride: goal.monthsLeftIsOverride,
+    calendarMonthsLeft: goal.calendarMonthsLeft,
     achieved: goal.achieved,
     projected: goal.projected,
   };

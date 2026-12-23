@@ -8,7 +8,7 @@ import { Page } from '@/components/page';
 import { NotFoundCard, ReadFailed, useTrainingCatalog } from '@/components/training/training-catalog';
 import { useSandboxedDocument } from '@/components/sandboxed-document';
 import { FormatIcon, SkillTag, TrainingStatusPill } from '@/components/training/training-parts';
-import { ErrorBanner } from '@/components/ui/field';
+import { ErrorBanner, ON_SECONDARY_ACTION } from '@/components/ui/field';
 import { LineIcon } from '@/components/ui/line-icon';
 import { Skeleton, SkeletonBar } from '@/components/ui/skeleton';
 import { Toast, useToast } from '@/components/ui/toast';
@@ -254,8 +254,8 @@ function Resource({
   const domain = item.kind === 'link' ? linkDomain(item.url) : null;
   // The action colour and its words (parity I-542: navy on the default `#E8954A`, never white at 2.38:1).
   const BUTTON = cn(
-    'mt-3.5 flex h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-pill bg-action-on-secondary text-action-on-secondary-contrast px-6 text-lg font-bold',
-    'hover:bg-action-on-secondary-hover aria-disabled:opacity-60 lg:mt-0 lg:h-12 lg:w-auto lg:px-[26px] lg:text-[15px]',
+    'mt-3.5 flex h-[52px] w-full shrink-0 items-center justify-center gap-2 rounded-pill px-6 text-lg font-bold',
+    ON_SECONDARY_ACTION, 'aria-disabled:opacity-60 lg:mt-0 lg:h-12 lg:w-auto lg:px-[26px] lg:text-[15px]',
   );
 
   const record = async (tab: Window | null) => {

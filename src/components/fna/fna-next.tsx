@@ -50,7 +50,9 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
       }
       case 'goal': {
         const g = a.goals.goals[r.goal ?? 0];
-        return [w.goal({ name: goalName(r.goal ?? 0) }), w.goalLine({ amount: f.jt(g.targetJt), years: g.years }), monthly(r.monthlyJt)];
+        // UI-273, as for the pension: a goal the split already covers says *aman* and what to keep setting aside.
+        return r.safe ? [w.goalSafe({ name: goalName(r.goal ?? 0) }), w.goalSafeLine({ amount: f.rp(r.monthlyJt ?? 0) }), '']
+          : [w.goal({ name: goalName(r.goal ?? 0) }), w.goalLine({ amount: f.jt(g.targetJt), years: g.years }), monthly(r.monthlyJt)];
       }
       // UI-273: covered by the split above, so it says *aman* and what to keep investing.
       case 'pension': return r.safe ? [w.pensionSafe({ age: a.pension.retireAge }), w.pensionSafeLine({ amount: f.rp(a.pension.monthlyJt) }), '']
@@ -95,7 +97,7 @@ export function FnaNext({ analysis, patokan, companyName, goalName, moveTo, onOp
               <RowButton label={`${title} — ${[line, value].filter((x) => x && x !== '—').join(' · ')}`} onClick={() => onOpen(r)} data={{ 'data-fna-next-row': r.kind }}
                 className="hover:bg-hover-row">
                 <span className="flex min-h-[60px] w-full items-center gap-2.5 py-2">
-                  {icon(r.kind === 'goal' ? GOAL_ICON[a.goals.goals[r.goal ?? 0].type] : ICON[r.kind], r.safe && r.kind === 'pension' ? 'safe' : 'foundation')}
+                  {icon(r.kind === 'goal' ? GOAL_ICON[a.goals.goals[r.goal ?? 0].type] : ICON[r.kind], r.safe && (r.kind === 'pension' || r.kind === 'goal') ? 'safe' : 'foundation')}
                   {text(title, line)}
                   <b className="shrink-0 whitespace-nowrap text-base font-bold text-navy">{value}</b>
                   <LineIcon name="chevronRight" className="h-5 w-5 shrink-0 text-primary-ink" />

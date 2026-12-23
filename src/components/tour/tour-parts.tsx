@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { ErrorBanner } from '@/components/ui/field';
+import { ErrorBanner, ON_SECONDARY_ACTION } from '@/components/ui/field';
 import { Toast, useToast } from '@/components/ui/toast';
 import { useMessages } from '@/i18n/language-provider';
 import { tourMessages, tourWhere } from '@/i18n/messages/tour';
@@ -97,7 +97,7 @@ function GuideBar({ tour }: { tour: TourValue }) {
           data-tour-next=""
           disabled={tour.busy}
           onClick={() => void next()}
-          className="flex min-h-11 shrink-0 items-center rounded-pill bg-action-on-secondary px-3.5 text-md font-bold text-action-on-secondary-contrast hover:bg-action-on-secondary-hover disabled:opacity-60"
+          className={cn('flex min-h-11 shrink-0 items-center rounded-pill px-3.5 text-md font-bold disabled:opacity-60', ON_SECONDARY_ACTION)}
         >
           {last ? t.finish : t.next}
         </button>
@@ -153,7 +153,7 @@ export function TourResume({ className }: { className?: string }) {
           data-tour-go=""
           disabled={tour.busy}
           onClick={() => void go()}
-          className="flex min-h-11 shrink-0 items-center gap-0.5 rounded-pill bg-action-on-secondary px-3.5 text-md font-bold text-action-on-secondary-contrast hover:bg-action-on-secondary-hover disabled:opacity-60"
+          className={cn('flex min-h-11 shrink-0 items-center gap-0.5 rounded-pill px-3.5 text-md font-bold disabled:opacity-60', ON_SECONDARY_ACTION)}
         >
           {running ? t.next : t.resumeStart}
         </button>

@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { atWidth, makeMe, renderInIndonesian, renderWithSession, stubFetch } from '@test/harness';
@@ -218,6 +218,28 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
     const sent = stub.calls.find((c) => c.url.endsWith('/user-invitations') && c.init.method === 'POST')!;
     expect(JSON.parse(String(sent.init.body))).not.toHaveProperty('kpmId');
     expect(stub.calls.some((c) => c.url.endsWith('/user-invitations/options'))).toBe(true);
+  });
+
+  it('owner 23 Dec 2026: the month the code was issued is sent, says the kind, and empty says existing agent', async () => {
+    atWidth(1280);
+    const stub = stubFetch({
+      '/user-invitations/options': { body: { ...OPTIONS, mayMakeOwner: false, mayMakeKpm: false } },
+      'POST /user-invitations': { body: INVITED },
+    } as never);
+    const onDone = vi.fn();
+    renderWithSession(<AddUserSheet own onClose={vi.fn()} onDone={onDone} />, { me: makeMe({ permissions: ['member:add'] }) });
+    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    expect(await within(sheet).findByText(/Left empty, they are saved as an existing agent\./)).toBeInTheDocument();
+    await userEvent.type(within(sheet).getByLabelText('Full name'), 'Rina');
+    await userEvent.type(within(sheet).getByLabelText('WhatsApp number'), '81277884410');
+    await userEvent.click(within(await within(sheet).findByRole('radiogroup', { name: 'Role' })).getByRole('radio', { name: 'AB' }));
+    const month = within(sheet).getByLabelText('Month the agent code was issued (optional): choose a month');
+    fireEvent.change(month, { target: { value: '2020-01' } });
+    expect(within(sheet).getByText('Existing agent: the code was not issued within 12 months before joining.')).toBeInTheDocument();
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Add & send WhatsApp invitation' }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    const sent = stub.calls.find((c) => c.url.endsWith('/user-invitations') && c.init.method === 'POST')!;
+    expect(JSON.parse(String(sent.init.body))).toMatchObject({ companyJoinMonth: '2020-01' });
   });
 
   it('P19.28-T2 AC-6 a refusal is the server’s own sentence, the sheet stays, and the window closes', async () => {

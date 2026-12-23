@@ -6,10 +6,13 @@ import { LINK, requestedTransfer, shared, TODAY } from '@test/joining-fixtures';
 import { inviteMessage } from '@/lib/invites';
 import { AddAgentDialog } from './add-agent-form';
 
-const fill = async (over: Partial<Record<'code' | 'name' | 'phone', string>> = {}) => {
+const CODE_MONTH = 'Month the agent code was issued: choose a month';
+
+const fill = async (over: Partial<Record<'code' | 'name' | 'phone' | 'month', string>> = {}) => {
   await userEvent.type(screen.getByLabelText('Agent code'), over.code ?? '80777');
   await userEvent.type(screen.getByLabelText('Name'), over.name ?? 'Yusuf Hidayat');
   await userEvent.type(screen.getByLabelText('WhatsApp number'), over.phone ?? '0812-8077-7001');
+  fireEvent.change(screen.getByLabelText(CODE_MONTH), { target: { value: over.month ?? '2026-10' } });
 };
 
 const open = (props: Partial<Parameters<typeof AddAgentDialog>[0]> = {}) => {
@@ -39,7 +42,7 @@ describe('+ Add agent, the one form (P18.8-T3 AC-1)', () => {
     open();
     expect(screen.getByRole('button', { name: 'Add & send invite' })).toBeDisabled();
     // UI-024: grey until filled, with no *Still needed…* line on the screen — a screen reader still hears why.
-    expect(screen.getByText('Still needed: Agent code, Name and WhatsApp number.')).toHaveClass('sr-only');
+    expect(screen.getByText('Still needed: Agent code, Name, WhatsApp number and Month the agent code was issued.')).toHaveClass('sr-only');
     await fill();
     expect(screen.getByRole('button', { name: 'Add & send invite' })).toBeEnabled();
   });
@@ -65,7 +68,7 @@ describe('+ Add agent, the one form (P18.8-T3 AC-1)', () => {
 
     const post = calls.find((c) => c.url.includes('/new-hires/agents'))!;
     expect(JSON.parse(post.init.body as string)).toEqual({
-      agentCode: '80777', fullName: 'Yusuf Hidayat', phone: '+6281280777001', joinDate: '2026-10-20',
+      agentCode: '80777', fullName: 'Yusuf Hidayat', phone: '+6281280777001', joinDate: '2026-10-20', companyJoinMonth: '2026-10',
     });
     const dialog = await screen.findByRole('dialog', { name: 'Invite Yusuf Hidayat' });
     expect(onAdded).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'invited', link: LINK }));
@@ -166,5 +169,18 @@ describe('+ Add agent, the one form (P18.8-T3 AC-1)', () => {
     fireEvent.click(share);
     expect(onClose).toHaveBeenCalled();
     expect(onSent).toHaveBeenCalledWith('Yusuf Hidayat');
+  });
+
+  it('owner 23 Dec 2026: the month the code was issued decides new hire or existing agent, shown before saving', async () => {
+    stubFetch({});
+    open();
+    expect(screen.getByText('As on the contract. The system decides new hire or existing agent from it.')).toBeInTheDocument();
+    await fill({ month: '2025-10' });
+    expect(screen.getByText('New hire: the code was issued within 12 months before joining.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(CODE_MONTH), { target: { value: '2025-09' } });
+    expect(screen.getByText('Existing agent: the code was not issued within 12 months before joining.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(CODE_MONTH), { target: { value: '2026-11' } });
+    expect(screen.getByText('The month cannot be after this month.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add & send invite' })).toBeDisabled();
   });
 });

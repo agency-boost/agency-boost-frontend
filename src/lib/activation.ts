@@ -246,6 +246,12 @@ export interface NewHireRow {
    */
   leftOn: string | null;
   checklist: NewHireChecklist | null;
+  /**
+   * **Data belum lengkap** (owner, 23 Dec 2026, edge 14): past day 90 with no first sale, but the office's production
+   * file misses a month of the 90 days, so *not activated* waits (`in_progress`, out of the share). Optional for a read
+   * older than it.
+   */
+  dataIncomplete?: boolean;
 }
 
 /**
@@ -319,6 +325,11 @@ export interface NewHiresRoster {
   /** The day the result is decided after: what *Day 64 of 90* prints. */
   days: number;
   activation3M: Activation3MFigures;
+  /**
+   * *Activation* (2026-12-23): listed new hires still in the office with a first sale at any time, of all of them —
+   * the KPM Overview's Activation card. Who left is listed and not counted. Absent from a server before that day.
+   */
+  activation?: { count: number; of: number; pct: number | null };
   units: NewHireUnit[];
   sections: NewHiresSections;
 }

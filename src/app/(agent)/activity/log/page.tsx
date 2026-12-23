@@ -71,13 +71,16 @@ export default function LogActivityPage() {
   );
 }
 
-/** What stands in while the address is read: the page's own loading state. */
+/**
+ * What stands in while the address is read: the page's own loading state. The tabs keep the loaded control row's 4px
+ * under them from 768px (`md:mb-1`), so the cards do not jump up when the day arrives.
+ */
 function LogSkeleton() {
   const t = useMessages(activityMessages).log;
   const title = useActivityTitle();
   return (
     <Page title={title} subtitle={t.subtitle} subtitleOnPhone={false}>
-      <ActivityTabs />
+      <ActivityTabs className="md:mb-1" />
       <SkeletonCards count={3} label={t.loading} />
     </Page>
   );
@@ -186,10 +189,12 @@ function LogActivityScreen() {
     }
   }
 
+  // The loading state stays this screen's own `Page` (not `LogSkeleton`), so the page is not mounted again when the day
+  // arrives.
   if (configLoading || (day === null && error === null)) {
     return (
       <Page title={title} subtitle={t.subtitle} subtitleOnPhone={false}>
-        <ActivityTabs />
+        <ActivityTabs className="md:mb-1" />
         <SkeletonCards count={3} label={t.loading} />
       </Page>
     );

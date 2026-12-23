@@ -61,7 +61,7 @@ const TABS = [
  * (`md:mb-0`), so the range picker and the ratio card touched it. Log Activity's control row, where it sits beside the
  * date pill and the row keeps the space, passes `className="mb-0"`.
  */
-export function ActivityTabs({ className }: { className?: string } = {}) {
+export function ActivityTabs({ className }: { className?: string }) {
   const pathname = usePathname();
   return (
     <nav

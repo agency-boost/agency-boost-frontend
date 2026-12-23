@@ -67,6 +67,12 @@ const en = {
   nobodyHere: 'Nobody here.',
   /** Section 5. */
   lowestFirst: 'lowest first',
+  /** Each compliance card's period, on its number line (23 December 2026): which days it counts. */
+  cardPeriod: { last30Days: 'last 30 days', thisYear: 'this year', sinceJoining: 'since joining', now: 'now' },
+  /** Section 4: somebody whom nobody above coaches, usually the Owner — counted under none of the tiles. */
+  noCoach: 'No coach',
+  /** Section 7: an AB group's people, the AB apart (*Leader + 12 people*). */
+  leaderPlus: ({ n }: { n: string }) => (n === '0' ? 'Leader only' : `Leader + ${n} people`),
   category: {
     training: kept('Training'),
     goals: kept('Goal Setting'),
@@ -107,9 +113,9 @@ const en = {
     fna: 'saved an analysis result',
   },
   period: {
-    anyTime: 'any time',
     year: ({ year }: { year: string }) => `year ${year}`,
     last7Days: 'last 7 days',
+    sinceJoining: 'since joining',
     last30Days: 'last 30 days',
     now: 'now',
     today: 'today',
@@ -153,6 +159,9 @@ const en = {
     leadsLapsed: ({ days }: { days: number }) => `Last worked on a lead ${days} days ago`,
     leadsUntouched: 'Has leads, never worked on one themselves',
     leadsLate: ({ n }: { n: string }) => `${n} lead${n === '1' ? '' : 's'} late`,
+    /** *Calendar*, *Proposal*, *FNA* since they count 30 days (23 December 2026): the last one is older. */
+    lastDone: ({ days }: { days: number }) => `Last one ${days} days ago`,
+    lastDoneLong: 'Last one over 30 days ago',
   },
   /** What they did, under a name in *Done*. */
   did: {
@@ -287,6 +296,9 @@ const id: MessagesOf<typeof en> = {
   showFewer: 'Tampilkan lebih sedikit',
   nobodyHere: 'Tidak ada orang di sini.',
   lowestFirst: 'terendah dulu',
+  cardPeriod: { last30Days: '30 hari terakhir', thisYear: 'tahun ini', sinceJoining: 'sejak bergabung', now: 'saat ini' },
+  noCoach: 'Tidak punya coach',
+  leaderPlus: ({ n }) => (n === '0' ? 'Leader saja' : `Leader + ${n} orang`),
   category: {
     training: kept('Training'),
     goals: kept('Goal Setting'),
@@ -320,14 +332,14 @@ const id: MessagesOf<typeof en> = {
     campaign: 'ikut campaign ini',
     homescreen: 'dibuka dari ikon di layar utama',
     notif: 'notifikasi aktif di minimal satu perangkat',
-    calendar: 'pernah menambah jadwal sendiri',
-    proposal: 'pernah membuat PDF Proposal',
-    fna: 'pernah menyimpan hasil analisa',
+    calendar: 'menambah jadwal sendiri',
+    proposal: 'membuat PDF Proposal',
+    fna: 'menyimpan hasil analisa',
   },
   period: {
-    anyTime: 'kapan saja',
     year: ({ year }) => `tahun ${year}`,
     last7Days: '7 hari terakhir',
+    sinceJoining: 'sejak bergabung',
     last30Days: '30 hari terakhir',
     now: 'saat ini',
     today: 'hari ini',
@@ -366,9 +378,11 @@ const id: MessagesOf<typeof en> = {
     notSaved: 'Sudah sampai hasil, belum disimpan',
     started: 'Berhenti di pertanyaan',
     noLeads: 'Belum punya lead',
-    leadsLapsed: ({ days }) => `Terakhir mengubah lead ${days} hari lalu`,
-    leadsUntouched: 'Punya lead, belum pernah mengubahnya sendiri',
+    leadsLapsed: ({ days }) => `Terakhir mengelola lead ${days} hari lalu`,
+    leadsUntouched: 'Punya lead, belum pernah mengelolanya sendiri',
     leadsLate: ({ n }) => `${n} lead terlambat`,
+    lastDone: ({ days }) => `Terakhir ${days} hari lalu`,
+    lastDoneLong: 'Terakhir lebih dari 30 hari lalu',
   },
   did: {
     homescreen: ({ days }) => `Dibuka dari ikon · ${days === 0 ? 'hari ini' : `${days} hari lalu`}`,
@@ -376,7 +390,7 @@ const id: MessagesOf<typeof en> = {
     calendar: ({ n, day }) => `${n} jadwal · terakhir ${day}`,
     proposal: ({ n, day }) => `${n} proposal · terakhir ${day}`,
     fna: ({ n, day }) => `${n} selesai · ${day}`,
-    leads: ({ days }) => `Terakhir mengubah lead ${days === 0 ? 'hari ini' : `${days} hari lalu`}`,
+    leads: ({ days }) => `Terakhir mengelola lead ${days === 0 ? 'hari ini' : `${days} hari lalu`}`,
   },
   filledByLeader: `Diisi oleh ${kept('leader')}`,
   module: ({ name }) => `Modul: ${name}`,

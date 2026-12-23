@@ -3,6 +3,7 @@
 import { useEffect, useId, useState } from 'react';
 import { InviteShare } from '@/components/invite-share';
 import { InviteShareBlock } from '@/components/invite-share-block';
+import { MonthShapeField } from '@/components/personal-fields';
 import { DateField } from '@/components/ui/date-field';
 import { Button, ErrorBanner, Field, TextInput } from '@/components/ui/field';
 import { Modal } from '@/components/ui/modal';
@@ -15,6 +16,7 @@ import { uiV1Messages } from '@/i18n/messages/ui-v1';
 import { ApiRequestError, toDisplayError, type ApiError } from '@/lib/api-client';
 import { heldBecause } from '@/lib/disabled-reason';
 import { formatCalendarDay } from '@/lib/format';
+import { joinedAsFor } from '@/lib/joining';
 import { addAgent, AGENT_CODE_DIGITS, INVITE_NAME_MAX, type AddAgentResult, type SharedInvite } from '@/lib/invites';
 import { myLeaderCode, type MyLeaderCode } from '@/lib/join';
 import { nationalDigits, normalisedPhone, PHONE_COUNTRY_PREFIX, PHONE_NATIONAL_DIGITS } from '@/lib/phone-number';
@@ -27,8 +29,8 @@ import { nationalDigits, normalisedPhone, PHONE_COUNTRY_PREFIX, PHONE_NATIONAL_D
 export const ADD_AGENT_COPY = messagesIn(addAgentMessages, SOURCE_LANGUAGE);
 
 /** The fields the server names in a refusal, said under their own field. */
-const FIELD_OF: Record<string, 'agentCode' | 'fullName' | 'phone' | 'joinDate'> = {
-  agentCode: 'agentCode', fullName: 'fullName', phone: 'phone', joinDate: 'joinDate',
+const FIELD_OF: Record<string, 'agentCode' | 'fullName' | 'phone' | 'joinDate' | 'companyJoinMonth'> = {
+  agentCode: 'agentCode', fullName: 'fullName', phone: 'phone', joinDate: 'joinDate', companyJoinMonth: 'companyJoinMonth',
 };
 
 /**
@@ -80,7 +82,7 @@ export function AddAgentDialog({
   const language = useLanguage();
   const id = useId();
   const [code, setCode] = useState<MyLeaderCode | null>(null);
-  const [form, setForm] = useState({ agentCode: '', fullName: '', phone: '', joinDate: today });
+  const [form, setForm] = useState({ agentCode: '', fullName: '', phone: '', joinDate: today, companyJoinMonth: '' });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [shared, setShared] = useState<SharedInvite | null>(null);
@@ -91,7 +93,7 @@ export function AddAgentDialog({
     setError(null);
   };
   const close = () => {
-    setForm({ agentCode: '', fullName: '', phone: '', joinDate: today });
+    setForm({ agentCode: '', fullName: '', phone: '', joinDate: today, companyJoinMonth: '' });
     setShared(null);
     setError(null);
     setTouched({});
@@ -120,6 +122,8 @@ export function AddAgentDialog({
   const badCode = agentCode !== '' && !AGENT_CODE_DIGITS.test(agentCode);
   const badNumber = form.phone.trim() !== '' && touched.phone && nationalDigits(form.phone) === null;
   const lateDate = form.joinDate !== '' && form.joinDate > today;
+  const lateMonth = form.companyJoinMonth !== '' && form.companyJoinMonth > today.slice(0, 7);
+  const kind = lateMonth ? null : joinedAsFor(form.joinDate, form.companyJoinMonth);
   const refused = error?.details?.field ? FIELD_OF[String(error.details.field)] : undefined;
   const fieldError = (key: keyof typeof form) => (refused === key ? error?.message : undefined);
 
@@ -128,8 +132,9 @@ export function AddAgentDialog({
     [!form.fullName.trim(), t.name],
     [!form.phone.trim(), t.whatsApp],
     [!form.joinDate, t.joinDate],
+    [!form.companyJoinMonth, t.codeMonth],
   ].filter(([empty]) => empty).map(([, label]) => label as string);
-  const wrong = badCode || lateDate || (form.phone.trim() !== '' && nationalDigits(form.phone) === null);
+  const wrong = badCode || lateDate || lateMonth || (form.phone.trim() !== '' && nationalDigits(form.phone) === null);
   const held = !busy && (missing.length > 0 || wrong);
   const heldWhy = held ? heldBecause({ missing, fix: wrong ? t.fix : null }, language) : null;
 
@@ -145,6 +150,7 @@ export function AddAgentDialog({
         fullName: form.fullName.trim(),
         phone: normalisedPhone(form.phone) ?? form.phone.trim(),
         joinDate: form.joinDate,
+        companyJoinMonth: form.companyJoinMonth,
         ...(leader ? { leaderMembershipId: leader.membershipId } : {}),
         ...(fromRecruit ? { recruitLeadId: fromRecruit.leadId } : {}),
       });
@@ -279,6 +285,16 @@ export function AddAgentDialog({
               className="w-full"
             />
           </Field>
+          <MonthShapeField
+            id={`${id}-code-month`}
+            label={t.codeMonth}
+            value={form.companyJoinMonth}
+            onChange={set('companyJoinMonth')}
+            error={lateMonth ? t.lateMonth : fieldError('companyJoinMonth')}
+          />
+          <p className="-mt-2 text-sm text-muted" aria-live="polite">
+            {kind === 'new_hire' ? t.newHire : kind === 'existing_agent' ? t.existingAgent : t.codeMonthHint}
+          </p>
         </form>
       )}
     </Modal>

@@ -18,15 +18,16 @@ const en = {
   powerInfo: 'Power user = an activity logged for them on at least 10 of the last 30 days, a day their leader logged for them '
     + 'included.\nWas a power user = 10 or more such days in one calendar month before, not now.',
   coachingInfo: 'From the last finalized 1-on-1 the person received, to today: never, more than 14 days ago, or within 14 '
-    + 'days. Coaching they gave somebody else is not counted here, so the Owner, whom nobody above coaches, reads never.',
+    + 'days. Coaching they gave somebody else is not counted here. Somebody with no coach above them, usually the Owner, reads '
+    + 'No coach and is counted under none of the three.',
   complianceInfo: 'Each card counts the members who did it, lowest % first:'
     + '\nLeads Mgmt: added, changed or worked on a lead themselves in the last 30 days.'
     + '\nHome screen: opened as an installed app, from its icon on a phone or tablet home screen, not in a browser, in the last 30 days.'
     + '\nNotifications: notifications on, on at least one device, now.'
-    + '\nActivity Mgmt: an activity logged for them in the last 7 days, by them or their leader.'
-    + '\nFinancial Needs Analysis: saved one, ever.'
-    + '\nProposal: made a Proposal PDF, ever.'
-    + '\nCalendar: added a Calendar item themselves, ever.'
+    + '\nActivity Mgmt: an activity logged for them in the last 30 days, by them or their leader.'
+    + '\nFinancial Needs Analysis: saved one in the last 30 days.'
+    + '\nProposal: made a Proposal PDF in the last 30 days.'
+    + '\nCalendar: added a Calendar item themselves in the last 30 days.'
     + '\nCampaigns: chasing at least one campaign this year, of those eligible.'
     + '\nEvents: attended an event this year (confirmed), or registered for one still to come.'
     + '\nTraining: finished the first module in the Training list; the card counts that module only.'
@@ -38,6 +39,8 @@ const en = {
     + 'people and recruits under no AB group, so it can be more than the groups added up.',
   productionInfo: 'APE per month, the last 6 months including this one, from the uploaded production files, over the people '
     + 'in the group picked.\n– = that month\'s file is not uploaded.',
+  /** The ⓘ on the Overview's Activation card (23 December 2026): kept short (the owner). */
+  activationInfo: 'New recruits this year who have made their first sale, of every new recruit this year.',
 };
 
 const id: MessagesOf<typeof en> = {
@@ -52,16 +55,16 @@ const id: MessagesOf<typeof en> = {
   powerInfo: 'Power user = ada Activity tercatat untuknya di minimal 10 dari 30 hari terakhir, termasuk hari yang diisikan '
     + 'leader.\nDulu power user = pernah 10 hari atau lebih dalam satu bulan kalender, tapi tidak sekarang.',
   coachingInfo: 'Dari 1-on-1 terakhir yang diterima orang itu dan sudah difinalisasi, sampai hari ini: belum pernah, lebih dari '
-    + '14 hari lalu, atau dalam 14 hari. Coaching yang ia berikan ke orang lain tidak dihitung, jadi Owner yang tidak punya '
-    + 'atasan selalu terbaca belum pernah.',
+    + '14 hari lalu, atau dalam 14 hari. Coaching yang ia berikan ke orang lain tidak dihitung. Yang tidak punya coach di '
+    + 'atasnya, biasanya Owner, ditandai Tidak punya coach dan tidak masuk hitungan.',
   complianceInfo: 'Tiap kartu menghitung anggota yang sudah melakukannya, urut dari persen terendah:'
     + '\nLeads Mgmt: menambah, mengubah atau menindaklanjuti lead sendiri dalam 30 hari terakhir.'
     + '\nHome screen: membuka AgencyBoost sebagai aplikasi terpasang (dari ikon di layar utama HP atau tablet, bukan di browser) dalam 30 hari terakhir.'
     + '\nNotifikasi: notifikasi aktif di minimal satu perangkat, saat ini.'
-    + '\nActivity Mgmt: ada Activity tercatat untuknya dalam 7 hari terakhir, diisi sendiri atau oleh leader.'
-    + '\nFinancial Needs Analysis: pernah menyimpan satu.'
-    + '\nProposal: pernah membuat PDF Proposal.'
-    + '\nCalendar: pernah menambah item Calendar sendiri.'
+    + '\nActivity Mgmt: ada Activity tercatat untuknya dalam 30 hari terakhir, diisi sendiri atau oleh leader.'
+    + '\nFinancial Needs Analysis: menyimpan satu dalam 30 hari terakhir.'
+    + '\nProposal: membuat PDF Proposal dalam 30 hari terakhir.'
+    + '\nCalendar: menambah item Calendar sendiri dalam 30 hari terakhir.'
     + '\nCampaigns: mengejar minimal satu campaign tahun ini, dari yang memenuhi syarat.'
     + '\nEvents: hadir di event tahun ini (dikonfirmasi), atau terdaftar di event yang akan datang.'
     + '\nTraining: menyelesaikan modul pertama di daftar Training; kartu hanya menghitung modul itu.'
@@ -73,6 +76,7 @@ const id: MessagesOf<typeof en> = {
     + 'rekrut di luar group AB, jadi bisa lebih besar dari jumlah group.',
   productionInfo: 'APE per bulan, 6 bulan terakhir termasuk bulan ini, dari file produksi yang diunggah, untuk orang di group '
     + 'yang dipilih.\n– = file bulan itu belum diunggah.',
+  activationInfo: 'Rekrutan baru tahun ini yang sudah pecah telor, dibagi semua rekrutan baru tahun ini.',
 };
 
 export const kpmOverviewInfoMessages = defineMessages({ en, id });
