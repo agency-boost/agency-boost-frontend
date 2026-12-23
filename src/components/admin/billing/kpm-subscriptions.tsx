@@ -216,6 +216,7 @@ export function KpmSubscriptions({ prices }: { prices: BillingPrices }) {
       {managing && (
         <CalculatorDialog
           kpmId={managing}
+          known={list ? { prices, rows: list.rows } : undefined}
           onClose={() => setManaging(null)}
           onConfirmed={() => { setManaging(null); load(); }}
         />

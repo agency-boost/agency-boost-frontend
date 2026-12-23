@@ -223,7 +223,7 @@ export function Calculator({
       ...(p.discountMinor > 0 ? [O.discount({ pct: discountPct(p.discountTenths, fig), money: money(p.discountMinor) })] : []),
       ...(p.annualDiscountMinor > 0 ? [O.annual({ pct, money: money(p.annualDiscountMinor) })] : []),
       O.perLeader({ money: money(p.perLeaderPerMonthMinor) }),
-      O.total({ period: plan === 'annual' ? R.totalAnnual.replace(/^Total /, '') : R.totalSix.replace(/^Total /, ''), money: money(p.totalMinor) }),
+      O.total({ total: plan === 'annual' ? R.totalAnnual : R.totalSix, money: money(p.totalMinor) }),
       '',
       O.agents,
     ].join('\n');

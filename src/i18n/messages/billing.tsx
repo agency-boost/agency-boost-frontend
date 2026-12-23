@@ -134,7 +134,7 @@ const en = {
     discount: ({ pct, money }: { pct: string | null; money: string }) => `${withPct(`Discount from ${kept('AgencyBoost')}`, pct)}: − ${money}`,
     annual: ({ pct, money }: { pct: string; money: string }) => `Annual saving ${pct}: − ${money}`,
     perLeader: ({ money }: { money: string }) => `After discounts: ${money} / ${kept('leader')} / month`,
-    total: ({ period, money }: { period: string; money: string }) => `Total ${period}: ${money}`,
+    total: ({ total, money }: { total: string; money: string }) => `${total}: ${money}`,
     agents: 'Agents under a leader are not billed.',
   },
 
@@ -294,7 +294,7 @@ const id: MessagesOf<typeof en> = {
     discount: ({ pct, money }) => `${withPct(`Diskon dari ${kept('AgencyBoost')}`, pct)}: − ${money}`,
     annual: ({ pct, money }) => `Hemat tahunan ${pct}: − ${money}`,
     perLeader: ({ money }) => `Setelah diskon: ${money} / ${kept('leader')} / bulan`,
-    total: ({ period, money }) => `Total ${period}: ${money}`,
+    total: ({ total, money }) => `${total}: ${money}`,
     agents: 'Agent di bawah leader tidak ditagih.',
   },
 

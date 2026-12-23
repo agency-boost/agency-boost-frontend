@@ -18,26 +18,30 @@ import { Calculator } from './calculator';
  * wide enough for the price beside the form; a bottom sheet below it (§12).
  *
  * **For other screens too**: the KPM page's *Atur* opens it with the KPM's id. `kpmId` absent, it is the tab's calculator
- * in a dialog, with the *KPM* field. It reads the price list and the KPMs itself, and calls `onConfirmed` with the KPM's
- * row as the server answers it once a package is confirmed; the caller closes it.
+ * in a dialog, with the *KPM* field. It reads the price list and the KPMs itself — unless the caller already holds
+ * them (`known`: *Langganan per KPM* has both) — and calls `onConfirmed` with the KPM's row as the server answers it once
+ * a package is confirmed; the caller closes it.
  */
-export function CalculatorDialog({ kpmId, onClose, onConfirmed }: {
+export function CalculatorDialog({ kpmId, known, onClose, onConfirmed }: {
   kpmId?: string;
+  known?: { prices: BillingPrices; rows: readonly BillingKpmRow[] };
   onClose: () => void;
   onConfirmed?: (row: BillingKpmRow) => void;
 }) {
   const T = useMessages(billingMessages);
   const fig = useFigureLanguage();
-  const [data, setData] = useState<{ prices: BillingPrices; rows: BillingKpmRow[] } | null>(null);
+  const [read, setRead] = useState<{ prices: BillingPrices; rows: readonly BillingKpmRow[] } | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
+  const data = known ?? read;
 
   const load = useCallback(() => {
     setError(null);
     Promise.all([readBillingPrices(), listBillingKpms()])
-      .then(([prices, list]) => setData({ prices, rows: list.rows }))
+      .then(([prices, list]) => setRead({ prices, rows: list.rows }))
       .catch((err) => setError(toDisplayError(err)));
   }, []);
-  useEffect(load, [load]);
+  const reads = !known;
+  useEffect(() => { if (reads) load(); }, [reads, load]);
 
   const kpm = kpmId ? data?.rows.find((r) => r.kpmId === kpmId) ?? null : null;
   const title = kpm ? T.dialog.title({ branch: kpm.branch }) : T.calc.title;
