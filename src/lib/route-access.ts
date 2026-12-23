@@ -101,6 +101,8 @@ const PAGES: Readonly<Record<RouteFamily, readonly string[]>> = {
     '/fna', '/fna/analisa', '/fna/analisa/[leadId]', '/fna/kalkulator',
     // P19.35-T2, T3 (ADR-0294 §7): *Pencapaian* and *Leaderboard*, every member's.
     '/achievements', '/leaderboard',
+    // The office game (owner, 24 Dec 2026): *Kantor Agency Saya*.
+    '/office',
     // feat-tutorial-video: *Panduan*, the app's own videos.
     '/panduan',
     '/goals', '/group-tree', '/group-tree/[membershipId]', '/home', '/leads', '/new-hires',
@@ -241,6 +243,7 @@ export const GATES: readonly RouteGate[] = [
   // P19.35 (ADR-0294 §5): everybody with a membership.
   { route: '/achievements', on: 'page', permission: 'gamification:read' },
   { route: '/leaderboard', on: 'page', permission: 'gamification:read' },
+  { route: '/office', on: 'page', permission: 'gamification:read' },
   { route: '/new-hires/[membershipId]', on: 'page', permission: 'activation:read' },
   { route: '/product-catalog', on: 'layout', permission: 'product_catalog:read' },
   { route: '/proposal', on: 'page', permission: 'proposal:read' },

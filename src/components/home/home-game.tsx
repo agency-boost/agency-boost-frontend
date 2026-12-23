@@ -11,6 +11,7 @@ import { NavIcon } from '@/components/ui/nav-icon';
 import { SectionHead } from '@/components/ui/section-title';
 import { useMessages } from '@/i18n/language-provider';
 import { homeMessages } from '@/i18n/messages/home';
+import { OfficeEntryCard } from '@/components/office-game/office-entry-card';
 import { cn } from '@/lib/cn';
 import {
   readLeaderboard, readMyPoints, readRecognitions, type Leaderboard, type MyPoints, type Recognitions,
@@ -57,6 +58,8 @@ export function HomePoints({ className }: { className?: string }) {
     <div data-home-points="" className={cn('grid gap-2 md:max-lg:grid-cols-2 md:max-lg:items-stretch', className)}>
       <PoinCard view={points} variant="home" />
       <StreakStrip streak={points.streak} variant="home" onOpen={() => setSheet(true)} className="md:max-lg:h-full" />
+      {/* The office game's card, under the streak strip (owner, 18 Dec 2026). */}
+      <OfficeEntryCard points={points} className="md:max-lg:col-span-2" />
       {sheetMounted && <StreakSheet open={sheet} onClose={() => setSheet(false)} />}
     </div>
   );

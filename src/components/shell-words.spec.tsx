@@ -181,6 +181,8 @@ describe('P18.10-T1 AC-7 every heading and item of the three shells is a kept te
     messagesIn(shellMessages, 'en').surveys, messagesIn(shellMessages, 'en').settings,
     // P19.35-T3 AC-2 (UI-245): *Pencapaian*, translated as *Survei* is.
     messagesIn(shellMessages, 'en').achievements,
+    // The office game (owner, 24 Dec 2026): *Kantor Agency Saya*, translated as *Pencapaian* is.
+    messagesIn(shellMessages, 'en').office,
     // P19.38-T1 AC-1 (ADR-0297 §1): *Simulasi premi*, translated as *Survei* is; *Proposal*, the glossary's §B word, the
     // same in both languages (`SAME_IN_INDONESIAN`).
     messagesIn(shellMessages, 'en').simulasi, 'Proposal',

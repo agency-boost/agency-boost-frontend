@@ -44,7 +44,7 @@ export type FieldDestinationId =
   | 'guides'
   | 'sales' | 'recruitment'
   // P19.38-T1 (UI-260 (26 Nov), R1): the sales tools beside Sales.
-  | 'fna' | 'simulasi' | 'proposal'
+  | 'fna' | 'simulasi' | 'proposal' | 'office'
   | 'coaching' | 'newHires' | 'groupTree' | 'userManagement'
   | 'campaign' | 'event'
   // P19.40-T1 (UI-259 (26 Nov), R9): *Agency Update*, Program's third item.
@@ -187,7 +187,7 @@ export function fieldNav(
    * The items whose names are the reader's words, not kept terms: *Survei* (EN *Surveys*), *Pengaturan* (EN *Settings*)
    * and its *Lainnya* tile, *Pengaturan KPM* (EN *KPM settings*).
    */
-  words: { surveys: string; settings?: string; settingsTile?: string; achievements?: string; simulasi?: string; guides?: string } = { surveys: 'Survei' },
+  words: { surveys: string; settings?: string; settingsTile?: string; achievements?: string; simulasi?: string; guides?: string; office?: string } = { surveys: 'Survei' },
 ): FieldNav {
   const on = (href: string) => isUnder(pathname, href);
   const membership = me?.membership;
@@ -233,6 +233,8 @@ export function fieldNav(
     dest('surveys', '/surveys', 'ti-clipboard-list', words.surveys),
     // P19.35-T3 AC-2 (UI-245 (24 Nov); stop motion Q): *Pencapaian* (flame) and *Leaderboard* (trophy), each *Baru*.
     dest('achievements', '/achievements', 'ti-flame', words.achievements ?? 'Pencapaian', words.achievements ?? 'Pencapaian', { fresh: true }),
+    // The office game (owner, 24 Dec 2026): *Game · Kantor Agency Saya*, under *Pencapaian*.
+    dest('office', '/office', 'ti-building-estate', words.office ?? 'Kantor Agency Saya', words.office ?? 'Kantor Agency Saya', { fresh: true }),
     // The Owner's and the Admins' is under *Program* (UI-303): they are not ranked, they give its prizes.
     ...(extras === 'owner' ? [] : [leaderboard]),
     // feat-tutorial-video (the prototype's flow C/D): *Panduan*, every member's in the office but a staff admin's.

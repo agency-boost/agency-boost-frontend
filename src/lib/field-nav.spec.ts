@@ -54,7 +54,7 @@ const AGENT_NAV = {
     // *Survei* since P19.5-T4 (C-R2; OD-267, D-37): every field role's, at all times.
     // *Pencapaian* and *Leaderboard* since P19.35-T3 AC-2 (UI-245 (24 Nov)): every field role's, each *Baru*.
     // *Panduan* since feat-tutorial-video (23 Dec): every member's in the office, last.
-    saya: ['leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'leaderboard', 'guides'],
+    saya: ['leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'office', 'leaderboard', 'guides'],
     aktivitas: ['sales', 'recruitment', 'fna', 'simulasi', 'proposal'],
     timSaya: ['userManagement'],
     program: ['campaign', 'event', 'agencyUpdate'],
@@ -117,7 +117,7 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
       top: ['home', 'activity', 'calendar', 'unit'],
       search: 'searchAgent',
       groups: {
-        saya: ['leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'leaderboard', 'guides'],
+        saya: ['leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'office', 'leaderboard', 'guides'],
         aktivitas: ['sales', 'recruitment', 'fna', 'simulasi', 'proposal'],
         timSaya: TIM_SAYA,
         program: ['campaign', 'event', 'agencyUpdate'],
@@ -195,7 +195,7 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
 
   it('the lead’s intake: a new hire’s own activation is the first tile of Saya, while it is open, with the check at 100%', () => {
     const open = fieldNav(NEW_HIRE, '/activation');
-    expect(open.groups[0].items.map((i) => i.id)).toEqual(['activation', 'leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'leaderboard', 'guides']);
+    expect(open.groups[0].items.map((i) => i.id)).toEqual(['activation', 'leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'office', 'leaderboard', 'guides']);
     expect(open.groups[0].items[0]).toMatchObject({ href: '/activation', active: true, short: '90-day activation' });
     const done = fieldNav(member({}, { activation: { open: true, complete: true } }), '/goals');
     expect(done.groups[0].items[0].done).toBe(true);
@@ -268,7 +268,7 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
       '/attack-plan', '/recruitment/attack-plan', '/fna', '/simulasi', '/proposal', '/coaching', '/new-hires', '/user-management/add', '/campaigns', '/events',
       '/agency-update',
       '/kpm/overview', '/kpm/advanced-analytics', '/leader-meetings', '/kpm/data-upload', '/people/members',
-      '/people/import', '/people/org-tree', SETTINGS_HUB, '/surveys', '/achievements', '/leaderboard', '/panduan',
+      '/people/import', '/people/org-tree', SETTINGS_HUB, '/surveys', '/achievements', '/office', '/leaderboard', '/panduan',
     ]));
   });
   /*
@@ -347,7 +347,7 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
         '/activity/log', '/calendar', '/home', '/unit/dashboard', '/group-tree', '/leads', '/goals', '/summary', '/training',
         '/attack-plan', '/recruitment/attack-plan', '/fna', '/simulasi', '/proposal', '/coaching', '/new-hires', '/user-management/add', '/user-management/kpm',
         '/campaigns', '/events', '/leader-meetings', '/kpm/advanced-analytics', '/activation', '/surveys',
-        '/achievements', '/leaderboard', '/panduan',
+        '/achievements', '/office', '/leaderboard', '/panduan',
         '/agency-update',
         '/kpm/overview', '/kpm/data-upload', '/people/members', '/people/import', '/people/org-tree', '/people/admins',
         SETTINGS_HUB,
@@ -461,7 +461,7 @@ describe('P19.17-T3 AC-4 one menu, by role: the field menu and the extras', () =
     expect(icons).toEqual({
       home: 'ti-home', activity: 'ti-list-check', calendar: 'ti-calendar', unit: 'ti-chart-bar',
       leads: 'ti-address-book', goals: 'ti-target', summary: 'ti-report', training: 'ti-school', surveys: 'ti-clipboard-list',
-      achievements: 'ti-flame', leaderboard: 'ti-trophy', guides: 'ti-book',
+      achievements: 'ti-flame', office: 'ti-building-estate', leaderboard: 'ti-trophy', guides: 'ti-book',
       sales: 'ti-compass', recruitment: 'ti-user-search', fna: 'ti-chart-pie', simulasi: 'ti-calculator', proposal: 'ti-file-text',
       coaching: 'ti-messages', newHires: 'ti-user-plus', userManagement: 'ti-users-group',
       campaign: 'ti-trophy', event: 'ti-calendar-event', agencyUpdate: 'ti-speakerphone',
