@@ -3,19 +3,24 @@
 import { useEffect, useId, useState } from 'react';
 import { InviteShare } from '@/components/invite-share';
 import { InviteShareBlock } from '@/components/invite-share-block';
-import { DateField } from '@/components/ui/date-field';
+import { CodeIssuedField } from '@/components/personal-fields';
 import { Button, ErrorBanner, Field, TextInput } from '@/components/ui/field';
 import { Modal } from '@/components/ui/modal';
 import { messagesIn } from '@/i18n/catalogue';
 import { SOURCE_LANGUAGE } from '@/i18n/language';
 import { useFigureLanguage, useLanguage, useMessages } from '@/i18n/language-provider';
 import { addAgentMessages } from '@/i18n/messages/add-agent';
+import { codeIssuedMessages } from '@/i18n/messages/code-issued';
 import { confirmationMessages } from '@/i18n/messages/confirmations';
 import { uiV1Messages } from '@/i18n/messages/ui-v1';
 import { ApiRequestError, toDisplayError, type ApiError } from '@/lib/api-client';
 import { heldBecause } from '@/lib/disabled-reason';
 import { formatCalendarDay } from '@/lib/format';
-import { addAgent, AGENT_CODE_DIGITS, INVITE_NAME_MAX, type AddAgentResult, type SharedInvite } from '@/lib/invites';
+import { codeIssuedLate } from '@/lib/joining';
+import { useDebounced } from '@/lib/use-debounced';
+import {
+  addAgent, AGENT_CODE_DIGITS, checkAgentCode, INVITE_NAME_MAX, type AddAgentResult, type AgentCodeCheck, type SharedInvite,
+} from '@/lib/invites';
 import { myLeaderCode, type MyLeaderCode } from '@/lib/join';
 import { nationalDigits, normalisedPhone, PHONE_COUNTRY_PREFIX, PHONE_NATIONAL_DIGITS } from '@/lib/phone-number';
 
@@ -27,13 +32,35 @@ import { nationalDigits, normalisedPhone, PHONE_COUNTRY_PREFIX, PHONE_NATIONAL_D
 export const ADD_AGENT_COPY = messagesIn(addAgentMessages, SOURCE_LANGUAGE);
 
 /** The fields the server names in a refusal, said under their own field. */
-const FIELD_OF: Record<string, 'agentCode' | 'fullName' | 'phone' | 'joinDate'> = {
-  agentCode: 'agentCode', fullName: 'fullName', phone: 'phone', joinDate: 'joinDate',
+const FIELD_OF: Record<string, 'agentCode' | 'fullName' | 'phone' | 'codeIssuedOn'> = {
+  agentCode: 'agentCode', fullName: 'fullName', phone: 'phone', codeIssuedOn: 'codeIssuedOn', companyJoinMonth: 'codeIssuedOn',
+};
+
+type Outcome = AgentCodeCheck['outcome'];
+const PILL = {
+  blue: 'bg-pill-blue text-pill-blue-ink', green: 'bg-pill-green text-pill-green-ink',
+  amber: 'bg-pill-amber text-pill-amber-ink', red: 'bg-pill-red text-pill-red-ink',
+} as const;
+/**
+ * **What each answer of the code check does to the form** (owner, 24 Dec 2026): its colour — green goes ahead now, amber
+ * asks for care, red is refused — whether it holds the button (saving would be refused), and the button's words.
+ * `free` says nothing.
+ */
+const OUTCOME: Record<Exclude<Outcome, 'free'>, { tone: keyof typeof PILL; holds?: true; submit?: 'addToUnit' | 'requestTransfer' }> = {
+  has_account: { tone: 'blue' },
+  will_link: { tone: 'green', submit: 'addToUnit' },
+  transfer: { tone: 'amber', submit: 'requestTransfer' },
+  invite_pending: { tone: 'amber', holds: true },
+  in_your_unit: { tone: 'amber', holds: true },
+  // Refused only when they accept: said now, not held.
+  in_another_kpm: { tone: 'red' },
+  own_code: { tone: 'red', holds: true },
+  not_taggable: { tone: 'red', holds: true },
 };
 
 /**
- * **+ Add agent** (P18.8-T3 AC-1, ADR-0170 §1; the client's R1, UI-001): one form — *Agent code*, *Name*, *WhatsApp
- * number*, *Join date* (today by default) — on `/new-hires` and the Unit Dashboard's roster header, for a leader's own
+ * **+ Tambah anggota** (P18.8-T3 AC-1, ADR-0170 §1; the client's R1, UI-001; owner 24 Dec 2026): one form — *Agent
+ * code*, *Name*, *WhatsApp number*, *Tanggal kode agen terbit*; they join today, which the form says — on `/new-hires` and the Unit Dashboard's roster header, for a leader's own
  * unit and, given `leader`, the Owner's or an Admin's choice of unit. A dialog on the shared `Modal`, its actions in
  * the footer.
  *
@@ -74,13 +101,15 @@ export function AddAgentDialog({
   fromRecruit?: { fullName: string; leadId: string } | null;
 }) {
   const t = useMessages(addAgentMessages);
+  const codeWords = useMessages(codeIssuedMessages);
   const confirmed = useMessages(confirmationMessages);
   const phoneWords = useMessages(uiV1Messages).contact;
   const figures = useFigureLanguage();
   const language = useLanguage();
   const id = useId();
   const [code, setCode] = useState<MyLeaderCode | null>(null);
-  const [form, setForm] = useState({ agentCode: '', fullName: '', phone: '', joinDate: today });
+  const [form, setForm] = useState({ agentCode: '', fullName: '', phone: '', codeIssuedOn: '' });
+  const [checked, setChecked] = useState<{ code: string; answer: AgentCodeCheck } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
   const [shared, setShared] = useState<SharedInvite | null>(null);
@@ -91,21 +120,18 @@ export function AddAgentDialog({
     setError(null);
   };
   const close = () => {
-    setForm({ agentCode: '', fullName: '', phone: '', joinDate: today });
+    setForm({ agentCode: '', fullName: '', phone: '', codeIssuedOn: '' });
+    setChecked(null);
     setShared(null);
     setError(null);
     setTouched({});
     onClose();
   };
 
-  /*
-   * **Each opening starts on the office's today as last read.** The dialog is mounted closed with the page, when
-   * `/new-hires` has only the device's clock to go on; the invites' read brings the office's today after. Without this
-   * the first opening kept the device's day — and a device a day ahead held *Add agent* back as after today.
-   */
+  // *Tambahkan ke unit ›* from Potensi: the kandidat's name, typed in.
   useEffect(() => {
-    if (open) setForm((f) => ({ ...f, joinDate: today, ...(fromRecruit ? { fullName: fromRecruit.fullName } : {}) }));
-  }, [open, today, fromRecruit]);
+    if (open && fromRecruit) setForm((f) => ({ ...f, fullName: fromRecruit.fullName }));
+  }, [open, fromRecruit]);
 
   // The reader's own leader code, for the share block — only for their own unit, and only once the modal opens.
   useEffect(() => {
@@ -118,8 +144,25 @@ export function AddAgentDialog({
   // What the form can say before the server does. The server's check remains the real one.
   const agentCode = form.agentCode.trim();
   const badCode = agentCode !== '' && !AGENT_CODE_DIGITS.test(agentCode);
+
+  // What saving would do with the code, asked once the typing pauses (owner, 24 Dec 2026): a failure (the hourly limit
+  // among them) only leaves the note out — the save is checked again either way.
+  const settled = useDebounced(agentCode);
+  useEffect(() => {
+    if (!open || settled.length < 4 || !AGENT_CODE_DIGITS.test(settled)) return;
+    let live = true;
+    checkAgentCode(settled, leader?.membershipId)
+      .then((answer) => { if (live) setChecked({ code: settled, answer }); })
+      .catch(() => undefined);
+    return () => { live = false; };
+  }, [open, settled, leader?.membershipId]);
+  const answer = checked?.code === agentCode && checked.answer.outcome !== 'free' ? checked.answer : null;
+  const outcome = answer ? OUTCOME[answer.outcome as Exclude<Outcome, 'free'>] : null;
+  const checkWords = answer
+    ? ('fullName' in answer ? t.check[answer.outcome]({ name: answer.fullName }) : t.check[answer.outcome as Exclude<Outcome, 'free' | 'in_your_unit' | 'will_link'>])
+    : null;
   const badNumber = form.phone.trim() !== '' && touched.phone && nationalDigits(form.phone) === null;
-  const lateDate = form.joinDate !== '' && form.joinDate > today;
+  const lateIssued = codeIssuedLate(form.codeIssuedOn, today);
   const refused = error?.details?.field ? FIELD_OF[String(error.details.field)] : undefined;
   const fieldError = (key: keyof typeof form) => (refused === key ? error?.message : undefined);
 
@@ -127,9 +170,10 @@ export function AddAgentDialog({
     [!agentCode, t.agentCode],
     [!form.fullName.trim(), t.name],
     [!form.phone.trim(), t.whatsApp],
-    [!form.joinDate, t.joinDate],
+    [!form.codeIssuedOn, codeWords.label],
   ].filter(([empty]) => empty).map(([, label]) => label as string);
-  const wrong = badCode || lateDate || (form.phone.trim() !== '' && nationalDigits(form.phone) === null);
+  const wrong = badCode || lateIssued || Boolean(outcome?.holds)
+    || (form.phone.trim() !== '' && nationalDigits(form.phone) === null);
   const held = !busy && (missing.length > 0 || wrong);
   const heldWhy = held ? heldBecause({ missing, fix: wrong ? t.fix : null }, language) : null;
 
@@ -144,7 +188,8 @@ export function AddAgentDialog({
         agentCode,
         fullName: form.fullName.trim(),
         phone: normalisedPhone(form.phone) ?? form.phone.trim(),
-        joinDate: form.joinDate,
+        joinDate: today,
+        codeIssuedOn: form.codeIssuedOn,
         ...(leader ? { leaderMembershipId: leader.membershipId } : {}),
         ...(fromRecruit ? { recruitLeadId: fromRecruit.leadId } : {}),
       });
@@ -180,7 +225,7 @@ export function AddAgentDialog({
             aria-describedby={heldWhy ? `${id}-held` : undefined}
             className="w-full max-md:min-h-11"
           >
-            {busy ? t.adding : t.submitInvite}
+            {busy ? t.adding : outcome?.submit ? t[outcome.submit] : t.submitInvite}
           </Button>
           {/* UI-024: no *Masih diperlukan…* line on the screen; a screen reader still hears why it is held. */}
           {heldWhy && <p id={`${id}-held`} className="sr-only">{heldWhy}</p>}
@@ -229,6 +274,9 @@ export function AddAgentDialog({
               onChange={(e) => set('agentCode')(e.target.value)}
             />
           </Field>
+          {outcome && checkWords && (
+            <p className={`-mt-2 rounded-md px-3 py-2 text-sm ${PILL[outcome.tone]}`} aria-live="polite">{checkWords}</p>
+          )}
           <Field label={t.name} htmlFor={`${id}-name`} error={fieldError('fullName')}>
             <TextInput
               id={`${id}-name`}
@@ -265,20 +313,16 @@ export function AddAgentDialog({
               />
             </span>
           </Field>
-          <Field
-            label={t.joinDate}
-            htmlFor={`${id}-join`}
-            error={lateDate ? t.lateDate({ today: formatCalendarDay(today, figures) }) : fieldError('joinDate')}
-          >
-            <DateField
-              id={`${id}-join`}
-              value={form.joinDate}
-              max={today}
-              invalid={lateDate || refused === 'joinDate'}
-              onChange={set('joinDate')}
-              className="w-full"
-            />
-          </Field>
+          <CodeIssuedField
+            id={`${id}-code-issued`}
+            value={form.codeIssuedOn}
+            onChange={set('codeIssuedOn')}
+            today={today}
+            error={fieldError('codeIssuedOn')}
+          />
+          <p className="text-xs text-muted">
+            {t.joinedToday({ today: formatCalendarDay(today, figures) })}{leader ? '' : ` ${t.ownUnit}`}
+          </p>
         </form>
       )}
     </Modal>

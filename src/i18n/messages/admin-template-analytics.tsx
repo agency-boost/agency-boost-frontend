@@ -131,7 +131,7 @@ const en = {
     tip: 'Hint in the CSV template',
     from: 'Effective from',
     fromHelp: 'Earlier months show "—" and still count as complete.',
-    fromLocked: 'Data exists from this month.',
+    fromLocked: ({ month }: { month: string }) => `Data exists from ${month}: the start month can be ${month} or earlier.`,
     required: 'Required for every agent',
     requiredHelp: 'Only for months from the effective date on.',
     save: 'Save',
@@ -143,6 +143,7 @@ const en = {
       nameRequired: 'Enter a name.',
       percent: 'A percentage is from 0 to 100.',
       minAboveMax: 'The smallest value must not exceed the largest.',
+      fromAfterData: 'The start month cannot be after the first month with data.',
     },
   },
 
@@ -437,7 +438,7 @@ const id: MessagesOf<typeof en> = {
     tip: 'Petunjuk di template CSV',
     from: 'Berlaku mulai',
     fromHelp: 'Bulan sebelumnya tampil "—" dan tetap dianggap lengkap.',
-    fromLocked: 'Sudah ada data sejak bulan ini.',
+    fromLocked: ({ month }) => `Sudah ada data sejak ${month}: bulan berlaku paling lambat ${month}.`,
     required: 'Wajib diisi untuk setiap agen',
     requiredHelp: 'Hanya untuk bulan mulai tanggal berlaku.',
     save: 'Simpan',
@@ -449,6 +450,7 @@ const id: MessagesOf<typeof en> = {
       nameRequired: 'Isi nama.',
       percent: 'Persen harus dari 0 sampai 100.',
       minAboveMax: 'Nilai terkecil tidak boleh lebih besar dari nilai terbesar.',
+      fromAfterData: 'Bulan berlaku tidak boleh setelah bulan pertama yang berisi data.',
     },
   },
 

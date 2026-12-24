@@ -20,6 +20,7 @@ import { LineIcon } from '@/components/ui/line-icon';
 import { NumberBadge } from '@/components/ui/number-badge';
 import { Avatar, PersonRow, TreeIndent, TreeNode, TreeToggle } from '@/components/ui/person-row';
 import { ResponsiveSheet } from '@/components/ui/responsive-sheet';
+import { InfoTip } from '@/components/ui/rows-and-sheets';
 import { SkeletonCards } from '@/components/ui/skeleton';
 import { InlineSaveStatus, useInlineSave, type InlineSaveStatusProps } from '@/components/ui/inline-save-status';
 import { TonePill } from '@/components/ui/tone-pill';
@@ -37,7 +38,7 @@ import {
   FIRST_CASE_CLOSED, inFilter, isDataBacked, isEmptyActivation, isManual, isTickedByHandLink, missedThreeMonths,
   NEW_HIRE_FILTERS, NEW_HIRE_YEARS, newHireCounts, newHireGroups, newHireHref, readHireClosings, readNewHire, readNewHires,
   saveActivationNote, saveHireItem, startDateAllowed, startDateRangeText, takesHandWrite, type ActivationAspectProgress,
-  type ActivationEmpty, type ActivationItemProgress, type ActivationRecordInput, type ActivationView,
+  type Activation3MShare, type ActivationEmpty, type ActivationItemProgress, type ActivationRecordInput, type ActivationView,
   type NewHireDetail as NewHireDetailRead, type NewHireFilter, type NewHireGroup, type NewHireLeader, type NewHireRow,
   type NewHiresRoster, type NewHireStanding, type NewHireStatus, type NewHireYear,
 } from '@/lib/activation';
@@ -176,8 +177,8 @@ export function NewHires({ waiting, onAdd, year = 'current', onYear }: {
       {roster && rows && (
         <div className="flex flex-col gap-2.5" data-testid={phone ? 'new-hires-phone' : 'new-hires-tablet'}>
           <div className="grid grid-cols-2 gap-2">
-            <ShareTile pct={roster.activation3M.all.pct} />
-            {waiting && <WaitingTile count={waiting.count} onOpen={waiting.open} />}
+            <ShareTiles roster={roster} />
+            {waiting && <div className="col-span-2 grid"><WaitingTile count={waiting.count} onOpen={waiting.open} /></div>}
           </div>
           <FilterBar roster={roster} filter={filter} onFilter={setFilter} />
           {groups.length === 0 && <p className="px-1 text-sm text-muted">{emptyLine}</p>}
@@ -202,7 +203,9 @@ export function NewHires({ waiting, onAdd, year = 'current', onYear }: {
               : <RosterTable groups={groups} readerName={readerName} hrefOf={hrefOf} />}
           </section>
           <div className="flex min-w-0 flex-col gap-4">
-            <ShareTile pct={roster.activation3M.all.pct} />
+            <div className="grid grid-cols-2 gap-2">
+              <ShareTiles roster={roster} />
+            </div>
             {waiting && (
               <section aria-labelledby="waiting-to-join" className="rounded-lg border border-card-edge bg-card px-4 py-3">
                 <h2 id="waiting-to-join" className="text-md font-bold text-navy">{t.list.waiting}</h2>
@@ -228,14 +231,16 @@ function EmptyNewHires({ onAdd }: { onAdd?: () => void }) {
   const [group] = newHireGroups(sample);
   return (
     <div className="flex flex-col">
-      <div className="grid grid-cols-2 gap-2 md:max-w-[19rem] md:grid-cols-1">
-        <ShareTile pct={null} />
+      <div className="grid grid-cols-2 gap-2 md:max-w-[19rem]">
+        <ShareTiles roster={null} />
       </div>
       <NoDataLine />
       <SamplePreview
         sample={(
           <div className="flex flex-col gap-2.5">
-            <div className="grid grid-cols-2 gap-2"><ShareTile pct={sample.activation3M.all.pct} /></div>
+            <div className="grid grid-cols-2 gap-2">
+              <ShareTiles roster={sample} />
+            </div>
             <GroupCard group={group} readerName={leader} hrefOf={newHireHref} startOpen />
           </div>
         )}
@@ -262,14 +267,41 @@ function ShareFigure({ pct, className }: { pct: number | null; className?: strin
   return <span className={className}>{formatPercent(pct, {}, figures)}</span>;
 }
 
-/** *Aktivasi 3M* (UI-023): the accent tile, the percentage alone; words on the accent are navy (parity I-542). */
-function ShareTile({ pct }: { pct: number | null }) {
+/**
+ * *Activation* and *Activation 3M* (UI-023; two tiles since 2026-12-23): the accent tile, the percentage alone,
+ * with an ⓘ saying what it divides by; words on the accent are navy (parity I-542).
+ */
+function ShareTile({ kind, pct, people }: {
+  kind: 'activation' | 'activation3M'; pct: number | null;
+  /** *x dari y orang* (owner, 24 Dec 2026): who the percentage counts; absent before a roster exists. */
+  people?: { count: number; of: number } | null;
+}) {
   const t = useMessages(newHiresMessages);
+  const name = t[kind];
   return (
-    <section aria-label={t.activation3M} className="flex min-h-[72px] flex-col justify-center rounded-row bg-primary px-3 py-2 text-primary-contrast">
-      <h2 className="text-sm font-semibold">{t.activation3M}</h2>
+    <section aria-label={name} data-share-tile={kind} className="flex min-h-[72px] flex-col justify-center rounded-row bg-primary px-3 py-2 text-primary-contrast">
+      <span className="flex items-center gap-0.5">
+        <h2 className="text-sm font-semibold">{name}</h2>
+        {/* Navy on the accent, as the tile's words: the glyph's own grey is too faint on it. */}
+        <InfoTip about={name} tip={kind === 'activation' ? t.activationInfo : t.activation3MInfo} className="[&_button]:text-primary-contrast" />
+      </span>
       <ShareFigure pct={pct} className="text-[1.375rem] font-extrabold leading-tight" />
+      {people && people.of > 0 && <span data-share-people="" className="text-sm font-semibold">{t.ofPeople(people)}</span>}
     </section>
+  );
+}
+
+/** Activation 3M's people: who is due (past day 90, or a first sale), of whom activated by day 90 (ADR-0239). */
+const dueOf = (share: Activation3MShare) => ({ count: share.activated, of: share.activated + share.notActivated + share.late });
+
+/** *Activation* then *Activation 3M*, each the server's %; `null` before a roster exists. The caller lays them out. */
+function ShareTiles({ roster }: { roster: Pick<NewHiresRoster, 'activation' | 'activation3M'> | null }) {
+  return (
+    <>
+      <ShareTile kind="activation" pct={roster?.activation?.pct ?? null}
+        people={roster?.activation ? { count: roster.activation.count, of: roster.activation.of } : null} />
+      <ShareTile kind="activation3M" pct={roster?.activation3M.all.pct ?? null} people={roster ? dueOf(roster.activation3M.all) : null} />
+    </>
   );
 }
 
@@ -365,6 +397,7 @@ function groupMeta(group: NewHireGroup, t: HiresWords, n: number): string {
  */
 function personLine(row: NewHireRow, t: HiresWords): string {
   if (row.firstSaleDay !== null && row.status !== 'not_yet') return t.list.firstSaleOnDay({ day: row.firstSaleDay });
+  if (row.dataIncomplete) return t.list.incompleteOnDay({ day: row.day });
   return missedThreeMonths(row) ? t.list.missedOnDay({ day: row.day }) : t.list.dayN({ day: row.day });
 }
 
@@ -819,6 +852,11 @@ export function NewHireDetail({
           {closed && (phone || embedded) && <p className="text-sm text-muted">{closed}</p>}
           {standing && standing.status !== 'not_yet' && (
             <FirstSaleStrip standing={standing} onOpen={mayDate ? () => setSheet('firstSale') : null} />
+          )}
+          {standing?.dataIncomplete && standing.status === 'not_yet' && (
+            <p data-testid="data-incomplete" className="rounded-md bg-pill-amber px-3 py-2 text-sm text-pill-amber-ink">
+              {t.list.incompleteOnDay({ day: standing.day })}
+            </p>
           )}
 
           {phone ? (

@@ -28,7 +28,7 @@ export function isStaffAdmin(me: Pick<Me, 'user' | 'membership'> | null): boolea
  * *Pencapaian*, their points and tier. A staff admin who opens one (typed, or from a push's tap) is taken to their landing,
  * and neither is read for them. *Leaderboard* stays readable: the office's board, which they are not on.
  */
-export const NOT_FOR_STAFF_ADMINS: readonly string[] = [HOME, '/achievements'];
+export const NOT_FOR_STAFF_ADMINS: readonly string[] = [HOME, '/achievements', '/office'];
 
 /** Whether `pathname` is one of `NOT_FOR_STAFF_ADMINS` and `me` a staff admin: `canOpen` refuses it, the page sends them on. */
 export function sendsStaffAdminAway(pathname: string, me: Pick<Me, 'user' | 'membership'> | null): boolean {

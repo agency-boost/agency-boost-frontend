@@ -26,28 +26,40 @@ import { kept } from '@/i18n/kept';
  */
 const en = {
   /** The header's button, the dialog's title, and its title on somebody else's unit (the Owner's, an Admin's). */
-  open: '+ Add agent',
-  title: 'Add agent',
-  titleFor: ({ leader }: { leader: string }) => `Add agent to ${leader}’s unit`,
-  /** The four fields (ADR-0170 §1). */
+  open: '+ Add member',
+  title: 'Add member',
+  titleFor: ({ leader }: { leader: string }) => `Add member to ${leader}’s unit`,
   agentCode: 'Agent code',
   agentCodeHint: 'On their agent contract.',
   name: 'Name',
   whatsApp: 'WhatsApp number',
   whatsAppHint: 'The invite link is sent to this number.',
-  joinDate: 'Join date',
-  submit: 'Add agent',
   adding: 'Adding…',
   cancel: 'Cancel',
   done: 'Done',
   /** What the form says before the server does; `today` written in the figures' language. */
   badCode: 'Digits only, as on their contract.',
   badNumber: 'Enter a WhatsApp number, like 0812-3456-7890.',
-  lateDate: ({ today }: { today: string }) => `The join date cannot be after today, ${today}.`,
   /** Why *Add agent* is held, where nothing is missing but a field says it is wrong. */
   fix: 'Fix the field marked above.',
   /** The share step's title. */
   inviteTitle: ({ name }: { name: string }) => `Invite ${name}`,
+  /** The join date is no field any more (owner, 24 Dec 2026): it is the day the form is saved. */
+  joinedToday: ({ today }: { today: string }) => `Joining the team is recorded automatically today (${today}).`,
+  ownUnit: 'They join your unit.',
+  /** What saving would do with the typed code (`checkAgentCode`). */
+  check: {
+    has_account: 'This code already has an account: the link asks them to sign in and accept.',
+    own_code: 'This is your own agent code.',
+    invite_pending: 'An invite for this code is still waiting. Share that one, or wait for it to expire.',
+    in_your_unit: ({ name }: { name: string }) => `${name} is already in this unit.`,
+    will_link: ({ name }: { name: string }) => `${name} is already registered in this KPM, not yet in a unit. Saving adds them now.`,
+    transfer: 'This agent is in another leader’s unit. Saving sends a transfer request.',
+    not_taggable: 'This agent cannot be added to a unit.',
+    in_another_kpm: 'This code is used in another KPM. Check the code, or ask that office’s Admin to release it.',
+  },
+  addToUnit: 'Add to unit',
+  requestTransfer: 'Request transfer',
 
   /**
    * **UI V1 (UI-024)**, *+ Tambah agent*'s centred modal: the leader code's share block first, then the invite by hand —
@@ -77,24 +89,35 @@ const en = {
 };
 
 const id: MessagesOf<typeof en> = {
-  open: '+ Tambah agent',
-  title: 'Tambah agent',
-  titleFor: ({ leader }) => `Tambah agent ke ${kept('unit')} ${leader}`,
+  open: '+ Tambah anggota',
+  title: 'Tambah anggota',
+  titleFor: ({ leader }) => `Tambah anggota ke ${kept('unit')} ${leader}`,
   agentCode: 'Kode agen',
   agentCodeHint: 'Ada di kontrak agen.',
   name: 'Nama',
   whatsApp: 'Nomor WhatsApp',
   whatsAppHint: 'Link undangan dikirim ke nomor ini.',
-  joinDate: 'Tanggal bergabung',
-  submit: 'Tambah agent',
   adding: 'Menambahkan…',
   cancel: 'Batal',
   done: 'Selesai',
   badCode: 'Hanya angka, sesuai kontraknya.',
   badNumber: 'Masukkan nomor WhatsApp, seperti 0812-3456-7890.',
-  lateDate: ({ today }) => `Tanggal bergabung tidak boleh setelah hari ini, ${today}.`,
   fix: 'Perbaiki kolom yang ditandai di atas.',
   inviteTitle: ({ name }) => `Undang ${name}`,
+  joinedToday: ({ today }) => `Masuk tim dicatat otomatis hari ini (${today}).`,
+  ownUnit: `Anggota masuk ke ${kept('unit')} Anda.`,
+  check: {
+    has_account: 'Kode ini sudah punya akun: tautannya memintanya masuk lalu menerima undangan.',
+    own_code: 'Ini kode agen Anda sendiri.',
+    invite_pending: 'Undangan untuk kode ini masih menunggu. Bagikan undangan itu, atau tunggu sampai kedaluwarsa.',
+    in_your_unit: ({ name }) => `${name} sudah ada di ${kept('unit')} ini.`,
+    will_link: ({ name }) => `${name} sudah terdaftar di KPM ini, belum masuk ${kept('unit')}. Simpan untuk menambahkannya sekarang.`,
+    transfer: `Agen ini ada di ${kept('unit')} leader lain. Simpan untuk mengirim permintaan pindah.`,
+    not_taggable: `Agen ini tidak bisa ditambahkan ke ${kept('unit')}.`,
+    in_another_kpm: 'Kode ini sudah dipakai di KPM lain. Cek lagi kodenya, atau minta Admin kantor itu melepasnya.',
+  },
+  addToUnit: `Tambahkan ke ${kept('unit')}`,
+  requestTransfer: 'Minta pindah',
 
   orInvite: 'atau kirim undangan langsung',
   submitInvite: 'Tambah & kirim undangan',

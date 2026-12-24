@@ -466,13 +466,13 @@ describe('P19.28-T3 — Anggota’s chips and pills', () => {
       me: makeMe({ ...SUPER_ADMIN, permissions: [...SUPER_ADMIN.permissions, 'kpm:create', 'member:add', 'member:place'] }),
     });
     await screen.findByRole('list', { name: 'Members of every KPM' });
-    await userEvent.click(screen.getByRole('button', { name: 'Add user' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    await userEvent.click(screen.getByRole('button', { name: 'Add member' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Add member' });
     await userEvent.type(within(sheet).getByLabelText('Full name'), 'Rina Kartika');
     await userEvent.type(within(sheet).getByLabelText('WhatsApp number'), '81277884410');
     await userEvent.click(within(sheet).getByRole('button', { name: 'KPM' }));
     await userEvent.click(within(await screen.findByRole('dialog', { name: 'Choose KPM' })).getByRole('button', { name: /New KPM/ }));
-    const form = await screen.findByRole('dialog', { name: 'Add user' });
+    const form = await screen.findByRole('dialog', { name: 'Add member' });
     const box = form.querySelector('[data-add-user-new-kpm]') as HTMLElement;
     await userEvent.type(within(box).getByLabelText(/KPM name/), 'Bintaro Branch');
     await userEvent.click(within(box).getByRole('button', { name: /Choose company|Company/ }));
@@ -487,8 +487,8 @@ describe('P19.28-T3 — Anggota’s chips and pills', () => {
     atWidth(390);
     show({ '/admin/members': { body: { ...PAGE, chips: CHIPS } } });
     await screen.findByRole('list', { name: 'Members of every KPM' });
-    await userEvent.click(screen.getByRole('button', { name: 'Add user' }));
-    expect(await screen.findByRole('dialog', { name: 'Add user' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Add member' }));
+    expect(await screen.findByRole('dialog', { name: 'Add member' })).toBeInTheDocument();
   });
 
   it('P19.28-T3 in Indonesian: the stop motion’s words — chips, switch, pills, Kirim ulang · Batalkan, Masukkan', async () => {
@@ -497,7 +497,7 @@ describe('P19.28-T3 — Anggota’s chips and pills', () => {
     renderInIndonesian(<AnggotaPage />, { me: SUPER_ADMIN });
     expect(await screen.findByRole('radio', { name: 'Aktif 50' })).toBeInTheDocument();
     expect(screen.getByRole('switch', { name: 'Tampilkan akun tes' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Tambah user' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Tambah anggota' })).toBeInTheDocument();
     // UI-213 (21 Nov): neither grey line on a phone.
     expect(screen.queryByText('Ketuk = detail anggota (bisa diubah)')).toBeNull();
     expect(screen.queryByText('Akun terdaftar, dengan atau tanpa KPM')).toBeNull();

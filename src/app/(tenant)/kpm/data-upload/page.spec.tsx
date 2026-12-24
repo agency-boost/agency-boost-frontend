@@ -299,10 +299,11 @@ describe('P19.21-T1 Data upload', () => {
     expect(within(dialog).getByText('belum jadi anggota')).toBeInTheDocument();
     expect(within(dialog).getByText('semua disimpan')).toBeInTheDocument();
     expect(within(dialog).getByText(/Semua baris disimpan\. Rudi Hartono dan Lina Marpaung belum terdaftar: .* Angka dari file mengganti koreksi manual sebelumnya\./)).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole('button', { name: 'Simpan semua (3 baris)' }));
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Simpan ke November 2026 (3 baris)' }));
     await waitFor(() => expect(calls.some((c) => c.url.includes('/commit'))).toBe(true));
     const form = calls.find((c) => c.url.includes('/commit'))!.init.body as FormData;
     expect(form.get('replace')).toBeNull();
+    expect(form.get('month')).toBe('2026-11');
     expect(form.get('revision')).toBe('3');
     expect(await screen.findByRole('status')).toHaveTextContent('3 baris disimpan ke November 2026.');
   });
@@ -322,7 +323,26 @@ describe('P19.21-T1 Data upload', () => {
     fireEvent.click(within(dialog).getByRole('button', { name: 'Lanjut' }));
     expect(await within(dialog).findByText('1 hal perlu diperbaiki di file sebelum bisa disimpan — belum ada yang disimpan.')).toBeInTheDocument();
     expect(within(dialog).getByText(/Baris ini tidak punya kode agen\./)).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Simpan semua (1 baris)' })).toBeDisabled();
+    expect(within(dialog).getByRole('button', { name: 'Simpan ke November 2026 (1 baris)' })).toBeDisabled();
+  });
+
+  it('owner, 24 Dec 2026: a preview read for another month is never shown, so it can never be saved there', async () => {
+    const preview = {
+      month: '2026-01', filename: 'agent-data-2026-01.csv', templateVersion: 1, format: 'csv', encoding: 'utf-8', delimiter: ',',
+      revision: 0, columns: [...V1_FILE_COLUMNS], notes: [],
+      summary: { rows: 1, ready: 1, refused: 0, held: 0, newCells: 1, changedCells: 0, unchangedCells: 0, notProvidedCells: 0, refusedCells: 0, correctionCells: 0, notInFile: 0 },
+      rows: [{ line: 2, agentCode: '80003', membershipId: 'm-wilson', resolvedAgentCode: '80003', name: 'Wilson Tanoto', fileName: 'Wilson', nameDiffers: false, codeRecovered: false, status: 'ready', issues: [], cells: cellsOf({ ape: { status: 'new', after: 100 } }) }],
+    };
+    const { calls } = stubFetch({ ...routes(), 'POST /kpm/data-upload/preview': { body: preview } });
+    renderInIndonesian(<DataUploadPage />, { me: OWNER });
+    fireEvent.click(await screen.findByRole('button', { name: 'Unggah data' }));
+    const dialog = screen.getByRole('dialog', { name: 'Unggah data November 2026' });
+    fireEvent.change(dialog.ownerDocument.querySelector('input[type="file"]')!, { target: { files: [new File(['x'], 'agent-data-2026-01.csv')] } });
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Lanjut' }));
+    await waitFor(() => expect(calls.some((c) => c.url.includes('/preview'))).toBe(true));
+    await waitFor(() => expect(within(dialog).getByRole('button', { name: 'Lanjut' })).toBeEnabled());
+    expect(within(dialog).queryByRole('button', { name: /Simpan ke/ })).toBeNull();
+    expect(calls.some((c) => c.url.includes('/commit'))).toBe(false);
   });
 
   it('P19.21-T1 says nothing of impor anywhere on the page', async () => {

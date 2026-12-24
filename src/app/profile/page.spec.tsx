@@ -14,7 +14,7 @@ vi.mock('next/navigation', () => ({
 const AGUS = makeMe({
   user: {
     id: 'u-agus', email: 'agus@kpm0417.test', fullName: 'Agus Prasetyo', preferredName: 'Agus', pronoun: 'he',
-    initials: 'AP', platformRole: 'none', dateOfBirth: '1995-03-18', gender: 'male', companyJoinMonth: '2020-09',
+    initials: 'AP', platformRole: 'none', dateOfBirth: '1995-03-18', gender: 'male', companyJoinMonth: '2020-09', codeIssuedOn: '2020-09-14',
     workStatus: 'full_time', phone: null, avatarUrl: null,
   },
   membership: {
@@ -103,12 +103,20 @@ describe('UI-111 Profil saya', () => {
     expect(screen.getByText('Cannot be changed. Ask your KPM admin if it is wrong.')).toBeInTheDocument();
     // The dates as sign-up shows them.
     expect(screen.getByText('18 / 03 / 1995')).toBeInTheDocument();
-    expect(screen.getByText('09 / 2020')).toBeInTheDocument();
+    expect(screen.getByText('14 Sep 2020')).toBeInTheDocument();
     // Choices are segments.
     expect(screen.getByRole('radio', { name: 'Male' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByRole('radio', { name: 'Full-time' })).toHaveAttribute('aria-checked', 'true');
     expect(screen.getByLabelText('WhatsApp number')).toHaveValue('');
     expect(screen.getByText('+62')).toBeInTheDocument();
+  });
+
+  it('owner 24 Dec 2026: the code date is the day as stored, with no new-hire verdict (decided when they joined)', async () => {
+    stubFetch(reads());
+    renderWithSession(<ProfilePage />, { me: AGUS });
+    expect(await screen.findByLabelText('Date the agent code was issued')).toHaveValue('2020-09-14');
+    expect(screen.queryByText('New hire.')).not.toBeInTheDocument();
+    expect(screen.queryByText('Existing agent.')).not.toBeInTheDocument();
   });
 
   it('UI-111 the floating Unsaved · Save pill appears only after a change, and goes when the change is undone', async () => {

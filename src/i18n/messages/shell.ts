@@ -103,6 +103,9 @@ const en = {
   surveys: 'Surveys',
   /** P19.35-T3 AC-2 (UI-245 (24 Nov)): *Lainnya › Saya › Pencapaian*. */
   achievements: 'Achievements',
+  office: 'My Agency Office',
+  /** feat-tutorial-video: *Panduan*'s tile under *Saya*. */
+  guides: 'Guides',
   /** P19.38-T1 (UI-260 (26 Nov), R1): *Aktivitas*' quick premium quote, without a lead. */
   simulasi: 'Premium simulation',
   /**
@@ -162,6 +165,8 @@ const id: MessagesOf<typeof en> = {
   more: 'Lainnya',
   surveys: 'Survei',
   achievements: 'Pencapaian',
+  office: 'Kantor Agency Saya',
+  guides: 'Panduan',
   simulasi: 'Simulasi premi',
   settings: 'Pengaturan',
   settingsTile: 'Pengaturan KPM',

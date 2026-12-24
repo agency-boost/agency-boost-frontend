@@ -37,7 +37,8 @@ import { readProfileFacts, type ProfileFacts } from '@/lib/profile';
 import { PASSWORD_MIN_LENGTH } from '@/lib/password';
 import { listSessions } from '@/lib/sessions';
 import { useCan, useSession, type Me } from '@/lib/session';
-import { ChoiceSegments, dayShape, MonthShapeField } from '@/components/personal-fields';
+import { ChoiceSegments, CodeIssuedField, dayShape } from '@/components/personal-fields';
+import { dayInZone, OFFICE_TIME_ZONE } from '@/lib/format';
 import { useSignOut } from '@/lib/use-sign-out';
 import { ProfilePhoneRows } from '@/components/push/profile-rows';
 
@@ -257,7 +258,7 @@ interface Details {
   fullName: string;
   dateOfBirth: string;
   gender: Gender | '';
-  companyJoinMonth: string;
+  codeIssuedOn: string;
   workStatus: WorkStatus | '';
   /** The national digits after +62, as the field holds them. */
   phone: string;
@@ -265,14 +266,14 @@ interface Details {
   email: string;
 }
 
-const PERSONAL_FIELDS = ['dateOfBirth', 'companyJoinMonth', 'workStatus', 'gender'] as const;
+const PERSONAL_FIELDS = ['dateOfBirth', 'codeIssuedOn', 'workStatus', 'gender'] as const;
 
 function detailsOf(me: Me): Details {
   return {
     fullName: me.user.fullName ?? '',
     dateOfBirth: me.user.dateOfBirth ?? '',
     gender: me.user.gender ?? '',
-    companyJoinMonth: me.user.companyJoinMonth ?? '',
+    codeIssuedOn: me.user.codeIssuedOn ?? '',
     workStatus: me.user.workStatus ?? '',
     phone: phoneFieldValue(me.user.phone),
     email: me.user.email ?? '',
@@ -287,6 +288,7 @@ const EMAIL_FORM_ID = 'profile-email-password';
 
 function PersonalForm({ me, facts, say }: { me: Me; facts: ProfileFacts | null; say: Say }) {
   const { reload } = useSession();
+  const [today] = useState(() => dayInZone(OFFICE_TIME_ZONE, new Date()));
   const language = useLanguage();
   const all = useMessages(accountMessages);
   const t = all.v1;
@@ -472,13 +474,14 @@ function PersonalForm({ me, facts, say }: { me: Me; facts: ProfileFacts | null; 
               <LockedValue label={t.agentCode} value={facts?.agentCode ?? null} hint={t.agentCodeHint} />
             </Row>
             <Row>
-              <MonthShapeField
-                id="companyJoinMonth"
-                label={all.details.joined}
-                value={details.companyJoinMonth}
+              <CodeIssuedField
+                id="codeIssuedOn"
+                value={details.codeIssuedOn}
                 disabled={locked}
-                onChange={(v) => set('companyJoinMonth', v)}
-                error={fieldError('companyJoinMonth')}
+                today={today}
+                verdict={false}
+                onChange={(v) => set('codeIssuedOn', v)}
+                error={fieldError('codeIssuedOn')}
               />
             </Row>
             <Row>

@@ -308,7 +308,7 @@ describe('Langganan & akses (Pricing Simple)', () => {
     ).toBeGreaterThan(before));
   });
 
-  it('Perpanjang starts the next period the day after the end; an older, lower price comes back as its Diskon', async () => {
+  it('Perpanjang starts the next period the day after the end; an older, lower price comes back as the gap in rupiah', async () => {
     query.current = new URLSearchParams('tab=kpm');
     const soon = row({
       kpmId: 'kpm-4', branch: 'Kelapa Gading Branch', attention: 'ending_soon', needsAction: true, plan: 'annual',
@@ -321,8 +321,37 @@ describe('Langganan & akses (Pricing Simple)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Perpanjang: Kelapa Gading Branch' }));
     const dialog = await screen.findByRole('dialog', { name: 'Langganan Kelapa Gading Branch' });
     expect(dialog).toHaveTextContent('1 Des 2026 → 30 Nov 2027');
-    expect(within(dialog).getByLabelText('Diskon')).toHaveValue('14,3');
-    expect(within(dialog).getByRole('region', { name: 'Harga' })).toHaveTextContent('Diskon 14,3%');
+    // (350.000 − 300.000) × 10 leaders × 12 months: the price it paid, to the rupiah, less the annual 5%.
+    expect(within(dialog).getByLabelText('Diskon')).toHaveValue('6.000.000');
+    const price = within(dialog).getByRole('region', { name: 'Harga' });
+    expect(price).toHaveTextContent('Diskon 14,3%');
+    expect(price).toHaveTextContent('Rp 34.200.000');
+  });
+
+  it('a Diskon too small for a percent is named without 0%: on the card, in the row', async () => {
+    query.current = new URLSearchParams('tab=kpm');
+    const tiny = row({ rateMinor: rp(349_900), discountTenths: 0 });
+    stubBilling({ '/admin/billing/kpms': { body: { ...LIST, rows: [tiny] } } });
+    renderInIndonesian(<BillingPage />, { me: ME });
+    await screen.findByRole('list', { name: 'Langganan per KPM' });
+    expect(screen.getByRole('listitem')).toHaveTextContent('Diskon · s/d');
+    await userEvent.click(screen.getByRole('button', { name: 'Atur: BSD City Branch' }));
+    const price = within(await screen.findByRole('dialog')).getByRole('region', { name: 'Harga' });
+    expect(price).toHaveTextContent('Diskon dari AgencyBoost');
+    expect(price).not.toHaveTextContent('0%');
+  });
+
+  it('Tambah leader takes an amount Diskon as its percent, so each leader keeps the same share', async () => {
+    query.current = new URLSearchParams('tab=kpm');
+    const over = row({
+      branch: 'Tangerang Branch', leadersUsed: 13, attention: 'over', needsAction: true, plan: 'annual',
+      discount: { type: 'amount', amountMinor: rp(1_000_000) }, discountTenths: 24,
+    });
+    stubBilling({ '/admin/billing/kpms': { body: { ...LIST, rows: [over] } } });
+    renderInIndonesian(<BillingPage />, { me: ME });
+    await screen.findByRole('list', { name: 'Langganan per KPM' });
+    await userEvent.click(screen.getByRole('button', { name: 'Tambah leader: Tangerang Branch' }));
+    expect(within(await screen.findByRole('dialog')).getByLabelText('Diskon')).toHaveValue('2,4');
   });
 
   it('a refused save is said in the dialog, and nothing closes', async () => {

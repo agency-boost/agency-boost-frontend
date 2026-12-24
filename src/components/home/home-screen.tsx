@@ -48,6 +48,8 @@ const TourResume = dynamic(() => import('@/components/tour/tour-parts').then((m)
 const TourWelcome = dynamic(() => import('@/components/tour/tour-welcome').then((m) => m.TourWelcome), { ssr: false });
 const SurveyWaitingCard = dynamic(() => import('@/components/surveys/survey-waiting-card').then((m) => m.SurveyWaitingCard), { ssr: false });
 const EventNowCard = dynamic(() => import('./event-now-card').then((m) => m.EventNowCard), { ssr: false });
+// feat-tutorial-video: the guide card draws nothing until this device's progress is read, so it loads after Home too.
+const TutorialCard = dynamic(() => import('@/components/tutorials/tutorial-card').then((m) => m.TutorialCard), { ssr: false });
 const HomeTeam = dynamic(() => import('./home-team').then((m) => m.HomeTeam), { ssr: false, loading: () => <SkeletonCards count={1} /> });
 
 /**
@@ -180,6 +182,8 @@ export function HomeScreen() {
               {/* P19.40-T2, T1 (R9; ADR-0299 §2, §4): *SURVEI MENUNGGU*, then the newest Agency Update — under the quote (OD-547). */}
               <SurveyWaitingCard />
               <AgencyUpdateCard />
+              {/* feat-tutorial-video (the prototype *kartu Home*): the next guide video, under the survey and the update. */}
+              <TutorialCard />
               {/* UI-240: the *Poin {year}* card, then the streak strip — side by side on a tablet. */}
               <HomePoints />
               {/* P19.34-T2 AC-3 (R9 §1): the event whose check-in is open now, under the streak and above the buttons. */}

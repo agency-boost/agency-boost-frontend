@@ -77,7 +77,7 @@ const en = {
   buttons: {
     /** *Buat proposal*, Home's quick action (ADR-0221 §8): `proposal.ts`'s `home.make` until 2026-11-30 (the bundle). */
     proposal: 'Make a proposal',
-    addUser: 'Add user',
+    addUser: 'Add member',
   },
   actions: {
     heading: 'Today’s actions',
@@ -191,7 +191,7 @@ const id: MessagesOf<typeof en> = {
   },
   buttons: {
     proposal: 'Buat proposal',
-    addUser: 'Tambah user',
+    addUser: 'Tambah anggota',
   },
   actions: {
     heading: 'Aksi hari ini',
@@ -213,7 +213,7 @@ const id: MessagesOf<typeof en> = {
     allLabel: ({ n }) => `Semua ${n} orang`,
     fewer: 'Lebih sedikit',
     notReported: 'Belum lapor',
-    firstAgent: 'Tambah agent pertama →',
+    firstAgent: 'Tambah anggota pertama →',
     reminder: ({ name, both, link, leader }) =>
       `Halo ${name} 👋 Aktivitas ${both ? 'kemarin & hari ini' : 'hari ini'} belum diisi. Yuk lapor, 1 menit: ${link} – ${leader}`,
     viewLabel: 'Tampilan',

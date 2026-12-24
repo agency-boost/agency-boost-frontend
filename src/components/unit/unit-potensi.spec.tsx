@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { axe } from 'vitest-axe';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -443,10 +443,11 @@ describe('P19.1-T6, P19.8-T4 the Potensi tab', () => {
       expect(sheet.getByText('Rekrut ✓ 3 Nov')).toHaveClass('bg-pill-green');
       expect(sheet.getByRole('link', { name: 'New Hires ›' })).toHaveAttribute('href', '/new-hires/m-maya');
       await userEvent.click(sheet.getByRole('button', { name: 'Add to unit ›' }));
-      const form = await screen.findByRole('dialog', { name: /Add agent/i });
+      const form = await screen.findByRole('dialog', { name: /Add member/i });
       expect(within(form).getByLabelText(/^Name/)).toHaveValue('Sdr. Arya Putra');
       await userEvent.type(within(form).getByLabelText(/Agent code/), '80777');
       await userEvent.type(within(form).getByLabelText(/WhatsApp/), '0812-3456-7890');
+      fireEvent.change(within(form).getByLabelText('Date the agent code was issued'), { target: { value: '2026-10-01' } });
       await userEvent.click(within(form).getByRole('button', { name: 'Add & send invite' }));
       await waitFor(() => {
         const post = calls.find((c) => c.init.method === 'POST' && c.url.includes('/new-hires/agents'));

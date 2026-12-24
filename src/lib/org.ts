@@ -12,6 +12,8 @@ import type { PersonalDetails } from './personal';
 export type HierarchyRole = 'ab' | 'aab' | 'agent';
 export type MemberStatus = 'active' | 'pending' | 'removed';
 
+export type JoinedAs = 'new_hire' | 'existing_agent';
+
 export interface Member {
   membershipId: string;
   agentCode: string;
@@ -49,6 +51,11 @@ export interface Member {
    * prints. `null` while pending. Optional, for a read older than it.
    */
   joinDate?: string | null;
+  /**
+   * **New hire or existing agent**, the system's from the month the code was issued (owner, 23 Dec 2026); `null` for an
+   * Owner or a row older than it. Optional for a read older than it.
+   */
+  joinedAs?: JoinedAs | null;
   /** Set only on a removed row. */
   removedAt: string | null;
   /**
@@ -140,7 +147,7 @@ export const MEMBER_STATE_TONE: Record<MemberState, 'success' | 'alert' | 'neutr
 };
 
 /** The five a member page's *Lengkapi data* may fill, by their API names (`PATCH /members/:id/personal`). */
-export type PersonalField = 'dateOfBirth' | 'gender' | 'companyJoinMonth' | 'workStatus' | 'phone';
+export type PersonalField = 'dateOfBirth' | 'gender' | 'companyJoinMonth' | 'codeIssuedOn' | 'workStatus' | 'phone';
 
 /** What `PATCH /members/:membershipId/personal` answers: what was filled, and *Data pribadi* as it now stands. */
 export interface MemberPersonalCompleted {

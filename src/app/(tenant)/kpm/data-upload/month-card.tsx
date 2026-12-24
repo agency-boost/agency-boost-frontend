@@ -137,7 +137,7 @@ export function MonthCard({
       </div>
       <div className="flex flex-col gap-2 max-md:flex-row max-md:flex-wrap md:w-52">
         {canUpload && (
-          <Button onClick={onUpload} disabled={state.locked} className={cn('justify-center gap-1.5 max-md:flex-1', 'bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover')}>
+          <Button variant="onSecondary" onClick={onUpload} disabled={state.locked} className="justify-center gap-1.5 max-md:flex-1">
             <LineIcon name="upload" className="h-4 w-4" />{t.upload}
           </Button>
         )}

@@ -3,8 +3,9 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { makeMe, renderInIndonesian, renderWithSession, stubFetch, type StubReply } from '@test/harness';
 import {
-  complianceView, eventsSelected, goalsSelected, homescreenSelected, overviewView, performanceView, trainingSelected, twelveCards,
+  complianceView, eventsSelected, PEOPLE, goalsSelected, homescreenSelected, overviewView, performanceView, trainingSelected, twelveCards,
 } from './overview-fixtures';
+import type { PerformanceRow } from '@/lib/kpm-overview';
 import KpmOverviewPage from './page';
 
 vi.mock('next/navigation', () => ({
@@ -133,6 +134,16 @@ describe('KPM Overview, second version (P19.19)', () => {
     expect([...coaching.querySelectorAll('[data-person]')].map((r) => r.getAttribute('data-person'))).toEqual(['mem-agus']);
   });
 
+  it('owner, 2026-12-23: who has no coach above them is grey Tidak punya coach and counted in no coaching tile', async () => {
+    const people = PEOPLE.map((p) => (p.membershipId === 'mem-agus' ? { ...p, hasCoach: false } : { ...p, hasCoach: true }));
+    render(OWNER, { '/kpm/overview': { body: overviewView({ people }) } }, 'id');
+    await loaded();
+    const coaching = region(/^4 · Coaching$/);
+    // Agus was the one never coached: with no coach above him, nobody is left on that tile.
+    expect(within(coaching).getByRole('radio', { name: /Belum pernah coaching/ })).toHaveTextContent(/0/);
+    expect([...coaching.querySelectorAll('[data-person]')].map((r) => r.getAttribute('data-person'))).not.toContain('mem-agus');
+  });
+
   it('UI-304 section 3 is Power user: who never was, who was and when, who is', async () => {
     render();
     await loaded();
@@ -204,7 +215,7 @@ describe('KPM Overview, second version (P19.19)', () => {
     const compliance = await screen.findByRole('region', { name: /Compliance/ });
     await userEvent.click(await within(compliance).findByRole('button', { name: /^Training/ }));
     const dialog = await screen.findByRole('dialog', { name: 'Training · 3 of 5 done' });
-    expect(dialog.querySelector('[data-compliance-rule]')).toHaveTextContent('Done = finished this module · any time');
+    expect(dialog.querySelector('[data-compliance-rule]')).toHaveTextContent('Done = finished this module · since joining');
   });
 
   it('UI-303 the events rule follows the event picked: attended a past one, registered for one to come', async () => {
@@ -242,6 +253,21 @@ describe('KPM Overview, second version (P19.19)', () => {
     expect(within(performance).getByRole('button', { name: 'Previous month' })).toBeEnabled();
     expect(performance.querySelectorAll('[data-ab-group]')).toHaveLength(2);
     expect(within(performance).getAllByText('Goal not set').length).toBeGreaterThan(0);
+  });
+
+  it('owner, 2026-12-23: Leader + N orang, Leader saja; an AB group without a goal shows its APE, no % and no bar', async () => {
+    const view = performanceView();
+    const maya = view.groups[1].abGroups[0] as PerformanceRow;
+    view.groups[1].abGroups[0] = { ...maya, actual: { ...maya.actual, apeMinor: 14_300_000 * 100 } };
+    render(OWNER, { '/kpm/overview/performance': { body: view } }, 'id');
+    const performance = await screen.findByRole('region', { name: /Performa vs target/ });
+    await within(performance).findByText('Total KPM');
+    expect(within(performance).getByText('Leader + 3 orang')).toBeInTheDocument();
+    expect(within(performance).getByText('Leader saja')).toBeInTheDocument();
+    const mayaRow = performance.querySelector('[data-ab-group="mem-maya"]') as HTMLElement;
+    expect(mayaRow).toHaveTextContent(/14,3/);
+    expect(mayaRow).toHaveTextContent('Goal belum diatur');
+    expect(mayaRow.textContent).not.toMatch(/APE[^·]*%/);
   });
 
   it('P19.19-T2 AC-1 ‹ reads the month before', async () => {

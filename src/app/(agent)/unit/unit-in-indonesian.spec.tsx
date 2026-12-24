@@ -263,7 +263,7 @@ describe('P18.10-T4 the Unit Dashboard in Indonesian', () => {
     const me = makeMe({ ...AGUS_ME, permissions: [...AGUS_ME.permissions, 'member:invite'] });
     renderWithSession(<InLanguage language="id"><AgentLayout><UnitDashboardPage /></AgentLayout></InLanguage>, { me });
     await roster();
-    expect(screen.getByRole('button', { name: '+ Tambah agent' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '+ Tambah anggota' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Perbarui produksi' })).toBeInTheDocument();
     noEnglishLeft();
   });

@@ -189,7 +189,7 @@ function FunnelRow({ label, count, pct, change, first = false, t }: {
         <span className="md:hidden">{changeNode}</span>
       </span>
       <span aria-hidden="true" className="block h-2 overflow-hidden rounded-pill bg-secondary-contrast/15 [grid-area:bar]">
-        <span className="block h-full rounded-pill bg-primary" style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
+        <span className="block h-full rounded-pill bg-action-on-secondary" style={{ width: `${Math.min(100, Math.max(0, pct))}%` }} />
       </span>
       <b className="text-right text-lg font-extrabold tabular-nums [grid-area:count]">{formatNumber(count, {}, fig)}</b>
       <span className={cn('text-right text-md font-bold tabular-nums text-primary-on-secondary max-md:text-on-secondary-accent [grid-area:pct]', first && 'md:invisible')}>{pct}%</span>

@@ -315,7 +315,7 @@ const en = {
     openProfile: 'Open profile',
     whatsApp: 'WhatsApp',
     /** The phone's floating + (AC-8): its name for a screen reader. */
-    addAgent: '+ Add agent',
+    addAgent: '+ Add member',
   },
   /**
    * ***The coaching status tile*** (P19.18-T1 AC-8, T5 AC-2; ADR-0267 §5, `COACHING_STATUS`): red *Belum pernah coaching*,
@@ -568,7 +568,7 @@ const id: MessagesOf<typeof en> = {
     last7: '7 hari terakhir',
     openProfile: 'Buka profil',
     whatsApp: 'WhatsApp',
-    addAgent: '+ Tambah agent',
+    addAgent: '+ Tambah anggota',
   },
   coachingStatus: {
     never: `Belum pernah ${kept('coaching')}`,

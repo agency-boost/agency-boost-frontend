@@ -18,6 +18,10 @@ import { useLanguage, useMessages } from '@/i18n/language-provider';
 import { authMessages } from '@/i18n/messages/auth';
 import { AUTH_PAGE } from '@/components/auth-page';
 import { DateField } from '@/components/ui/date-field';
+import { CodeIssuedField } from '@/components/personal-fields';
+import { codeIssuedLate } from '@/lib/joining';
+import { codeIssuedMessages } from '@/i18n/messages/code-issued';
+import { dayInZone, OFFICE_TIME_ZONE } from '@/lib/format';
 import { Button, ButtonLink, Card, ErrorBanner, Field, Select, TextInput } from '@/components/ui/field';
 import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { PasswordInput } from '@/components/ui/password-input';
@@ -59,7 +63,7 @@ interface RegisterAnswer {
 }
 
 /** The four `POST /auth/register` refuses by name (`details.field`), shown under their own field. */
-const PERSONAL_FIELDS = ['dateOfBirth', 'companyJoinMonth', 'workStatus', 'gender'] as const;
+const PERSONAL_FIELDS = ['dateOfBirth', 'codeIssuedOn', 'workStatus', 'gender'] as const;
 type PersonalField = (typeof PERSONAL_FIELDS)[number];
 
 export default function RegisterPage() {
@@ -105,9 +109,11 @@ function Register() {
   const [link, setLink] = useState<InvitePreview | null>(null);
   /** The link or the invite opens nothing — `404` or `410`: *Tautan tidak berlaku*. */
   const [dead, setDead] = useState(false);
+  const codeWords = useMessages(codeIssuedMessages);
+  const [today] = useState(() => dayInZone(OFFICE_TIME_ZONE, new Date()));
   const [form, setForm] = useState({
     fullName: '', email: '', password: '', confirmPassword: '', companyId: '', agentCode: '',
-    dateOfBirth: '', companyJoinMonth: '', workStatus: '' as WorkStatus | '', gender: '' as Gender | '',
+    dateOfBirth: '', codeIssuedOn: '', workStatus: '' as WorkStatus | '', gender: '' as Gender | '',
   });
   const [insurers, setInsurers] = useState<Insurer[] | null>(null);
   const [done, setDone] = useState(false);
@@ -121,8 +127,12 @@ function Register() {
       .then((banner) => {
         if (!live) return;
         setInvite(banner);
-        // Filled in from the invite: the insurer and the code are held to it, the name is theirs to correct.
-        setForm((f) => ({ ...f, fullName: f.fullName || banner.fullName, companyId: banner.companyId, agentCode: banner.agentCode }));
+        // Filled in from the invite: the insurer and the code are held to it; the name and the code's day are theirs to
+        // correct (owner, 24 Dec 2026: the FLC upload still has the last word on the day).
+        setForm((f) => ({
+          ...f, fullName: f.fullName || banner.fullName, companyId: banner.companyId, agentCode: banner.agentCode,
+          codeIssuedOn: f.codeIssuedOn || banner.codeIssuedOn || '',
+        }));
       })
       .catch((err) => {
         if (!live) return;
@@ -173,8 +183,6 @@ function Register() {
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) =>
     setForm({ ...form, [k]: e.target.value });
 
-  // The insurer's own name in the join month's label — *Joined Prudential* — once one is chosen.
-  const insurerName = insurers?.find((c) => c._id === form.companyId)?.name;
   // A refusal that names one of the four is said under that field, not over the form.
   const refusedField = PERSONAL_FIELDS.find((f) => f === error?.details?.field) as PersonalField | undefined;
   const fieldError = (f: PersonalField) => (refusedField === f ? error?.message : undefined);
@@ -183,22 +191,23 @@ function Register() {
    * **What *Create account* waits for, said under it** (P18.7-T7 AC-3; UI-030): the fields still empty, by their
    * labels and in the form's order, or — once none is — that the password is wrong, which its own field says.
    */
-  const joinedLabel = t.joined({ insurer: insurerName ?? null });
   const missing = [
     [!form.fullName.trim(), t.fullName],
     [!form.dateOfBirth, t.dateOfBirth],
     [!form.gender, t.gender],
     [!form.companyId, t.insurer],
     [!form.agentCode.trim(), t.agentCode],
-    [!form.companyJoinMonth, joinedLabel],
+    [!form.codeIssuedOn, codeWords.label],
     [!form.workStatus, t.status],
     [!form.email.trim(), t.email],
     [!form.password, t.password],
     [!form.confirmPassword, t.confirmPassword],
   ].filter(([empty]) => empty).map(([, label]) => label as string);
   const passwordWrong = tooShort || padded || mismatch;
-  const held = !busy && (missing.length > 0 || passwordWrong);
-  const heldWhy = held ? heldBecause({ missing, fix: passwordWrong ? t.fixPassword : null }, language) : null;
+  // A code day after today is refused by the server; the field says so, and the button waits for it (as the add forms do).
+  const codeWrong = codeIssuedLate(form.codeIssuedOn, today);
+  const held = !busy && (missing.length > 0 || passwordWrong || codeWrong);
+  const heldWhy = held ? heldBecause({ missing, fix: passwordWrong ? t.fixPassword : codeWrong ? codeWords.future : null }, language) : null;
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -402,23 +411,13 @@ function Register() {
               />
             </Field>
 
-            <Field
-              label={joinedLabel}
-              htmlFor="companyJoinMonth"
-              hint={t.joinedHint}
-              error={fieldError('companyJoinMonth')}
-            >
-              <TextInput
-                id="companyJoinMonth"
-                name="companyJoinMonth"
-                type="month"
-                required
-                placeholder={t.monthShape}
-                value={form.companyJoinMonth}
-                onChange={set('companyJoinMonth')}
-                invalid={refusedField === 'companyJoinMonth'}
-              />
-            </Field>
+            <CodeIssuedField
+              id="codeIssuedOn"
+              value={form.codeIssuedOn}
+              onChange={(v) => setForm((f) => ({ ...f, codeIssuedOn: v }))}
+              today={today}
+              error={fieldError('codeIssuedOn')}
+            />
 
             <Field label={t.status} htmlFor="workStatus" error={fieldError('workStatus')}>
               <Select id="workStatus" name="workStatus" required value={form.workStatus} onChange={set('workStatus')}>

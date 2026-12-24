@@ -15,7 +15,7 @@ import { kept } from '@/i18n/kept';
  * **The WhatsApp messages are the invitee's**, in the language a person who has chosen none reads (`INVITEE_LANGUAGE`).
  */
 const en = {
-  title: 'Add user',
+  title: 'Add member',
   placeTitle: `Add to a ${kept('KPM')}`,
   close: 'Close',
   back: 'Back',
@@ -35,6 +35,7 @@ const en = {
   noLeaders: `No ${kept('AB')} or ${kept('AAB')} in this ${kept('KPM')} yet`,
   ownerTag: kept('Owner'),
   makeOwner: `Make ${kept('KPM')} ${kept('Owner')}`,
+  /** Optional: the system decides new hire or existing agent from it (owner, 23 Dec 2026). */
   submit: `Add & send WhatsApp invitation`,
   submitPlace: ({ kpm }: { kpm: string }) => `Add to ${kpm}`,
   submitNewKpm: `Create ${kept('KPM')} & make owner`,
@@ -59,7 +60,7 @@ const en = {
     fullName: 'Enter their full name.',
     kpm: `Choose a ${kept('KPM')}.`,
     role: 'Choose a role.',
-    leader: `Choose a ${kept('leader')}.`,
+      leader: `Choose a ${kept('leader')}.`,
     kpmName: `Enter the ${kept('KPM')} name.`,
     company: 'Choose a company.',
   },
@@ -109,7 +110,7 @@ const en = {
 };
 
 const id: MessagesOf<typeof en> = {
-  title: 'Tambah user',
+  title: 'Tambah anggota',
   placeTitle: `Masukkan ke ${kept('KPM')}`,
   close: 'Tutup',
   back: 'Kembali',
@@ -149,7 +150,7 @@ const id: MessagesOf<typeof en> = {
     fullName: 'Isi nama lengkap.',
     kpm: `Pilih ${kept('KPM')}.`,
     role: 'Pilih peran.',
-    leader: `Pilih ${kept('leader')}.`,
+      leader: `Pilih ${kept('leader')}.`,
     kpmName: `Isi nama ${kept('KPM')}.`,
     company: 'Pilih perusahaan.',
   },

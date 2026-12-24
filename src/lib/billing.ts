@@ -199,6 +199,14 @@ export function tenthsText(tenths: number, figures: Language): string {
 }
 
 /**
+ * *12,2%* beside a Diskon, or `null` — the label then says *Diskon* alone — for one too small to show as a percent
+ * (Rp 40.000 on 22 leaders, a year, is 0,04%): never *0%* beside a Diskon that is there.
+ */
+export function discountPct(tenths: number, figures: Language): string | null {
+  return tenths > 0 ? tenthsText(tenths, figures) : null;
+}
+
+/**
  * Rupiah typed into a money field, as whole rupiah: digits and the grouping marks either language writes, nothing else.
  * `null` for anything that is not an amount; `0` for empty.
  */

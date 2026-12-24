@@ -184,10 +184,15 @@ export const kodeTyped = (raw: string) => raw.toUpperCase().replace(/[^A-Z0-9_]/
  * and more; this is so a mistake is said under the field, before anything is sent.
  */
 export function columnErrors(
-  form: { kode: string; label: LabelPair; unit: UploadUnit; min: number | null; max: number | null },
+  form: {
+    kode: string; label: LabelPair; unit: UploadUnit; min: number | null; max: number | null;
+    /** *Berlaku mulai*, `YYYY-MM`, and the earliest month with data for the kode (`null`: none) — it must not be later. */
+    from?: string; heldFrom?: string | null;
+  },
   isNew: boolean,
   taken: ReadonlySet<string>,
-): Partial<Record<'kode' | 'labelId' | 'min' | 'max', 'kodeRequired' | 'kodeTaken' | 'kodeShape' | 'nameRequired' | 'percent' | 'minAboveMax'>> {
+): Partial<Record<'kode' | 'labelId' | 'min' | 'max' | 'from',
+  'kodeRequired' | 'kodeTaken' | 'kodeShape' | 'nameRequired' | 'percent' | 'minAboveMax' | 'fromAfterData'>> {
   const out: ReturnType<typeof columnErrors> = {};
   if (isNew) {
     if (!form.kode) out.kode = 'kodeRequired';
@@ -200,5 +205,6 @@ export function columnErrors(
     if (form.max !== null && (form.max < 0 || form.max > 100)) out.max = 'percent';
   }
   if (!out.min && form.min !== null && form.max !== null && form.min > form.max) out.min = 'minAboveMax';
+  if (form.from && form.heldFrom && form.from > form.heldFrom) out.from = 'fromAfterData';
   return out;
 }

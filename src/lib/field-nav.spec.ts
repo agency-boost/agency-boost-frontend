@@ -53,12 +53,15 @@ const AGENT_NAV = {
   groups: {
     // *Survei* since P19.5-T4 (C-R2; OD-267, D-37): every field role's, at all times.
     // *Pencapaian* and *Leaderboard* since P19.35-T3 AC-2 (UI-245 (24 Nov)): every field role's, each *Baru*.
-    saya: ['leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'leaderboard'],
+    // *Panduan* since feat-tutorial-video (23 Dec): every member's in the office, last.
+    saya: ['leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'office', 'leaderboard', 'guides'],
     aktivitas: ['sales', 'recruitment', 'fna', 'simulasi', 'proposal'],
     timSaya: ['userManagement'],
     program: ['campaign', 'event', 'agencyUpdate'],
   },
 };
+/** Somebody not in an office yet (no office, a pending or removed membership): the Agent's items without *Panduan*. */
+const OUTSIDE_NAV = { ...AGENT_NAV, groups: { ...AGENT_NAV.groups, saya: AGENT_NAV.groups.saya.filter((id) => id !== 'guides') } };
 /** The Owner's and the Admins' Leaderboard is under *Program* (UI-303): they are not ranked, they give its prizes. */
 const LEADERBOARD_IN_PROGRAM = {
   saya: AGENT_NAV.groups.saya.filter((id) => id !== 'leaderboard'),
@@ -114,7 +117,7 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
       top: ['home', 'activity', 'calendar', 'unit'],
       search: 'searchAgent',
       groups: {
-        saya: ['leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'leaderboard'],
+        saya: ['leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'office', 'leaderboard', 'guides'],
         aktivitas: ['sales', 'recruitment', 'fna', 'simulasi', 'proposal'],
         timSaya: TIM_SAYA,
         program: ['campaign', 'event', 'agencyUpdate'],
@@ -192,7 +195,7 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
 
   it('the lead’s intake: a new hire’s own activation is the first tile of Saya, while it is open, with the check at 100%', () => {
     const open = fieldNav(NEW_HIRE, '/activation');
-    expect(open.groups[0].items.map((i) => i.id)).toEqual(['activation', 'leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'leaderboard']);
+    expect(open.groups[0].items.map((i) => i.id)).toEqual(['activation', 'leads', 'goals', 'summary', 'training', 'surveys', 'achievements', 'office', 'leaderboard', 'guides']);
     expect(open.groups[0].items[0]).toMatchObject({ href: '/activation', active: true, short: '90-day activation' });
     const done = fieldNav(member({}, { activation: { open: true, complete: true } }), '/goals');
     expect(done.groups[0].items[0].done).toBe(true);
@@ -265,7 +268,7 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
       '/attack-plan', '/recruitment/attack-plan', '/fna', '/simulasi', '/proposal', '/coaching', '/new-hires', '/user-management/add', '/campaigns', '/events',
       '/agency-update',
       '/kpm/overview', '/kpm/advanced-analytics', '/leader-meetings', '/kpm/data-upload', '/people/members',
-      '/people/import', '/people/org-tree', SETTINGS_HUB, '/surveys', '/achievements', '/leaderboard',
+      '/people/import', '/people/org-tree', SETTINGS_HUB, '/surveys', '/achievements', '/office', '/leaderboard', '/panduan',
     ]));
   });
   /*
@@ -331,12 +334,12 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
 
     it('P19-T4 AC-4 somebody in no office sees every Agent item, User Management opening on Register KPM', () => {
       const nav = fieldNav(NO_KPM, '/home');
-      expect(ids(nav)).toEqual(AGENT_NAV);
+      expect(ids(nav)).toEqual(OUTSIDE_NAV);
       expect(nav.groups.flatMap((g) => g.items).find((i) => i.id === 'userManagement')!.href).toBe('/user-management/kpm');
     });
 
     it.each(['pending', 'removed'] as const)('P19-T4 AC-4 a %s membership is not in the office yet: the Agent’s items, whatever its rung', (status) => {
-      expect(ids(fieldNav(member({ hierarchyRole: 'ab', status }), '/goals'))).toEqual(AGENT_NAV);
+      expect(ids(fieldNav(member({ hierarchyRole: 'ab', status }), '/goals'))).toEqual(OUTSIDE_NAV);
     });
 
     it('P19-T4 AC-6 every item of every role opens a route the app has (the Pengaturan hub: Phase 19.21)', () => {
@@ -344,7 +347,7 @@ describe('UI-004 fieldNav: the tab bar, the Lainnya sheet and the sidebar, from 
         '/activity/log', '/calendar', '/home', '/unit/dashboard', '/group-tree', '/leads', '/goals', '/summary', '/training',
         '/attack-plan', '/recruitment/attack-plan', '/fna', '/simulasi', '/proposal', '/coaching', '/new-hires', '/user-management/add', '/user-management/kpm',
         '/campaigns', '/events', '/leader-meetings', '/kpm/advanced-analytics', '/activation', '/surveys',
-        '/achievements', '/leaderboard',
+        '/achievements', '/office', '/leaderboard', '/panduan',
         '/agency-update',
         '/kpm/overview', '/kpm/data-upload', '/people/members', '/people/import', '/people/org-tree', '/people/admins',
         SETTINGS_HUB,
@@ -458,7 +461,7 @@ describe('P19.17-T3 AC-4 one menu, by role: the field menu and the extras', () =
     expect(icons).toEqual({
       home: 'ti-home', activity: 'ti-list-check', calendar: 'ti-calendar', unit: 'ti-chart-bar',
       leads: 'ti-address-book', goals: 'ti-target', summary: 'ti-report', training: 'ti-school', surveys: 'ti-clipboard-list',
-      achievements: 'ti-flame', leaderboard: 'ti-trophy',
+      achievements: 'ti-flame', office: 'ti-building-estate', leaderboard: 'ti-trophy', guides: 'ti-book',
       sales: 'ti-compass', recruitment: 'ti-user-search', fna: 'ti-chart-pie', simulasi: 'ti-calculator', proposal: 'ti-file-text',
       coaching: 'ti-messages', newHires: 'ti-user-plus', userManagement: 'ti-users-group',
       campaign: 'ti-trophy', event: 'ti-calendar-event', agencyUpdate: 'ti-speakerphone',

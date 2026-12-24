@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { CoachingRoster } from '@/components/coaching-roster';
+import { TutorialButton } from '@/components/tutorials/tutorial-button';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { Page } from '@/components/page';
 import { NoDataLine, SamplePreview, useSampleName } from '@/components/sample-preview';
@@ -119,6 +120,8 @@ function RosterBody() {
           />
         )}
         <MyNotesPill />
+        {/* feat-tutorial-video (the prototype's flow D): *▶ Cara coaching*, the same video as Home's card. */}
+        <TutorialButton code="coaching" />
       </div>
       {error && <ErrorBanner {...error} />}
       {!roster && !error && <SkeletonCards count={4} label={t.loading} />}

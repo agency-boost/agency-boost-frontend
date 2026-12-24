@@ -85,14 +85,14 @@ describe('P19.36-T1 AC-1 the order on a phone, 8px apart', () => {
   it('P19.36-T1 AC-1 the buttons: an AB’s Buat proposal orange and Tambah user white; an agent’s Buat proposal alone, across the row', async () => {
     await open(LEADER);
     const make = screen.getByRole('link', { name: 'Buat proposal' });
-    const add = screen.getByRole('link', { name: 'Tambah user' });
+    const add = screen.getByRole('link', { name: 'Tambah anggota' });
     expect(make.className.split(' ')).toEqual(expect.arrayContaining(['bg-primary', 'text-primary-contrast', 'min-h-11']));
     expect(add.className.split(' ')).toEqual(expect.arrayContaining(['bg-card', 'text-navy', 'min-h-11']));
     expect(follows(make, add)).toBe(true);
     vi.unstubAllGlobals();
     document.body.innerHTML = '';
     await open(AGENT_VIEW, { me: AGENT });
-    expect(screen.queryByRole('link', { name: 'Tambah user' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Tambah anggota' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Buat proposal' }).className).toContain('bg-primary');
     expect(wears(block('buttons')!, 375).split(' ')).toContain('grid-cols-1');
   });

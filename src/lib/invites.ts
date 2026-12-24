@@ -102,6 +102,8 @@ export interface AddAgentInput {
   fullName: string;
   phone: string;
   joinDate: string;
+  /** `YYYY-MM-DD`, the day the agent code was issued: the server decides new hire or existing agent from it. */
+  codeIssuedOn?: string;
   /** The Owner's or an Admin's choice of unit; a leader's own needs none. */
   leaderMembershipId?: string;
   /** The recruitment lead *Tambahkan ke unit ›* came from (P19.1-T6 AC-7): linked to the membership the form makes. */
@@ -116,6 +118,8 @@ export interface InviteBanner {
   companyName: string;
   agentCode: string;
   joinDate: string;
+  /** What the leader typed about the code, filled in for them and still theirs to change (owner, 24 Dec 2026). */
+  codeIssuedOn?: string | null;
   fullName: string;
   existingAccount: boolean;
   expiresAt: string;
@@ -132,6 +136,21 @@ export interface InviteBanner {
    */
   branding?: { kpmId: string; name: string; version: string; palette: import('./session').BrandingPalette | null; logo: { width: number; height: number } | null } | null;
 }
+
+/**
+ * **What saving would do with an agent code** (`GET /new-hires/agents/check`, owner 24 Dec 2026), asked while it is
+ * typed and writing nothing: an invite (`free`, `has_account`), placed at once (`will_link`), a transfer request, or a
+ * refusal said before the form is filled (`own_code`, `invite_pending`, `in_your_unit`, `not_taggable`).
+ * `in_another_kpm` is refused only when they accept.
+ */
+export type AgentCodeCheck =
+  | { outcome: 'free' | 'has_account' | 'own_code' | 'invite_pending' | 'transfer' | 'not_taggable' | 'in_another_kpm' }
+  | { outcome: 'in_your_unit' | 'will_link'; fullName: string };
+
+export const checkAgentCode = (agentCode: string, leaderMembershipId?: string) =>
+  api<AgentCodeCheck>(`/new-hires/agents/check?${new URLSearchParams({
+    agentCode, ...(leaderMembershipId ? { leaderMembershipId } : {}),
+  })}`);
 
 export const addAgent = (input: AddAgentInput) =>
   api<AddAgentResult>('/new-hires/agents', { method: 'POST', body: input });

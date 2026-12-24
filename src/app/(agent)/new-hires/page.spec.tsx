@@ -59,12 +59,15 @@ const toggleOf = (region: HTMLElement) => within(region).getAllByRole('button', 
 describe('/new-hires below 768px — UI V1 (UI-023 to UI-026, D-24)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('UI-024 two tiles at the top: Aktivasi 3M as the server’s % alone, and Menunggu bergabung with its count', async () => {
+  it('UI-024 tiles at the top: Activation and Activation 3M as the server’s % alone, each with an ⓘ, and Menunggu bergabung', async () => {
     atWidth(375);
     show();
-    const tile = await screen.findByRole('region', { name: '3M activation rate' });
+    const tile = await screen.findByRole('region', { name: 'Activation 3M' });
     // UI-023: only the percentage — never "4 activated · 1 not activated", never 3/4. P19.11-T2 AC-2: 4 of 6 due, 67%.
-    expect(tile).toHaveTextContent(/^3M activation rate67%$/);
+    expect(tile).toHaveTextContent(/^Activation 3M.*67%\d+ of \d+ (person|people)$/);
+    // Activation (owner, 2026-12-23): the KPM Overview's rate, the server's own %.
+    expect(screen.getByRole('region', { name: 'Activation' })).toHaveTextContent(/63%5 of 8 people$/);
+    expect(within(tile).getByRole('button', { name: /Activation 3M/ })).toBeInTheDocument();
     const waiting = await screen.findByRole('button', { name: 'Waiting to join: 3. Show them' });
     expect(waiting).toHaveTextContent('3');
     // The month filter and the counts sentence are gone.
@@ -196,7 +199,7 @@ describe('/new-hires below 768px — UI V1 (UI-023 to UI-026, D-24)', () => {
     atWidth(375);
     show({}, readOnlySession(AGUS));
     await group('Agus Prasetyo');
-    expect(screen.queryByRole('button', { name: '+ Add agent' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '+ Add member' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Waiting to join/ })).toBeNull();
   });
 });
@@ -230,10 +233,11 @@ describe('/new-hires from 1024px — UI V1 (UI-024, D-24)', () => {
     expect(lukman).toHaveTextContent('Activated after 3MFirst sale on day 96');
   });
 
-  it('UI-024 the right column: the Aktivasi 3M tile and the invitation list with every phone action', async () => {
+  it('UI-024 the right column: the Activation tiles and the invitation list with every phone action', async () => {
     atWidth(1280);
     show();
-    expect(await screen.findByRole('region', { name: '3M activation rate' })).toHaveTextContent('67%');
+    expect(await screen.findByRole('region', { name: 'Activation 3M' })).toHaveTextContent('67%');
+    expect(screen.getByRole('region', { name: 'Activation' })).toHaveTextContent('63%');
     const list = await screen.findByRole('region', { name: 'Waiting to join' });
     expect(within(list).getAllByRole('button', { name: /^Actions for/ }).map((b) => b.getAttribute('aria-label'))).toEqual([
       'Actions for Stefan Wijaya', 'Actions for Yusuf Hidayat',
@@ -391,6 +395,16 @@ describe('/new-hires — P19.11-T2', () => {
     // Inside the 90 days with none: Day N, the row's own ink; a late sale keeps its amber.
     expect(within(own).getByText('Day 38')).not.toHaveClass('text-alert');
     expect(within(own).getByText('First sale on day 96')).toHaveClass('text-primary-ink');
+  });
+
+  it('owner 23 Dec 2026 edge 14: past day 90 with a production month missing reads Data incomplete, not missed', async () => {
+    atWidth(375);
+    const incomplete = (r: (typeof ROSTER.sections.inProgress)[number]) => (r.hire.name === 'Kemal Pratama'
+      ? { ...r, activation3M: 'in_progress' as const, dataIncomplete: true } : r);
+    show({ '/new-hires': { body: { ...ROSTER, sections: Object.fromEntries(Object.entries(ROSTER.sections).map(([k, rows]) => [k, rows.map(incomplete)])) } } });
+    const own = await group('Agus Prasetyo');
+    expect(within(own).getByText('Day 110 · data incomplete, a production month is missing')).not.toHaveClass('text-alert');
+    expect(within(own).queryByText('Day 110 · no first sale within 90 days')).toBeNull();
   });
 
   it('P19.11-T2 AC-3 the table says the same, in the Status column under its pill', async () => {

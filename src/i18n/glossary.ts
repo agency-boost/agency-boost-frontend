@@ -121,6 +121,8 @@ export const KEPT_ENGLISH = {
   ],
   /** §A.4 — the client's examples of metric and KPI names (UI-041). */
   metricExamples: [
+    // For approval (§B.10): *Activation 3M*, the New Hires tile beside *Activation*, as the client's prototype writes it.
+    'Activation 3M',
     'Active agents', 'Manpower', 'Net APE', 'Annual Active Agents', 'Case submission', 'Avg. case size', 'YTD', 'FY',
     'Monthly target',
   ],
@@ -359,6 +361,9 @@ export const SAME_IN_INDONESIAN = [
   'Menu', 'Status', 'Email', 'email', 'Total', 'Label', 'Item', 'PDF', 'online', 'WhatsApp',
   // P19.40-T3 (ADR-0299 §5): the mascot's name in the chat, *Boost* — a name, the same in both languages (UI-102, D-11).
   'Boost',
+  // For approval (§B.10, the office game, owner 24 Dec 2026): *Boost Coin*, the game's coin, a name as *Boost* is; and the
+  // *GAME* pill beside the game's name, as the owner's prototype writes it in both languages.
+  'Boost Coin', 'GAME',
   // For approval (§B.10, Phase 18.11 T9): the invite share block's *QR* button (UI-084), as the report writes it in
   // both languages.
   'QR',

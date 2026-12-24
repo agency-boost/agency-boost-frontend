@@ -129,6 +129,8 @@ export interface Goal extends Omit<GoalInputs, 'monthsLeft' | 'apeAchievedMinor'
   monthsLeft: number;
   /** Whether the figure above is the agent's own choice or the office's calendar. */
   monthsLeftIsOverride: boolean;
+  /** **The office's calendar months, typed over or not** (2026-12-23): what *Pakai sesuai kalender* names and puts back. */
+  calendarMonthsLeft: number;
   snapshot: GoalSnapshot;
   /** `null` when the stored inputs cannot produce a plan — the screen says which of them. */
   projected: GoalProjection | null;
@@ -240,6 +242,8 @@ export interface GoalPreview {
   period: string;
   monthsLeft: number;
   monthsLeftIsOverride: boolean;
+  /** The office's calendar months, typed over or not (`Goal.calendarMonthsLeft`). */
+  calendarMonthsLeft: number;
   achieved: GoalAchieved;
   projected: GoalProjection | null;
 }

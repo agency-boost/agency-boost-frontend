@@ -42,7 +42,7 @@ const goal = (over: Record<string, unknown> = {}) => ({
   projected: projection(),
   cascadeMapping: { leadsCode: 'LEADS_CONTACTED', appointmentsCode: 'SELL_PRESENTATION', closingsCode: 'SELL_SUBMISSION' },
   cascadeBinding: { leads: ['LEADS_CONTACTED'], appointments: ['SELL_PRESENTATION'], closings: ['SELL_SUBMISSION'] },
-  measured: null, monthsLeftIsOverride: false, savedAt: '2026-09-13T04:00:00.000Z', savedByMembershipId: 'mem-1',
+  measured: null, monthsLeftIsOverride: false, calendarMonthsLeft: 5, savedAt: '2026-09-13T04:00:00.000Z', savedByMembershipId: 'mem-1',
   ...over,
 });
 const type = (code: string, categoryCode: string, label: string, displayOrder: number) => ({
@@ -74,8 +74,8 @@ const met = projection({
 
 /** `POST /goals/:period/preview` (P18.11-T5): the plan the inputs on screen would make. */
 const PREVIEW = { [`POST /goals/${PERIOD}/preview`]: { body: {
-  period: PERIOD, monthsLeft: 5, monthsLeftIsOverride: false, achieved: { minor: 0, provenance: 'self_reported', month: null },
-  projected: projection(),
+  period: PERIOD, monthsLeft: 5, monthsLeftIsOverride: false, calendarMonthsLeft: 5,
+  achieved: { minor: 0, provenance: 'self_reported', month: null }, projected: projection(),
 } } };
 
 const show = (goals: unknown) => {
@@ -228,6 +228,18 @@ describe('P18.10-T4 Goal Settings in Indonesian', () => {
     expect(produced).toHaveAccessibleDescription('Diubah oleh Anda');
     expect(screen.getByRole('button', { name: 'Pakai angka admin (Rp 120 Jt)' })).toBeInTheDocument();
     noEnglishLeft();
+  });
+
+  it('a saved month count typed over names the calendar’s on ↶ Pakai sesuai kalender, and typing that back is no typing', async () => {
+    show({ body: goal({ monthsLeft: 3, monthsLeftIsOverride: true, calendarMonthsLeft: 5 }) });
+    const months = await screen.findByRole('textbox', { name: 'Sisa bulan tahun ini' });
+    expect(months).toHaveAccessibleDescription('Diubah oleh Anda');
+    expect(screen.getByRole('button', { name: 'Pakai sesuai kalender (5 bulan)' })).toBeInTheDocument();
+    await userEvent.clear(months);
+    await userEvent.type(months, '5');
+    await userEvent.tab();
+    expect(months).toHaveAccessibleDescription('Sesuai kalender');
+    expect(screen.queryByRole('button', { name: /Pakai sesuai kalender/ })).not.toBeInTheDocument();
   });
 
   it('AC-1 UI-019 says an edit is not yet saved, saved again once undone, and saved once it is', async () => {

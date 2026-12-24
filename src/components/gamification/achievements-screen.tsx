@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import { OfficeEntryCard } from '@/components/office-game/office-entry-lazy';
 import { ErrorBanner } from '@/components/ui/field';
 import { Segmented } from '@/components/ui/segmented';
 import { Skeleton, SkeletonBar } from '@/components/ui/skeleton';
@@ -73,6 +74,7 @@ export function AchievementsScreen() {
           <div className="flex flex-col gap-2 md:max-lg:grid md:max-lg:grid-cols-2 md:max-lg:items-stretch lg:sticky lg:top-4">
             <PoinCard view={view} variant="large" />
             <StreakStrip streak={view.streak} variant="achievements" onOpen={() => setSheet(true)} className="md:max-lg:h-full" />
+            <OfficeEntryCard points={view} className="md:max-lg:col-span-2" />
           </div>
           <div className="min-w-0">
             <Segmented label={t.tabsLabel} tabs={tabs} active={tab} onSelect={(id) => setTab(id as Tab)} phoneLayout="wrap">

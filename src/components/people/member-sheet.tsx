@@ -17,10 +17,10 @@ import { toDisplayError, type ApiError } from '@/lib/api-client';
 import { cn } from '@/lib/cn';
 import { displayName } from '@/lib/display-name';
 import { dayInZone, formatCalendarDay, formatMonth, OFFICE_TIME_ZONE } from '@/lib/format';
-import { changeRole, readTags, type MemberTags } from '@/lib/org';
-import { ageOn, readSheetMember, saveMemberDetail, type RosterMember, type SheetField } from '@/lib/people';
+import { changeRole, readTags, type JoinedAs, type MemberTags } from '@/lib/org';
+import { ageOn, changeJoinedAs, readSheetMember, saveMemberDetail, type RosterMember, type SheetField } from '@/lib/people';
 import { whatsAppLink } from '@/lib/phone-number';
-import { useSession } from '@/lib/session';
+import { useCan, useSession } from '@/lib/session';
 import { insideKpm } from '@/lib/super-admin-kpm';
 import { HIT_AFTER, HIT_AREA, PersonName } from './people-parts';
 
@@ -47,7 +47,7 @@ export interface MemberSheetProps {
 type Editing = { field: SheetField | 'role'; draft: string } | null;
 
 /** The fields a steward fills, in the note's order: what *n data belum diisi* counts. */
-const COUNTED: readonly SheetField[] = ['dateOfBirth', 'companyJoinMonth', 'joinDate', 'workStatus', 'gender', 'phone'];
+const COUNTED: readonly SheetField[] = ['dateOfBirth', 'codeIssuedOn', 'joinDate', 'workStatus', 'gender', 'phone'];
 
 /**
  * **The member sheet** (P19.20-T2; the People mockups, frames 16–17 and 24): photo, the AB / AAB label and the NAME (★ for
@@ -77,6 +77,8 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
   const [fieldError, setFieldError] = useState<ApiError | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState<null | 'leader' | 'group'>(null);
+  const [kind, setKind] = useState<{ joinedAs: JoinedAs; reason: string } | null>(null);
+  const mayChangeKind = useCan('member:change_joined_as');
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
   const { me } = useSession();
@@ -127,6 +129,28 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
     }
   }
 
+  async function saveKind() {
+    if (!member || !kind) return;
+    if (kind.reason.trim().length < 3) {
+      setFieldError({ code: 'VALIDATION_FAILED', message: t.kindReasonShort, requestId: 'local' });
+      return;
+    }
+    setBusy(true);
+    setFieldError(null);
+    try {
+      const answer = await changeJoinedAs(member.membershipId, { joinedAs: kind.joinedAs, reason: kind.reason.trim() });
+      const now = { ...member, joinedAs: answer.joinedAs };
+      setMember(now);
+      onChanged?.(now);
+      setKind(null);
+      show(t.saved);
+    } catch (err) {
+      setFieldError(toDisplayError(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   const today = dayInZone(OFFICE_TIME_ZONE, new Date());
   const name = member ? displayName(member) : '';
   const rung = member ? (member.orgLevelCode ?? member.role.toUpperCase()) : '';
@@ -158,6 +182,8 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
     if (!member) return null;
     switch (field) {
       case 'joinDate': return member.joinDate ?? null;
+      // The day; an older record's month until somebody types the day (owner, 24 Dec 2026).
+      case 'codeIssuedOn': return personal?.codeIssuedOn ?? personal?.companyJoinMonth ?? null;
       case 'agentCode': return member.agentCode || null;
       case 'email': return member.email || null;
       default: return (personal?.[field as keyof NonNullable<typeof personal>] as string | null | undefined) ?? null;
@@ -168,6 +194,7 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
     switch (field) {
       case 'joinDate': return formatCalendarDay(value, figures);
       case 'companyJoinMonth': return formatMonth(value, figures);
+      case 'codeIssuedOn': return value.length === 7 ? formatMonth(value, figures) : formatCalendarDay(value, figures);
       case 'workStatus': return value === 'full_time' ? t.fullTime : t.partTime;
       case 'gender': return value === 'male' ? t.male : t.female;
       case 'dateOfBirth': return t.ageLine({ years: ageOn(value, today), date: formatCalendarDay(value, figures) });
@@ -189,7 +216,7 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
     }
     return (
       <Cell key={field} label={label} title={opts.title} wide={opts.wide}
-        action={mayEdit && value !== null ? { label: t.edit({ field: label }), onClick: () => startEdit(field, value) } : undefined}>
+        action={mayEdit && value !== null ? { label: t.edit({ field: label }), onClick: () => startEdit(field, field === 'codeIssuedOn' && value.length === 7 ? '' : value) } : undefined}>
         {value !== null ? shown(field, value) : mayEdit ? (
           <button type="button" className={cn('font-bold text-primary-ink hover:underline', HIT_AREA)} onClick={() => startEdit(field)}>
             {t.fill}<span className="sr-only"> {label}</span>
@@ -226,9 +253,9 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
             <h3 className="clear-both text-xs font-bold uppercase tracking-wide text-muted">{t.profile}</h3>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {editing?.field === 'role' ? (
-                <RoleCell label={t.fields.role} draft={editing.draft} choices={member.roleChoices ?? []} ladder={ladder}
-                  busy={busy} error={fieldError} words={t}
-                  onDraft={(draft) => setEditing({ field: 'role', draft })} onSave={() => void save()} onCancel={() => setEditing(null)} />
+                <SelectCell label={t.fields.role} value={editing.draft} className="sm:col-span-1" busy={busy} error={fieldError} words={t}
+                  options={(member.roleChoices ?? []).map((code) => ({ value: code.toLowerCase(), label: rungLabel(code, ladder) }))}
+                  onChange={(draft) => setEditing({ field: 'role', draft })} onSave={() => void save()} onCancel={() => setEditing(null)} />
               ) : (
                 <Cell label={t.fields.role} action={member.canChangeRole
                   ? { label: t.edit({ field: t.fields.role }), onClick: () => startEdit('role', rung.toLowerCase()) } : undefined}>
@@ -250,7 +277,23 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
                 </Cell>
               )}
               {cell('joinDate')}
-              {cell('companyJoinMonth')}
+              {cell('codeIssuedOn')}
+              {member.joinedAs && (kind ? (
+                <SelectCell label={t.kind} value={kind.joinedAs} busy={busy} error={fieldError} words={t}
+                  options={[{ value: 'new_hire', label: t.newHire }, { value: 'existing_agent', label: t.existingAgent }]}
+                  onChange={(v) => setKind({ ...kind, joinedAs: v as JoinedAs })} onSave={() => void saveKind()}
+                  onCancel={() => { setKind(null); setFieldError(null); }}>
+                  <input type="text" value={kind.reason} maxLength={300} aria-label={t.kindReason} placeholder={t.kindReason}
+                    onChange={(e) => setKind({ ...kind, reason: e.target.value })}
+                    className="mt-1 min-h-11 w-full rounded-md border border-line bg-card px-2.5 text-md focus:border-primary focus:outline-none" />
+                </SelectCell>
+              ) : (
+                <Cell label={t.kind} action={mayChangeKind && member.status === 'active'
+                  ? { label: t.edit({ field: t.kind }), onClick: () => { setFieldError(null); setKind({ joinedAs: member.joinedAs!, reason: '' }); } }
+                  : undefined}>
+                  {member.joinedAs === 'new_hire' ? t.newHire : t.existingAgent}
+                </Cell>
+              ))}
               {cell('workStatus')}
               {cell('agentCode')}
               <Cell label={t.fields.unit}>
@@ -392,9 +435,9 @@ function EditCell({
       onChange={(e) => onDraft(e.target.value)}
       onKeyDown={keys}
       className={base}
-      type={field === 'joinDate' || field === 'dateOfBirth' ? 'date' : field === 'companyJoinMonth' ? 'month' : field === 'email' ? 'email' : field === 'phone' ? 'tel' : 'text'}
+      type={field === 'joinDate' || field === 'dateOfBirth' || field === 'codeIssuedOn' ? 'date' : field === 'companyJoinMonth' ? 'month' : field === 'email' ? 'email' : field === 'phone' ? 'tel' : 'text'}
       inputMode={field === 'agentCode' ? 'numeric' : undefined}
-      max={field === 'joinDate' || field === 'dateOfBirth' ? today : field === 'companyJoinMonth' ? today.slice(0, 7) : undefined}
+      max={field === 'joinDate' || field === 'dateOfBirth' || field === 'codeIssuedOn' ? today : field === 'companyJoinMonth' ? today.slice(0, 7) : undefined}
     />
   );
   return (
@@ -416,30 +459,34 @@ function EditCell({
   );
 }
 
-/** *Peran* being changed: the rungs this reader may put them on (`roleChoices`), and ✓. */
-function RoleCell({
-  label, draft, choices, ladder, busy, error, words, onDraft, onSave, onCancel,
+/**
+ * A cell edited as a select (UI V1): *Peran*'s rung, *Jenis*' new hire or existing agent — ✓ saves, ✕ or Escape cancels;
+ * `children` under the row (*Jenis*' reason).
+ */
+function SelectCell({
+  label, value, options, busy, error, words, onChange, onSave, onCancel, className, children,
 }: {
   label: string;
-  draft: string;
-  choices: readonly string[];
-  ladder: ReturnType<typeof useLadder>;
+  value: string;
+  options: readonly { value: string; label: string }[];
   busy: boolean;
   error: ApiError | null;
   words: Words;
-  onDraft: (value: string) => void;
+  onChange: (value: string) => void;
   onSave: () => void;
   onCancel: () => void;
+  className?: string;
+  children?: ReactNode;
 }) {
   const id = useId();
   return (
-    <div className="col-span-2 min-w-0 rounded-md border-2 border-secondary bg-card px-3 py-1.5 sm:col-span-1">
+    <div className={cn('col-span-2 min-w-0 rounded-md border-2 border-secondary bg-card px-3 py-1.5', className)}>
       <label htmlFor={id} className="text-xs text-muted">{label}</label>
       <div className="flex items-center gap-1.5">
-        <select id={id} autoFocus value={draft} onChange={(e) => onDraft(e.target.value)}
+        <select id={id} autoFocus value={value} onChange={(e) => onChange(e.target.value)}
           onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); onCancel(); } }}
           className="min-h-11 min-w-0 flex-1 bg-transparent text-md font-bold text-navy focus:outline-none">
-          {choices.map((code) => <option key={code} value={code.toLowerCase()}>{rungLabel(code, ladder)}</option>)}
+          {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
         </select>
         <button type="button" onClick={onSave} disabled={busy} aria-label={words.save({ field: label })}
           className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-contrast disabled:opacity-50', HIT_AREA)}>
@@ -450,6 +497,7 @@ function RoleCell({
           <LineIcon name="close" className="h-4 w-4" />
         </button>
       </div>
+      {children}
       {error && <p role="alert" className="mt-1 text-xs text-alert">{error.message}</p>}
     </div>
   );

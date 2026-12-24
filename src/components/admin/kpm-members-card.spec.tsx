@@ -42,8 +42,8 @@ describe('P19.28-T2 AC-1 a KPM page’s Anggota card (F-1)', () => {
     const actions = document.querySelector('[data-members-card-actions]') as HTMLElement;
     expect(actions).toHaveClass('md:hidden');
     expect(within(actions).getByRole('link', { name: 'Unggah file' })).toHaveAttribute('href', '/people/import');
-    await userEvent.click(within(actions).getByRole('button', { name: 'Tambah user' }));
-    const sheet = await screen.findByRole('dialog', { name: 'Tambah user' });
+    await userEvent.click(within(actions).getByRole('button', { name: 'Tambah anggota' }));
+    const sheet = await screen.findByRole('dialog', { name: 'Tambah anggota' });
     expect(within(sheet).queryByRole('button', { name: 'KPM' })).toBeNull();
     expect(within(sheet).getByText('Bekasi Barat Branch')).toBeInTheDocument();
     expect(within(sheet).getByText('Prudential · KPM 0602')).toBeInTheDocument();
@@ -56,11 +56,11 @@ describe('P19.28-T2 AC-1 a KPM page’s Anggota card (F-1)', () => {
     const head = screen.getByRole('heading', { name: /Members · 3/ }).parentElement as HTMLElement;
     // *Import people*'s outline, and from 1024px its round 40px form — the ＋ alone, named in its tooltip — so the head stays
     // one line beside the owners' card (the walk of 2026-11-22; measured in `kpm-page.browser.spec.ts`).
-    const add = within(head).getByRole('button', { name: 'Add user' });
+    const add = within(head).getByRole('button', { name: 'Add member' });
     expect(add).toHaveClass('border', 'border-hairline', 'h-10', 'lg:w-10', 'lg:px-0');
     expect(add).not.toHaveClass('bg-primary');
-    expect(add).toHaveAttribute('title', 'Add user');
-    expect(within(add).getByText('Add user')).toHaveClass('lg:sr-only');
+    expect(add).toHaveAttribute('title', 'Add member');
+    expect(within(add).getByText('Add member')).toHaveClass('lg:sr-only');
     expect(within(head).getByRole('link', { name: 'Import people' })).toHaveAttribute('href', '/people/import');
     const all = within(head).getByRole('link', { name: /See all/ });
     expect(all).toHaveAttribute('href', '/people/members');

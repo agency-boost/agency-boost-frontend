@@ -171,7 +171,6 @@ export interface FnaAllocation {
 }
 
 export type FixOption = { kind: 'pay_card' | 'pay_smallest' | 'extend' | 'cut'; type: InstallmentType | null; effectJt: number };
-export type StepKind = 'cashflow' | 'emergency' | 'starter' | 'extra' | 'protection' | 'goals' | 'pension';
 
 export interface FnaAnalysis {
   /** The lead's order (R11) and whether it is not the suggested one. */
@@ -216,12 +215,7 @@ export interface FnaAnalysis {
   legacy: { prepared: boolean; tone: Tone };
   assets: { items: { type: AssetType; amountJt: number | null; debtJt: number | null }[]; totalJt: number };
   good: ('installment' | 'saving' | 'health' | 'income' | 'life' | 'emergency' | 'goals' | 'pension' | 'legacy' | 'assets')[];
-  flow: {
-    incomeJt: number; rows: { key: 'living' | 'installment' | Tangga; nowJt: number; idealJt: number }[]; needsJt: number[];
-    idealLivingJt: number; savingJt: number; idealLeftJt: number;
-  };
   strategy: FnaStrategyTarget & { all: FnaStrategyTarget[] };
-  steps: { tangga: 0 | 1 | 2 | 3 | 4; kind: StepKind; fitsJt: number; needJt: number; safe: boolean }[];
   ideal: FnaIdeal;
   next: FnaNextRow[];
   conclusion: FnaConclusion;

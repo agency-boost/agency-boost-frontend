@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { kpmOverviewMessages } from '@/i18n/messages/kpm-overview';
 import {
-  adoptionNote, barWidth, complianceTone, daysAgoWords, firstRows, groupParam, officeLine, REVIEWED_PAGES, rowCount, SETTINGS_HUB_HREF,
+  adoptionNote, barWidth, cardPeriod, complianceTone, daysAgoWords, firstRows, groupParam, officeLine, REVIEWED_PAGES, rowCount, SETTINGS_HUB_HREF,
   SETTINGS_PAGE_COUNT, SETTINGS_PAGES, settingsLine, SETUP_STEPS, shiftMonth, uploadHref, visibleRows, type OverviewPerson,
 } from './kpm-overview';
 
@@ -135,22 +135,41 @@ describe('The five cards of 17 December 2026: the line under a name', () => {
   });
 });
 
+describe('the 12 cards’ periods (owner, 23 December 2026)', () => {
+  const t = kpmOverviewMessages.id;
+  it('each card says the span it counts over', () => {
+    const label = (c: Parameters<typeof cardPeriod>[0]) => t.cardPeriod[cardPeriod(c)];
+    expect(['activity', 'leads', 'calendar', 'proposal', 'fna', 'homescreen'].map((c) => label(c as never))).toEqual(Array(6).fill('30 hari terakhir'));
+    expect(['goals', 'campaigns', 'events', 'activation'].map((c) => label(c as never))).toEqual(Array(4).fill('tahun ini'));
+    expect([label('training'), label('notif')]).toEqual(['sejak bergabung', 'saat ini']);
+  });
+
+  it('Calendar, Proposal, FNA done more than 30 days ago say when, in red', () => {
+    const note = (category: Parameters<typeof adoptionNote>[0], on: string | null) =>
+      adoptionNote(category, { membershipId: 'm', done: false, on, status: 'lapsed' } as never, { signedIn: true }, '2026-12-17', t as never, 'id');
+    for (const c of ['calendar', 'proposal', 'fna'] as const) {
+      expect(note(c, '2026-11-07')).toEqual({ text: 'Terakhir 40 hari lalu', tone: 'red' });
+      expect(note(c, null)).toEqual({ text: 'Terakhir lebih dari 30 hari lalu', tone: 'red' });
+    }
+  });
+});
+
 describe('Leads Mgmt, aktif kelola lead (owner, 2026-12-21): the line under a name', () => {
   const t = kpmOverviewMessages.id as never;
   const note = (cell: object, signedIn = true) =>
     adoptionNote('leads', { membershipId: 'm', done: false, on: null, status: 'inactive', count: 0, ...cell } as never, { signedIn }, '2026-12-21', t, 'id');
 
   it('done: when they last worked on a lead, in grey, with any late lead', () => {
-    expect(note({ done: true, status: 'active', on: '2026-12-21' })).toEqual({ text: 'Terakhir mengubah lead hari ini', tone: 'grey' });
+    expect(note({ done: true, status: 'active', on: '2026-12-21' })).toEqual({ text: 'Terakhir mengelola lead hari ini', tone: 'grey' });
     expect(note({ done: true, status: 'active', on: '2026-12-18', count: 2 }))
-      .toEqual({ text: 'Terakhir mengubah lead 3 hari lalu · 2 lead terlambat', tone: 'grey' });
+      .toEqual({ text: 'Terakhir mengelola lead 3 hari lalu · 2 lead terlambat', tone: 'grey' });
   });
 
   it.each([
     [{ status: 'no_leads' }, 'Belum punya lead'],
-    [{ on: '2026-11-11' }, 'Terakhir mengubah lead 40 hari lalu'],
-    [{ on: '2026-11-11', count: 3 }, 'Terakhir mengubah lead 40 hari lalu · 3 lead terlambat'],
-    [{ on: null, count: 1 }, 'Punya lead, belum pernah mengubahnya sendiri · 1 lead terlambat'],
+    [{ on: '2026-11-11' }, 'Terakhir mengelola lead 40 hari lalu'],
+    [{ on: '2026-11-11', count: 3 }, 'Terakhir mengelola lead 40 hari lalu · 3 lead terlambat'],
+    [{ on: null, count: 1 }, 'Punya lead, belum pernah mengelolanya sendiri · 1 lead terlambat'],
   ] as const)('not done %o says why, in red: %s', (cell, text) => {
     expect(note(cell)).toEqual({ text, tone: 'red' });
   });

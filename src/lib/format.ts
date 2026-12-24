@@ -208,6 +208,11 @@ export function formatShortDay(
   return at ? dayText(at, language, year) : '';
 }
 
+/** The weekday of a moment on this device's clock, spelled out — `Minggu` / `Sunday`: the snooze sheet's *3 hari lagi*. */
+export function formatWeekdayName(at: Date, language: Language = DEFAULT_LANGUAGE): string {
+  return WEEKDAYS_LONG[language][at.getDay()];
+}
+
 /** The weekday a calendar day falls on — `Sen` — for a column heading (the agent-app prototype at `:5003`). */
 export function formatWeekday(day: string, language: Language = DEFAULT_LANGUAGE): string {
   const at = localDate(day);

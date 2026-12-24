@@ -9,7 +9,7 @@ import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { billingMessages } from '@/i18n/messages/billing';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import {
-  listBillingKpms, tenthsText, type BillingAttention, type BillingKpmFilter, type BillingKpmList, type BillingKpmRow,
+  discountPct, listBillingKpms, type BillingAttention, type BillingKpmFilter, type BillingKpmList, type BillingKpmRow,
   type BillingPrices,
 } from '@/lib/billing';
 import { cn } from '@/lib/cn';
@@ -115,7 +115,7 @@ export function KpmSubscriptions({ prices }: { prices: BillingPrices }) {
     if (r.trial) return r.endDate ? K.trialUntil({ date: formatCalendarDay(r.endDate, fig) }) : K.none;
     if (!r.endDate) return K.none;
     const until = K.until({ date: formatCalendarDay(r.endDate, fig) });
-    return r.discountTenths ? `${K.discount({ pct: tenthsText(r.discountTenths, fig) })} · ${until}` : until;
+    return r.discountTenths !== null ? `${K.discount({ pct: discountPct(r.discountTenths, fig) })} · ${until}` : until;
   };
 
   const action = (r: BillingKpmRow) => {
@@ -216,6 +216,7 @@ export function KpmSubscriptions({ prices }: { prices: BillingPrices }) {
       {managing && (
         <CalculatorDialog
           kpmId={managing}
+          known={list ? { prices, rows: list.rows } : undefined}
           onClose={() => setManaging(null)}
           onConfirmed={() => { setManaging(null); load(); }}
         />

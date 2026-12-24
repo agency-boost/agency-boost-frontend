@@ -136,7 +136,7 @@ function NextForumCard({ card, view }: { card: MeetingCard; view: MeetingListVie
         </p>
         <CoreLeaderStack people={view.coreLeaders} onNavy className="mt-2" />
       </div>
-      <Link href={forumHref(card.id, 'agenda')} className={cn(buttonClass('primary'), 'w-full shrink-0 md:w-auto bg-action-on-secondary text-action-on-secondary-contrast hover:bg-action-on-secondary-hover')}>
+      <Link href={forumHref(card.id, 'agenda')} className={buttonClass('onSecondary', 'w-full shrink-0 md:w-auto')}>
         {t.prepare}
       </Link>
     </section>

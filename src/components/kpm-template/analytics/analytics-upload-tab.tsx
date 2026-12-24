@@ -114,7 +114,7 @@ export function AnalyticsUploadTab(props: AnalyticsTabProps) {
     <ColumnForm
       field={f}
       config={config}
-      locked={f ? f.kode in held : false}
+      heldFrom={f ? held[f.kode] ?? null : null}
       nextMonth={view?.nextMonth ?? null}
       onSave={(next) => save(next, f === null)}
       onCancel={() => setEditing(null)}
@@ -238,13 +238,14 @@ export function AnalyticsUploadTab(props: AnalyticsTabProps) {
 
 /**
  * ***Kolom baru* / *Ubah*** (AC-6, AC-7): *Kode* editable only when created; *Satuan* locked for a system column or once
- * a KPM holds data; *Berlaku mulai* a month picker, next month by default, read-only once there is data; every error
- * under its field.
+ * a KPM holds data; *Berlaku mulai* a month picker, next month by default — once there is data, any month up to the
+ * first one holding it (owner, 24 Dec 2026: it was read-only), so no stored figure falls before it; every error under
+ * its field.
  */
 function ColumnForm({
   field,
   config,
-  locked,
+  heldFrom,
   nextMonth,
   onSave,
   onCancel,
@@ -252,8 +253,8 @@ function ColumnForm({
 }: {
   field: UploadField | null;
   config: AdvancedAnalyticsConfig;
-  /** A KPM on the template holds a value for this kode. */
-  locked: boolean;
+  /** The earliest month a KPM on the template holds a value for this kode, or `null` when none does. */
+  heldFrom: string | null;
   nextMonth: string | null;
   onSave: (field: UploadField) => void;
   onCancel: () => void;
@@ -273,13 +274,14 @@ function ColumnForm({
   const [tip, setTip] = useState(field ? pairIn(field.tip, lang) : '');
   const [from, setFrom] = useState(field?.effectiveFrom ?? nextMonth ?? '');
   const [required, setRequired] = useState(field?.required ?? false);
+  const locked = heldFrom !== null;
   const [tried, setTried] = useState(false);
 
   const archived = isNew ? config.archivedFields.find((f) => f.kode === kode) : undefined;
   // A system column's unit is fixed; an archived one comes back with its own (ADR-0214 §2); data locks either.
   const unitFixed = field?.system || locked || Boolean(archived);
   const taken = new Set(config.uploadFields.map((f) => f.kode));
-  const errors = columnErrors({ kode, label: { id: labelId, en: labelEn }, unit, min, max }, isNew, taken);
+  const errors = columnErrors({ kode, label: { id: labelId, en: labelEn }, unit, min, max, from, heldFrom }, isNew, taken);
   const say = (key: keyof typeof errors) => (tried && errors[key] ? t.errors[errors[key]!] : undefined);
   const id = (name: string) => `analytics-column-${field?.kode ?? 'new'}-${name}`;
   /** **No native select below 1024px** (P19.2-T2 AC-4; UI-134): *Satuan*'s three as choice rows. */
@@ -303,7 +305,7 @@ function ColumnForm({
       min: unit === 'percent' && min === null ? 0 : min,
       max: unit === 'percent' && max === null ? 100 : max,
       required,
-      effectiveFrom: locked || archived ? base.effectiveFrom : from,
+      effectiveFrom: archived ? base.effectiveFrom : from,
       tip: { ...base.tip, [lang]: tip.trim() },
     });
   };
@@ -375,9 +377,10 @@ function ColumnForm({
       <Field label={t.tip} htmlFor={id('tip')} className="md:col-span-2">
         <TextInput id={id('tip')} value={tip} onChange={(e) => setTip(e.target.value)} />
       </Field>
-      <Field label={t.from} htmlFor={id('from')} hint={locked ? t.fromLocked : t.fromHelp}>
-        <TextInput id={id('from')} type="month" value={from} readOnly={locked || Boolean(archived)}
-          onChange={(e) => setFrom(e.target.value)} />
+      <Field label={t.from} htmlFor={id('from')} hint={heldFrom ? t.fromLocked({ month: monthLabel(heldFrom, lang) }) : t.fromHelp}
+        error={say('from')}>
+        <TextInput id={id('from')} type="month" value={from} readOnly={Boolean(archived)} max={heldFrom ?? undefined}
+          invalid={Boolean(say('from'))} onChange={(e) => setFrom(e.target.value)} />
       </Field>
       <div className="flex flex-col justify-end gap-1">
         <label className="flex min-h-11 items-center gap-2 text-md text-navy">

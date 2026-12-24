@@ -2,7 +2,7 @@
 
 import { api } from './api-client';
 import type { RosterPreview, RosterImportResult } from './admin';
-import type { HierarchyRole, Member, MemberPage } from './org';
+import type { HierarchyRole, JoinedAs, Member, MemberPage } from './org';
 import type { KpmOwnerView } from './kpm-owners';
 
 /*
@@ -62,7 +62,7 @@ export const readSheetMember = (membershipId: string) =>
 
 /** The fields the sheet changes (ADR-0273 §3): any value, never cleared. */
 export type SheetField =
-  | 'joinDate' | 'companyJoinMonth' | 'workStatus' | 'agentCode' | 'dateOfBirth' | 'gender' | 'phone' | 'email';
+  | 'joinDate' | 'companyJoinMonth' | 'codeIssuedOn' | 'workStatus' | 'agentCode' | 'dateOfBirth' | 'gender' | 'phone' | 'email';
 
 export interface MemberDetailsSaved {
   membershipId: string;
@@ -73,6 +73,10 @@ export interface MemberDetailsSaved {
 /** `PATCH /members/:id/personal` — one field of the sheet, saved with its ✓. */
 export const saveMemberDetail = (membershipId: string, body: Partial<Record<SheetField, string>>) =>
   api<MemberDetailsSaved>(`/members/${encodeURIComponent(membershipId)}/personal`, { method: 'PATCH', body });
+
+/** ***Ubah jenis*** (owner, 23 Dec 2026): the Owner or an Admin corrects new hire or existing agent, with a reason. */
+export const changeJoinedAs = (membershipId: string, body: { joinedAs: JoinedAs; reason: string }) =>
+  api<{ membershipId: string; joinedAs: JoinedAs }>(`/members/${encodeURIComponent(membershipId)}/joined-as`, { method: 'PATCH', body });
 
 /** *Riwayat*'s filter, and what one line is. */
 export type HistoryFilter = 'all' | 'role' | 'removed' | 'moved';

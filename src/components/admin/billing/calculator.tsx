@@ -11,7 +11,7 @@ import type { Language } from '@/i18n/language';
 import { toDisplayError, type ApiError } from '@/lib/api-client';
 import {
   addDays, confirmPackage, endOfPlan, offerPdf, OfferInputError, officeToday, policiesText, priceOffer,
-  recommendedTenths, tenthsText, wholeOf, whatsappLink,
+  discountPct, planMonths, recommendedTenths, tenthsText, wholeOf, whatsappLink,
   type BillingKpmRow, type BillingPrices, type OfferBody, type OfferDiscount, type OfferField, type OfferPricing,
   type SubscriptionPlan,
 } from '@/lib/billing';
@@ -56,7 +56,7 @@ export function Calculator({
   const { toast, show } = useToast();
   const money = (minor: number) => formatRupiah(minor, fig);
   const today = useMemo(() => officeToday(), []);
-  const first = useMemo(() => startingPoint(kpm, today, fig), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const first = useMemo(() => startingPoint(kpm, prices.pricePerLeaderMinor, today, fig), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ---- The inputs, as typed.
   const [picked, setPicked] = useState<BillingKpmRow | null>(kpm);
@@ -220,10 +220,10 @@ export function Calculator({
       O.leaders({ n: formatNumber(p.leaders, {}, fig), period, start: formatCalendarDay(start, fig), end: formatCalendarDay(end, fig) }),
       '',
       `${R.lineGross({ n: formatNumber(p.leaders, {}, fig), money: money(p.priceMinor), months: formatNumber(p.months, {}, fig) })}: ${money(p.grossMinor)}`,
-      ...(p.discountMinor > 0 ? [O.discount({ pct: tenthsText(p.discountTenths, fig), money: money(p.discountMinor) })] : []),
+      ...(p.discountMinor > 0 ? [O.discount({ pct: discountPct(p.discountTenths, fig), money: money(p.discountMinor) })] : []),
       ...(p.annualDiscountMinor > 0 ? [O.annual({ pct, money: money(p.annualDiscountMinor) })] : []),
       O.perLeader({ money: money(p.perLeaderPerMonthMinor) }),
-      O.total({ period: plan === 'annual' ? R.totalAnnual.replace(/^Total /, '') : R.totalSix.replace(/^Total /, ''), money: money(p.totalMinor) }),
+      O.total({ total: plan === 'annual' ? R.totalAnnual : R.totalSix, money: money(p.totalMinor) }),
       '',
       O.agents,
     ].join('\n');
@@ -335,11 +335,10 @@ export function Calculator({
 }
 
 /** Where the calculator starts: the tab's blank offer, or the KPM's own subscription in its dialog. */
-function startingPoint(kpm: BillingKpmRow | null, today: string, fig: Language) {
+function startingPoint(kpm: BillingKpmRow | null, priceMinor: number, today: string, fig: Language) {
   const plan: SubscriptionPlan = kpm?.plan ?? 'annual';
   const leaders = kpm ? Math.max(kpm.leadersUsed, kpm.maxLeaders ?? 0, 1) : 15;
-  // The Diskon confirmed, else the one that keeps an older, lower price (17 Dec 2026, *Existing KPMs*), else none.
-  const d = kpm?.discount ?? (kpm?.discountTenths ? { type: 'percent' as const, percent: kpm.discountTenths / 10 } : null);
+  const d = startingDiscount(kpm, leaders, plan, priceMinor);
   const discountType: OfferDiscount['type'] = d?.type ?? 'percent';
   const discountText = !d ? '0'
     : d.type === 'percent' ? percentInput(Math.round(d.percent * 10), fig) : String(d.amountMinor / MINOR_UNITS_PER_MAJOR);
@@ -357,6 +356,28 @@ function startingPoint(kpm: BillingKpmRow | null, today: string, fig: Language) 
     end = kpm.endDate;
   }
   return { plan, leaders, discountType, discountText, start, end };
+}
+
+/**
+ * **The Diskon the calculator starts with** for a KPM's own subscription:
+ * - an amount given for other leaders than the calculator starts with (*Tambah leader*, *Perpanjang* with more leaders in
+ *   use) goes as its percent: the same rupiah over more leaders would give each of them less;
+ * - else the Diskon confirmed;
+ * - else, for an older, lower price (17 Dec 2026, *Existing KPMs*), the gap as rupiah — (Rp 350.000 − the price) ×
+ *   leaders × months — which keeps that price to the rupiah, where a percent to one decimal would move it (Rp 349.900
+ *   is 0,0%; Rp 300.000 is 14,3%, Rp 299.950);
+ * - else none.
+ */
+function startingDiscount(kpm: BillingKpmRow | null, leaders: number, plan: SubscriptionPlan, priceMinor: number): OfferDiscount | null {
+  if (!kpm) return null;
+  const d = kpm.discount;
+  const pricedFor = kpm.maxLeaders ?? Math.max(kpm.leadersUsed, 1);
+  if (d?.type === 'amount' && leaders !== pricedFor && kpm.discountTenths) return { type: 'percent', percent: kpm.discountTenths / 10 };
+  if (d) return d;
+  const rate = kpm.rateMinor;
+  if (rate === null || rate >= priceMinor) return null;
+  const gapMinor = Math.round((priceMinor - rate) / MINOR_UNITS_PER_MAJOR) * MINOR_UNITS_PER_MAJOR * leaders * planMonths(plan);
+  return { type: 'amount', amountMinor: gapMinor };
 }
 
 /** A percent typed with a comma or a point (*12,2*, *12.2*), or `null`; empty is 0. */
@@ -753,7 +774,7 @@ function ResultCard({ pricing: p, plan, annualPct, priceMinor }: {
         <b className="font-display text-[2rem] font-extrabold leading-tight">{money(priceMinor)}</b>
         <span className="text-sm text-secondary-muted">{R.perLeaderMonth}</span>
         {p && p.discountMinor > 0 && (
-          <span className="rounded-pill bg-primary px-2.5 py-0.5 text-sm font-bold text-primary-contrast">{R.pill({ pct: tenthsText(p.discountTenths, fig) })}</span>
+          <span className="rounded-pill bg-primary px-2.5 py-0.5 text-sm font-bold text-primary-contrast">{R.pill({ pct: discountPct(p.discountTenths, fig) })}</span>
         )}
       </p>
       {!p ? (
@@ -767,7 +788,7 @@ function ResultCard({ pricing: p, plan, annualPct, priceMinor }: {
             </div>
             {p.discountMinor > 0 && (
               <div className="flex justify-between gap-3 font-semibold text-on-secondary-success">
-                <dt className="min-w-0">{R.lineDiscount({ pct: tenthsText(p.discountTenths, fig) })}</dt>
+                <dt className="min-w-0">{R.lineDiscount({ pct: discountPct(p.discountTenths, fig) })}</dt>
                 <dd className="shrink-0 font-bold">− {money(p.discountMinor)}</dd>
               </div>
             )}

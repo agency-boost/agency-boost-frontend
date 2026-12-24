@@ -184,6 +184,17 @@ describe('P19.2-T1 AC-2 the office’s and the platform’s routes render inside
   });
 });
 
+/**
+ * The rendered shell's text without *Saya › Panduan*'s tile (`/panduan`): that *Panduan* is the tutorial videos' page,
+ * the owner's decision of 23 Dec 2026 (feat-tutorial-video), not the old account guide this suite keeps out. Any other
+ * *Panduan* still fails.
+ */
+function shellText(): string {
+  const body = document.body.cloneNode(true) as HTMLElement;
+  body.querySelectorAll('a[href="/panduan"]').forEach((tile) => tile.remove());
+  return body.textContent ?? '';
+}
+
 describe('P19.2-T1 AC-3, P19.17-T3 AC-1 no view, no switcher, no second login anywhere (ADR-0269 §1)', () => {
   it('P19.17-T3 AC-1 the catalogue holds no Open agent view, no Akun saya, no Tambah akun, no Panduan', () => {
     for (const language of ['en', 'id'] as const) {
@@ -203,12 +214,12 @@ describe('P19.2-T1 AC-3, P19.17-T3 AC-1 no view, no switcher, no second login an
     await screen.findByRole('dialog', { name: 'Lainnya' });
     // The title row's avatar is a link to *Profil saya* for everybody: no menu behind it.
     expect(titleAvatar().tagName).toBe('A');
-    expect(document.body.textContent).not.toMatch(/Buka tampilan|Open (agent|Owner|Admin) view|Akun saya|Tambah akun|Panduan/);
+    expect(shellText()).not.toMatch(/Buka tampilan|Open (agent|Owner|Admin) view|Akun saya|Tambah akun|Panduan/);
     phone.unmount();
     atWidth(1280);
     renderInIndonesian(page(), { me });
     await userEvent.click(document.querySelector<HTMLElement>('[aria-controls="sidebar-user-actions"]')!);
-    expect(document.body.textContent).not.toMatch(/Buka tampilan|Open (agent|Owner|Admin) view|Akun saya|Tambah akun|Panduan/);
+    expect(shellText()).not.toMatch(/Buka tampilan|Open (agent|Owner|Admin) view|Akun saya|Tambah akun|Panduan/);
   });
 });
 

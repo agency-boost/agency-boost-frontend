@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { fireEvent, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import AgentLayout from '@/app/(agent)/layout';
@@ -36,11 +36,11 @@ describe('/new-hires: + Add agent, Review requests and Waiting to join (P18.8-T3
 
   it('P18.8-T3 AC-1 carries + Add agent in the header for a reader who may add, and opens the one form', async () => {
     show();
-    const button = (await screen.findAllByRole('button', { name: '+ Add agent' }))[0];
+    const button = (await screen.findAllByRole('button', { name: '+ Add member' }))[0];
     await userEvent.click(button);
-    const dialog = await screen.findByRole('dialog', { name: 'Add agent' });
-    // The office's today, as the invites' read answered it.
-    expect(within(dialog).getByLabelText('Join date')).toHaveValue(TODAY);
+    const dialog = await screen.findByRole('dialog', { name: 'Add member' });
+    // The office's today, as the invites' read answered it: said, not asked (owner, 24 Dec 2026).
+    expect(within(dialog).getByText(/recorded automatically today \(27 Oct 2026\)/)).toBeInTheDocument();
   });
 
   it('P18.8-T3 AC-1 opens on the office’s today as the invites answered it, whatever the device’s clock says', async () => {
@@ -48,10 +48,10 @@ describe('/new-hires: + Add agent, Review requests and Waiting to join (P18.8-T3
     vi.setSystemTime(new Date('2026-10-28T03:00:00.000Z'));
     try {
       show();
-      await userEvent.click((await screen.findAllByRole('button', { name: '+ Add agent' }))[0]);
-      const dialog = await screen.findByRole('dialog', { name: 'Add agent' });
-      expect(within(dialog).getByLabelText('Join date')).toHaveValue(TODAY);
-      expect(within(dialog).getByLabelText('Join date')).toHaveAttribute('max', TODAY);
+      await userEvent.click((await screen.findAllByRole('button', { name: '+ Add member' }))[0]);
+      const dialog = await screen.findByRole('dialog', { name: 'Add member' });
+      expect(within(dialog).getByText(/recorded automatically today \(27 Oct 2026\)/)).toBeInTheDocument();
+      expect(within(dialog).getByLabelText('Date the agent code was issued')).toHaveAttribute('max', TODAY);
     } finally {
       vi.useRealTimers();
     }
@@ -60,7 +60,7 @@ describe('/new-hires: + Add agent, Review requests and Waiting to join (P18.8-T3
   it('P18.8-T3 AC-1 offers neither button, and asks nothing more, to a reader who may not add or decide', async () => {
     const { calls } = show({}, SARI_ME);
     await screen.findByRole('table', { name: 'New Hires' });
-    expect(screen.queryAllByRole('button', { name: '+ Add agent' })).toEqual([]);
+    expect(screen.queryAllByRole('button', { name: '+ Add member' })).toEqual([]);
     expect(screen.queryAllByRole('button', { name: /Review requests/ })).toEqual([]);
     expect(calls.map((c) => c.url).filter((u) => /invites|transfers|join\/requests/.test(u))).toEqual([]);
   });
@@ -68,7 +68,7 @@ describe('/new-hires: + Add agent, Review requests and Waiting to join (P18.8-T3
   it('P18.8-T3 AC-7 a read-only support session is offered no + Add agent', async () => {
     show({}, readOnlySession(ADDER));
     await screen.findByRole('table', { name: 'New Hires' });
-    expect(screen.queryAllByRole('button', { name: '+ Add agent' })).toEqual([]);
+    expect(screen.queryAllByRole('button', { name: '+ Add member' })).toEqual([]);
   });
 
   it('P18.8-T3 AC-5 Review requests (n) while requests wait, opening the inbox, where approving asks for the join date', async () => {
@@ -102,7 +102,7 @@ describe('/new-hires: + Add agent, Review requests and Waiting to join (P18.8-T3
 
   it('P18.8-T3 AC-5 draws no Review requests while nobody waits', async () => {
     show();
-    await screen.findAllByRole('button', { name: '+ Add agent' });
+    await screen.findAllByRole('button', { name: '+ Add member' });
     expect(screen.queryAllByRole('button', { name: /Review requests/ })).toEqual([]);
   });
 
@@ -177,10 +177,11 @@ describe('/new-hires: + Add agent, Review requests and Waiting to join (P18.8-T3
     const { calls } = show({
       'POST /new-hires/agents': { body: { outcome: 'linked', member: { membershipId: 'mem-putri', fullName: 'Putri Anggraini' } } },
     });
-    await userEvent.click((await screen.findAllByRole('button', { name: '+ Add agent' }))[0]);
+    await userEvent.click((await screen.findAllByRole('button', { name: '+ Add member' }))[0]);
     await userEvent.type(screen.getByLabelText('Agent code'), '80008');
     await userEvent.type(screen.getByLabelText('Name'), 'Putri');
     await userEvent.type(screen.getByLabelText('WhatsApp number'), '0812-1111-2222');
+    fireEvent.change(screen.getByLabelText('Date the agent code was issued'), { target: { value: '2026-10-01' } });
     const before = calls.filter((c) => c.url.endsWith('/api/v1/new-hires?year=current')).length;
     await userEvent.click(screen.getByRole('button', { name: 'Add & send invite' }));
     expect(await screen.findByText('Agent added ✓ — Putri Anggraini is in your unit now.')).toBeInTheDocument();
