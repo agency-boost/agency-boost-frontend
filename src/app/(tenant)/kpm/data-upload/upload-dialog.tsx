@@ -56,7 +56,10 @@ export function UploadDialog({
   const input = useRef<HTMLInputElement>(null);
   const asOfId = useId();
   const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<UploadPreview | null>(null);
+  const [previewRead, setPreview] = useState<UploadPreview | null>(null);
+  // A preview saves only to the month it was read for: should the page's month move while the dialog holds one, it is
+  // not shown and *Lanjut* reads the file again for the month the dialog now names.
+  const preview = previewRead?.month === month ? previewRead : null;
   const [reading, setReading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<ApiError | null>(null);
@@ -103,7 +106,7 @@ export function UploadDialog({
     setError(null);
     setRefused(null);
     try {
-      const result = await commitUpload(month, preview.revision, file, running ? asOf : null);
+      const result = await commitUpload(preview.month, preview.revision, file, running ? asOf : null);
       reset();
       onSaved(result);
     } catch (err) {
@@ -131,7 +134,7 @@ export function UploadDialog({
           disabled={!canSave || saving || problems.length > 0}
           className="justify-center"
         >
-          {saving ? t.saving : t.saveAll({ count: preview.summary.rows })}
+          {saving ? t.saving : t.saveAll({ count: preview.summary.rows, month: title })}
         </Button>
       ) : (
         <Button onClick={() => void read()} disabled={!file || reading} className="justify-center">
