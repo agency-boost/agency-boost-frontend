@@ -134,7 +134,7 @@ export default function DataUploadPage() {
 
   const saved = (result: ImportResult) => {
     setUploading(false);
-    wrote(t.saved({ count: result.batch.rowCount, month: title }));
+    wrote(t.saved({ count: result.batch.rowCount, month: monthTitle(result.batch.month, figures) }));
   };
   const relocked = (state: MonthState) => wrote(t.lockedNow({ month: title, locked: state.locked }));
   const corrected = (result: CorrectionResult, restored: boolean) => {

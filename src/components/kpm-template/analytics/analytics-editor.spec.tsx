@@ -149,14 +149,23 @@ describe('P19.5-T1 the template’s Advanced analytics section', () => {
       });
     });
 
-    it('P19.5-T1 AC-7 (AA UI-017) locks Satuan and Berlaku mulai once a KPM holds data for the kode', async () => {
-      render('data');
+    it('P19.5-T1 AC-7 (AA UI-017) locks Satuan once a KPM holds data; Berlaku mulai only up to its first month with data', async () => {
+      const { stub } = render('data');
       const table = await screen.findByRole('table', { name: 'Kolom data bulanan' });
       await userEvent.click(within(table).getByRole('button', { name: 'Ubah Persistensi rolling' }));
       expect(screen.getByLabelText('Satuan')).toBeDisabled();
       expect(screen.getByText('Satuan terkunci karena sudah ada data. Buat kolom baru untuk satuan lain.')).toBeInTheDocument();
-      expect(screen.getByLabelText('Berlaku mulai')).toHaveAttribute('readonly');
       expect(screen.getByLabelText('Kode')).toHaveAttribute('readonly');
+      // Owner, 24 Dec 2026: the start month is no longer read-only — any month up to the first one holding data.
+      const from = screen.getByLabelText('Berlaku mulai');
+      expect(from).not.toHaveAttribute('readonly');
+      expect(from).toHaveAttribute('max', '2024-01');
+      expect(screen.getByText('Sudah ada data sejak Jan 2024: bulan berlaku paling lambat Jan 2024.')).toBeInTheDocument();
+      await userEvent.clear(from);
+      await userEvent.type(from, '2024-02');
+      await userEvent.click(screen.getByRole('button', { name: 'Simpan' }));
+      expect(screen.getByText('Bulan berlaku tidak boleh setelah bulan pertama yang berisi data.')).toBeInTheDocument();
+      expect(stub.calls.some((c) => c.init.method === 'PUT')).toBe(false);
     });
 
     it('P19.5-T1 AC-5 a system column’s unit is fixed, and it can be renamed', async () => {
