@@ -73,7 +73,6 @@ export function TutorialPlayer({ code: first, onClose }: { code: TutorialCode; o
             poster={link?.posterUrl}
             controls
             playsInline
-            muted
             preload="auto"
             aria-label={t.titles[code]}
             onError={() => { if (link) setBroken(true); }}
