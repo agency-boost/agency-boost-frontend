@@ -94,12 +94,11 @@ describe('P18.10-T4 the pages before a session in Indonesian', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Buat akun Anda' })).toBeInTheDocument();
     expect(screen.getByText('KPM Anda ditambahkan secara terpisah. Ini hanya akun untuk masuk.')).toBeInTheDocument();
     expect(screen.getByLabelText('Kode agen')).toHaveAccessibleDescription('Tertera di kontrak Anda');
-    expect(screen.getByLabelText('Bergabung di perusahaan asuransi Anda')).toHaveAttribute('placeholder', 'TTTT-BB');
+    expect(screen.getByLabelText('Tanggal kode agen terbit')).toHaveAttribute('type', 'date');
+    expect(screen.getByText('Sesuai kontrak. Sistem menentukan rekrutan baru atau agen lama dari tanggal ini.')).toBeInTheDocument();
     await screen.findByRole('option', { name: 'Prudential' });
     expect(screen.getByLabelText<HTMLSelectElement>('Perusahaan asuransi').options[0].text).toBe('Pilih perusahaan asuransi Anda');
     await userEvent.selectOptions(screen.getByLabelText('Perusahaan asuransi'), 'co-2');
-    // The insurer's own name, as stored.
-    expect(screen.getByLabelText('Bergabung di Prudential')).toHaveAttribute('type', 'month');
     expect([...screen.getByLabelText<HTMLSelectElement>('Jenis kelamin').options].map((o) => o.text))
       .toEqual(['Pilih', 'Laki-laki', 'Perempuan']);
     expect([...screen.getByLabelText<HTMLSelectElement>('Status').options].map((o) => o.text))
@@ -129,7 +128,7 @@ describe('P18.10-T4 the pages before a session in Indonesian', () => {
     await userEvent.selectOptions(screen.getByLabelText('Perusahaan asuransi'), 'co-2');
     await userEvent.type(screen.getByLabelText('Kode agen'), '88213');
     fireEvent.change(screen.getByLabelText('Tanggal lahir'), { target: { value: '1990-03-15' } });
-    fireEvent.change(screen.getByLabelText('Bergabung di Prudential'), { target: { value: '2021-07' } });
+    fireEvent.change(screen.getByLabelText('Tanggal kode agen terbit'), { target: { value: '2021-07-01' } });
     await userEvent.selectOptions(screen.getByLabelText('Status'), 'full_time');
     await userEvent.selectOptions(screen.getByLabelText('Jenis kelamin'), 'female');
     await userEvent.click(screen.getByRole('button', { name: 'Buat akun' }));

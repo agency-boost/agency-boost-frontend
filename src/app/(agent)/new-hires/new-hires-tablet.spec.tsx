@@ -103,6 +103,8 @@ function asBeforeP199(root: HTMLElement): HTMLElement {
 function asBeforeActivation(root: HTMLElement): HTMLElement {
   const copy = root.cloneNode(true) as HTMLElement;
   for (const tile of copy.querySelectorAll('[data-share-tile="activation"]')) tile.remove();
+  // *x dari y orang* under the percentage (owner, 24 Dec 2026): not on the page before either.
+  for (const people of copy.querySelectorAll('[data-share-people]')) people.remove();
   for (const tile of copy.querySelectorAll('[data-share-tile="activation3M"]')) {
     tile.removeAttribute('data-share-tile');
     tile.setAttribute('aria-label', '3M activation rate');
@@ -174,7 +176,7 @@ describe('P19.1-T5 AC-2 /new-hires on a tablet: the phone’s page, the tiles on
     // The side column and its list are gone; no table at all.
     expect(screen.queryByRole('region', { name: 'Waiting to join' })).not.toBeInTheDocument();
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
-    expect(tile).toHaveTextContent(/67%$/);
+    expect(tile).toHaveTextContent(/67%\d+ of \d+ (person|people)$/);
   });
 
   it('P19.1-T5 AC-2, P19.11-T2 AC-1 at 768px: every leader’s group open, as the table it replaces had them, each person on the phone’s row and opening', async () => {

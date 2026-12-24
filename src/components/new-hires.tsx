@@ -38,7 +38,7 @@ import {
   FIRST_CASE_CLOSED, inFilter, isDataBacked, isEmptyActivation, isManual, isTickedByHandLink, missedThreeMonths,
   NEW_HIRE_FILTERS, NEW_HIRE_YEARS, newHireCounts, newHireGroups, newHireHref, readHireClosings, readNewHire, readNewHires,
   saveActivationNote, saveHireItem, startDateAllowed, startDateRangeText, takesHandWrite, type ActivationAspectProgress,
-  type ActivationEmpty, type ActivationItemProgress, type ActivationRecordInput, type ActivationView,
+  type Activation3MShare, type ActivationEmpty, type ActivationItemProgress, type ActivationRecordInput, type ActivationView,
   type NewHireDetail as NewHireDetailRead, type NewHireFilter, type NewHireGroup, type NewHireLeader, type NewHireRow,
   type NewHiresRoster, type NewHireStanding, type NewHireStatus, type NewHireYear,
 } from '@/lib/activation';
@@ -271,7 +271,11 @@ function ShareFigure({ pct, className }: { pct: number | null; className?: strin
  * *Activation* and *Activation 3M* (UI-023; two tiles since 2026-12-23): the accent tile, the percentage alone,
  * with an ⓘ saying what it divides by; words on the accent are navy (parity I-542).
  */
-function ShareTile({ kind, pct }: { kind: 'activation' | 'activation3M'; pct: number | null }) {
+function ShareTile({ kind, pct, people }: {
+  kind: 'activation' | 'activation3M'; pct: number | null;
+  /** *x dari y orang* (owner, 24 Dec 2026): who the percentage counts; absent before a roster exists. */
+  people?: { count: number; of: number } | null;
+}) {
   const t = useMessages(newHiresMessages);
   const name = t[kind];
   return (
@@ -282,16 +286,21 @@ function ShareTile({ kind, pct }: { kind: 'activation' | 'activation3M'; pct: nu
         <InfoTip about={name} tip={kind === 'activation' ? t.activationInfo : t.activation3MInfo} className="[&_button]:text-primary-contrast" />
       </span>
       <ShareFigure pct={pct} className="text-[1.375rem] font-extrabold leading-tight" />
+      {people && people.of > 0 && <span data-share-people="" className="text-sm font-semibold">{t.ofPeople(people)}</span>}
     </section>
   );
 }
+
+/** Activation 3M's people: who is due (past day 90, or a first sale), of whom activated by day 90 (ADR-0239). */
+const dueOf = (share: Activation3MShare) => ({ count: share.activated, of: share.activated + share.notActivated + share.late });
 
 /** *Activation* then *Activation 3M*, each the server's %; `null` before a roster exists. The caller lays them out. */
 function ShareTiles({ roster }: { roster: Pick<NewHiresRoster, 'activation' | 'activation3M'> | null }) {
   return (
     <>
-      <ShareTile kind="activation" pct={roster?.activation?.pct ?? null} />
-      <ShareTile kind="activation3M" pct={roster?.activation3M.all.pct ?? null} />
+      <ShareTile kind="activation" pct={roster?.activation?.pct ?? null}
+        people={roster?.activation ? { count: roster.activation.count, of: roster.activation.of } : null} />
+      <ShareTile kind="activation3M" pct={roster?.activation3M.all.pct ?? null} people={roster ? dueOf(roster.activation3M.all) : null} />
     </>
   );
 }
@@ -843,6 +852,11 @@ export function NewHireDetail({
           {closed && (phone || embedded) && <p className="text-sm text-muted">{closed}</p>}
           {standing && standing.status !== 'not_yet' && (
             <FirstSaleStrip standing={standing} onOpen={mayDate ? () => setSheet('firstSale') : null} />
+          )}
+          {standing?.dataIncomplete && standing.status === 'not_yet' && (
+            <p data-testid="data-incomplete" className="rounded-md bg-pill-amber px-3 py-2 text-sm text-pill-amber-ink">
+              {t.list.incompleteOnDay({ day: standing.day })}
+            </p>
           )}
 
           {phone ? (

@@ -38,7 +38,7 @@ async function fill(password = 'a long enough password') {
  */
 async function personal() {
   fireEvent.change(screen.getByLabelText('Date of birth'), { target: { value: '1990-03-15' } });
-  fireEvent.change(screen.getByLabelText(/^Joined /), { target: { value: '2021-07' } });
+  fireEvent.change(screen.getByLabelText('Date the agent code was issued'), { target: { value: '2021-07-01' } });
   await userEvent.selectOptions(screen.getByLabelText('Status'), 'full_time');
   await userEvent.selectOptions(screen.getByLabelText('Gender'), 'female');
 }
@@ -88,7 +88,7 @@ describe('register', () => {
 
     expect(submit).toBeDisabled();
     expect(submit).toHaveAccessibleDescription(
-      'Still needed: Full name, Date of birth, Gender, Insurer, Agent code, Joined your insurer, Status, Email, Password and Confirm password.',
+      'Still needed: Full name, Date of birth, Gender, Insurer, Agent code, Date the agent code was issued, Status, Email, Password and Confirm password.',
     );
     await userEvent.type(screen.getByLabelText('Full name'), 'Rina Wijaya');
     await userEvent.type(screen.getByLabelText('Email'), 'rina@kpm0417.test');
@@ -133,27 +133,35 @@ describe('register', () => {
       companyId: 'co-2',
       agentCode: '88213',
       dateOfBirth: '1990-03-15',
-      companyJoinMonth: '2021-07',
+      codeIssuedOn: '2021-07-01',
       workStatus: 'full_time',
       gender: 'female',
     });
   });
 
-  it('P18.5-T4 AC-3: asks the four a person records, the join month named after the insurer chosen', async () => {
+  it('P18.5-T4 AC-3: asks the four a person records, the code day among them (owner, 24 Dec 2026)', async () => {
     stubFetch({ '/companies': { body: INSURERS } });
     renderWithSession(<RegisterPage />, { me: null });
 
     expect(screen.getByLabelText('Date of birth')).toHaveAttribute('type', 'date');
-    // Month and year, and the insurer's own name once one is chosen.
-    expect(screen.getByLabelText('Joined your insurer')).toHaveAttribute('type', 'month');
-    await screen.findByRole('option', { name: 'Prudential' });
-    await userEvent.selectOptions(screen.getByLabelText('Insurer'), 'co-2');
-    expect(screen.getByLabelText('Joined Prudential')).toHaveAttribute('type', 'month');
+    // A whole day, as on the contract, never after today.
+    expect(screen.getByLabelText('Date the agent code was issued')).toHaveAttribute('type', 'date');
 
     const status = screen.getByLabelText<HTMLSelectElement>('Status');
     expect([...status.options].map((o) => o.text)).toEqual(['Choose', 'Full-time', 'Part-time']);
     const gender = screen.getByLabelText<HTMLSelectElement>('Gender');
     expect([...gender.options].map((o) => o.text)).toEqual(['Choose', 'Male', 'Female']);
+  });
+
+  it('owner 24 Dec 2026: holds Create account while the code day is after today', async () => {
+    stubFetch({ '/companies': { body: INSURERS } });
+    renderWithSession(<RegisterPage />, { me: null });
+    await fill();
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('Date the agent code was issued'), { target: { value: '2999-01-01' } });
+    // Under the field, and in what a screen reader hears about the held button.
+    expect(screen.getAllByText('The date cannot be after today.')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: 'Create account' })).toBeDisabled();
   });
 
   it('P18.5-T4 AC-3: holds the button until all four are given', async () => {
@@ -171,7 +179,7 @@ describe('register', () => {
     expect(submit).toBeDisabled();
 
     fireEvent.change(screen.getByLabelText('Date of birth'), { target: { value: '1990-03-15' } });
-    fireEvent.change(screen.getByLabelText('Joined Prudential'), { target: { value: '2021-07' } });
+    fireEvent.change(screen.getByLabelText('Date the agent code was issued'), { target: { value: '2021-07-01' } });
     await userEvent.selectOptions(screen.getByLabelText('Status'), 'part_time');
     expect(submit).toBeDisabled();
     await userEvent.selectOptions(screen.getByLabelText('Gender'), 'male');

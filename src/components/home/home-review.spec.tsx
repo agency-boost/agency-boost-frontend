@@ -105,7 +105,7 @@ describe('P19.8-T2 AC-3 MOB UI-164 OD-277 the button row', () => {
     await open(LEADER, { px });
     expect(wears(buttons()!, px).split(' ')).toEqual(expect.arrayContaining(['grid', 'grid-cols-2', 'gap-2']));
     const make = screen.getByRole('link', { name: 'Buat proposal' });
-    const add = screen.getByRole('link', { name: 'Tambah user' });
+    const add = screen.getByRole('link', { name: 'Tambah anggota' });
     expect(make).toHaveAttribute('href', '/proposal/new');
     expect(add).toHaveAttribute('href', '/user-management/add');
     for (const pill of [make, add]) {
@@ -120,12 +120,12 @@ describe('P19.8-T2 AC-3 MOB UI-164 OD-277 the button row', () => {
 
   it('P19.8-T2 AC-3 OD-277 the AAB sees both; the Agent sees Buat proposal alone, across the row', async () => {
     await open(NEW_LEADER, { me: DEWI_AAB });
-    expect(screen.getByRole('link', { name: 'Tambah user' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Tambah anggota' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Buat proposal' })).toBeInTheDocument();
     vi.unstubAllGlobals();
     document.body.innerHTML = '';
     await open(AGENT_VIEW, { me: RINA_AGENT });
-    expect(screen.queryByRole('link', { name: 'Tambah user' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Tambah anggota' })).toBeNull();
     expect(screen.getByRole('link', { name: 'Buat proposal' })).toBeInTheDocument();
     expect(wears(buttons()!, 375).split(' ')).toContain('grid-cols-1');
   });
@@ -134,7 +134,7 @@ describe('P19.8-T2 AC-3 MOB UI-164 OD-277 the button row', () => {
     for (const office of [{ isKpmOwner: true }, { isKpmAdmin: true }]) {
       const me = makeMe({ ...AGUS_AB, membership: { ...AGUS_AB.membership!, ...office } });
       await open(LEADER, { me });
-      expect(screen.getByRole('link', { name: 'Tambah user' })).toHaveAttribute('href', '/user-management/add');
+      expect(screen.getByRole('link', { name: 'Tambah anggota' })).toHaveAttribute('href', '/user-management/add');
       expect(screen.getByRole('link', { name: 'Buat proposal' })).toBeInTheDocument();
       vi.unstubAllGlobals();
       document.body.innerHTML = '';
@@ -503,7 +503,7 @@ describe('P19.8-T2 AC-9 MOB UI-166 the team report is every leader’s by role',
     await open(NEW_LEADER, { px, me: DEWI_AAB });
     const team = block('team')!;
     expect(within(team).getByRole('heading', { name: 'Laporan aktivitas tim' })).toBeInTheDocument();
-    const first = within(team).getByRole('link', { name: 'Tambah agent pertama →' });
+    const first = within(team).getByRole('link', { name: 'Tambah anggota pertama →' });
     expect(first).toHaveAttribute('href', '/new-hires');
     expect(team.querySelectorAll('[data-person-row]')).toHaveLength(0);
     expect(team).not.toHaveTextContent('Belum ada');
@@ -521,7 +521,7 @@ describe('P19.8-T2 AC-12 the mockup’s frames at 375 and 360', () => {
     await open(LEADER, { px });
     const href = (name: string | RegExp) => screen.getByRole('link', { name }).getAttribute('href');
     expect(href('Buat proposal')).toBe('/proposal/new');
-    expect(href('Tambah user')).toBe('/user-management/add');
+    expect(href('Tambah anggota')).toBe('/user-management/add');
     expect(href(/^Aktivitas saya/)).toBe('/activity/log');
     expect(href(/^Jadwal hari ini/)).toBe('/calendar?view=agenda&date=2026-10-30');
     expect(href(/^Active Agent/)).toBe('/unit/dashboard');
@@ -551,7 +551,7 @@ describe('P19.8-T2 AC-12 the mockup’s frames at 375 and 360', () => {
   it.each(PHONES)('P19.8-T2 AC-12 at %ipx the empty AAB: the six tiles at 0, Tambah agent pertama →, seven ✕ in the chart, axe clean', async (px) => {
     await open(NEW_LEADER, { px, me: DEWI_AAB });
     expect(tiles()).toHaveLength(6);
-    expect(block('team')).toHaveTextContent('Tambah agent pertama →');
+    expect(block('team')).toHaveTextContent('Tambah anggota pertama →');
     expect(block('chart')!.querySelectorAll('[data-chart-nothing]')).toHaveLength(7);
     expect(document.body).not.toHaveTextContent('Belum ada data');
     expect((await axe(document.body, RULES)).violations).toEqual([]);

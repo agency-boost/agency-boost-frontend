@@ -47,7 +47,7 @@ export interface MemberSheetProps {
 type Editing = { field: SheetField | 'role'; draft: string } | null;
 
 /** The fields a steward fills, in the note's order: what *n data belum diisi* counts. */
-const COUNTED: readonly SheetField[] = ['dateOfBirth', 'companyJoinMonth', 'joinDate', 'workStatus', 'gender', 'phone'];
+const COUNTED: readonly SheetField[] = ['dateOfBirth', 'codeIssuedOn', 'joinDate', 'workStatus', 'gender', 'phone'];
 
 /**
  * **The member sheet** (P19.20-T2; the People mockups, frames 16–17 and 24): photo, the AB / AAB label and the NAME (★ for
@@ -182,6 +182,8 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
     if (!member) return null;
     switch (field) {
       case 'joinDate': return member.joinDate ?? null;
+      // The day; an older record's month until somebody types the day (owner, 24 Dec 2026).
+      case 'codeIssuedOn': return personal?.codeIssuedOn ?? personal?.companyJoinMonth ?? null;
       case 'agentCode': return member.agentCode || null;
       case 'email': return member.email || null;
       default: return (personal?.[field as keyof NonNullable<typeof personal>] as string | null | undefined) ?? null;
@@ -192,6 +194,7 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
     switch (field) {
       case 'joinDate': return formatCalendarDay(value, figures);
       case 'companyJoinMonth': return formatMonth(value, figures);
+      case 'codeIssuedOn': return value.length === 7 ? formatMonth(value, figures) : formatCalendarDay(value, figures);
       case 'workStatus': return value === 'full_time' ? t.fullTime : t.partTime;
       case 'gender': return value === 'male' ? t.male : t.female;
       case 'dateOfBirth': return t.ageLine({ years: ageOn(value, today), date: formatCalendarDay(value, figures) });
@@ -213,7 +216,7 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
     }
     return (
       <Cell key={field} label={label} title={opts.title} wide={opts.wide}
-        action={mayEdit && value !== null ? { label: t.edit({ field: label }), onClick: () => startEdit(field, value) } : undefined}>
+        action={mayEdit && value !== null ? { label: t.edit({ field: label }), onClick: () => startEdit(field, field === 'codeIssuedOn' && value.length === 7 ? '' : value) } : undefined}>
         {value !== null ? shown(field, value) : mayEdit ? (
           <button type="button" className={cn('font-bold text-primary-ink hover:underline', HIT_AREA)} onClick={() => startEdit(field)}>
             {t.fill}<span className="sr-only"> {label}</span>
@@ -274,7 +277,7 @@ export function MemberSheet({ membershipId, onClose, onChanged }: MemberSheetPro
                 </Cell>
               )}
               {cell('joinDate')}
-              {cell('companyJoinMonth')}
+              {cell('codeIssuedOn')}
               {member.joinedAs && (kind ? (
                 <SelectCell label={t.kind} value={kind.joinedAs} busy={busy} error={fieldError} words={t}
                   options={[{ value: 'new_hire', label: t.newHire }, { value: 'existing_agent', label: t.existingAgent }]}
@@ -432,9 +435,9 @@ function EditCell({
       onChange={(e) => onDraft(e.target.value)}
       onKeyDown={keys}
       className={base}
-      type={field === 'joinDate' || field === 'dateOfBirth' ? 'date' : field === 'companyJoinMonth' ? 'month' : field === 'email' ? 'email' : field === 'phone' ? 'tel' : 'text'}
+      type={field === 'joinDate' || field === 'dateOfBirth' || field === 'codeIssuedOn' ? 'date' : field === 'companyJoinMonth' ? 'month' : field === 'email' ? 'email' : field === 'phone' ? 'tel' : 'text'}
       inputMode={field === 'agentCode' ? 'numeric' : undefined}
-      max={field === 'joinDate' || field === 'dateOfBirth' ? today : field === 'companyJoinMonth' ? today.slice(0, 7) : undefined}
+      max={field === 'joinDate' || field === 'dateOfBirth' || field === 'codeIssuedOn' ? today : field === 'companyJoinMonth' ? today.slice(0, 7) : undefined}
     />
   );
   return (

@@ -6,13 +6,13 @@ import { LINK, requestedTransfer, shared, TODAY } from '@test/joining-fixtures';
 import { inviteMessage } from '@/lib/invites';
 import { AddAgentDialog } from './add-agent-form';
 
-const CODE_MONTH = 'Month the agent code was issued: choose a month';
+const CODE_DAY = 'Date the agent code was issued';
 
-const fill = async (over: Partial<Record<'code' | 'name' | 'phone' | 'month', string>> = {}) => {
+const fill = async (over: Partial<Record<'code' | 'name' | 'phone' | 'day', string>> = {}) => {
   await userEvent.type(screen.getByLabelText('Agent code'), over.code ?? '80777');
   await userEvent.type(screen.getByLabelText('Name'), over.name ?? 'Yusuf Hidayat');
   await userEvent.type(screen.getByLabelText('WhatsApp number'), over.phone ?? '0812-8077-7001');
-  fireEvent.change(screen.getByLabelText(CODE_MONTH), { target: { value: over.month ?? '2026-10' } });
+  fireEvent.change(screen.getByLabelText(CODE_DAY), { target: { value: over.day ?? '2026-10-03' } });
 };
 
 const open = (props: Partial<Parameters<typeof AddAgentDialog>[0]> = {}) => {
@@ -22,19 +22,21 @@ const open = (props: Partial<Parameters<typeof AddAgentDialog>[0]> = {}) => {
   return { onAdded, onClose };
 };
 
-describe('+ Add agent, the one form (P18.8-T3 AC-1)', () => {
+describe('+ Add member, the one form (P18.8-T3 AC-1; owner 24 Dec 2026)', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('P18.8-T3 AC-1 asks for the agent code, the name, the WhatsApp number and the join date — today, and not after it', () => {
+  it('owner 24 Dec 2026 asks for the agent code, the name, the WhatsApp number and the code day — no join date: today, said', () => {
     stubFetch({});
     open();
-    const dialog = screen.getByRole('dialog', { name: 'Add agent' });
+    const dialog = screen.getByRole('dialog', { name: 'Add member' });
     expect(within(dialog).getByLabelText('Agent code')).toHaveAttribute('inputmode', 'numeric');
     expect(within(dialog).getByLabelText('Name')).toHaveValue('');
     expect(within(dialog).getByLabelText('WhatsApp number')).toHaveAttribute('type', 'tel');
-    const date = within(dialog).getByLabelText('Join date');
-    expect(date).toHaveValue(TODAY);
-    expect(date).toHaveAttribute('max', TODAY);
+    expect(within(dialog).queryByLabelText('Join date')).not.toBeInTheDocument();
+    const day = within(dialog).getByLabelText(CODE_DAY);
+    expect(day).toHaveValue('');
+    expect(day).toHaveAttribute('max', TODAY);
+    expect(within(dialog).getByText('Joining the team is recorded automatically today (27 Oct 2026). They join your unit.')).toBeInTheDocument();
   });
 
   it('P18.8-T3 AC-1 holds Add agent until every field is given, and says which are missing', async () => {
@@ -42,20 +44,20 @@ describe('+ Add agent, the one form (P18.8-T3 AC-1)', () => {
     open();
     expect(screen.getByRole('button', { name: 'Add & send invite' })).toBeDisabled();
     // UI-024: grey until filled, with no *Still needed…* line on the screen — a screen reader still hears why.
-    expect(screen.getByText('Still needed: Agent code, Name, WhatsApp number and Month the agent code was issued.')).toHaveClass('sr-only');
+    expect(screen.getByText('Still needed: Agent code, Name, WhatsApp number and Date the agent code was issued.')).toHaveClass('sr-only');
     await fill();
     expect(screen.getByRole('button', { name: 'Add & send invite' })).toBeEnabled();
   });
 
-  it('P18.8-T3 AC-1 says a code with letters, a number WhatsApp cannot open and a later day under their own fields', async () => {
+  it('P18.8-T3 AC-1 says a code with letters, a number WhatsApp cannot open and a code day after today under their own fields', async () => {
     stubFetch({});
     open();
     await fill({ code: 'PRU-1', phone: '123' });
     expect(screen.getByText('Digits only, as on their contract.')).toBeInTheDocument();
     fireEvent.blur(screen.getByLabelText('WhatsApp number'));
     expect(await screen.findByText('Enter 9 to 13 digits after +62.')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText('Join date'), { target: { value: '2026-10-28' } });
-    expect(screen.getByText(/^The join date cannot be after today, 27 Oct 2026\.$/)).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(CODE_DAY), { target: { value: '2026-10-28' } });
+    expect(screen.getByText('The date cannot be after today.')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add & send invite' })).toBeDisabled();
   });
 
@@ -63,12 +65,11 @@ describe('+ Add agent, the one form (P18.8-T3 AC-1)', () => {
     const { calls } = stubFetch({ '/join/my-code': { body: { code: 'ME01', url: 'https://app.test/join?code=ME01' } }, 'POST /new-hires/agents': { body: { outcome: 'invited', ...shared({ leader: { membershipId: 'mem-me', name: 'Me' } }) } } });
     const { onAdded, onClose } = open();
     await fill();
-    fireEvent.change(screen.getByLabelText('Join date'), { target: { value: '2026-10-20' } });
     await userEvent.click(screen.getByRole('button', { name: 'Add & send invite' }));
 
     const post = calls.find((c) => c.url.includes('/new-hires/agents'))!;
     expect(JSON.parse(post.init.body as string)).toEqual({
-      agentCode: '80777', fullName: 'Yusuf Hidayat', phone: '+6281280777001', joinDate: '2026-10-20', companyJoinMonth: '2026-10',
+      agentCode: '80777', fullName: 'Yusuf Hidayat', phone: '+6281280777001', joinDate: TODAY, codeIssuedOn: '2026-10-03',
     });
     const dialog = await screen.findByRole('dialog', { name: 'Invite Yusuf Hidayat' });
     expect(onAdded).toHaveBeenCalledWith(expect.objectContaining({ outcome: 'invited', link: LINK }));
@@ -113,13 +114,13 @@ describe('+ Add agent, the one form (P18.8-T3 AC-1)', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Add & send invite' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('already has an invite waiting');
     expect(onAdded).not.toHaveBeenCalled();
-    expect(screen.getByRole('dialog', { name: 'Add agent' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Add member' })).toBeInTheDocument();
   });
 
   it('P18.8-T3 AC-1 for the Owner or an Admin on somebody’s unit: titled with it, and sends whose unit', async () => {
     const { calls } = stubFetch({ '/join/my-code': { body: { code: 'ME01', url: 'https://app.test/join?code=ME01' } }, 'POST /new-hires/agents': { body: { outcome: 'invited', ...shared() } } });
     open({ leader: { membershipId: 'mem-sari', name: 'Sari Puspita' } });
-    expect(screen.getByRole('dialog', { name: 'Add agent to Sari Puspita’s unit' })).toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'Add member to Sari Puspita’s unit' })).toBeInTheDocument();
     await fill();
     await userEvent.click(screen.getByRole('button', { name: 'Add & send invite' }));
     const post = calls.find((c) => c.url.includes('/new-hires/agents'))!;
@@ -139,7 +140,7 @@ describe('+ Add agent, the one form (P18.8-T3 AC-1)', () => {
   it('UI-024 the modal opens on the reader’s link — P19.32-T1 (OD-490): Salin tautan · QR · WhatsApp, no code — then atau kirim undangan langsung', async () => {
     stubFetch({ '/join/my-code': { body: { code: 'AGUS01', url: 'https://app.test/join?code=AGUS01' } } });
     open();
-    const dialog = screen.getByRole('dialog', { name: 'Add agent' });
+    const dialog = screen.getByRole('dialog', { name: 'Add member' });
     expect(await within(dialog).findByText('Invite link')).toBeInTheDocument();
     expect(within(dialog).queryByText('AGUS01')).not.toBeInTheDocument();
     const block = dialog.querySelector('[data-invite-share="modal"]') as HTMLElement;
@@ -171,16 +172,35 @@ describe('+ Add agent, the one form (P18.8-T3 AC-1)', () => {
     expect(onSent).toHaveBeenCalledWith('Yusuf Hidayat');
   });
 
-  it('owner 23 Dec 2026: the month the code was issued decides new hire or existing agent, shown before saving', async () => {
+  it('owner 24 Dec 2026: the day the code was issued decides new hire or existing agent, shown before saving', async () => {
     stubFetch({});
     open();
     expect(screen.getByText('As on the contract. The system decides new hire or existing agent from it.')).toBeInTheDocument();
-    await fill({ month: '2025-10' });
-    expect(screen.getByText('New hire: the code was issued within 12 months before joining.')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(CODE_MONTH), { target: { value: '2025-09' } });
-    expect(screen.getByText('Existing agent: the code was not issued within 12 months before joining.')).toBeInTheDocument();
-    fireEvent.change(screen.getByLabelText(CODE_MONTH), { target: { value: '2026-11' } });
-    expect(screen.getByText('The month cannot be after this month.')).toBeInTheDocument();
+    await fill({ day: '2025-10-27' });
+    expect(screen.getByText('New hire.')).toBeInTheDocument();
+    expect(screen.getByText('Code issued within the last 12 months; its first 90 days have passed.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(CODE_DAY), { target: { value: '2026-10-03' } });
+    expect(screen.getByText('Code issued within the last 12 months. Activation 3M: day 25 of 90.')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText(CODE_DAY), { target: { value: '2025-10-26' } });
+    expect(screen.getByText('Existing agent.')).toBeInTheDocument();
+    expect(screen.getByText('Code issued more than 12 months ago. Not counted in New Hires.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add & send invite' })).toBeEnabled();
+  });
+
+  it('owner 24 Dec 2026: what saving would do with the code is said under it, and a refusal holds the button', async () => {
+    const { calls } = stubFetch({
+      '/new-hires/agents/check': [
+        { body: { outcome: 'will_link', fullName: 'Putri Anggraini' } },
+        { body: { outcome: 'in_your_unit', fullName: 'Budi Santoso' } },
+      ],
+    });
+    open({ leader: { membershipId: 'mem-sari', name: 'Sari Puspita' } });
+    await fill({ code: '80008' });
+    expect(await screen.findByText('Putri Anggraini is already registered in this KPM, not yet in a unit. Saving adds them now.', {}, { timeout: 2000 })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Add to unit' })).toBeEnabled();
+    expect(calls.find((c) => c.url.includes('/new-hires/agents/check'))!.url).toContain('agentCode=80008&leaderMembershipId=mem-sari');
+    await userEvent.type(screen.getByLabelText('Agent code'), '1');
+    expect(await screen.findByText('Budi Santoso is already in this unit.', {}, { timeout: 2000 })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Add & send invite' })).toBeDisabled();
   });
 });

@@ -15,7 +15,7 @@ import { kept } from '@/i18n/kept';
  * **The WhatsApp messages are the invitee's**, in the language a person who has chosen none reads (`INVITEE_LANGUAGE`).
  */
 const en = {
-  title: 'Add user',
+  title: 'Add member',
   placeTitle: `Add to a ${kept('KPM')}`,
   close: 'Close',
   back: 'Back',
@@ -36,10 +36,6 @@ const en = {
   ownerTag: kept('Owner'),
   makeOwner: `Make ${kept('KPM')} ${kept('Owner')}`,
   /** Optional: the system decides new hire or existing agent from it (owner, 23 Dec 2026). */
-  codeMonth: 'Month the agent code was issued (optional)',
-  codeMonthHint: 'The system decides new hire or existing agent from it. Left empty, they are saved as an existing agent.',
-  newHire: 'New hire: the code was issued within 12 months before joining.',
-  existingAgent: 'Existing agent: the code was not issued within 12 months before joining.',
   submit: `Add & send WhatsApp invitation`,
   submitPlace: ({ kpm }: { kpm: string }) => `Add to ${kpm}`,
   submitNewKpm: `Create ${kept('KPM')} & make owner`,
@@ -64,8 +60,7 @@ const en = {
     fullName: 'Enter their full name.',
     kpm: `Choose a ${kept('KPM')}.`,
     role: 'Choose a role.',
-    codeMonth: 'The month cannot be after this month.',
-    leader: `Choose a ${kept('leader')}.`,
+      leader: `Choose a ${kept('leader')}.`,
     kpmName: `Enter the ${kept('KPM')} name.`,
     company: 'Choose a company.',
   },
@@ -115,7 +110,7 @@ const en = {
 };
 
 const id: MessagesOf<typeof en> = {
-  title: 'Tambah user',
+  title: 'Tambah anggota',
   placeTitle: `Masukkan ke ${kept('KPM')}`,
   close: 'Tutup',
   back: 'Kembali',
@@ -134,10 +129,6 @@ const id: MessagesOf<typeof en> = {
   noLeaders: `Belum ada ${kept('AB')} atau ${kept('AAB')} di ${kept('KPM')} ini`,
   ownerTag: kept('Owner'),
   makeOwner: `Jadikan ${kept('KPM')} ${kept('Owner')}`,
-  codeMonth: 'Bulan kode agen terbit (opsional)',
-  codeMonthHint: 'Sistem menentukan rekrutan baru atau agen lama dari bulan ini. Jika kosong, disimpan sebagai agen lama.',
-  newHire: 'Rekrutan baru: kode terbit dalam 12 bulan sebelum bergabung.',
-  existingAgent: 'Agen lama: kode tidak terbit dalam 12 bulan sebelum bergabung.',
   submit: `Tambah & kirim undangan WhatsApp`,
   submitPlace: ({ kpm }) => `Masukkan ke ${kpm}`,
   submitNewKpm: `Buat ${kept('KPM')} & jadikan owner`,
@@ -159,8 +150,7 @@ const id: MessagesOf<typeof en> = {
     fullName: 'Isi nama lengkap.',
     kpm: `Pilih ${kept('KPM')}.`,
     role: 'Pilih peran.',
-    codeMonth: 'Bulan tidak boleh setelah bulan ini.',
-    leader: `Pilih ${kept('leader')}.`,
+      leader: `Pilih ${kept('leader')}.`,
     kpmName: `Isi nama ${kept('KPM')}.`,
     company: 'Pilih perusahaan.',
   },

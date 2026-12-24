@@ -43,6 +43,8 @@ const en = {
   activation: 'Activation',
   activationInfo: 'New recruits this year who have made their first sale, of every new recruit this year. The same as the KPM Overview.',
   activation3MInfo: 'New recruits who made their first sale within 90 days, of the recruits who have made one or are past 90 days.',
+  /** Under each tile's percentage (owner, 24 Dec 2026): how many people it counts. */
+  ofPeople: ({ count, of }: { count: number; of: number }) => `${count} of ${of} ${of === 1 ? 'person' : 'people'}`,
   counts: ({ activated, notActivated, inProgress }: { activated: number; notActivated: number; inProgress: number }) =>
     `${activated} activated · ${notActivated} not activated · ${inProgress} in progress`,
   noFigureName: 'No result yet',
@@ -228,6 +230,8 @@ const id: MessagesOf<typeof en> = {
   activation: 'Activation',
   activationInfo: 'Rekrutan baru tahun ini yang sudah pecah telor, dibagi semua rekrutan baru tahun ini. Sama dengan KPM Overview.',
   activation3MInfo: 'Rekrutan baru yang pecah telor dalam 90 hari, dibagi rekrutan yang sudah pecah telor atau sudah lewat 90 hari.',
+  /** Under each tile's percentage (owner, 24 Dec 2026): how many people it counts. */
+  ofPeople: ({ count, of }) => `${count} dari ${of} orang`,
   counts: ({ activated, notActivated, inProgress }) =>
     `${activated} teraktivasi · ${notActivated} tidak teraktivasi · ${inProgress} berjalan`,
   noFigureName: 'Belum ada hasil',

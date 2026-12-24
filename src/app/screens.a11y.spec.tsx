@@ -2828,15 +2828,15 @@ describe('screens have no axe violations', () => {
         'POST /new-hires/agents': { body: { outcome: 'invited', ...shared() } },
       });
       renderInLayout(AgentLayout, <NewHiresPage />, { me: { ...SARI_ME, permissions: [...SARI_ME.permissions, 'member:invite'] } });
-      await userEvent.click((await screen.findAllByRole('button', { name: '+ Add agent' }))[0]);
-      await screen.findByRole('dialog', { name: 'Add agent' });
+      await userEvent.click((await screen.findAllByRole('button', { name: '+ Add member' }))[0]);
+      await screen.findByRole('dialog', { name: 'Add member' });
       // UI-024: the leader's link's share block at the top of the modal (the code never drawn, OD-490).
       await screen.findByText('Invite link');
       await expectClean('new-hires (add agent)');
       await userEvent.type(screen.getByLabelText('Agent code'), '80777');
       await userEvent.type(screen.getByLabelText('Name'), 'Yusuf Hidayat');
       await userEvent.type(screen.getByLabelText('WhatsApp number'), '812 8077 7001');
-      fireEvent.change(screen.getByLabelText('Month the agent code was issued: choose a month'), { target: { value: '2026-10' } });
+      fireEvent.change(screen.getByLabelText('Date the agent code was issued'), { target: { value: '2026-10-01' } });
       await userEvent.click(screen.getByRole('button', { name: 'Add & send invite' }));
       await screen.findByRole('dialog', { name: 'Invite Yusuf Hidayat' });
       await expectClean('new-hires (invite share)');
@@ -5245,14 +5245,14 @@ describe('P18.10-T4 new hires, activation and User Management in Indonesian', ()
     await screen.findByRole('region', { name: 'Menunggu bergabung' });
     await screen.findAllByRole('button', { name: 'Tinjau permintaan (1)' });
     await expectClean('new-hires (id)');
-    await userEvent.click(screen.getAllByRole('button', { name: '+ Tambah agent' })[0]);
-    const form = within(await screen.findByRole('dialog', { name: 'Tambah agent' }));
+    await userEvent.click(screen.getAllByRole('button', { name: '+ Tambah anggota' })[0]);
+    const form = within(await screen.findByRole('dialog', { name: 'Tambah anggota' }));
     await form.findByText('Tautan undangan');
     await expectClean('new-hires (id, add agent)');
     await userEvent.type(form.getByLabelText('Kode agen'), '80777');
     await userEvent.type(form.getByLabelText('Nama'), 'Yusuf Hidayat');
     await userEvent.type(form.getByLabelText('Nomor WhatsApp'), '812 8077 7001');
-    fireEvent.change(form.getByLabelText('Bulan kode agen terbit: pilih bulan'), { target: { value: '2026-10' } });
+    fireEvent.change(form.getByLabelText('Tanggal kode agen terbit'), { target: { value: '2026-10-01' } });
     await userEvent.click(screen.getByRole('button', { name: 'Tambah & kirim undangan' }));
     await screen.findByRole('dialog', { name: 'Undang Yusuf Hidayat' });
     await expectClean('new-hires (id, invite share)');
@@ -6972,7 +6972,7 @@ describe('UI V1 T14 the Leader Forum and Profil saya through axe', () => {
       '/notifications': { body: { items: [], unread: 0 } },
     });
     render(language, <Profile />, makeMe({
-      user: { ...makeMe().user, fullName: 'Agus Prasetyo', dateOfBirth: '1995-03-18', gender: 'male', companyJoinMonth: '2020-09', workStatus: 'full_time' },
+      user: { ...makeMe().user, fullName: 'Agus Prasetyo', dateOfBirth: '1995-03-18', gender: 'male', companyJoinMonth: '2020-09', codeIssuedOn: '2020-09-14', workStatus: 'full_time' },
       membership: {
         membershipId: 'mem-1', kpmId: 'kpm-1', orgLevelCode: 'AB', hierarchyRole: 'ab', isKpmOwner: false, isKpmAdmin: false,
         status: 'active', directCount: 4, isCoreLeader: true, groups: ['Marvelous'], office: { code: '0417', branch: 'BSD City Branch' },

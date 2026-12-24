@@ -88,7 +88,7 @@ const id: MessagesOf<typeof en> = {
     search: 'Cari anggota KPM ini',
     action: 'Jadikan owner',
     busy: 'Menyimpan…',
-    empty: 'Belum ada anggota lain di KPM ini. Tambahkan orangnya lewat Tambah user, dengan Jadikan KPM Owner menyala.',
+    empty: 'Belum ada anggota lain di KPM ini. Tambahkan orangnya lewat Tambah anggota, dengan Jadikan KPM Owner menyala.',
     loading: 'Memuat anggota…',
     done: ({ name }) => `${name} jadi owner`,
   },

@@ -66,8 +66,8 @@ export interface Placement {
   role?: string;
   leaderMembershipId?: string;
   makeOwner?: boolean;
-  /** `YYYY-MM`, *Bulan kode agen terbit*: the server decides new hire or existing agent from it, whoever enters them. */
-  companyJoinMonth?: string;
+  /** `YYYY-MM-DD`, *Tanggal kode agen terbit*: the server decides new hire or existing agent from it, whoever enters them. */
+  codeIssuedOn?: string;
 }
 
 export interface UserInvitationView {

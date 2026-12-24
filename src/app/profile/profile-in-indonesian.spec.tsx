@@ -18,7 +18,7 @@ const noEnglishLeft = () => expect(englishShown(document.body, ENGLISH)).toEqual
 /** An AB tagged Core Leader, as `profile-mobile` draws Agus. */
 const ME = makeMe({
   user: {
-    ...makeMe().user, fullName: 'Agus Prasetyo', dateOfBirth: '1995-03-18', gender: 'male', companyJoinMonth: '2020-09',
+    ...makeMe().user, fullName: 'Agus Prasetyo', dateOfBirth: '1995-03-18', gender: 'male', companyJoinMonth: '2020-09', codeIssuedOn: '2020-09-14',
     workStatus: 'full_time',
   },
   membership: {

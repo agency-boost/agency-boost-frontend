@@ -64,9 +64,9 @@ describe('/new-hires below 768px — UI V1 (UI-023 to UI-026, D-24)', () => {
     show();
     const tile = await screen.findByRole('region', { name: 'Activation 3M' });
     // UI-023: only the percentage — never "4 activated · 1 not activated", never 3/4. P19.11-T2 AC-2: 4 of 6 due, 67%.
-    expect(tile).toHaveTextContent(/^Activation 3M.*67%$/);
+    expect(tile).toHaveTextContent(/^Activation 3M.*67%\d+ of \d+ (person|people)$/);
     // Activation (owner, 2026-12-23): the KPM Overview's rate, the server's own %.
-    expect(screen.getByRole('region', { name: 'Activation' })).toHaveTextContent(/63%$/);
+    expect(screen.getByRole('region', { name: 'Activation' })).toHaveTextContent(/63%5 of 8 people$/);
     expect(within(tile).getByRole('button', { name: /Activation 3M/ })).toBeInTheDocument();
     const waiting = await screen.findByRole('button', { name: 'Waiting to join: 3. Show them' });
     expect(waiting).toHaveTextContent('3');
@@ -199,7 +199,7 @@ describe('/new-hires below 768px — UI V1 (UI-023 to UI-026, D-24)', () => {
     atWidth(375);
     show({}, readOnlySession(AGUS));
     await group('Agus Prasetyo');
-    expect(screen.queryByRole('button', { name: '+ Add agent' })).toBeNull();
+    expect(screen.queryByRole('button', { name: '+ Add member' })).toBeNull();
     expect(screen.queryByRole('button', { name: /Waiting to join/ })).toBeNull();
   });
 });
