@@ -125,36 +125,40 @@ const BEFORE: Record<keyof typeof WHO, Record<number, string>> = {
     375: '8f0d9464837e84d78b3f4b96072edcdeac1f4c3fd8b775cb598853c360a3e6ec',
     768: 'ad2ea50cd53ab4fc483c4e5b119fe0305e13f8e90511e30007d187ab0da95baf',
     1024: 'ec4e682503e4df62362a5cace75028ab909fe84f120af9da4bf2c543b03639f0',
-    1280: '6fdb38d0d35f1bb9803a62c586802eb61c187e28b791320762b8de2b65c0bf3b',
+    1280: 'ee94ad2dbeb881ad0551a121d88fd676766c278a31cd8d15cb88c7409cb9d629',
   },
   AAB: {
     360: '8f0d9464837e84d78b3f4b96072edcdeac1f4c3fd8b775cb598853c360a3e6ec',
     375: '8f0d9464837e84d78b3f4b96072edcdeac1f4c3fd8b775cb598853c360a3e6ec',
     768: 'ad2ea50cd53ab4fc483c4e5b119fe0305e13f8e90511e30007d187ab0da95baf',
     1024: '5b420c99645990ddda657824df2edf294d7e1079feb1abd9a2b2f45d24488f53',
-    1280: '5eaf713d80d54a2437c2df0efd4334eee035354e43cb46ef03dd6bcdd16f7258',
+    1280: 'f73eb72979a4aadcfd343f7da634eee8c1b088b7ea26af751f29da27d3a7a1e9',
   },
   Agent: {
     360: 'c2da0524e1a6e45a488ae5a39821bf28aa23c62df8e18e03acc093c34f400ace',
     375: 'c2da0524e1a6e45a488ae5a39821bf28aa23c62df8e18e03acc093c34f400ace',
     768: '20e82ea68dae01fd91c337415595dba5539a7720c83a1b5ff0544588c8bffc8e',
     1024: 'ca5a890f0849c725979a91b97ae7042dac4c5798ac20895782767945465d81c8',
-    1280: 'be1af51325c016c71b60cd366dee8e28192c083ae15b1f550d165eca44583bba',
+    1280: '735c593868d8e673413b85f2bfe172da03303331d3cefcd4de94f6130cc6cd28',
   },
 };
 
+/*
+ * Re-recorded 24 Dec 2026 for two new Saya items, *Kantor Agency Saya* (the office game) and *Panduan* (the tutorial
+ * videos): only the 1280px sidebar and the 375px Lainnya sheet moved; 360 to 1024 and the account menu did not.
+ */
 /** The *Lainnya* sheet open at 375px, and the sidebar's account menu open at 1280px: recorded as above. */
 const OPENED: Record<keyof typeof WHO, { sheet: string; menu: string }> = {
   AB: {
-    sheet: 'b382ef4b961547d18145c3e4aa4bb08afd496f595d373ce5d6433221b5dd58c0',
+    sheet: '2166347737d65a7189b00250a7c187ce91b19e5e33075cd1acbe194ced0e25a4',
     menu: 'db8f36a698509ba97978dff0e03c07aef8f623e934189c65d4a775cccaf70566',
   },
   AAB: {
-    sheet: '5db00a8fdae9e16bace936280a67accde2c0d70c249cfeabd929d6623e9ea45c',
+    sheet: 'c17bf9950b3cd3f109d44f780a01d8ecfb10f3a91cc7f52cf262eedcc6e96c89',
     menu: 'db8f36a698509ba97978dff0e03c07aef8f623e934189c65d4a775cccaf70566',
   },
   Agent: {
-    sheet: '2a217e9e388ad5539d4d7ebc6306402bea947bdc34aa0aa8ae6a1e4ee5496627',
+    sheet: 'f568d70cf0540c4f846e20016ce16dace304cf5e3b29971bfe810ba982942e89',
     menu: 'db8f36a698509ba97978dff0e03c07aef8f623e934189c65d4a775cccaf70566',
   },
 };
