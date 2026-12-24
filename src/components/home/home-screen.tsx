@@ -26,7 +26,6 @@ import { HomeQuoteCard } from './home-quote';
 import { HomeTiles } from './home-tiles';
 import { AgencyUpdateCard } from '@/components/agency-update/agency-update-card';
 import { useTour } from '@/components/tour/tour-state';
-import { TutorialCard } from '@/components/tutorials/tutorial-card';
 import { HomeLeaderboard, HomePoints, HomeRecognitions } from './home-game';
 
 /** The Calendar's own detail and edit dialogs, loaded when a row asks for them: most visits open neither. */
@@ -49,6 +48,8 @@ const TourResume = dynamic(() => import('@/components/tour/tour-parts').then((m)
 const TourWelcome = dynamic(() => import('@/components/tour/tour-welcome').then((m) => m.TourWelcome), { ssr: false });
 const SurveyWaitingCard = dynamic(() => import('@/components/surveys/survey-waiting-card').then((m) => m.SurveyWaitingCard), { ssr: false });
 const EventNowCard = dynamic(() => import('./event-now-card').then((m) => m.EventNowCard), { ssr: false });
+// feat-tutorial-video: the guide card draws nothing until this device's progress is read, so it loads after Home too.
+const TutorialCard = dynamic(() => import('@/components/tutorials/tutorial-card').then((m) => m.TutorialCard), { ssr: false });
 const HomeTeam = dynamic(() => import('./home-team').then((m) => m.HomeTeam), { ssr: false, loading: () => <SkeletonCards count={1} /> });
 
 /**

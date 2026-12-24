@@ -54,10 +54,10 @@ export default function GuidesPage() {
                       onClick={() => setPlaying(x.code)}
                       className="flex w-full items-center gap-3 rounded-lg border border-card-edge bg-card p-3 text-left hover:bg-hairline/30"
                     >
-                      <span aria-hidden="true" className="relative h-[72px] w-[44px] shrink-0 overflow-hidden rounded-md bg-navy">
+                      <span aria-hidden="true" className="relative h-[72px] w-[44px] shrink-0 overflow-hidden rounded-md bg-hairline">
                         {/* eslint-disable-next-line @next/next/no-img-element -- a signed GCS link the image optimiser cannot fetch */}
                         {links?.[x.code] && <img src={links[x.code].posterUrl} alt="" className="h-full w-full object-cover" />}
-                        <span className="absolute inset-0 m-auto flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[10px] text-primary-contrast">▶</span>
+                        <span className="absolute inset-0 m-auto flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs text-primary-contrast">▶</span>
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-md font-bold text-navy">{words.titles[x.code]}</span>

@@ -169,7 +169,11 @@ describe('P19.13-T2 the floating sidebar (UI-196)', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     const card = aside().querySelector<HTMLElement>('[data-account-card]')!;
     expect(aside().querySelector('[data-panduan]')).toBeNull();
-    expect(aside().textContent).not.toMatch(/Guide|Panduan|📘/);
+    // *Saya › Panduan* (`/panduan`) is the tutorial videos' page, the owner's decision of 23 Dec 2026 (feat-tutorial-video),
+    // not the old guide this keeps out: that one link is left out, and any other *Guide* or *Panduan* still fails.
+    const rest = aside().cloneNode(true) as HTMLElement;
+    rest.querySelectorAll('a[href="/panduan"]').forEach((tile) => tile.remove());
+    expect(rest.textContent).not.toMatch(/Guide|Panduan|📘/);
     expect(nav.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(card).toHaveClass('rounded-[14px]', 'bg-secondary-contrast/[0.06]');
     expect(within(card).getByText('WT')).toBeInTheDocument();

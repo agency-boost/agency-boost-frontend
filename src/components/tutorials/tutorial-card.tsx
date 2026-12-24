@@ -8,9 +8,10 @@ import { NavIcon } from '@/components/ui/nav-icon';
 import { ResponsiveSheet } from '@/components/ui/responsive-sheet';
 import { Button } from '@/components/ui/field';
 import { useToast } from '@/components/ui/toast';
-import { useLanguage, useMessages } from '@/i18n/language-provider';
+import { useFigureLanguage, useMessages } from '@/i18n/language-provider';
 import { tutorialMessages } from '@/i18n/messages/tutorials';
 import { cn } from '@/lib/cn';
+import { formatWeekdayName } from '@/lib/format';
 import { snoozeUntil, writeProgress, type TutorialCode } from '@/lib/tutorials';
 import { useTutorialLinks, useTutorials } from './use-tutorials';
 
@@ -26,7 +27,7 @@ export const GUIDES_HREF = '/panduan';
  */
 export function TutorialCard({ className }: { className?: string }) {
   const t = useMessages(tutorialMessages);
-  const language = useLanguage();
+  const figures = useFigureLanguage();
   const { list, membershipId, progress, next, watchedCount, nextAfter } = useTutorials();
   const tour = useTour();
   const { show } = useToast();
@@ -41,7 +42,7 @@ export function TutorialCard({ className }: { className?: string }) {
 
   if (!visible && !playing) return null;
   const poster = next ? links?.[next.code]?.posterUrl : undefined;
-  const threeDays = new Date(snoozeUntil(3)).toLocaleDateString(language === 'id' ? 'id-ID' : 'en-GB', { weekday: 'long' });
+  const threeDays = formatWeekdayName(new Date(snoozeUntil(3)), figures);
 
   return (
     <>
@@ -60,7 +61,7 @@ export function TutorialCard({ className }: { className?: string }) {
                 <i
                   key={x.code}
                   className={cn('block h-1.5 w-1.5 rounded-full',
-                    progress?.watched.includes(x.code) ? 'bg-primary' : x.code === next.code ? 'bg-navy' : 'bg-hairline')}
+                    progress?.watched.includes(x.code) ? 'bg-primary' : x.code === next.code ? 'bg-secondary' : 'bg-hairline')}
                 />
               ))}
             </span>
@@ -79,7 +80,7 @@ export function TutorialCard({ className }: { className?: string }) {
               type="button"
               onClick={() => setPlaying(next.code)}
               aria-label={`${t.card.watch}: ${t.titles[next.code]}`}
-              className="relative h-[86px] w-[54px] shrink-0 overflow-hidden rounded-md bg-navy"
+              className="relative h-[86px] w-[54px] shrink-0 overflow-hidden rounded-md bg-hairline"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- a signed GCS link the image optimiser cannot fetch */}
               {poster && <img src={poster} alt="" className="h-full w-full object-cover" />}

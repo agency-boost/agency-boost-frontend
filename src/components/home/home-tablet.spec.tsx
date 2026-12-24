@@ -57,9 +57,9 @@ vi.mock('next/navigation', () => ({
 // feat-tutorial-video (24 Dec): re-recorded with Home's guide card under Agency Update; with the card hidden Home is
 // byte for byte the earlier recording (5c22f094… at 375px, fda9f717… from 1024px).
 const BEFORE_T5: Record<375 | 1024 | 1280, string> = {
-  375: '9385515a228907111e7606aeb13cdda42f59f7e3543281b63a3cbbc8c0bbfc0c',
-  1024: '42eba888638236987b5f0dddff119095e4e011334ab231ccce253cd0229217dd',
-  1280: '42eba888638236987b5f0dddff119095e4e011334ab231ccce253cd0229217dd',
+  375: '2e140da7e4badfa5fe11119d979fbabc7034fba26fcfa1cd58596f832c957059',
+  1024: 'e43eabf06b37ec9d977c13d31ee2e680cb797622f5dcf421780f6692345cf52f',
+  1280: 'e43eabf06b37ec9d977c13d31ee2e680cb797622f5dcf421780f6692345cf52f',
 };
 
 // P19.36-T1 AC-1: the chart before the team report now (UI-240's order).
