@@ -30,6 +30,8 @@ export interface Me {
     dateOfBirth?: string | null;
     gender?: Gender | null;
     companyJoinMonth?: string | null;
+    /** `YYYY-MM-DD`, *Tanggal kode agen terbit* (owner, 24 Dec 2026); older accounts have only the month. */
+    codeIssuedOn?: string | null;
     workStatus?: WorkStatus | null;
     /*
      * **The account's language** (ADR-0179 §2, P18.10-T2): `locale` is the one in force — the account's choice, or

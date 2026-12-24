@@ -35,6 +35,8 @@ export interface PersonalDetails {
   dateOfBirth: string | null;
   gender: Gender | null;
   companyJoinMonth: string | null;
+  /** `YYYY-MM-DD`, *Tanggal kode agen terbit* (owner, 24 Dec 2026); older records have only the month. */
+  codeIssuedOn?: string | null;
   workStatus: WorkStatus | null;
 }
 

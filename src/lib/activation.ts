@@ -350,6 +350,8 @@ export interface NewHireStanding {
   leader: NewHireLeader | null;
   /** Their WhatsApp number as stored, `+62…`, or `null` (UI-027, UI-081): the detail's *WhatsApp* opens it. */
   phone: string | null;
+  /** A production month of the 90 days is not uploaded yet, so *not activated* waits — as on their row. */
+  dataIncomplete?: boolean;
 }
 
 /** The hire's leader on their detail (UI-027): who, and on which rung. */

@@ -56,10 +56,11 @@ vi.mock('next/navigation', () => ({
  */
 // feat-tutorial-video (24 Dec): re-recorded with Home's guide card under Agency Update; with the card hidden Home is
 // byte for byte the earlier recording (5c22f094… at 375px, fda9f717… from 1024px).
+// Owner, 24 Dec 2026: re-recorded for *Tambah user* → *Tambah anggota* and *Tambah anggota pertama →*, nothing else.
 const BEFORE_T5: Record<375 | 1024 | 1280, string> = {
-  375: '2e140da7e4badfa5fe11119d979fbabc7034fba26fcfa1cd58596f832c957059',
-  1024: 'e43eabf06b37ec9d977c13d31ee2e680cb797622f5dcf421780f6692345cf52f',
-  1280: 'e43eabf06b37ec9d977c13d31ee2e680cb797622f5dcf421780f6692345cf52f',
+  375: '7897d3fe21d08fe5e096094730aafcd9597b760b8daa993c58ac381c38fc1d84',
+  1024: '9077c6e1c8c2eecb53f4c720bed77f402433c5f31d05c45af3a022e5dc0f9340',
+  1280: '9077c6e1c8c2eecb53f4c720bed77f402433c5f31d05c45af3a022e5dc0f9340',
 };
 
 // P19.36-T1 AC-1: the chart before the team report now (UI-240's order).

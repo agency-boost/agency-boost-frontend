@@ -71,11 +71,11 @@ function open(extra: Record<string, unknown> = {}, props: Partial<Parameters<typ
   return { ...stub, onDone };
 }
 
-describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
+describe('P19.28-T2 the Tambah anggota sheet (F-1)', () => {
   it('P19.28-T2 AC-2 the fields in order, the KPM first to choose; Peran, Leader and the owner switch once it is chosen', async () => {
     atWidth(390);
     open();
-    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    const sheet = await screen.findByRole('dialog', { name: 'Add member' });
     const labels = [...sheet.querySelectorAll('label, span[id]')].map((n) => n.textContent?.trim()).filter(Boolean);
     expect(labels.slice(0, 4)).toEqual(['Full name', 'WhatsApp number', 'Email · optional', 'KPM']);
     expect(within(sheet).getByLabelText('WhatsApp number')).toHaveAttribute('inputmode', 'tel');
@@ -89,7 +89,7 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
   it('P19.28-T2 AC-8 from 768px the same fields in a centred dialog', async () => {
     atWidth(1024);
     open();
-    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    const sheet = await screen.findByRole('dialog', { name: 'Add member' });
     expect(sheet.closest('[data-modal-root]')).toHaveAttribute('data-placement', 'center');
   });
 
@@ -98,25 +98,25 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
     open();
     await userEvent.click(await screen.findByRole('button', { name: 'KPM' }));
     const picker = await screen.findByRole('dialog', { name: 'Choose KPM' });
-    expect(screen.queryByRole('dialog', { name: 'Add user' })).toBeNull();
+    expect(screen.queryByRole('dialog', { name: 'Add member' })).toBeNull();
     const rows = within(picker).getAllByRole('button').filter((b) => b.closest('li'));
     expect(rows[0]).toHaveTextContent('New KPM');
     await userEvent.type(within(picker).getByRole('searchbox'), '0417');
     expect(within(picker).getByRole('button', { name: /BSD City Branch/ })).toBeInTheDocument();
     expect(within(picker).queryByRole('button', { name: /Bekasi Barat Branch/ })).toBeNull();
     await userEvent.click(within(picker).getByRole('button', { name: 'Back' }));
-    expect(await screen.findByRole('dialog', { name: 'Add user' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Add member' })).toBeInTheDocument();
   });
 
   it('P19.28-T2 AC-2, AC-6 adds Rina: the KPM, the role chips (chosen one navy), the leader list under its field — saved, WhatsApp opened', async () => {
     atWidth(390);
     const { calls, onDone } = open({ 'POST /user-invitations': { body: INVITED } });
-    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    const sheet = await screen.findByRole('dialog', { name: 'Add member' });
     await userEvent.type(within(sheet).getByLabelText('Full name'), 'Rina Kartika');
     await userEvent.type(within(sheet).getByLabelText('WhatsApp number'), '0812-7788-4410');
     await userEvent.click(within(sheet).getByRole('button', { name: 'KPM' }));
     await userEvent.click(within(await screen.findByRole('dialog', { name: 'Choose KPM' })).getByRole('button', { name: /Bekasi Barat Branch/ }));
-    const form = await screen.findByRole('dialog', { name: 'Add user' });
+    const form = await screen.findByRole('dialog', { name: 'Add member' });
     expect(within(form).getByText('Prudential · KPM 0602')).toBeInTheDocument();
     const roles = await within(form).findByRole('radiogroup', { name: 'Role' });
     expect(within(roles).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Agent', 'AAB', 'AB']);
@@ -141,13 +141,13 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
   it('P19.28-T2 AC-2 Leader is hidden for an AB, and nothing is sent until the fields are right', async () => {
     atWidth(390);
     const { calls } = open();
-    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    const sheet = await screen.findByRole('dialog', { name: 'Add member' });
     await userEvent.click(within(sheet).getByRole('button', { name: 'Add & send WhatsApp invitation' }));
     expect(await within(sheet).findByText('Enter their full name.')).toBeInTheDocument();
     expect(within(sheet).getByText('Choose a KPM.')).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole('button', { name: 'KPM' }));
     await userEvent.click(within(await screen.findByRole('dialog', { name: 'Choose KPM' })).getByRole('button', { name: /Bekasi Barat Branch/ }));
-    const form = await screen.findByRole('dialog', { name: 'Add user' });
+    const form = await screen.findByRole('dialog', { name: 'Add member' });
     await userEvent.click(within(await within(form).findByRole('radiogroup', { name: 'Role' })).getByRole('radio', { name: 'AB' }));
     expect(within(form).queryByRole('button', { name: 'Leader' })).toBeNull();
     expect(calls.some((c) => c.url.endsWith('/user-invitations') && c.init.method === 'POST')).toBe(false);
@@ -159,12 +159,12 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
       '/user-invitations/options?companyId=co-1': { body: { ...OPTIONS, kpm: null, leaders: [] } },
       'POST /user-invitations': { body: { ...INVITED, kpm: { id: 'k-new', code: '0603', branch: 'Bintaro Branch', created: true } } },
     });
-    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    const sheet = await screen.findByRole('dialog', { name: 'Add member' });
     await userEvent.type(within(sheet).getByLabelText('Full name'), 'Rina Kartika');
     await userEvent.type(within(sheet).getByLabelText('WhatsApp number'), '81277884410');
     await userEvent.click(within(sheet).getByRole('button', { name: 'KPM' }));
     await userEvent.click(within(await screen.findByRole('dialog', { name: 'Choose KPM' })).getByRole('button', { name: /New KPM/ }));
-    const form = await screen.findByRole('dialog', { name: 'Add user' });
+    const form = await screen.findByRole('dialog', { name: 'Add member' });
     const box = form.querySelector('[data-add-user-new-kpm]') as HTMLElement;
     expect(within(box).getByRole('button', { name: 'Change' })).toBeInTheDocument();
     await userEvent.type(within(box).getByLabelText(/KPM name/), 'Bintaro Branch');
@@ -191,7 +191,7 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
   it('P19.28-T2 AC-1 a KPM fixed (a KPM page, Undang anggota): shown, not editable, no KPM baru', async () => {
     atWidth(390);
     open({}, { fixedKpm: { id: KPM, branch: 'Bekasi Barat Branch', code: '0602', companyName: 'Prudential' } });
-    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    const sheet = await screen.findByRole('dialog', { name: 'Add member' });
     expect(within(sheet).queryByRole('button', { name: 'KPM' })).toBeNull();
     expect(within(sheet).getByText('Bekasi Barat Branch')).toBeInTheDocument();
     expect(await within(sheet).findByRole('radiogroup', { name: 'Role' })).toBeInTheDocument();
@@ -206,7 +206,7 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
     } as never);
     const onDone = vi.fn();
     renderWithSession(<AddUserSheet own onClose={vi.fn()} onDone={onDone} />, { me: admin });
-    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    const sheet = await screen.findByRole('dialog', { name: 'Add member' });
     expect(await within(sheet).findByText('Bekasi Barat Branch')).toBeInTheDocument();
     // A KPM Admin switches no owner (the server refuses it too).
     expect(within(sheet).queryByRole('switch')).toBeNull();
@@ -220,7 +220,7 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
     expect(stub.calls.some((c) => c.url.endsWith('/user-invitations/options'))).toBe(true);
   });
 
-  it('owner 23 Dec 2026: the month the code was issued is sent, says the kind, and empty says existing agent', async () => {
+  it('owner 24 Dec 2026: the day the code was issued is sent, says the kind, and empty says existing agent', async () => {
     atWidth(1280);
     const stub = stubFetch({
       '/user-invitations/options': { body: { ...OPTIONS, mayMakeOwner: false, mayMakeKpm: false } },
@@ -228,18 +228,18 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
     } as never);
     const onDone = vi.fn();
     renderWithSession(<AddUserSheet own onClose={vi.fn()} onDone={onDone} />, { me: makeMe({ permissions: ['member:add'] }) });
-    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    const sheet = await screen.findByRole('dialog', { name: 'Add member' });
     expect(await within(sheet).findByText(/Left empty, they are saved as an existing agent\./)).toBeInTheDocument();
     await userEvent.type(within(sheet).getByLabelText('Full name'), 'Rina');
     await userEvent.type(within(sheet).getByLabelText('WhatsApp number'), '81277884410');
     await userEvent.click(within(await within(sheet).findByRole('radiogroup', { name: 'Role' })).getByRole('radio', { name: 'AB' }));
-    const month = within(sheet).getByLabelText('Month the agent code was issued (optional): choose a month');
-    fireEvent.change(month, { target: { value: '2020-01' } });
-    expect(within(sheet).getByText('Existing agent: the code was not issued within 12 months before joining.')).toBeInTheDocument();
+    const day = within(sheet).getByLabelText('Date the agent code was issued (optional)');
+    fireEvent.change(day, { target: { value: '2020-01-15' } });
+    expect(within(sheet).getByText('Existing agent.')).toBeInTheDocument();
     await userEvent.click(within(sheet).getByRole('button', { name: 'Add & send WhatsApp invitation' }));
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     const sent = stub.calls.find((c) => c.url.endsWith('/user-invitations') && c.init.method === 'POST')!;
-    expect(JSON.parse(String(sent.init.body))).toMatchObject({ companyJoinMonth: '2020-01' });
+    expect(JSON.parse(String(sent.init.body))).toMatchObject({ codeIssuedOn: '2020-01-15' });
   });
 
   it('P19.28-T2 AC-6 a refusal is the server’s own sentence, the sheet stays, and the window closes', async () => {
@@ -249,7 +249,7 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
         status: 409, body: { error: { code: 'ORG_INVITE_PENDING', message: 'This WhatsApp number already has an invitation to this KPM waiting.' } },
       },
     }, { fixedKpm: { id: KPM, branch: 'Bekasi Barat Branch', code: '0602', companyName: 'Prudential' } });
-    const sheet = await screen.findByRole('dialog', { name: 'Add user' });
+    const sheet = await screen.findByRole('dialog', { name: 'Add member' });
     await userEvent.type(within(sheet).getByLabelText('Full name'), 'Rina');
     await userEvent.type(within(sheet).getByLabelText('WhatsApp number'), '81277884410');
     await userEvent.click(within(await within(sheet).findByRole('radiogroup', { name: 'Role' })).getByRole('radio', { name: 'AB' }));
@@ -262,7 +262,7 @@ describe('P19.28-T2 the Tambah user sheet (F-1)', () => {
     atWidth(390);
     stubFetch({ ...lists, '/user-invitations/options': { body: OPTIONS } } as never);
     renderInIndonesian(<AddUserSheet onClose={vi.fn()} onDone={vi.fn()} />, { me: SUPER_ADMIN });
-    const sheet = await screen.findByRole('dialog', { name: 'Tambah user' });
+    const sheet = await screen.findByRole('dialog', { name: 'Tambah anggota' });
     for (const words of ['Nama lengkap', 'Nomor WhatsApp', 'KPM', 'Pilih KPM']) expect(within(sheet).getAllByText(words).length).toBeGreaterThan(0);
     expect(within(sheet).getByPlaceholderText('Nama sesuai KTP')).toBeInTheDocument();
     expect(within(sheet).getByText('· opsional')).toBeInTheDocument();
@@ -285,7 +285,7 @@ describe('P19.28-T2 AC-1 Undang anggota (UI-203)', () => {
       { me: makeMe({ permissions: ['member:add'] }) },
     );
     await userEvent.click(screen.getByRole('button', { name: 'Invite a member' }));
-    expect(await screen.findByRole('dialog', { name: 'Add user' })).toBeInTheDocument();
+    expect(await screen.findByRole('dialog', { name: 'Add member' })).toBeInTheDocument();
     unmount();
     renderWithSession(
       <AddUserButton label="Invite a member" icon={null} fallbackHref="/user-management/add" className="" />,

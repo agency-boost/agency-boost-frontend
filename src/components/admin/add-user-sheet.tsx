@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { MonthShapeField } from '@/components/personal-fields';
+import { CodeIssuedField } from '@/components/personal-fields';
+import { codeIssuedLate } from '@/lib/joining';
 import { dayInZone, OFFICE_TIME_ZONE } from '@/lib/format';
-import { joinedAsFor } from '@/lib/joining';
 import { Avatar } from '@/components/ui/avatar';
 import { ErrorBanner, Switch } from '@/components/ui/field';
 import { LineIcon } from '@/components/ui/line-icon';
@@ -116,7 +116,7 @@ export function AddUserSheet({
   const formId = useId();
   const ids = {
     name: useId(), phone: useId(), email: useId(), kpm: useId(), role: useId(), leader: useId(), owner: useId(),
-    kpmName: useId(), company: useId(), search: useId(), codeMonth: useId(),
+    kpmName: useId(), company: useId(), search: useId(), codeIssuedOn: useId(),
   };
   const searchRef = useRef<HTMLInputElement>(null);
   const [view, setView] = useState<'form' | 'pick'>('form');
@@ -130,7 +130,7 @@ export function AddUserSheet({
   const [leader, setLeader] = useState<LeaderChoice | null>(null);
   const [leaderOpen, setLeaderOpen] = useState(false);
   const [makeOwner, setMakeOwner] = useState(false);
-  const [codeMonth, setCodeMonth] = useState('');
+  const [codeIssuedOn, setCodeIssuedOn] = useState('');
   const [today] = useState(() => dayInZone(OFFICE_TIME_ZONE, new Date()));
   const [options, setOptions] = useState<AddUserOptions | null>(null);
   const [offices, setOffices] = useState<TenantListRow[] | null>(null);
@@ -196,9 +196,7 @@ export function AddUserSheet({
     company: isNew && !newCompany ? t.problems.company : undefined,
     role: !isNew && !role ? t.problems.role : undefined,
     leader: showLeader && !leader ? t.problems.leader : undefined,
-    codeMonth: codeMonth > today.slice(0, 7) ? t.problems.codeMonth : undefined,
   };
-  const kind = joinedAsFor(today, codeMonth);
   const shown = (key: keyof typeof problems) => (tried ? problems[key] : undefined);
 
   const chooseKpm = (kpm: SheetKpm) => {
@@ -217,7 +215,7 @@ export function AddUserSheet({
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setTried(true);
-    if (Object.values(problems).some(Boolean)) return;
+    if (Object.values(problems).some(Boolean) || codeIssuedLate(codeIssuedOn, today)) return;
     setBusy(true);
     setError(null);
     const where = isNew
@@ -229,10 +227,10 @@ export function AddUserSheet({
         ...(showLeader && leader ? { leaderMembershipId: leader.membershipId } : {}),
         makeOwner: options?.mayMakeOwner ? makeOwner : false,
       };
-    const month = codeMonth ? { companyJoinMonth: codeMonth } : {};
+    const issued = codeIssuedOn ? { codeIssuedOn } : {};
     try {
       if (place && person) {
-        const answer = await placeUser(person.userId, { ...where, ...month }, { hasPhone: person.hasPhone === true });
+        const answer = await placeUser(person.userId, { ...where, ...issued }, { hasPhone: person.hasPhone === true });
         onDone({ kind: 'placed', fullName: answer.person.fullName, kpm: answer.kpm, whatsAppOpened: answer.whatsAppOpened });
       } else {
         const answer = await addUser({
@@ -240,7 +238,7 @@ export function AddUserSheet({
           phone: `+62${nationalDigits(typedPhone)}`,
           ...(email.trim() ? { email: email.trim() } : {}),
           ...where,
-          ...month,
+          ...issued,
         });
         onDone({ kind: 'invited', fullName: answer.invitation.fullName, kpm: answer.kpm, whatsAppOpened: answer.whatsAppOpened });
       }
@@ -461,11 +459,8 @@ export function AddUserSheet({
               </>
             )}
 
-            <div className="mt-3.5" data-add-user-code-month="">
-              <MonthShapeField id={ids.codeMonth} label={t.codeMonth} value={codeMonth} onChange={setCodeMonth} error={shown('codeMonth')} />
-              <p className={cn(META, '-mt-1')} aria-live="polite">
-                {kind === 'new_hire' ? t.newHire : kind === 'existing_agent' ? t.existingAgent : t.codeMonthHint}
-              </p>
+            <div className="mt-3.5" data-add-user-code-issued="">
+              <CodeIssuedField id={ids.codeIssuedOn} value={codeIssuedOn} onChange={setCodeIssuedOn} today={today} optional touch />
             </div>
 
             {isNew ? (

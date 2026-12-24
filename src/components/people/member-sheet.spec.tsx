@@ -42,8 +42,18 @@ describe('P19.20-T2 the member sheet', () => {
 
     const sheet = await screen.findByRole('dialog');
     expect(await within(sheet).findAllByRole('button', { name: /\+ Fill in/ })).toHaveLength(2);
-    expect(within(sheet).getByRole('button', { name: /2 details missing · Date of birth, Month joined the company · tap to fill in/ })).toBeInTheDocument();
+    expect(within(sheet).getByRole('button', { name: /2 details missing · Date of birth, Date the agent code was issued · tap to fill in/ })).toBeInTheDocument();
     expect(sheet).toHaveTextContent('The KPM Owner, admins and core leaders can change these details · changes are logged (who, when)');
+  });
+
+  it('owner 24 Dec 2026: an older record’s month shows as the code date, and its pencil opens an empty day', async () => {
+    const month = budi({ personal: { ...budi().personal, companyJoinMonth: '2021-07' } });
+    stubFetch({ '/members/mem-budi/tags': { body: tags }, '/members/mem-budi': { body: month } });
+    renderWithSession(<MemberSheet membershipId="mem-budi" onClose={vi.fn()} />);
+    const sheet = await screen.findByRole('dialog');
+    expect(await within(sheet).findByText('Jul 2021')).toBeInTheDocument();
+    await userEvent.click(within(sheet).getByRole('button', { name: 'Change Date the agent code was issued' }));
+    expect(within(sheet).getByLabelText('Date the agent code was issued')).toHaveValue('');
   });
 
   it('P19.20-T2 AC-2 + Isi opens the field’s input; ✓ saves that field, and the sheet shows what the server answered', async () => {
@@ -187,10 +197,10 @@ describe('P19.20-T2 the member sheet', () => {
 
     const sheet = await screen.findByRole('dialog');
     await within(sheet).findByText('Budi Santoso');
-    for (const words of ['Profil', 'Demografi', 'Peran', 'Leader (melapor ke)', 'Bergabung di KPM', 'Bergabung di perusahaan', 'Waktu', 'Kode agen', 'Umur', 'Jenis kelamin', 'No. WhatsApp', 'Buka profil']) {
+    for (const words of ['Profil', 'Demografi', 'Peran', 'Leader (melapor ke)', 'Bergabung di KPM', 'Tanggal kode agen terbit', 'Waktu', 'Kode agen', 'Umur', 'Jenis kelamin', 'No. WhatsApp', 'Buka profil']) {
       expect(sheet).toHaveTextContent(words);
     }
-    expect(sheet).toHaveTextContent('2 data belum diisi · Tanggal lahir, Bulan bergabung di perusahaan · ketuk untuk mengisi');
+    expect(sheet).toHaveTextContent('2 data belum diisi · Tanggal lahir, Tanggal kode agen terbit · ketuk untuk mengisi');
     expect(sheet).toHaveTextContent('Agent · 80009 · melapor ke SARI PUSPITA');
   });
 

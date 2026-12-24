@@ -62,7 +62,7 @@ export const readSheetMember = (membershipId: string) =>
 
 /** The fields the sheet changes (ADR-0273 §3): any value, never cleared. */
 export type SheetField =
-  | 'joinDate' | 'companyJoinMonth' | 'workStatus' | 'agentCode' | 'dateOfBirth' | 'gender' | 'phone' | 'email';
+  | 'joinDate' | 'companyJoinMonth' | 'codeIssuedOn' | 'workStatus' | 'agentCode' | 'dateOfBirth' | 'gender' | 'phone' | 'email';
 
 export interface MemberDetailsSaved {
   membershipId: string;

@@ -147,7 +147,7 @@ export const MEMBER_STATE_TONE: Record<MemberState, 'success' | 'alert' | 'neutr
 };
 
 /** The five a member page's *Lengkapi data* may fill, by their API names (`PATCH /members/:id/personal`). */
-export type PersonalField = 'dateOfBirth' | 'gender' | 'companyJoinMonth' | 'workStatus' | 'phone';
+export type PersonalField = 'dateOfBirth' | 'gender' | 'companyJoinMonth' | 'codeIssuedOn' | 'workStatus' | 'phone';
 
 /** What `PATCH /members/:membershipId/personal` answers: what was filled, and *Data pribadi* as it now stands. */
 export interface MemberPersonalCompleted {

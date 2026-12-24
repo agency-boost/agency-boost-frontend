@@ -324,7 +324,7 @@ describe('P19.18-T1 the Unit Dashboard’s Overview', () => {
       render(dashboard(), { me: OWNER_ME });
       const region = await roster();
       expect(within(region).getByRole('button', { name: 'Update production' })).toBeInTheDocument();
-      expect(within(region).getByRole('button', { name: '+ Add agent' })).toBeInTheDocument();
+      expect(within(region).getByRole('button', { name: '+ Add member' })).toBeInTheDocument();
       expect(document.querySelector('table')).toBeNull();
       expect(document.querySelector('[data-unit-fab]')).toBeNull();
     });
@@ -336,7 +336,7 @@ describe('P19.18-T1 the Unit Dashboard’s Overview', () => {
       expect(person('mem-dimas').querySelector('[data-coaching-status]')).toBeNull();
       expect(person('mem-dimas').querySelector('[data-period-leads]')).toBeNull();
       expect(within(region).queryByRole('button', { name: 'Update production' })).not.toBeInTheDocument();
-      expect(screen.getByRole('button', { name: '+ Add agent' })).toHaveAttribute('data-unit-fab', '');
+      expect(screen.getByRole('button', { name: '+ Add member' })).toHaveAttribute('data-unit-fab', '');
     });
   });
 

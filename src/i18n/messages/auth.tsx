@@ -114,11 +114,6 @@ const en = {
     chooseInsurer: 'Choose your insurer',
     agentCode: 'Agent code',
     agentCodeHint: 'Found on your contract',
-    /** The join month's label: the insurer's own name once one is chosen, as stored. */
-    joined: ({ insurer }: { insurer: string | null }) => `Joined ${insurer ?? 'your insurer'}`,
-    joinedHint: 'The month and year you joined them.',
-    /** A month box's shape, where a browser draws a plain box for it. */
-    monthShape: 'YYYY-MM',
     status: 'Status',
     email: 'Email',
     emailHint: 'Your verification link goes here.',
@@ -281,9 +276,6 @@ const id: MessagesOf<typeof en> = {
     chooseInsurer: 'Pilih perusahaan asuransi Anda',
     agentCode: 'Kode agen',
     agentCodeHint: 'Tertera di kontrak Anda',
-    joined: ({ insurer }) => `Bergabung di ${insurer ?? 'perusahaan asuransi Anda'}`,
-    joinedHint: 'Bulan dan tahun Anda bergabung di perusahaan itu.',
-    monthShape: 'TTTT-BB',
     status: 'Status',
     email: 'Email',
     emailHint: 'Tautan verifikasi Anda dikirim ke alamat ini.',

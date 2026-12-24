@@ -77,8 +77,8 @@ describe('UI V1 /new-hires in Indonesian', () => {
     atWidth(375);
     list();
     // P19.11-T2 AC-2: 4 of 6 due, 67%, the server's.
-    expect(await screen.findByRole('region', { name: 'Activation 3M' })).toHaveTextContent(/67%$/);
-    expect(screen.getByRole('region', { name: 'Activation' })).toHaveTextContent(/63%$/);
+    expect(await screen.findByRole('region', { name: 'Activation 3M' })).toHaveTextContent(/67%4 dari 6 orang$/);
+    expect(screen.getByRole('region', { name: 'Activation' })).toHaveTextContent(/63%5 dari 8 orang$/);
     expect(screen.getByRole('button', { name: 'Menunggu bergabung: 2. Tampilkan' })).toBeInTheDocument();
     const filter = screen.getByRole('group', { name: 'Tampilkan' });
     expect(within(filter).getAllByRole('button').map((b) => b.textContent)).toEqual(['Semua 9', 'Teraktivasi 5', 'Belum 4']);
@@ -110,8 +110,8 @@ describe('UI V1 /new-hires in Indonesian', () => {
   it('UI-024 + Tambah agent: the centred modal’s share block and the four fields in the report’s words', async () => {
     atWidth(375);
     list();
-    await userEvent.click((await screen.findAllByRole('button', { name: '+ Tambah agent' }))[0]);
-    const modal = await screen.findByRole('dialog', { name: 'Tambah agent' });
+    await userEvent.click((await screen.findAllByRole('button', { name: '+ Tambah anggota' }))[0]);
+    const modal = await screen.findByRole('dialog', { name: 'Tambah anggota' });
     // P19.32-T1 (OD-490): the link, never the code.
     expect(await within(modal).findByText('Tautan undangan')).toBeInTheDocument();
     expect(modal).not.toHaveTextContent('Kode leader');
