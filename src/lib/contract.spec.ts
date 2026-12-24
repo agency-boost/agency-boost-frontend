@@ -306,6 +306,11 @@ const PAIRS: ReadonlyArray<[file: string, ours: string, theirs: string]> = [
   // The Leaderboard's history (UI-300 to UI-304): what every answer carries; the rest extend it, which `declaredFields` cannot follow.
   ['gamification.ts', 'PeriodSpan', 'LeaderboardDto'],
   ['gamification.ts', 'BreakdownLine', 'BreakdownLineDto'],
+  // The office game (owner, 24 Dec 2026): *Kantor Agency Saya*. `OfficeTap` extends `OfficeGame`, which `declaredFields` cannot follow.
+  ['office-game.ts', 'OfficeGame', 'OfficeGameDto'],
+  ['office-game.ts', 'OfficeStage', 'OfficeStageDto'],
+  ['office-game.ts', 'OfficeDeco', 'OfficeDecoDto'],
+  ['office-game.ts', 'OfficeDrop', 'OfficeDropDto'],
   // Phase 18: the platform's adoption; since P19.19 (ADR-0272) the KPM Overview's second version — the analytics' pairs
   // went with the page. *Red until `backend/openapi.json` is regenerated with the second version's DTOs* (the lead's step).
   ['kpm-overview.ts', 'KpmOverviewView', 'KpmOverviewDto'],

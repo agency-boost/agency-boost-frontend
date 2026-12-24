@@ -1,5 +1,6 @@
 'use client';
 
+import { TutorialButton } from '@/components/tutorials/tutorial-button';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { Page } from '@/components/page';
 import { ActivityTabs, useActivityTitle } from '@/components/activity-tabs';
@@ -336,11 +337,18 @@ function LogActivityScreen() {
         * pill and *Hari ini: n aktivitas* — no *Tanggal* label, and the save state in the bar, not stacked under the date.
         * On a phone the views, then the date pill's own row below, as UI-106 draws them.
         */}
-      {phone ? <ActivityTabs /> : (
+      {phone ? (
+        <>
+          <ActivityTabs />
+          {/* feat-tutorial-video (the prototype's flow D): *▶ Cara mencatat*, under the views on a phone. */}
+          <TutorialButton code="log-activity" className="mb-2" />
+        </>
+      ) : (
         <div data-control-row="" className="mb-1 flex flex-wrap items-center gap-2">
           <ActivityTabs className="mb-0" />
           <DayPill date={date} today={today} onChange={goTo} />
           {sections.length > 0 && <DayCount date={date} today={today} savedTotal={savedTotal} />}
+          <TutorialButton code="log-activity" className="ml-auto" />
         </div>
       )}
       {error && <ErrorBanner {...error} />}

@@ -123,7 +123,8 @@ function Chrome({
    */
   const staffAdmin = !superAdmin && me?.membership?.isStaff === true && me.membership.status === 'active';
   const fieldWords = {
-    surveys: t.surveys, settings: t.settings, settingsTile: t.settingsTile, simulasi: t.simulasi, achievements: t.achievements,
+    surveys: t.surveys, settings: t.settings, settingsTile: t.settingsTile, simulasi: t.simulasi, achievements: t.achievements, office: t.office,
+    guides: t.guides,
   };
   const nav = ownerPagesInside || staffAdmin
     ? insideKpmNav(pathname, fieldWords)

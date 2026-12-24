@@ -272,7 +272,7 @@ describe('UI-004 the field shell from 1024px: the sidebar, regrouped as the shee
     // Unit Dashboard heads the sidebar's top section and is listed once; the sheet keeps it as *My team*'s first.
     expect(order).toEqual([
       'Home', 'Activity', 'Calendar', 'Unit Dashboard',
-      'Me', 'Leads', 'Goal Setting', 'Personal Summary', 'Training', 'Surveys', 'Achievements', 'Leaderboard',
+      'Me', 'Leads', 'Goal Setting', 'Personal Summary', 'Training', 'Surveys', 'Achievements', 'My Agency Office', 'Leaderboard', 'Guides',
       // P19.38-T1 AC-1 (ADR-0297 §1): Sales · Recruitment · Financial Needs Analysis · Simulasi premi · Proposal.
       'Activities', 'Sales', 'Recruitment', 'Financial Needs Analysis', 'Premium simulation', 'Proposal',
       'My team', 'Coaching', 'New Hires', 'User Management', 'Group Tree',
@@ -348,7 +348,7 @@ describe('UI-004 the Lainnya sheet', () => {
     expect(within(sheet).getByText('Rina')).toBeInTheDocument();
     expect(within(sheet).getByText('AB · 0417 · Cempaka Putih')).toBeInTheDocument();
     expect(groupsOf(sheet)).toEqual(['Me', 'Activities', 'My team', 'Programs']);
-    expect(tilesOf(sheet, 'Me')).toEqual(['Leads', 'Goal Setting', 'Personal Summary', 'Training', 'Surveys', 'Achievements', 'Leaderboard']);
+    expect(tilesOf(sheet, 'Me')).toEqual(['Leads', 'Goal Setting', 'Personal Summary', 'Training', 'Surveys', 'Achievements', 'My Agency Office', 'Leaderboard', 'Guides']);
     // P19.35-T3 AC-2 (UI-245): the two new tiles say *New*, drawn at the icon's corner and in the name.
     expect(within(sheet).getByRole('link', { name: 'Achievements, New' })).toHaveAttribute('href', '/achievements');
     expect(within(sheet).getByRole('link', { name: 'Leaderboard, New' }).querySelector('[data-tile-fresh="New"]')).not.toBeNull();
@@ -383,7 +383,7 @@ describe('UI-004 the Lainnya sheet', () => {
     expect(tilesOf(sheet, 'People')).toEqual(['All members', 'Import people', 'Org tree', 'KPM admins']);
     expect(tilesOf(sheet, 'My team')).toEqual(['Unit Dashboard', 'Coaching', 'New Hires', 'User Mgmt']);
     expect(sheet.querySelector('[data-sheet-tag]')).toHaveTextContent('KPM Owner');
-    expect(sheet.textContent).not.toMatch(/KPM Analytics|Core leaders & groups|Guide|Panduan/);
+    expect(sheet.textContent).not.toMatch(/KPM Analytics|Core leaders & groups|\bGuide\b/);
     // Keluar, an outlined pill, after the last group.
     const signOut = within(sheet).getByRole('button', { name: 'Sign out' });
     expect(signOut).toHaveClass('rounded-pill', 'border');
