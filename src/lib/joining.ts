@@ -1,5 +1,3 @@
-import { daysInclusive } from '@/lib/calendar';
-
 /**
  * **New hire or existing agent, as the server decides it** (owner, 23–24 Dec 2026; the backend's `joinedAsFor`): a new
  * hire when the agent code was issued no more than 12 months before joining, to the same day a year back, both ends
@@ -16,5 +14,9 @@ export function joinedAsFor(joinDate: string, issued: string): 'new_hire' | 'exi
 /** A code day after today, which every form refuses before the server does. */
 export const codeIssuedLate = (issued: string, today: string) => issued !== '' && issued > today;
 
-/** *Activation 3M: hari ke-N dari 90*: the code's day is day 1. */
-export const daysSinceIssued = (issued: string, today: string) => daysInclusive(issued, today);
+/**
+ * *Activation 3M: hari ke-N dari 90*: the code's day is day 1. Counted here, as `calendar.ts`' `daysInclusive` counts,
+ * because that module is loaded on demand and this one is on *Profil saya*'s first load (`first-load.spec.ts`).
+ */
+export const daysSinceIssued = (issued: string, today: string) =>
+  Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${issued}T00:00:00Z`)) / 86_400_000) + 1;
