@@ -6,13 +6,31 @@ import type { TutorialCode } from '@/lib/tutorials';
  * Indonesian this follows). English is ours.
  */
 const en = {
-  titles: { coaching: 'How to use Coaching', 'log-activity': 'How to use Log Activity' } as Record<TutorialCode, string>,
+  titles: {
+    coaching: 'How to use Coaching',
+    'log-activity': 'How to use Log Activity',
+    calendar: 'How to use Calendar',
+    leads: 'How to use Leads',
+    'goal-setting': 'How to use Goal Setting',
+    'personal-summary': 'How to use Personal Summary',
+  } as Record<TutorialCode, string>,
   lines: {
     coaching: 'From picking a member to finalising the session.',
     'log-activity': 'Log your day’s activity and see the totals.',
+    calendar: 'See this week’s tasks and add an event.',
+    leads: 'Add a lead and keep its status up to date.',
+    'goal-setting': 'Set a year’s APE target and see the monthly one.',
+    'personal-summary': 'Check your targets, ratios and leads in one place.',
   } as Record<TutorialCode, string>,
   /** The feature page's button. */
-  how: { coaching: 'How to coach', 'log-activity': 'How to log' } as Record<TutorialCode, string>,
+  how: {
+    coaching: 'How to coach',
+    'log-activity': 'How to log',
+    calendar: 'How to use it',
+    leads: 'How to use it',
+    'goal-setting': 'How to set it',
+    'personal-summary': 'How to read it',
+  } as Record<TutorialCode, string>,
   card: {
     eyebrow: 'Guides for you',
     count: ({ n, total }: { n: number; total: number }) => `${n} of ${total}`,
@@ -66,12 +84,30 @@ const en = {
 };
 
 const id: MessagesOf<typeof en> = {
-  titles: { coaching: 'Cara memakai fitur Coaching', 'log-activity': 'Cara memakai fitur Log Activity' },
+  titles: {
+    coaching: 'Cara memakai fitur Coaching',
+    'log-activity': 'Cara memakai fitur Log Activity',
+    calendar: 'Cara memakai fitur Calendar',
+    leads: 'Cara memakai fitur Leads',
+    'goal-setting': 'Cara memakai fitur Goal Setting',
+    'personal-summary': 'Cara memakai fitur Personal Summary',
+  },
   lines: {
     coaching: 'Dari pilih anggota sampai sesinya difinalkan.',
     'log-activity': 'Catat aktivitas harian dan lihat totalnya.',
+    calendar: 'Lihat tugas minggu ini dan tambah event.',
+    leads: 'Tambah lead dan perbarui statusnya.',
+    'goal-setting': 'Atur target APE setahun dan lihat target bulanannya.',
+    'personal-summary': 'Cek target, ratio dan leads di satu layar.',
   },
-  how: { coaching: 'Cara coaching', 'log-activity': 'Cara mencatat' },
+  how: {
+    coaching: 'Cara coaching',
+    'log-activity': 'Cara mencatat',
+    calendar: 'Cara memakai',
+    leads: 'Cara memakai',
+    'goal-setting': 'Cara mengatur',
+    'personal-summary': 'Cara membaca',
+  },
   card: {
     eyebrow: 'Panduan untukmu',
     count: ({ n, total }) => `${n} dari ${total}`,
