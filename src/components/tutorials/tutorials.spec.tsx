@@ -33,32 +33,32 @@ afterEach(() => vi.unstubAllGlobals());
  * Panduan*, flows A–D; the owner's go-ahead of 23 Dec 2026).
  */
 describe('feat-tutorial-video Home’s card', () => {
-  it('a leader is offered Coaching first: Panduan untukmu · 1 dari 2', async () => {
+  it('a leader is offered Coaching first: Panduan untukmu · 1 dari 6', async () => {
     renderInIndonesian(<TutorialCard />, { me: DEWI_AAB });
     const card = await screen.findByRole('region', { name: 'Panduan untukmu' });
-    expect(card).toHaveTextContent('1 dari 2');
+    expect(card).toHaveTextContent('1 dari 6');
     expect(card).toHaveTextContent('Cara memakai fitur Coaching');
     expect(within(card).getByRole('link', { name: /Lihat semua panduan/ })).toHaveAttribute('href', '/panduan');
   });
 
-  it('an agent is offered Log Activity alone: 1 dari 1, no Coaching', async () => {
+  it('an agent is offered Log Activity first: 1 dari 5, no Coaching', async () => {
     renderInIndonesian(<TutorialCard />, { me: RINA_AGENT });
     const card = await screen.findByRole('region', { name: 'Panduan untukmu' });
-    expect(card).toHaveTextContent('1 dari 1');
+    expect(card).toHaveTextContent('1 dari 5');
     expect(card).toHaveTextContent('Cara memakai fitur Log Activity');
     expect(card).not.toHaveTextContent('Coaching');
   });
 
-  it('after Coaching is watched, the card moves to the next video: 2 dari 2', async () => {
+  it('after Coaching is watched, the card moves to the next video: 2 dari 6', async () => {
     window.localStorage.setItem(`ab.tutorials.${memOf(DEWI_AAB)}`, JSON.stringify({ watched: ['coaching'] }));
     renderInIndonesian(<TutorialCard />, { me: DEWI_AAB });
     const card = await screen.findByRole('region', { name: 'Panduan untukmu' });
-    expect(card).toHaveTextContent('2 dari 2');
+    expect(card).toHaveTextContent('2 dari 6');
     expect(card).toHaveTextContent('Cara memakai fitur Log Activity');
   });
 
   it('every video watched: no card', async () => {
-    window.localStorage.setItem(`ab.tutorials.${memOf(RINA_AGENT)}`, JSON.stringify({ watched: ['log-activity'] }));
+    window.localStorage.setItem(`ab.tutorials.${memOf(RINA_AGENT)}`, JSON.stringify({ watched: ['log-activity', 'calendar', 'leads', 'goal-setting', 'personal-summary'] }));
     const { container } = renderInIndonesian(<TutorialCard />, { me: RINA_AGENT });
     await waitFor(() => expect(container.querySelector('[data-tutorial-card]')).toBeNull());
   });
@@ -109,18 +109,19 @@ describe('feat-tutorial-video the Panduan page', () => {
   it('a leader: progress, then Untuk leader and Untuk semua, each with its state', async () => {
     window.localStorage.setItem(`ab.tutorials.${memOf(DEWI_AAB)}`, JSON.stringify({ watched: ['coaching'] }));
     renderInIndonesian(<GuidesPage />, { me: DEWI_AAB });
-    expect(await screen.findByText('1 dari 2 sudah ditonton')).toBeInTheDocument();
+    expect(await screen.findByText('1 dari 6 sudah ditonton')).toBeInTheDocument();
     expect(screen.getByText('Berikutnya: Cara memakai fitur Log Activity')).toBeInTheDocument();
     expect(screen.getByText(/Untuk leader/i)).toBeInTheDocument();
     expect(screen.getByText(/Untuk semua/i)).toBeInTheDocument();
     expect(screen.getByText('Sudah ditonton')).toBeInTheDocument();
-    expect(screen.getByText('Belum ditonton')).toBeInTheDocument();
+    expect(screen.getAllByText('Belum ditonton')).toHaveLength(5);
     expect(englishShown(document.body, englishOnly(tutorialMessages))).toEqual([]);
   });
 
-  it('an agent: one group, Log Activity only', async () => {
+  it('an agent: one group, every video but Coaching', async () => {
     renderInIndonesian(<GuidesPage />, { me: RINA_AGENT });
     expect(await screen.findByText('Cara memakai fitur Log Activity')).toBeInTheDocument();
+    expect(screen.getByText('Cara memakai fitur Personal Summary')).toBeInTheDocument();
     expect(screen.queryByText('Cara memakai fitur Coaching')).toBeNull();
     expect(screen.queryByText(/Untuk leader/i)).toBeNull();
   });
