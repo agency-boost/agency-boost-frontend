@@ -10,7 +10,7 @@ import type { Me } from './session';
  * order, and what it is called are this list's. A leader by role gets the leader videos too (the prototype: *"leader
  * mendapat semua video agent ditambah video leader"*), and a leader's card starts with them.
  */
-export type TutorialCode = 'coaching' | 'log-activity';
+export type TutorialCode = 'coaching' | 'log-activity' | 'calendar' | 'leads' | 'goal-setting' | 'personal-summary';
 export type TutorialAudience = 'leader' | 'all';
 
 export interface Tutorial {
@@ -25,6 +25,10 @@ export interface Tutorial {
 export const TUTORIALS: readonly Tutorial[] = [
   { code: 'coaching', audience: 'leader', href: '/coaching', feature: 'Coaching' },
   { code: 'log-activity', audience: 'all', href: '/activity/log', feature: 'Log Activity' },
+  { code: 'calendar', audience: 'all', href: '/calendar', feature: 'Calendar' },
+  { code: 'leads', audience: 'all', href: '/leads', feature: 'Leads' },
+  { code: 'goal-setting', audience: 'all', href: '/goals', feature: 'Goal Setting' },
+  { code: 'personal-summary', audience: 'all', href: '/summary', feature: 'Personal Summary' },
 ];
 
 /** The videos a reader is offered: a leader all of them (leader videos are listed first), anyone else everybody's. */

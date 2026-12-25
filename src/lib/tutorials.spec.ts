@@ -8,11 +8,11 @@ import { makeMe } from '@test/harness';
 /** **feat-tutorial-video — the list, the links and this device's progress** (the prototype *kartu Home + Panduan*). */
 describe('feat-tutorial-video tutorialsFor: who is offered which video, in which order', () => {
   it('a leader gets the leader video first, then everybody’s', () => {
-    expect(tutorialsFor(true).map((t) => t.code)).toEqual(['coaching', 'log-activity']);
+    expect(tutorialsFor(true).map((t) => t.code)).toEqual(['coaching', 'log-activity', 'calendar', 'leads', 'goal-setting', 'personal-summary']);
   });
 
   it('an agent gets only everybody’s: no Coaching', () => {
-    expect(tutorialsFor(false).map((t) => t.code)).toEqual(['log-activity']);
+    expect(tutorialsFor(false).map((t) => t.code)).toEqual(['log-activity', 'calendar', 'leads', 'goal-setting', 'personal-summary']);
   });
 });
 
